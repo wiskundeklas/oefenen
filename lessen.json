@@ -69,6 +69,11 @@
    "title": "5.4 Hoeken meten",
    "note": "Hoofdstuk 5 Hoeken · hoeken meten met de kompasroos, boekopdrachten stap voor stap en een snelle toets",
    "url": "hoeken-meten.html"
+  },
+  "breukendelen": {
+   "title": "Breuken delen",
+   "note": "Eerste breuk blijft, tweede breuk omdraaien, dan keer. Uitleg, spelletjes en 60 vragen.",
+   "url": "rekenles-breuken-delen.html"
   }
  },
  "columns": {
@@ -88,7 +93,8 @@
    "keerdelen",
    "decimalen",
    "breuken",
-   "breukenkeer"
+   "breukenkeer",
+   "breukendelen"
   ]
  }
 }
