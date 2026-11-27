@@ -76,6 +76,10 @@ input.nm{font:600 1.2rem Lexend,sans-serif;width:100%;padding:12px;border:3px so
 .mtch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.mcol{display:flex;flex-direction:column;gap:10px}
 .mt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 10px;font:600 1.1rem Lexend,sans-serif;color:var(--ink);cursor:pointer;min-height:58px}
 .mt.sel{border-color:var(--blue);background:#fff3e6}.mt.ok{background:var(--goodbg);border-color:var(--good)}.mt.no{background:var(--oopsbg);border-color:var(--oops)}
+.lab{display:inline-block;border-radius:8px;padding:2px 8px}.lab.keep{background:#dff3e6}.lab.dr{background:#fff1b8}.fr u.een{text-decoration:none;background:#fff1b8;border-radius:6px;padding:0 4px}
+.tk{font:inherit;color:inherit;background:transparent;border:2px dashed var(--blue);border-radius:12px;padding:4px 10px;min-height:44px;cursor:pointer}.tk:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}.tk.no{border-style:solid;border-color:var(--oops);background:var(--oopsbg)}
+.kaart{border:3px solid var(--blue);border-radius:16px;padding:12px;margin:8px 0 12px;min-height:150px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;box-shadow:0 4px 0 var(--line)}.kaart.achter{border-color:var(--good);background:var(--goodbg);cursor:default}.kaart:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}.flip{animation:flip .35s}@media(prefers-reduced-motion:reduce){.flip,.pop{animation:none}}
 .fr.keep{background:#dff3e6;border-radius:8px;padding:2px 0}.fr.dr{background:#fff1b8;border-radius:8px;padding:2px 0}
 @keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}.pop{animation:pop .35s}
 </style><script src="dyslexie.js"></script></head><body><a href="index.html" id="back" style="display:inline-block;margin:10px 14px 0;color:#d9620b;font:700 15px/1.2 system-ui,sans-serif;text-decoration:none">← Alle lessen</a>
@@ -92,7 +96,7 @@ input.nm{font:600 1.2rem Lexend,sans-serif;width:100%;padding:12px;border:3px so
 <script>
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const KEY='rekenles-breuken-delen-v1';
+const KEY='rekenles-breuken-delen-v2';
 let DB={name:'',lv:{},voice:true,sound:true};
 try{const r=localStorage.getItem(KEY);if(r)DB=Object.assign(DB,JSON.parse(r))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
@@ -171,74 +175,61 @@ function matchWire(q){let sel=null,done=0;const L=$$('.mt[data-l]'),R=$$('.mt[da
 function matchReveal(){$$('.mt').forEach(b=>{b.classList.remove('sel');b.classList.add('ok');b.disabled=true})}
 /* ---------- vragen ---------- */
 const FL1=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5]];
-const FL2=FL1.concat([[1,6],[5,6],[1,7],[3,7],[1,8],[3,8],[5,8],[2,9],[4,9],[7,10]]);
 /* twee breuken voor een deelsom: (a×d) en (b×c) niet te groot */
 function dpairs(L,maxP){let x,y,t=0;do{x=pick(L);y=pick(L);t++}while(t<400&&(x[0]*y[1]>maxP||x[1]*y[0]>maxP||(x[0]===y[0]&&x[1]===y[1])));return [x,y]}
-function kpairs(L,maxP){let x,y,t=0;do{x=pick(L);y=pick(L);t++}while(t<400&&(x[1]*y[1]>maxP||(x[0]===y[0]&&x[1]===y[1])));return [x,y]}
 const frd=(a,b,c)=>'<span class="fr'+(c?' '+c:'')+'"><i class="tt">'+a+'</i><i class="nn">'+b+'</i></span>';
-/* uitgewerkt voorbeeld van een deelsom */
-const exD=(a,b,c,d)=>'<div class="calc center">'+frd(a,b)+' ÷ '+frd(c,d)+' = '+frd(a,b,'keep')+' × '+frd(d,c,'dr')+' = '+frd('('+a+' × '+d+')','('+b+' × '+c+')')+' = '+frd(a*d,b*c)+'</div>'+
- '<div class="clines"><p class="center"><b>1.</b> De eerste breuk blijft hetzelfde: '+fr(a,b)+'</p><p class="center"><b>2.</b> Van ÷ maak je ×. Draai de tweede breuk om: '+fr(c,d)+' wordt '+fr(d,c)+'</p><p class="center tt"><b>3.</b> Boven (teller) keer boven (teller): ('+a+' × '+d+') = '+a*d+'</p><p class="center nn"><b>4.</b> Beneden (noemer) keer beneden (noemer): ('+b+' × '+c+') = '+b*c+'</p></div>';
-const exDN=(a,b,N)=>'<div class="calc center">'+frd(a,b)+' ÷ <b>'+N+'</b> = '+frd(a,b)+' ÷ '+frd(N,1)+' = '+frd(a,b,'keep')+' × '+frd(1,N,'dr')+' = '+frd('('+a+' × 1)','('+b+' × '+N+')')+' = '+frd(a,b*N)+'</div>';
-const exND=(N,a,b)=>'<div class="calc center"><b>'+N+'</b> ÷ '+frd(a,b)+' = '+frd(N,1)+' ÷ '+frd(a,b)+' = '+frd(N,1,'keep')+' × '+frd(b,a,'dr')+' = '+frd('('+N+' × '+b+')','(1 × '+a+')')+' = '+frd(N*b,a)+'</div>';
+/* regel 1: de eerste breuk blijft, de tweede draai je om */
+const exBlijf=(a,b,c,d)=>'<div class="calc center">'+frd(a,b)+' ÷ '+frd(c,d)+' = '+frd(a,b,'keep')+' × '+frd(d,c,'dr')+'</div>'+
+ '<div class="clines"><p class="center"><span class="lab keep">'+fr(a,b)+' blijft hetzelfde</span></p><p class="center"><span class="lab dr">'+fr(c,d)+' draai je om: '+fr(d,c)+'</span></p><p class="center">÷ wordt ×</p></div>';
+/* regel 2: getal gedeeld door breuk */
+const exND=(N,a,b)=>'<div class="calc center"><b>'+N+'</b> ÷ '+frd(a,b)+' = '+frd(N,'<u class="een">1</u>')+' ÷ '+frd(a,b)+' = '+frd(N,1,'keep')+' × '+frd(b,a,'dr')+' = '+frd('('+N+' × '+b+')','(1 × '+a+')')+' = '+frd(N*b,a)+'</div>'+
+ '<div class="clines"><p class="center"><b>1.</b> Schrijf een 1 onder het getal: '+N+' wordt '+fr(N,1)+'</p><p class="center"><b>2.</b> De eerste breuk blijft hetzelfde: '+fr(N,1)+'</p><p class="center"><b>3.</b> Van ÷ maak je ×. Draai de tweede breuk om: '+fr(a,b)+' wordt '+fr(b,a)+'</p><p class="center"><b>4.</b> <span class="tt">Boven keer boven: ('+N+' × '+b+') = '+N*b+'</span>. <span class="nn">Beneden keer beneden: (1 × '+a+') = '+a+'</span></p></div>';
 const dTip=(a,b,c,d)=>'Tip: de eerste breuk blijft {'+a+'/'+b+'}. Van ÷ maak je ×. Draai de tweede breuk om: {'+c+'/'+d+'} wordt {'+d+'/'+c+'}. Boven (teller) keer boven (teller): ('+a+' × '+d+') = '+a*d+'. Beneden (noemer) keer beneden (noemer): ('+b+' × '+c+') = '+b*c+'.';
+const nTip=(N,a,b)=>'Tip: schrijf een 1 onder het getal: '+N+' wordt {'+N+'/1}. Die blijft hetzelfde. Draai {'+a+'/'+b+'} om: {'+b+'/'+a+'}. Boven (teller): ('+N+' × '+b+') = '+N*b+'. Beneden (noemer): (1 × '+a+') = '+a+'.';
 const sD=(a,b,c,d)=>spokenFr(a,b)+' gedeeld door '+spokenFr(c,d);
-const stepTip=(a,b,c,d)=>'Tip: boven (teller) keer boven (teller): '+a+' × '+c+' = '+a*c+'. Beneden (noemer) keer beneden (noemer): '+b+' × '+d+' = '+b*d+'.';
-/* plus en min: zelfde noemer */
-const NP=[3,4,5,6,8,10];
-function pmp(op){const n=pick(NP);let a,c;if(op==='+'){a=ri(1,n-2);c=ri(1,n-1-a)}else{a=ri(2,n-1);c=ri(1,a-1)}return [n,a,c]}
 /* verhaaltjes: getal gedeeld door een stambreuk */
 const PZ=[(N,b)=>'Je hebt '+N+' pizza\'s. Iedereen krijgt {1/'+b+'} pizza. Voor hoeveel kinderen is er genoeg?',(N,b)=>'Een lint is '+N+' meter lang. Je knipt het in stukken van {1/'+b+'} meter. Hoeveel stukken krijg je?',(N,b)=>'Je hebt '+N+' liter limonade. In een glas past {1/'+b+'} liter. Hoeveel glazen kun je vullen?'];
 const R3=['Hij blijft hetzelfde','Je draait hem om','Je doet hem keer 2','Je haalt hem weg'];
+const RE=['Schrijf een 1 onder het getal','Draai het getal om','Doe het getal keer 2','Schrijf een 0 onder het getal'];
 const DRM='Bijna! Draai de breuk alleen om. Maak de getallen niet anders.';
-function dfrac(L,maxP,k){const [[a,b],[c,d]]=dpairs(L,maxP);return{key:k+a+b+c+d,type:'frac',text:'Reken uit: {'+a+'/'+b+'} ÷ {'+c+'/'+d+'} = ?',say:'Reken uit: '+sD(a,b,c,d)+'.',ans:{n:a*d,d:b*c},tip:dTip(a,b,c,d),show:fr(a*d,b*c)}}
-function dtwo(L,maxP,k){const [[a,b],[c,d]]=dpairs(L,maxP);return{key:k+a+b+c+d,type:'two',text:'Reken uit: {'+a+'/'+b+'} ÷ {'+c+'/'+d+'} = {'+a+'/'+b+'} × {'+d+'/'+c+'}',say:'Reken uit: '+sD(a,b,c,d)+'. Dat is '+spokenFr(a,b)+' keer '+spokenFr(d,c)+'.',l1:'<b class="tt">Boven (teller)</b> keer boven (teller): ('+a+' × '+d+') =',l2:'<b class="nn">Beneden (noemer)</b> keer beneden (noemer): ('+b+' × '+c+') =',a1:a*d,a2:b*c,tip:dTip(a,b,c,d),show:fr(a*d,b*c)}}
+function dfrac(k){const [[a,b],[c,d]]=dpairs(FL1,25);return{key:k+a+b+c+d,type:'frac',text:'Reken uit: {'+a+'/'+b+'} ÷ {'+c+'/'+d+'} = ?',say:'Reken uit: '+sD(a,b,c,d)+'.',ans:{n:a*d,d:b*c},tip:dTip(a,b,c,d),show:fr(a*d,b*c)}}
+function dtwo(k){const [[a,b],[c,d]]=dpairs(FL1,25);return{key:k+a+b+c+d,type:'two',text:'Reken uit: {'+a+'/'+b+'} ÷ {'+c+'/'+d+'} = {'+a+'/'+b+'} × {'+d+'/'+c+'}',say:'Reken uit: '+sD(a,b,c,d)+'. Dat is '+spokenFr(a,b)+' keer '+spokenFr(d,c)+'.',l1:'<b class="tt">Boven (teller)</b> keer boven (teller): ('+a+' × '+d+') =',l2:'<b class="nn">Beneden (noemer)</b> keer beneden (noemer): ('+b+' × '+c+') =',a1:a*d,a2:b*c,tip:dTip(a,b,c,d),show:fr(a*d,b*c)}}
 function dfind(){const [[a,b],[c,d]]=dpairs(FL1,25);const ty=pick(['A','B','C']),W={A:[b*c,a*d],B:[a*c,b*d],C:[b*d,a*c]}[ty];if(same(W[0],W[1],a*d,b*c))return null;
   const OP={A:'Hij draait de eerste breuk om in plaats van de tweede',B:'Hij vergeet de tweede breuk om te draaien',C:'Hij draait allebei de breuken om'};
   return{key:'fd'+ty+a+b+c+d,type:'mc',one:true,text:'Sam rekent: {'+a+'/'+b+'} ÷ {'+c+'/'+d+'} = {'+W[0]+'/'+W[1]+'}. Wat doet Sam fout?',say:'Sam rekent: '+sD(a,b,c,d)+' is '+spokenFr(W[0],W[1])+'. Wat doet Sam fout?',opts:shuffle([OP.A,OP.B,OP.C,'Er is geen fout']),ans:OP[ty],tip:'Tip: de eerste breuk blijft hetzelfde. Alleen de tweede breuk draai je om. Het goede antwoord is {'+a*d+'/'+b*c+'}.',show:OP[ty]}}
-function mixMatch(ops,k){const L=[],used=[];let t0=0;
-  while(L.length<4&&t0<600){t0++;const op=ops[L.length];let s,n,m,kk;
-    if(op==='÷'){const [[a,b],[c,d]]=dpairs(FL1,25);s='{'+a+'/'+b+'} ÷ {'+c+'/'+d+'}';n=a*d;m=b*c;kk='d'+a+b+c+d}
-    else if(op==='×'){const [[a,b],[c,d]]=kpairs(FL1,25);s='{'+a+'/'+b+'} × {'+c+'/'+d+'}';n=a*c;m=b*d;kk='x'+a+b+c+d}
-    else{const [dd,a,c]=pmp(op);s='{'+a+'/'+dd+'} '+op+' {'+c+'/'+dd+'}';n=op==='+'?a+c:a-c;m=dd;kk=op+a+c+dd}
-    if(used.some(u=>same(u[0],u[1],n,m)))continue;used.push([n,m]);L.push({s,r:n+'/'+m,k:kk})}
-  if(L.length<4)return null;const right=shuffle(L.map(x=>x.r));
-  return{key:k+L.map(x=>x.k).sort().join('-'),type:'match',text:'Koppel elke som aan het goede antwoord. Tik links op een som en rechts op het antwoord.',left:L.map(x=>x.s),right,map:L.map(x=>right.indexOf(x.r)),tip:'Tip: bij ÷ blijft de eerste breuk hetzelfde en draai je de tweede breuk om. Daarna doe je keer.',show:'alle sommen zijn gekoppeld'}}
+/* koppelen: links de sommen, rechts de antwoorden */
+function matchQ(one,k,tip){const L=[],used=[];let t0=0;
+  while(L.length<4&&t0<600){t0++;const x=one();if(used.some(u=>same(u[0],u[1],x.n,x.m)))continue;used.push([x.n,x.m]);L.push(x)}
+  if(L.length<4)return null;const right=shuffle(L.map(x=>x.n+'/'+x.m));
+  return{key:k+L.map(x=>x.k).sort().join('-'),type:'match',text:'Koppel elke som aan het goede antwoord. Tik links op een som en rechts op het antwoord.',left:L.map(x=>x.s),right,map:L.map(x=>right.indexOf(x.n+'/'+x.m)),tip:tip,show:'alle sommen zijn gekoppeld'}}
+const oneD=()=>{const [[a,b],[c,d]]=dpairs(FL1,25);return{s:'{'+a+'/'+b+'} ÷ {'+c+'/'+d+'}',n:a*d,m:b*c,k:'d'+a+b+c+d}};
+const oneN=()=>{const N=ri(2,6),[a,b]=pick(FL1);return{s:N+' ÷ {'+a+'/'+b+'}',n:N*b,m:a,k:'n'+N+a+b}};
 const Q={
- /* onderdeel 1: omdraaien */
- dr:()=>{const [a,b]=pick(FL2);return{key:'dr'+a+b,type:'frac',exact:true,exmsg:DRM,note:'Wat boven (teller) staat, gaat naar beneden (noemer).',text:'Draai de breuk {'+a+'/'+b+'} om. Wat krijg je?',ans:{n:b,d:a},tip:'Tip: '+a+' staat boven (teller). Die gaat naar beneden (noemer). '+b+' staat beneden. Die gaat naar boven. Dus {'+b+'/'+a+'}.',show:fr(b,a)}},
- drmc:()=>{const [a,b]=pick(FL1),good=b+'/'+a;const bad=shuffle([a+'/'+b,b+'/'+(a+1),(a+1)+'/'+b,b+'/'+b,(b+1)+'/'+a]).filter((s,i,r)=>s!==good&&r.indexOf(s)===i).slice(0,3);
-  return{key:'dm'+a+b,type:'mc',text:'Welke breuk is {'+a+'/'+b+'} omgedraaid?',opts:shuffle([good].concat(bad)),ans:good,tip:'Tip: boven (teller) en beneden (noemer) ruilen van plek. Boven komt '+b+', beneden komt '+a+'.',show:fr(b,a)}},
- dt:()=>{const [a,b]=pick(FL2);return{key:'dt'+a+b,type:'num',text:'Je draait {'+a+'/'+b+'} om. Welk getal staat nu <b class="tt">boven (teller)</b>?',say:'Je draait '+spokenFr(a,b)+' om. Welk getal staat nu boven (teller)?',ans:b,tip:'Tip: het getal dat beneden (noemer) stond, gaat naar boven. Dat is '+b+'.',show:String(b)}},
+ /* regel 1: breuk gedeeld door breuk */
  r1:()=>({key:'r1',type:'mc',one:true,text:'Je rekent {2/3} ÷ {4/5}. Wat doe je met de <b>eerste breuk</b> {2/3}?',say:'Je rekent twee derde gedeeld door vier vijfde. Wat doe je met de eerste breuk, twee derde?',opts:shuffle(R3),ans:R3[0],tip:'Tip: de eerste breuk blijft hetzelfde. Je draait alleen de tweede breuk om.',show:R3[0]}),
  r2:()=>({key:'r2',type:'mc',one:true,text:'Je rekent {2/3} ÷ {4/5}. Wat doe je met de <b>tweede breuk</b> {4/5}?',say:'Je rekent twee derde gedeeld door vier vijfde. Wat doe je met de tweede breuk, vier vijfde?',opts:shuffle(R3),ans:R3[1],tip:'Tip: de tweede breuk draai je om. {4/5} wordt {5/4}.',show:R3[1]}),
  r3:()=>({key:'r3',type:'mc',text:'Je rekent {2/3} ÷ {4/5}. Welk teken komt er in de plaats van ÷?',say:'Je rekent twee derde gedeeld door vier vijfde. Welk teken komt er in de plaats van gedeeld door?',opts:shuffle(['×','+','−','=']),ans:'×',tip:'Tip: van delen maak je keer. Dus ÷ wordt ×.',show:'×'}),
+ dr:()=>{const [a,b]=pick(FL1.concat([[5,6],[3,8],[7,10]]));return{key:'dr'+a+b,type:'frac',exact:true,exmsg:DRM,note:'Wat boven (teller) staat, gaat naar beneden (noemer).',text:'Draai de breuk {'+a+'/'+b+'} om. Wat krijg je?',ans:{n:b,d:a},tip:'Tip: '+a+' staat boven (teller). Die gaat naar beneden (noemer). '+b+' staat beneden. Die gaat naar boven. Dus {'+b+'/'+a+'}.',show:fr(b,a)}},
+ drmc:()=>{const [a,b]=pick(FL1),good=b+'/'+a;const bad=shuffle([a+'/'+b,b+'/'+(a+1),(a+1)+'/'+b,b+'/'+b,(b+1)+'/'+a]).filter((s,i,r)=>s!==good&&r.indexOf(s)===i).slice(0,3);
+  return{key:'dm'+a+b,type:'mc',text:'Welke breuk is {'+a+'/'+b+'} omgedraaid?',opts:shuffle([good].concat(bad)),ans:good,tip:'Tip: boven (teller) en beneden (noemer) ruilen van plek. Boven komt '+b+', beneden komt '+a+'.',show:fr(b,a)}},
  dsom:()=>{const [[a,b],[c,d]]=dpairs(FL1,25),good='{'+a+'/'+b+'} × {'+d+'/'+c+'}';const bad=['{'+b+'/'+a+'} × {'+c+'/'+d+'}','{'+b+'/'+a+'} × {'+d+'/'+c+'}','{'+a+'/'+b+'} × {'+c+'/'+d+'}'];
   return{key:'ds'+a+b+c+d,type:'mc',one:true,text:'Je rekent {'+a+'/'+b+'} ÷ {'+c+'/'+d+'}. Welke keersom maak je ervan?',say:'Je rekent '+sD(a,b,c,d)+'. Welke keersom maak je ervan?',opts:shuffle([good].concat(bad)),ans:good,tip:'Tip: de eerste breuk blijft {'+a+'/'+b+'}. Van ÷ maak je ×. De tweede breuk draai je om: {'+d+'/'+c+'}.',show:fmt(good)}},
- /* onderdeel 2: de regel */
- dtw:()=>dtwo(FL1,25,'tw'),
- dfr:()=>dfrac(FL1,25,'fr'),
+ dtw:()=>dtwo('tw'),
+ dfr:()=>dfrac('fr'),
  dtn:()=>{const [[a,b],[c,d]]=dpairs(FL1,25);return{key:'tn'+a+b+c+d,type:'num',text:'Reken uit: {'+a+'/'+b+'} ÷ {'+c+'/'+d+'}. Welk getal komt er <b class="tt">boven (teller)</b> in het antwoord?',say:'Reken uit: '+sD(a,b,c,d)+'. Welk getal komt er boven (teller) in het antwoord?',ans:a*d,tip:'Tip: maak er eerst {'+a+'/'+b+'} × {'+d+'/'+c+'} van. Boven (teller) keer boven (teller): ('+a+' × '+d+') = '+a*d+'.',show:String(a*d)}},
  dbn:()=>{const [[a,b],[c,d]]=dpairs(FL1,25);return{key:'bn'+a+b+c+d,type:'num',text:'Reken uit: {'+a+'/'+b+'} ÷ {'+c+'/'+d+'}. Welk getal komt er <b class="nn">beneden (noemer)</b> in het antwoord?',say:'Reken uit: '+sD(a,b,c,d)+'. Welk getal komt er beneden (noemer) in het antwoord?',ans:b*c,tip:'Tip: maak er eerst {'+a+'/'+b+'} × {'+d+'/'+c+'} van. Beneden (noemer) keer beneden (noemer): ('+b+' × '+c+') = '+b*c+'.',show:String(b*c)}},
- /* onderdeel 3: oefenen */
- dfr2:()=>dfrac(FL2,60,'f2'),
- dtw2:()=>dtwo(FL2,60,'t2'),
  dfind,
- dmatch:()=>mixMatch(['÷','÷','÷','÷'],'mt'),
- /* onderdeel 4: een heel getal */
- wn1:()=>{const N=ri(2,12);return{key:'w1'+N,type:'frac',exact:true,exmsg:'Bijna! Zet het getal boven (teller) en een 1 beneden (noemer).',note:'Zet het getal boven (teller) en een 1 beneden (noemer).',text:'Schrijf het getal '+N+' als breuk.',ans:{n:N,d:1},tip:'Tip: '+N+' = {'+N+'/1}. Het getal komt boven (teller), en beneden (noemer) komt een 1.',show:fr(N,1)}},
- nd1:()=>{const N=ri(2,6),[a,b]=pick(FL1);return{key:'n1'+N+a+b,type:'frac',text:'Reken uit: '+N+' ÷ {'+a+'/'+b+'} = ?',say:'Reken uit: '+N+' gedeeld door '+spokenFr(a,b)+'.',ans:{n:N*b,d:a},tip:'Tip: '+N+' = {'+N+'/1}. Die blijft hetzelfde. Draai {'+a+'/'+b+'} om: {'+b+'/'+a+'}. Boven (teller): ('+N+' × '+b+') = '+N*b+'. Beneden (noemer): (1 × '+a+') = '+a+'.',show:fr(N*b,a)}},
- nd2:()=>{const N=ri(2,6),[a,b]=pick(FL1);return{key:'n2'+N+a+b,type:'two',text:'Reken uit: '+N+' ÷ {'+a+'/'+b+'} = {'+N+'/1} × {'+b+'/'+a+'}',say:'Reken uit: '+N+' gedeeld door '+spokenFr(a,b)+'. Dat is '+N+' gedeeld door 1, keer '+spokenFr(b,a)+'.',l1:'<b class="tt">Boven (teller)</b> keer boven (teller): ('+N+' × '+b+') =',l2:'<b class="nn">Beneden (noemer)</b> keer beneden (noemer): (1 × '+a+') =',a1:N*b,a2:a,tip:'Tip: boven (teller): ('+N+' × '+b+') = '+N*b+'. Beneden (noemer): (1 × '+a+') = '+a+'.',show:fr(N*b,a)}},
- dn1:()=>{const N=ri(2,6),[a,b]=pick(FL1);return{key:'d1'+N+a+b,type:'two',text:'Reken uit: {'+a+'/'+b+'} ÷ '+N+' = {'+a+'/'+b+'} × {1/'+N+'}',say:'Reken uit: '+spokenFr(a,b)+' gedeeld door '+N+'. Dat is '+spokenFr(a,b)+' keer 1 gedeeld door '+N+'.',l1:'<b class="tt">Boven (teller)</b> keer boven (teller): ('+a+' × 1) =',l2:'<b class="nn">Beneden (noemer)</b> keer beneden (noemer): ('+b+' × '+N+') =',a1:a,a2:b*N,tip:'Tip: '+N+' = {'+N+'/1}. Omgedraaid is dat {1/'+N+'}. Boven (teller): ('+a+' × 1) = '+a+'. Beneden (noemer): ('+b+' × '+N+') = '+b*N+'.',show:fr(a,b*N)}},
- dn2:()=>{const N=ri(2,5),[a,b]=pick(FL1);return{key:'d2'+N+a+b,type:'frac',text:'Reken uit: {'+a+'/'+b+'} ÷ '+N+' = ?',say:'Reken uit: '+spokenFr(a,b)+' gedeeld door '+N+'.',ans:{n:a,d:b*N},tip:'Tip: schrijf '+N+' als {'+N+'/1} en draai hem om: {1/'+N+'}. Boven (teller): ('+a+' × 1) = '+a+'. Beneden (noemer): ('+b+' × '+N+') = '+b*N+'.',show:fr(a,b*N)}},
- past:()=>{const N=ri(2,5),b=ri(2,5),st=pick(PZ)(N,b);return{key:'ps'+st,type:'num',text:st,ans:N*b,tip:'Tip: dit is '+N+' ÷ {1/'+b+'} = {'+N+'/1} × {'+b+'/1}. Dat is '+N+' × '+b+' = '+N*b+'.',show:String(N*b)}},
- /* onderdeel 5: alles door elkaar */
- kx:()=>{const [[a,b],[c,d]]=kpairs(FL1,25);return{key:'kx'+a+b+c+d,type:'frac',text:'Reken uit: {'+a+'/'+b+'} × {'+c+'/'+d+'} = ?',ans:{n:a*c,d:b*d},tip:'Bij keer draai je niets om. '+stepTip(a,b,c,d),show:fr(a*c,b*d)}},
- pl:()=>{const [n,a,c]=pmp('+');return{key:'pl'+a+c+n,type:'frac',text:'Reken uit: {'+a+'/'+n+'} + {'+c+'/'+n+'} = ?',ans:{n:a+c,d:n},tip:'Tip: bij plus blijft beneden (noemer) hetzelfde: '+n+'. Tel alleen boven (teller) op: '+a+' + '+c+' = '+(a+c)+'.',show:fr(a+c,n)}},
- mi:()=>{const [n,a,c]=pmp('−');return{key:'mi'+a+c+n,type:'frac',text:'Reken uit: {'+a+'/'+n+'} − {'+c+'/'+n+'} = ?',ans:{n:a-c,d:n},tip:'Tip: bij min blijft beneden (noemer) hetzelfde: '+n+'. Trek alleen boven (teller) af: '+a+' − '+c+' = '+(a-c)+'.',show:fr(a-c,n)}},
- which:()=>{const [[a,b],[c,d]]=dpairs(FL1,25),[[e,f],[g,h]]=kpairs(FL1,25),[n,x,y]=pmp('+'),good='{'+a+'/'+b+'} ÷ {'+c+'/'+d+'}',o2='{'+e+'/'+f+'} × {'+g+'/'+h+'}',o3='{'+x+'/'+n+'} + {'+y+'/'+n+'}';
-  return{key:'wh'+a+b+c+d+e+f+g+h,type:'mc',one:true,text:'Bij welke som draai je de tweede breuk om?',opts:shuffle([good,o2,o3]),ans:good,tip:'Tip: de tweede breuk draai je alleen om bij delen. Dat is de som met ÷.',show:fmt(good)}},
- mmix:()=>mixMatch(shuffle(['÷','×','+',pick(['÷','−'])]),'mx')
+ dmatch:()=>matchQ(oneD,'mt','Tip: de eerste breuk blijft hetzelfde en de tweede breuk draai je om. Daarna boven keer boven en beneden keer beneden.'),
+ /* regel 2: getal gedeeld door breuk */
+ een:()=>({key:'een',type:'mc',one:true,text:'Je rekent 3 ÷ {3/4}. Wat is de extra stap bij een heel getal?',say:'Je rekent 3 gedeeld door drie vierde. Wat is de extra stap bij een heel getal?',opts:shuffle(RE),ans:RE[0],tip:'Tip: onder het getal schrijf je een 1 als noemer. 3 wordt {3/1}.',show:RE[0]}),
+ wn1:()=>{const N=ri(2,12);return{key:'w1'+N,type:'frac',exact:true,exmsg:'Bijna! Zet het getal boven (teller) en een 1 beneden (noemer).',note:'Zet het getal boven (teller) en een 1 beneden (noemer).',text:'Schrijf een 1 onder het getal '+N+'. Welke breuk krijg je?',ans:{n:N,d:1},tip:'Tip: het getal '+N+' komt boven (teller). Beneden (noemer) komt een 1. Dus {'+N+'/1}.',show:fr(N,1)}},
+ wnmc:()=>{const N=ri(2,9),good=N+'/1';return{key:'wm'+N,type:'mc',text:'Welke breuk is hetzelfde als het getal '+N+'?',opts:shuffle([good,'1/'+N,N+'/'+N,(N+1)+'/1']),ans:good,tip:'Tip: onder het getal schrijf je een 1. Dus '+N+' = {'+N+'/1}.',show:fr(N,1)}},
+ nsom:()=>{const N=ri(2,6),[a,b]=pick(FL1),good='{'+N+'/1} × {'+b+'/'+a+'}';const bad=['{1/'+N+'} × {'+b+'/'+a+'}','{'+N+'/1} × {'+a+'/'+b+'}','{1/'+N+'} × {'+a+'/'+b+'}'];
+  return{key:'ns'+N+a+b,type:'mc',one:true,text:'Je rekent '+N+' ÷ {'+a+'/'+b+'}. Welke keersom maak je ervan?',say:'Je rekent '+N+' gedeeld door '+spokenFr(a,b)+'. Welke keersom maak je ervan?',opts:shuffle([good].concat(bad)),ans:good,tip:'Tip: schrijf een 1 onder het getal: {'+N+'/1}. Die blijft hetzelfde. Draai {'+a+'/'+b+'} om: {'+b+'/'+a+'}.',show:fmt(good)}},
+ nd1:()=>{const N=ri(2,6),[a,b]=pick(FL1);return{key:'n1'+N+a+b,type:'frac',text:'Reken uit: '+N+' ÷ {'+a+'/'+b+'} = ?',say:'Reken uit: '+N+' gedeeld door '+spokenFr(a,b)+'.',ans:{n:N*b,d:a},tip:nTip(N,a,b),show:fr(N*b,a)}},
+ nd2:()=>{const N=ri(2,6),[a,b]=pick(FL1);return{key:'n2'+N+a+b,type:'two',text:'Reken uit: '+N+' ÷ {'+a+'/'+b+'} = {'+N+'/1} × {'+b+'/'+a+'}',say:'Reken uit: '+N+' gedeeld door '+spokenFr(a,b)+'. Dat is '+N+' gedeeld door 1, keer '+spokenFr(b,a)+'.',l1:'<b class="tt">Boven (teller)</b> keer boven (teller): ('+N+' × '+b+') =',l2:'<b class="nn">Beneden (noemer)</b> keer beneden (noemer): (1 × '+a+') =',a1:N*b,a2:a,tip:nTip(N,a,b),show:fr(N*b,a)}},
+ past:()=>{const N=ri(2,5),b=ri(2,5),st=pick(PZ)(N,b);return{key:'ps'+st,type:'num',text:st,ans:N*b,tip:'Tip: dit is '+N+' ÷ {1/'+b+'}. Schrijf een 1 onder het getal: {'+N+'/1} × {'+b+'/1}. Dat is '+N+' × '+b+' = '+N*b+'.',show:String(N*b)}},
+ nmatch:()=>matchQ(oneN,'nm','Tip: schrijf eerst een 1 onder het getal. Draai daarna de breuk om en doe keer.')
 };
 const gen=plan=>{const f=()=>build(plan,t=>Q[t]());f.n=plan.length;return f};
 /* ---------- widgets voor de uitleg ---------- */
@@ -246,26 +237,30 @@ function stepper(id,val,min,max){return '<span class="stp"><button type="button"
 function chips(list,cur,attr,fn){return '<div class="chips">'+list.map(x=>'<button type="button" class="c2'+(String(x)===String(cur)?' sel':'')+'" data-'+attr+'="'+x+'">'+(fn?fn(x):x)+'</button>').join('')+'</div>'}
 function wire(box,fn){$$('[data-st]',box).forEach(b=>b.onclick=()=>{sfx('tap');fn('st',b.dataset.st,+b.dataset.d)});['n','b','m','e','o'].forEach(a=>$$('[data-'+a+']',box).forEach(b=>b.onclick=()=>{sfx('tap');fn(a,b.dataset[a])}))}
 const LF=['1/2','1/3','2/3','1/4','3/4','2/5','3/5','4/5'];
-/* een breuk omdraaien */
-function wDraai(box){let fa=[2,3],on=false;
-  (function draw(){const [a,b]=fa;
-    let h='<p class="center note" style="margin:0">Kies een breuk</p>'+chips(LF.concat(['5/8','7/10']),fa.join('/'),'m',x=>fr(...x.split('/')));
-    h+='<div class="calc center" style="font-size:2rem">'+frd(a,b)+(on?' → '+frd(b,a,'dr pop'):'')+'</div>';
-    h+='<div class="clines">'+(on?'<p class="center"><span class="tt">'+a+'</span> stond boven (teller). Nu staat '+a+' beneden (noemer).</p><p class="center"><span class="nn">'+b+'</span> stond beneden (noemer). Nu staat '+b+' boven (teller).</p>':'<p class="center">Tik op de knop. Wat gebeurt er?</p>')+'</div>';
-    h+='<div class="center"><button class="btn" id="stp" type="button">'+(on?'Nog een keer':'🔄 Draai om')+'</button></div>';
-    box.innerHTML=h;$('#stp',box).onclick=()=>{sfx('tap');on=!on;draw()};
-    wire(box,(t,v)=>{on=false;fa=v.split('/').map(Number);draw()})})()}
-/* delen stap voor stap; mode 0 = breuk ÷ breuk, 1 = getal ÷ breuk, 2 = breuk ÷ getal */
+/* tik op de breuk die je omdraait */
+function wTik(box){let p,ph=0,mis=0,msg='';
+  const nieuw=()=>{p=dpairs(FL1,25);ph=0;mis=0;msg=''};nieuw();
+  (function draw(){const [[a,b],[c,d]]=p;
+    let h='<p class="center"><b>Welke breuk draai je om? Tik erop.</b></p>';
+    if(!ph)h+='<div class="calc center"><button type="button" class="tk'+(mis?' no':'')+'" data-k="1" aria-label="eerste breuk">'+frd(a,b)+'</button> ÷ <button type="button" class="tk" data-k="2" aria-label="tweede breuk">'+frd(c,d)+'</button></div>';
+    else h+='<div class="calc center">'+frd(a,b)+' ÷ '+frd(c,d)+' = '+frd(a,b,'keep')+' × '+frd(d,c,'dr pop')+'</div>';
+    h+='<div class="clines">'+(msg?'<p class="center">'+msg+'</p>':'')+'</div>';
+    if(ph)h+='<div class="center"><button class="btn" id="stp" type="button">Nog een som</button></div>';
+    box.innerHTML=h;
+    $$('.tk',box).forEach(bt=>bt.onclick=()=>{if(bt.dataset.k==='1'){sfx('no');mis=1;msg='Nee, de <b>eerste breuk blijft hetzelfde</b>. Tik op de andere breuk.'}
+      else{sfx('ok');ph=1;msg='Goed zo! De eerste breuk '+fr(a,b)+' blijft hetzelfde. De tweede breuk '+fr(c,d)+' draai je om: '+fr(d,c)+'. Van ÷ maak je ×.'}draw()});
+    const s=$('#stp',box);if(s)s.onclick=()=>{sfx('tap');nieuw();draw()}})()}
+/* delen stap voor stap; mode 0 = breuk ÷ breuk, 1 = getal ÷ breuk */
 function wDeel(box,mode){let n=3,fa=[2,3],fb=[4,5],st=0;
-  (function draw(){const w=mode>0,a=mode===1?n:fa[0],b=mode===1?1:fa[1],c=mode===2?n:fb[0],d=mode===2?1:fb[1],X=a*d,Y=b*c;
-    const steps=(w?['Schrijf het getal als breuk']:[]).concat(['De eerste breuk blijft hetzelfde','Maak van ÷ een × en draai de tweede breuk om','Boven (teller) keer boven (teller)','Beneden (noemer) keer beneden (noemer)']);
+  (function draw(){const w=mode===1,a=w?n:fa[0],b=w?1:fa[1],c=fb[0],d=fb[1],X=a*d,Y=b*c;
+    const steps=(w?['Schrijf een 1 onder het getal']:[]).concat(['De eerste breuk blijft hetzelfde','Maak van ÷ een × en draai de tweede breuk om','Boven (teller) keer boven (teller)','Beneden (noemer) keer beneden (noemer)']);
     const o=w?1:0,keep=st>o,flip=st>o+1,top=st>o+2,bot=st>o+3,done=st>=steps.length;
     let h='';
-    if(mode===1)h+='<div class="center">Getal '+stepper('n',n,2,6)+'</div>';else h+='<p class="center note" style="margin:0">'+(mode===2?'Breuk':'Eerste breuk')+'</p>'+chips(LF,fa.join('/'),'m',x=>fr(...x.split('/')));
-    if(mode===2)h+='<div class="center">Getal '+stepper('n',n,2,6)+'</div>';else h+='<p class="center note" style="margin:0">'+(mode===1?'Breuk':'Tweede breuk')+'</p>'+chips(LF,fb.join('/'),'e',x=>fr(...x.split('/')));
-    const L=(w&&st===0&&mode===1)?'<b>'+n+'</b>':frd(a,b,keep?'keep':''),R=(w&&st===0&&mode===2)?'<b>'+n+'</b>':frd(c,d);
-    h+='<div class="calc center">'+L+' ÷ '+R+(flip?' = '+frd(a,b,'keep')+' × '+frd(d,c,'dr pop'):'')+(top?' = '+frd('('+a+' × '+d+')',bot?'('+b+' × '+c+')':'?'):'')+(done?' = '+frd(X,Y,'pop'):'')+'</div>';
-    h+='<div class="clines">'+(w&&st>=1?'<p class="center">Het getal '+n+' is hetzelfde als '+fr(n,1)+'.</p>':'')+(keep?'<p class="center"><b>De eerste breuk blijft hetzelfde:</b> '+fr(a,b)+'</p>':'')+(flip?'<p class="center"><b>Van ÷ maak je ×.</b> Draai de tweede breuk om: '+fr(c,d)+' wordt '+fr(d,c)+'</p>':'')+(top?'<p class="center tt">Boven (teller) keer boven (teller): ('+a+' × '+d+') = <b>'+X+'</b></p>':'')+(bot?'<p class="center nn">Beneden (noemer) keer beneden (noemer): ('+b+' × '+c+') = <b>'+Y+'</b></p>':'')+'</div>';
+    if(w)h+='<div class="center">Getal '+stepper('n',n,2,6)+'</div>';else h+='<p class="center note" style="margin:0">Eerste breuk</p>'+chips(LF,fa.join('/'),'m',x=>fr(...x.split('/')));
+    h+='<p class="center note" style="margin:0">'+(w?'Breuk':'Tweede breuk')+'</p>'+chips(LF,fb.join('/'),'e',x=>fr(...x.split('/')));
+    const L=w&&st===0?'<b>'+n+'</b>':frd(a,b,(keep?'keep':'')+(w&&st===1?' pop':''));
+    h+='<div class="calc center">'+L+' ÷ '+frd(c,d)+(flip?' = '+frd(a,b,'keep')+' × '+frd(d,c,'dr pop'):'')+(top?' = '+frd('('+a+' × '+d+')',bot?'('+b+' × '+c+')':'?'):'')+(done?' = '+frd(X,Y,'pop'):'')+'</div>';
+    h+='<div class="clines">'+(w&&st>=1?'<p class="center"><b>Schrijf een 1 onder het getal:</b> '+n+' wordt '+fr(n,1)+'</p>':'')+(keep?'<p class="center"><b>De eerste breuk blijft hetzelfde:</b> '+fr(a,b)+'</p>':'')+(flip?'<p class="center"><b>Van ÷ maak je ×.</b> Draai de tweede breuk om: '+fr(c,d)+' wordt '+fr(d,c)+'</p>':'')+(top?'<p class="center tt">Boven (teller) keer boven (teller): ('+a+' × '+d+') = <b>'+X+'</b></p>':'')+(bot?'<p class="center nn">Beneden (noemer) keer beneden (noemer): ('+b+' × '+c+') = <b>'+Y+'</b></p>':'')+'</div>';
     h+='<div class="center"><button class="btn" id="stp" type="button">'+(done?'Nog een keer':'Stap '+(st+1)+': '+steps[st])+'</button></div>';
     box.innerHTML=h;$('#stp',box).onclick=()=>{sfx('tap');st=done?0:st+1;draw()};
     wire(box,(t,v,dd)=>{st=0;if(t==='m')fa=v.split('/').map(Number);else if(t==='e')fb=v.split('/').map(Number);else n=Math.max(2,Math.min(6,n+dd));draw()})})()}
@@ -278,42 +273,30 @@ function wPast(box){let N=3,b=4,st=0;
     h+='<div class="center"><button class="btn" id="stp" type="button">'+(st?'Nog een keer':'Kleur de stukjes')+'</button></div>';
     box.innerHTML=h;$('#stp',box).onclick=()=>{sfx('tap');st=st?0:1;draw()};
     wire(box,(t,v,dd)=>{st=0;if(t==='b')b=+v;else N=Math.max(1,Math.min(4,N+dd));draw()})})()}
-/* alles door elkaar */
-function wMix(box){const OPS=['÷','×','+','−'];let op='÷',fa=[1,2],fb=[2,3],n=5,a=2,c=1,st=0;
-  (function draw(){const fr2=op==='÷'||op==='×',dv=op==='÷';
-    if(!fr2){if(op==='−'){a=Math.max(2,Math.min(a,n-1));c=Math.max(1,Math.min(c,a-1))}else{a=Math.max(1,Math.min(a,n-1));c=Math.max(1,Math.min(c,n-1))}}
-    const A=fr2?fa[0]:a,B=fr2?fa[1]:n,C0=fr2?fb[0]:c,D0=fr2?fb[1]:n,C=dv?D0:C0,D=dv?C0:D0,X=fr2?A*C:op==='+'?A+C:A-C,Y=fr2?B*D:n;
-    const steps=dv?['Eerste breuk blijft, draai de tweede om','Boven (teller) keer boven (teller)','Beneden (noemer) keer beneden (noemer)']:op==='×'?['Boven (teller) keer boven (teller)','Beneden (noemer) keer beneden (noemer)']:[op==='+'?'Boven (teller) bij elkaar optellen':'Boven (teller) van elkaar aftrekken','Beneden (noemer) blijft hetzelfde'];
-    const o=dv?1:0,flip=dv&&st>0,topOn=st>o,botOn=st>o+1,done=st>=steps.length;
-    let h='<p class="center note" style="margin:0">Kies een rekenteken</p>'+chips(OPS,op,'o');
-    if(fr2)h+='<p class="center note" style="margin:0">Eerste breuk</p>'+chips(LF,fa.join('/'),'m',x=>fr(...x.split('/')))+'<p class="center note" style="margin:0">Tweede breuk</p>'+chips(LF,fb.join('/'),'e',x=>fr(...x.split('/')));
-    else h+='<p class="center note" style="margin:0">Beneden (noemer) van allebei</p>'+chips([3,4,5,6,8,10],n,'b')+'<div class="center">Eerste breuk, boven (teller) '+stepper('a',a,op==='−'?2:1,n-1)+'</div><div class="center">Tweede breuk, boven (teller) '+stepper('c',c,1,op==='−'?a-1:n-1)+'</div>';
-    h+='<div class="calc center">'+frd(A,B)+' '+op+' '+frd(C0,D0)+(flip?' = '+frd(A,B,'keep')+' × '+frd(C,D,'dr'):'')+' = '+frd(topOn?X:'?',botOn?Y:'?')+'</div>';
-    h+='<div class="clines">'+(flip?'<p class="center">De eerste breuk blijft. Van ÷ maak je ×. '+fr(C0,D0)+' wordt '+fr(C,D)+'.</p>':'')+(topOn?'<p class="center tt">'+(fr2?'Boven (teller) keer boven (teller): ('+A+' × '+C+')':'Boven (teller): '+A+' '+op+' '+C)+' = <b>'+X+'</b></p>':'')+(botOn?'<p class="center nn">'+(fr2?'Beneden (noemer) keer beneden (noemer): ('+B+' × '+D+') = <b>'+Y+'</b>':'Beneden (noemer) blijft hetzelfde: <b>'+Y+'</b>')+'</p>':'')+'</div>';
-    h+='<div class="center"><button class="btn" id="stp" type="button">'+(done?'Nog een keer':'Stap '+(st+1)+': '+steps[st])+'</button></div>';
-    box.innerHTML=h;$('#stp',box).onclick=()=>{sfx('tap');st=done?0:st+1;draw()};
-    wire(box,(t,v,dd)=>{st=0;if(t==='o')op=v;else if(t==='m')fa=v.split('/').map(Number);else if(t==='e')fb=v.split('/').map(Number);else if(t==='b')n=+v;else if(v==='a')a+=dd;else c+=dd;draw()})})()}
-const WID={draai:wDraai,deel:b=>wDeel(b,0),deelN:b=>wDeel(b,1),deelB:b=>wDeel(b,2),past:wPast,mix:wMix};
-/* ---------- niveaus ---------- */
+/* oefenkaartjes: voorkant de som, achterkant het antwoord */
+function wKaart(box,mode){let p,on=false,n=0;
+  const nieuw=()=>{p=mode?[ri(2,6),pick(FL1)]:dpairs(FL1,25);on=false;n++};nieuw();
+  (function draw(){let voor,achter;
+    if(mode){const [N,[a,b]]=p;voor='<b>'+N+'</b> ÷ '+frd(a,b);achter=frd(N,1)+' × '+frd(b,a,'dr')+' = '+frd('('+N+' × '+b+')','(1 × '+a+')')+' = '+frd(N*b,a)}
+    else{const [[a,b],[c,d]]=p;voor=frd(a,b)+' ÷ '+frd(c,d);achter=frd(a,b,'keep')+' × '+frd(d,c,'dr')+' = '+frd('('+a+' × '+d+')','('+b+' × '+c+')')+' = '+frd(a*d,b*c)}
+    let h='<div class="kaart'+(on?' achter flip':'')+'" id="kt" role="button" tabindex="0" aria-label="Kaartje omdraaien"><p class="note center" style="margin:0">Kaartje '+n+' · '+(on?'achterkant':'voorkant')+'</p>';
+    h+=on?'<div class="calc center">'+voor+' =</div><div class="calc center">'+achter+'</div>':'<div class="calc center" style="font-size:1.6rem">'+voor+' = ?</div><p class="center note" style="margin:0">Reken het eerst zelf uit.</p>';
+    h+='</div><div class="center"><button class="btn" id="stp" type="button">'+(on?'Nieuw kaartje':'🔄 Draai het kaartje om')+'</button></div>';
+    box.innerHTML=h;const flip=()=>{sfx('tap');if(on)nieuw();else on=true;draw()};
+    $('#stp',box).onclick=flip;const k=$('#kt',box);k.onclick=()=>{if(!on)flip()};k.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!on){e.preventDefault();flip()}}})()}
+const WID={tik:wTik,deel:b=>wDeel(b,0),deelN:b=>wDeel(b,1),past:wPast,kaart:b=>wKaart(b,0),kaartN:b=>wKaart(b,1)};
+/* ---------- onderdelen ---------- */
 const LV=[
- {t:'Omdraaien',sub:'De tweede breuk draai je om',gen:gen(['dr','dr','drmc','dt','r1','r2','r3','dsom','dsom','drmc']),steps:[
-  {h:'Delen door een breuk',txt:'Delen door een breuk doe je in drie stappen.\n1. De <b>eerste breuk blijft hetzelfde</b>.\n2. Van ÷ maak je ×. De <b>tweede breuk draai je om</b>.\n3. <b class="tt">Boven (teller) keer boven (teller)</b> en <b class="nn">beneden (noemer) keer beneden (noemer)</b>.',fig:()=>exD(2,3,4,5)},
-  {h:'Een breuk omdraaien',txt:'Kies een breuk en tik op de knop. Wat boven (teller) staat, gaat naar beneden (noemer). Wat beneden staat, gaat naar boven.',w:'draai'}]},
- {t:'De regel',sub:'Blijft, omdraaien, keer',gen:gen(['dsom','dtw','dtw','dtw','dtn','dbn','dfr','dfr','dtw','dfr','dfr','dtn','dbn','dfr','dfr']),steps:[
-  {h:'Stap voor stap',txt:'Kies twee breuken. Tik steeds op de knop en kijk wat er gebeurt. Doe dit een paar keer met andere breuken.',w:'deel'},
-  {h:'Schrijf het zo op',txt:'Zet tussen haakjes wat je keer elkaar doet.\nBoven: (teller × teller).\nBeneden: (noemer × noemer).\nJe hoeft je antwoord niet korter te maken.',fig:()=>exD(3,4,2,5)}]},
- {t:'Oefenen met de regel',sub:'Breuk gedeeld door breuk',gen:gen(['dfr2','dfr2','dtw2','dtw2','dfind','dfind','dfind','dmatch','dfr2','dmatch']),steps:[
-  {h:'Pas op voor deze fouten',txt:'Draai <b>alleen de tweede breuk</b> om.\nDe eerste breuk blijft altijd hetzelfde.\nVergeet niet om van ÷ een × te maken.',fig:()=>exD(1,2,3,4)},
-  {h:'Probeer het zelf',txt:'Kies breuken. Doe elke stap eerst in je hoofd. Tik daarna op de knop en kijk of je gelijk had.',w:'deel'}]},
- {t:'Een heel getal',sub:'Bijvoorbeeld 3 ÷ 1/4',gen:gen(['wn1','nd2','nd2','nd1','nd1','dn1','dn2','past','past','nd1']),steps:[
-  {h:'Hoe vaak past het?',txt:'3 ÷ {1/4} betekent: hoe vaak past {1/4} in 3? Kies een getal en een breuk. Tel de stukjes.',w:'past'},
-  {h:'Getal gedeeld door breuk',txt:'Schrijf het getal als breuk: zet een 1 beneden (noemer). 3 = {3/1}. Daarna doe je de drie stappen.',w:'deelN'},
-  {h:'Breuk gedeeld door getal',txt:'Ook hier schrijf je het getal als breuk: 4 = {4/1}. Draai {4/1} om, dan krijg je {1/4}. Daarna doe je keer.',fig:()=>exDN(2,3,4)}]},
- {t:'Alles door elkaar',sub:'Delen, keer, plus en min',gen:gen(['dfr','kx','pl','dfr2','which','mi','nd1','dtw','kx','dfind','which','pl','dn2','mmix','dfr']),steps:[
-  {h:'Delen',txt:'De eerste breuk blijft hetzelfde. Van ÷ maak je × en je draait de tweede breuk om. Daarna doe je boven keer boven en beneden keer beneden.',fig:()=>exD(2,3,4,5)},
-  {h:'Keer',txt:'Bij keer draai je niets om.\n<b class="tt">Boven (teller) keer boven (teller)</b>.\n<b class="nn">Beneden (noemer) keer beneden (noemer)</b>.',fig:()=>exFig(2,3,4,5)},
-  {h:'Plus en min',txt:'Bij plus en min blijft beneden (noemer) hetzelfde. Je rekent alleen met de getallen boven (teller).',fig:()=>exPm(2,1,5,'+')+exPm(4,3,5,'−')},
-  {h:'Probeer het zelf',txt:'Kies ÷, ×, + of −. Kies de breuken. Doe elke stap eerst in je hoofd. Tik daarna op de knop. Daarna maak je 15 vragen door elkaar.',w:'mix'}]}
+ {t:'Regel 1: breuk ÷ breuk',sub:'Eerste breuk blijft, tweede breuk omdraaien',gen:gen(['r1','r2','r3','dr','drmc','dsom','dsom','dtw','dtw','dmatch','dtn','dbn','dfr','dfind','dmatch']),steps:[
+  {h:'De eerste breuk blijft hetzelfde',txt:'Deel je door een breuk? Dan blijft de <b>eerste breuk hetzelfde</b>.\nDe <b>tweede breuk draai je gewoon om</b>: boven en beneden ruilen van plek.\nVan ÷ maak je ×.',fig:()=>exBlijf(2,3,4,5)},
+  {h:'Probeer het zelf',txt:'Welke breuk draai je om? Tik op de goede breuk. Doe het een paar keer.',w:'tik'},
+  {h:'Daarna doe je keer',txt:'Nu heb je een keersom. Schrijf tussen haakjes:\n<b class="tt">boven: (teller × teller)</b>\n<b class="nn">beneden: (noemer × noemer)</b>\nTik steeds op de knop en kijk wat er gebeurt.',w:'deel'},
+  {h:'Oefenkaartjes',txt:'Op de voorkant staat een som. Reken hem eerst zelf uit. Draai dan het kaartje om: op de achterkant staat het antwoord.',w:'kaart'}]},
+ {t:'Regel 2: getal ÷ breuk',sub:'Eerst een 1 onder het getal',gen:gen(['een','wn1','wnmc','nsom','nsom','nd2','nd2','nd2','nmatch','nd1','nd1','past','nd1','past','nmatch']),steps:[
+  {h:'Een getal gedeeld door een breuk',txt:'Staat er eerst een heel getal? Dan komt er één stap bij.\n<b>Schrijf onder het getal een 1 als noemer.</b> Zo wordt 2 de breuk {2/1}.\nDaarna ga je op dezelfde manier door.',fig:()=>exND(2,3,4)},
+  {h:'Stap voor stap',txt:'Kies een getal en een breuk. Tik steeds op de knop en kijk wat er gebeurt.',w:'deelN'},
+  {h:'Hoe vaak past het?',txt:'3 ÷ {1/4} betekent: hoe vaak past {1/4} in 3? Tel de stukjes. Klopt het met de regel?',w:'past'},
+  {h:'Oefenkaartjes',txt:'Op de voorkant staat een som. Reken hem eerst zelf uit. Draai dan het kaartje om: op de achterkant staat het antwoord.',w:'kaartN'}]}
 ];
 /* ---------- scherm ---------- */
 const stage=$('#stage');let S={lv:null,i:0,tries:0,pts:0,qs:[],locked:false,log:[],mode:'',t0:0};
@@ -337,7 +320,7 @@ const starsOf=(p,n)=>{const r=p/(n||10);return r>=.9?3:r>=.7?2:r>=.5?1:0};
 const TOT=LV.reduce((a,l)=>a+l.gen.n,0);
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function nameScreen(){topbar(false);setProg(null);
-  stage.innerHTML='<div class="card"><h1>Breuken delen</h1><p>In deze les leer je delen door een breuk. De eerste breuk blijft hetzelfde, de tweede breuk draai je om. Daarna doe je boven (teller) keer boven (teller) en beneden (noemer) keer beneden (noemer). Je speelt spelletjes en maakt 60 vragen.</p><label for="nmi"><b>Schrijf hier je naam</b></label><div class="row"><input class="nm" id="nmi" maxlength="30" autocomplete="off"></div><div class="row"><button class="btn" id="go" type="button">Beginnen</button></div><p class="note" id="er" hidden>Schrijf eerst je naam.</p></div>';
+  stage.innerHTML='<div class="card"><h1>Breuken delen</h1><p>In deze les leer je twee regels.</p><p><b>Regel 1: breuk ÷ breuk.</b> De eerste breuk blijft hetzelfde. De tweede breuk draai je om. Daarna doe je keer.</p><p><b>Regel 2: getal ÷ breuk.</b> Eerst schrijf je een 1 onder het getal. Daarna ga je op dezelfde manier door.</p><p>Bij elke regel krijg je eerst uitleg met spelletjes en daarna 15 vragen.</p><label for="nmi"><b>Schrijf hier je naam</b></label><div class="row"><input class="nm" id="nmi" maxlength="30" autocomplete="off"></div><div class="row"><button class="btn" id="go" type="button">Beginnen</button></div><p class="note" id="er" hidden>Schrijf eerst je naam.</p></div>';
   const go=()=>{const v=$('#nmi').value.trim();if(v.length<2){$('#er').hidden=false;return}DB.name=v;save();menu()};
   $('#go').onclick=go;$('#nmi').onkeydown=e=>{if(e.key==='Enter')go()}}
 function menu(){S.lv=null;S.mode='';S.keep=false;stopSpeech();topbar(true);setProg(null);
