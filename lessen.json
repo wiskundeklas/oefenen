@@ -74,6 +74,11 @@
    "title": "Breuken delen",
    "note": "Twee regels: breuk ÷ breuk en getal ÷ breuk. Uitleg, spelletjes, oefenkaartjes en 30 vragen.",
    "url": "rekenles-breuken-delen.html"
+  },
+  "breukenkeer2": {
+   "title": "Breuken keer (2 regels)",
+   "note": "Regel 1: breuk × breuk. Regel 2: getal × breuk. Plaatje met pijlen en 30 vragen.",
+   "url": "rekenles-breuken-keer-regels.html"
   }
  },
  "columns": {
@@ -94,6 +99,7 @@
    "decimalen",
    "breuken",
    "breukenkeer",
+   "breukenkeer2",
    "breukendelen"
   ]
  }
