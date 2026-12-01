@@ -12,11 +12,11 @@
   --shadow:0 2px 12px rgba(20,40,90,.08);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e1526; --card:#17223b; --ink:#eaf0ff; --muted:#a6b4cf; --line:#2a3a5c; --track:#24324c;
+  --dys-bg:rgba(45,190,165,.14); --bg:#0e1526; --card:#17223b; --ink:#eaf0ff; --muted:#a6b4cf; --line:#2a3a5c; --track:#24324c;
   --purple:#c4a8ff; --green:#58d8a0; --wis:#7ea8ff; --wis2:#4f7fe0; --wis-bg:rgba(126,168,255,.14); --rek:#ffa45c; --rek2:#d9782f; --rek-bg:rgba(255,164,92,.14); --lav:rgba(167,139,250,.14);
   --good:#58d8a0; --goodbg:rgba(88,216,160,.16); --bad:#ff8a80; --badbg:rgba(255,138,128,.14); --on:#0b1430; --shadow:0 2px 12px rgba(0,0,0,.35); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0e1526; --card:#17223b; --ink:#eaf0ff; --muted:#a6b4cf; --line:#2a3a5c; --track:#24324c;
+  --dys-bg:rgba(45,190,165,.14); --bg:#0e1526; --card:#17223b; --ink:#eaf0ff; --muted:#a6b4cf; --line:#2a3a5c; --track:#24324c;
   --purple:#c4a8ff; --green:#58d8a0; --wis:#7ea8ff; --wis2:#4f7fe0; --wis-bg:rgba(126,168,255,.14); --rek:#ffa45c; --rek2:#d9782f; --rek-bg:rgba(255,164,92,.14); --lav:rgba(167,139,250,.14);
   --good:#58d8a0; --goodbg:rgba(88,216,160,.16); --bad:#ff8a80; --badbg:rgba(255,138,128,.14); --on:#0b1430; --shadow:0 2px 12px rgba(0,0,0,.35); color-scheme:dark}
 *{box-sizing:border-box}
@@ -101,6 +101,11 @@ button[disabled]{cursor:default}
 .go{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;color:#fff;background:var(--navy);text-decoration:none;font:800 16px var(--body);white-space:nowrap}
 .go svg{width:16px;height:16px}
 .go:hover{background:#1b3a8a}
+/* apart blok: dyscalculie (RekenScan Basis in de map dyscalculie/) */
+.dys-blok{margin:0 0 36px;background:var(--dys-bg,#e2f5f1)}
+.dys-blok p{margin:4px 0 0;max-width:64ch;color:var(--muted)}
+.dys-go{background:#0d7f73}.dys-go:hover{background:#0a6a60}
+@media(max-width:560px){.dys-blok .vtop{align-items:start}}
 @media(max-width:560px){.vtop{grid-template-columns:48px minmax(0,1fr)}.vtop .vi{width:48px;height:48px}.vtop .go{grid-column:1/-1;justify-self:start}}
 #dag{margin:16px 0 0;padding:16px 18px;background:var(--card);border-radius:14px}
 #dag .q{margin:0 0 12px;font:700 17px var(--body)}
@@ -261,6 +266,8 @@ footer button:hover{border-color:var(--line)}
     <div id="usage"></div>
     <div class="bar"><button class="main" id="dl">Download lessen.json</button><button id="reset">Terug naar standaard</button><span id="status" role="status"></span></div>
   </section>
+  <section class="blok dys-blok" id="dyscalculie" aria-labelledby="dc-kop"><div class="vtop"><svg class="vi" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="8" width="52" height="48" rx="10" fill="#0f9f8f"/><rect x="12" y="14" width="40" height="36" rx="5" fill="#fff"/><path d="M14 23h36M14 32h36M14 41h36" stroke="#a9ddd5" stroke-width="2"/><circle cx="20" cy="23" r="4" fill="#f5a524"/><circle cx="29" cy="23" r="4" fill="#f5a524"/><circle cx="20" cy="32" r="4" fill="#e5484d"/><circle cx="29" cy="32" r="4" fill="#e5484d"/><circle cx="38" cy="32" r="4" fill="#e5484d"/><circle cx="20" cy="41" r="4" fill="#2f6be0"/></svg><div><h2 id="dc-kop">Dyscalculie: RekenScan Basis</h2><p>Tien weken rekenen oefenen, met een voormeting en een nameting. Voor leerlingen die al lang moeite hebben met rekenen. De docent logt in met een docentcode.</p></div><a class="go dys-go" href="dyscalculie/">Open RekenScan <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
+
   <section class="lessen" id="lessen" aria-labelledby="ls-kop"><div class="kop"><h2 id="ls-kop">Alle lessen</h2><div class="tools"><input id="zoek" type="search" placeholder="Zoek een les, bijvoorbeeld breuken" aria-label="Zoek een les" autocomplete="off"><div class="chips" id="chips" role="group" aria-label="Kies een vak"><button type="button" data-f="alle" aria-pressed="true">Alle lessen</button><button type="button" data-f="wiskunde" aria-pressed="false">Wiskunde</button><button type="button" data-f="rekenen" aria-pressed="false">Rekenen</button></div></div></div>
   <main class="cols">
     <section class="col wiskunde"><h2>Wiskunde <small id="n-wiskunde"></small></h2><ul id="list-wiskunde"></ul></section>
