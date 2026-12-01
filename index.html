@@ -1,120 +1,259 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lessenoverzicht</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
 <style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}
-/* Twee kolommen (Wiskunde, Rekenen) met lescards; instellingenpaneel alleen voor de eigenaar. */
+/* Ontwerp naar het voorbeeld van de docent (gemaakt met ChatGPT): donkerblauwe menubalk, blauwe kop met gele boog
+   en een tekening, witte balk met cijfers, vak-kaarten, "ga verder", voortgang en prestaties. Daaronder de lestegels. */
 :root{
-  --bg:#eef3fb; --card:#ffffff; --ink:#14213d; --muted:#56637f; --line:#d3dcee;
-  --wis:#2f5fe0; --wis-bg:#e2eafd; --rek:#b8520a; --rek-bg:#ffe9d4;
-  --good:#178a5c; --bad:#c93a40; --focus:#ffb703; --on:#ffffff;
-  --disp:'Fredoka','Trebuchet MS',system-ui,sans-serif; --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --bg:#f3f7fd; --card:#ffffff; --ink:#14213d; --muted:#56637f; --line:#dde6f2; --track:#e6edf7;
+  --navy:#0b336d; --yel:#ffc533; --yel2:#d99e00; --purple:#6b2bd1; --green:#18a058;
+  --wis:#2f6be0; --wis2:#1d4fb3; --wis-bg:#e7f0ff; --rek:#e06a10; --rek2:#b0500a; --rek-bg:#ffeedd; --lav:#f0eaff;
+  --good:#1d8a4a; --goodbg:#dff3e6; --bad:#c0392b; --badbg:#fde7e3; --focus:#ffb703; --on:#ffffff;
+  --head:'Fredoka','Nunito',system-ui,sans-serif; --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif; --disp:var(--head); --font:var(--body);
+  --shadow:0 2px 12px rgba(20,40,90,.08);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e1526; --card:#17223b; --ink:#eaf0ff; --muted:#9fb0d3; --line:#2b3a5e;
-  --wis:#7ea3ff; --wis-bg:#1b2a52; --rek:#ffa05a; --rek-bg:#3d2610;
-  --good:#58d8a0; --bad:#ff7b80; --on:#0b1430; color-scheme:dark}}
+  --bg:#0e1526; --card:#17223b; --ink:#eaf0ff; --muted:#a6b4cf; --line:#2a3a5c; --track:#24324c;
+  --purple:#c4a8ff; --green:#58d8a0; --wis:#7ea8ff; --wis2:#4f7fe0; --wis-bg:rgba(126,168,255,.14); --rek:#ffa45c; --rek2:#d9782f; --rek-bg:rgba(255,164,92,.14); --lav:rgba(167,139,250,.14);
+  --good:#58d8a0; --goodbg:rgba(88,216,160,.16); --bad:#ff8a80; --badbg:rgba(255,138,128,.14); --on:#0b1430; --shadow:0 2px 12px rgba(0,0,0,.35); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0e1526; --card:#17223b; --ink:#eaf0ff; --muted:#9fb0d3; --line:#2b3a5e;
-  --wis:#7ea3ff; --wis-bg:#1b2a52; --rek:#ffa05a; --rek-bg:#3d2610;
-  --good:#58d8a0; --bad:#ff7b80; --on:#0b1430; color-scheme:dark}
+  --bg:#0e1526; --card:#17223b; --ink:#eaf0ff; --muted:#a6b4cf; --line:#2a3a5c; --track:#24324c;
+  --purple:#c4a8ff; --green:#58d8a0; --wis:#7ea8ff; --wis2:#4f7fe0; --wis-bg:rgba(126,168,255,.14); --rek:#ffa45c; --rek2:#d9782f; --rek-bg:rgba(255,164,92,.14); --lav:rgba(167,139,250,.14);
+  --good:#58d8a0; --goodbg:rgba(88,216,160,.16); --bad:#ff8a80; --badbg:rgba(255,138,128,.14); --on:#0b1430; --shadow:0 2px 12px rgba(0,0,0,.35); color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
-.wrap{max-width:980px;margin:0 auto}
-h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.15;text-wrap:balance}
-h1{font-size:clamp(28px,6vw,40px)}
-header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:28px 0 20px}
-header p{margin:4px 0 0;color:var(--muted)}
-button{font:600 16px var(--disp);cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 16px;min-height:44px}
-button:hover{border-color:var(--ink)}
-button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-button[disabled]{opacity:.45;cursor:default}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
-@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
-.col{border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.col.wiskunde{background:var(--wis-bg);--c:var(--wis)} .col.rekenen{background:var(--rek-bg);--c:var(--rek)}
-.col h2{font-size:28px;color:var(--c);display:flex;justify-content:space-between;align-items:baseline}
-.col h2 small{font:600 15px var(--body);color:var(--muted)}
-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.lesson{display:flex;flex-direction:column;gap:2px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--ink);min-width:0}
-.lesson:hover{border-color:var(--c)}
-.lesson b{font:600 19px var(--disp);overflow-wrap:anywhere}
-.lesson span{color:var(--muted);font-size:14px}
-.lesson em{font:600 15px var(--disp);font-style:normal;color:var(--c);margin-top:4px}
-.empty{color:var(--muted);padding:14px 4px}
-header.hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin:20px 0 16px;padding:22px 24px;border-radius:26px;color:#fff;background:linear-gradient(135deg,#17324d,#2a4f8f)}
-.hero h1{color:#fff}.hero p{color:rgba(255,255,255,.88)}.hero .hi{margin:0 0 4px;font:600 15px var(--disp);color:#ffd45e}
-.hst{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hst span{background:rgba(255,255,255,.14);border-radius:12px;padding:5px 12px;font:600 14px var(--disp)}.hst b{color:#ffd45e}
-.hbt{margin-top:14px}.go{display:inline-block;background:#ffc533;color:#3b2a00;font:600 17px var(--disp);padding:12px 20px;border-radius:14px;text-decoration:none;box-shadow:0 3px 0 #c98f00}.go:hover{transform:translateY(-1px)}
-.hm{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:190px}
-.mas{width:104px;height:104px;padding:0;border:0;background:none;min-height:0;border-radius:50%}.mas svg{width:100%;height:100%;display:block}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance;font-family:var(--head)}
+button{font:700 16px var(--body);cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 16px;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button[disabled]{cursor:default}
+
+/* menubalk */
+.topnav{background:var(--navy);color:#fff}
+.navin{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:600 23px/1 var(--head)}
+.logo b{color:var(--yel);font-weight:600}.logo svg{width:34px;height:34px;flex:none}
+.links{display:flex;gap:4px;margin-right:auto;overflow-x:auto;scrollbar-width:none}
+.links a{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;color:#fff;text-decoration:none;font:700 15px var(--body);white-space:nowrap}
+.links a svg{width:18px;height:18px;flex:none}
+.links a:hover{background:rgba(255,255,255,.1)}
+.links a.on{color:#2b1d00;background:var(--yel)}
+.wie{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(255,255,255,.12);font:700 15px var(--body)}
+.wie i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-weight:800;color:#2b1d00;background:var(--yel)}
+@media(max-width:760px){.navin{padding-top:10px;padding-bottom:10px;gap:10px 12px}.links{order:3;width:100%;margin:0}.links a{padding:8px 10px;font-size:14px}.tip{margin-left:auto}}
+@media(max-width:370px){.logo{font-size:20px;gap:8px}.logo svg{width:30px;height:30px}.mas{width:38px;height:38px}}
+@media(max-width:430px){.wie{padding:4px}#wienaam{display:none}.links{gap:2px}.links a{flex:1 1 auto;justify-content:center;padding:8px 6px;font-size:13.5px}.links a svg{display:none}}
+
+/* kop: blauw zoals in het ontwerp, rechts de afbeelding van het bureau (uit het ontwerp van de docent) */
+.hero{position:relative;overflow:hidden;padding:36px 0 70px;min-height:calc(min(66vw,960px)*191/611);color:#fff;background:linear-gradient(90deg,#0e3770 0%,#104b88 28%,#0f629f 44%,#1983c3 56%,#1e93d4 72%)}
+.kopfoto{position:absolute;z-index:1;right:0;bottom:0;display:block;width:min(66%,960px);height:auto;aspect-ratio:611/191;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 4%),linear-gradient(to bottom,transparent 0,#000 9%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 4%),linear-gradient(to bottom,transparent 0,#000 9%);mask-composite:intersect}
+.heroin{position:relative;z-index:2}
+.hl{max-width:min(46vw,540px)}
+.hero .hi{margin:0;font:600 clamp(30px,3.6vw,46px)/1.1 var(--head);color:#fff}
+.hero .hi .naam{color:var(--yel)}
+.hero .welkom{margin:10px 0 0;font:600 clamp(19px,2vw,24px)/1.25 var(--head);color:#fff}
+.hero #hp{max-width:440px;margin:8px 0 0;color:rgba(255,255,255,.9)}
+.go-les{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:13px 24px;border-radius:999px;color:#2b1d00;background:var(--yel);text-decoration:none;font:800 17px var(--body);box-shadow:0 3px 0 var(--yel2)}
+.go-les svg{width:16px;height:16px}
+.go-les:hover{filter:brightness(1.05)}.go-les:active{transform:translateY(2px);box-shadow:0 1px 0 var(--yel2)}
+@media(max-width:820px){.hero{min-height:0;padding:28px 0 0}.hl{max-width:none}
+  .kopfoto{position:relative;width:calc(100% + 2*max(16px,env(safe-area-inset-left,0px)));max-width:none;aspect-ratio:487/191;object-fit:cover;object-position:right bottom;margin:20px calc(-1*max(16px,env(safe-area-inset-left,0px))) 0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}}
+/* mascotte in de menubalk: tik voor een tip */
+.tip{position:relative}
+.mas{position:relative;display:block;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:none;min-height:0}
+.mas svg{width:100%;height:100%;display:block}
+.mas::after{content:"";position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#e5484d;border:2px solid var(--navy)}
+.tip.gezien .mas::after{display:none}
 .mas.wig{animation:wig .6s}@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.06)}75%{transform:rotate(12deg) scale(1.06)}}
-.bub{margin:0;background:#fff;color:#14213d!important;border-radius:14px;padding:8px 12px;font-size:14px;text-align:center;line-height:1.35}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}.chips button{border-radius:999px;padding:6px 18px;min-height:40px}
-.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bub{display:none;position:absolute;right:-6px;top:calc(100% + 12px);z-index:30;width:250px;margin:0;padding:12px 14px;font:700 15px/1.4 var(--body);color:#14213d;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(10,30,70,.25)}
+.bub::before{content:"";position:absolute;right:20px;top:-6px;width:12px;height:12px;background:#fff;transform:rotate(45deg)}
+.bub.open{display:block}
+
+/* witte balk met cijfers */
+.stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:-44px 0 22px;padding:16px 6px;background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+.stat{display:flex;align-items:center;gap:14px;padding:4px 18px;border-left:1px solid var(--line);min-width:0}
+.stat:first-child{border-left:0}
+.stat svg{width:38px;height:38px;flex:none}
+.stat small{display:block;font:700 14px var(--body);color:var(--muted)}
+.stat b{display:block;font:600 23px/1.2 var(--head);color:var(--ink);overflow-wrap:break-word}
+.stat b.pct{color:var(--green)}.stat b.lvl{color:var(--purple)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px;padding:14px 2px;margin-top:-22px}.stat{gap:10px;padding:4px 12px}.stat:nth-child(3){border-left:0}.stat svg{width:30px;height:30px}.stat b{font-size:19px}}
+@media(max-width:380px){.stat{gap:8px;padding:4px 8px}.stat svg{width:24px;height:24px}.stat small{font-size:12.5px}.stat b{font-size:16px}.go-les{padding:12px 18px;font-size:15.5px}}
+
+/* Sinterklaas */
+.sint{display:flex;align-items:center;gap:14px;margin:0 0 22px;padding:12px 18px;background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+.sintb{width:72px;height:86px;flex:none;padding:0;border:0;background:none;min-height:0;border-radius:12px}.sintb svg{width:100%;height:100%;display:block}.sintb.wig{animation:wig .6s}
+.sbub{flex:1;min-width:0;margin:0;padding:10px 14px;font-size:16px;line-height:1.4;color:#14213d;background:#fff0f2;border-radius:14px}
+.sbub small{display:block;margin-top:4px;font-size:13px;font-weight:700;color:#c0392b}
+
+/* dashboard */
+.dash{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:start;margin:0 0 36px}
+@media(max-width:920px){.dash{grid-template-columns:minmax(0,1fr)}}
+.kol{display:flex;flex-direction:column;gap:20px;min-width:0}
+.blok{padding:20px 22px;background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+.blok>h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:600 22px/1.2 var(--head);color:var(--ink)}
+.blok>h2 svg{width:26px;height:26px;flex:none}
+.vk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.vk{grid-template-columns:minmax(0,1fr)}}
+.vak{display:grid;grid-template-columns:60px minmax(0,1fr) 38px;gap:14px;align-items:center;min-height:0;padding:18px 16px;text-align:left;color:var(--ink);border:0;border-radius:16px;font:inherit}
+.vak.wis{background:var(--wis-bg)}.vak.rek{background:var(--rek-bg)}
+.vak .vi{width:60px;height:60px}
+.vak .vt{min-width:0}
+.vak b{display:block;font:600 22px/1.2 var(--head)}
+.vak .vt>span{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--muted)}
+.vak small{display:block;margin-top:6px;font:800 13px var(--body)}
+.vak.wis small{color:var(--wis)}.vak.rek small{color:var(--rek)}
+.vak .pijl{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#fff}
+.vak.wis .pijl{background:var(--wis2)}.vak.rek .pijl{background:var(--rek2)}
+.vak .pijl svg{width:18px;height:18px}
+.vak:hover .pijl{transform:translateX(3px)}
+.verder{background:var(--lav)}
+.vtop{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:16px;align-items:center}
+.vtop .vi{width:60px;height:60px}
+.vtop h2{margin:0;font:600 22px/1.2 var(--head)}
+#laatst{margin:4px 0 0;color:var(--muted)}#laatst b{color:var(--ink)}
+.go{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;color:#fff;background:var(--navy);text-decoration:none;font:800 16px var(--body);white-space:nowrap}
+.go svg{width:16px;height:16px}
+.go:hover{background:#1b3a8a}
+@media(max-width:560px){.vtop{grid-template-columns:48px minmax(0,1fr)}.vtop .vi{width:48px;height:48px}.vtop .go{grid-column:1/-1;justify-self:start}}
+#dag{margin:16px 0 0;padding:16px 18px;background:var(--card);border-radius:14px}
+#dag h2{margin:0 0 2px;font:600 19px var(--head);color:var(--ink)}
+#dag .q{margin:0 0 12px;font:700 17px var(--body)}
+#dag .o{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}
+#dag .o button{min-height:48px;font:800 18px var(--body);color:var(--ink);background:var(--wis-bg);border:0;border-radius:12px;box-shadow:0 3px 0 rgba(47,107,224,.3)}
+#dag .o button:hover:not([disabled]){filter:brightness(.97)}
+#dag .o button.ok{color:var(--good);background:var(--goodbg);box-shadow:0 3px 0 var(--good)}
+#dag .o button.no{color:var(--bad);background:var(--badbg);box-shadow:0 3px 0 var(--bad)}
+#dag .o button[disabled]:not(.ok):not(.no){opacity:.55}
+#dag .fb{margin:12px 0 0;font-weight:800}
+#dag .sm{margin:8px 0 0;font-size:14px;color:var(--muted)}
+#vg{display:flex;align-items:center;gap:20px}
+.donut{width:112px;height:112px;flex:none}
+.donut .ring{stroke:var(--track)}.donut .vol{stroke:var(--green)}
+.donut text{font:600 22px var(--head);fill:var(--ink)}
+.vgl{display:flex;flex-direction:column;gap:8px;min-width:0}
+.vgl b{font:600 17px var(--head)}
+.vgl span{display:flex;align-items:center;gap:8px;font-size:15px}
+.vgl span svg{width:20px;height:20px;flex:none}
+.vgl span.gehaald{font-weight:800;color:var(--good)}
+#bek h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:600 22px/1.2 var(--head)}
+#bek h2 svg{width:26px;height:26px;flex:none}
+#bek .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+.bd{padding:0;text-align:center;font:700 13px/1.3 var(--body);color:var(--ink);background:none;border:0}
+.bd svg{display:block;width:50px;height:61px;margin:0 auto 4px}
+.bd.off{color:var(--muted)}
+.lvl{color:var(--purple)}
+
+/* alle lessen */
+.lessen{margin:0}
+.lessen>.kop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;margin:0 0 18px}
+.lessen>.kop h2{font:600 28px/1.2 var(--head)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px;flex:1 1 520px}
+#zoek{flex:1 1 260px;min-width:0;width:100%;max-width:420px;min-height:48px;padding:10px 14px 10px 44px;font:600 16px var(--body);color:var(--ink);
+  background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356637f' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 20 20'/%3E%3C/svg%3E") 14px 50%/20px no-repeat;
+  border:2px solid var(--line);border-radius:999px}
+#zoek:focus{border-color:var(--wis)}
+#zoek::placeholder{color:var(--muted);opacity:1}
+.chips{display:flex;gap:4px;padding:4px;background:var(--card);border-radius:999px;box-shadow:var(--shadow)}
+.chips button{min-height:40px;padding:6px 16px;font-size:15px;color:var(--muted);background:none;border:0;border-radius:999px}
+.chips button[aria-pressed="true"]{color:#fff;background:var(--navy)}
+.chips button[data-f="wiskunde"][aria-pressed="true"]{color:var(--on);background:var(--wis)}
+.chips button[data-f="rekenen"][aria-pressed="true"]{color:var(--on);background:var(--rek)}
+@media(max-width:560px){.lessen>.kop h2{font-size:24px}.tools{flex-basis:100%}.chips{width:100%}.chips button{flex:1 1 0;padding:6px 4px}}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 28px;align-items:start}
 .cols.only{grid-template-columns:minmax(0,1fr)}
-@media(max-width:560px){header.hero{grid-template-columns:1fr}.hm{flex-direction:row;max-width:none}.mas{width:70px;height:70px;flex:none}}
-@media(prefers-reduced-motion:reduce){.mas.wig{animation:none}.go:hover{transform:none}}
-#dag{max-width:560px;margin:0 auto 14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px}
-#dag h2{font-size:19px;margin-bottom:6px}#dag .q{font:600 18px var(--disp);margin:4px 0 10px}
-#dag .o{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-#dag .o button.ok{background:#d9f4e7;border-color:var(--good);color:#0c4d34}#dag .o button.no{background:#fde4e4;border-color:var(--bad);color:#7a1b20}
-#dag .fb{margin:10px 0 0;font-weight:700}#dag .sm{color:var(--muted);font-size:14px;margin:6px 0 0}
-#bek{max-width:760px;margin:0 auto 16px;text-align:center}#bek h2{font-size:19px;margin-bottom:8px}
-#bek .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.bd{width:104px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 6px;font:600 13px var(--disp);color:var(--ink)}
-.bd svg{width:40px;height:40px;display:block;margin:0 auto 4px}.bd.off{opacity:.5;border-style:dashed}.bd.on{border-color:#e5a400}
-.lvl{color:#ffd45e}
-#zoek{display:block;width:100%;max-width:560px;margin:0 auto 16px;font:600 17px var(--disp);padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
-.lesson .pr{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:13px;color:var(--muted)}
-.lesson .pr i{display:block;height:7px;border-radius:9px;background:var(--line);overflow:hidden}.lesson .pr i s{display:block;height:100%;background:var(--good)}
-.nores{color:var(--muted);text-align:center;margin:8px 0}
-#settings{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:20px;display:flex;flex-direction:column;gap:12px}
-#settings h2{font-size:22px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.col.wiskunde{--c:var(--wis);--cb:var(--wis-bg)}.col.rekenen{--c:var(--rek);--cb:var(--rek-bg)}
+.col h2{display:flex;align-items:center;gap:10px;font:600 23px/1.2 var(--head);color:var(--c)}
+.col h2::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}
+.col h2 small{margin-left:auto;font:700 14px var(--body);color:var(--muted)}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.lesson{display:grid;grid-template-columns:46px minmax(0,1fr) 30px;gap:14px;align-items:center;padding:12px 14px;color:var(--ink);text-decoration:none;background:var(--card);border:2px solid transparent;border-radius:16px;box-shadow:var(--shadow)}
+.lesson:hover{border-color:var(--c)}
+.lesson:active{transform:translateY(1px)}
+.lesson .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;color:var(--c);background:var(--cb)}
+.lesson .ic svg{width:26px;height:26px}
+.lesson .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lesson b{font:600 18px/1.25 var(--head);overflow-wrap:anywhere}
+.lesson .nt{font-size:14px;line-height:1.45;color:var(--muted)}
+.lesson .pr{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.lesson .pr i{display:block;height:7px;max-width:280px;border-radius:7px;background:var(--track);overflow:hidden}
+.lesson .pr i s{display:block;height:100%;border-radius:7px;background:var(--c)}
+.lesson .pr small{font-size:12.5px;font-weight:700;color:var(--muted)}
+.lesson .gaan{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--c);background:var(--cb)}
+.lesson .gaan svg{width:18px;height:18px}
+.lesson.klaar .gaan{color:var(--good);background:var(--goodbg)}
+.empty,.nores{padding:14px 4px;color:var(--muted)}
+@media(max-width:420px){.lesson{grid-template-columns:40px minmax(0,1fr) 28px;gap:10px;padding:12px}.lesson .ic{width:40px;height:40px}.lesson .ic svg{width:23px;height:23px}.lesson .gaan{width:28px;height:28px}}
+
+/* instellingen (alleen voor de docent) */
+#settings{display:flex;flex-direction:column;gap:12px;margin:0 0 30px;padding:20px;background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+#settings h2{font:600 24px var(--head)}
+#settings h3{margin:10px 0 0;font:600 19px var(--head)}
 #settings p{margin:0;color:var(--muted)}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 @media(max-width:560px){.srow{grid-template-columns:minmax(0,1fr)}}
-.srow b{font:600 17px var(--disp);overflow-wrap:anywhere}
+.srow b{font:700 17px var(--body);overflow-wrap:anywhere}
+.srow label{display:block}
+.srow input{width:100%;min-height:40px;padding:8px 10px;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:10px}
+.srow input.nt{margin-top:6px;font-size:14px}
 .seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
-.seg button{border:0;border-radius:0;min-height:40px}
+.seg button{min-height:40px;border:0;border-radius:0}
 .seg button[aria-pressed="true"].w{background:var(--wis);color:var(--on)}
 .seg button[aria-pressed="true"].r{background:var(--rek);color:var(--on)}
-.mv{display:flex;gap:6px}.mv button{padding:6px 12px;min-height:40px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.bar .main{background:var(--focus);border-color:var(--focus);color:#2b1d00}
-#status{font-weight:700}
-#status.ok{color:var(--good)}#status.err{color:var(--bad)}
-
-#settings h3{font-size:19px;margin:10px 0 0}
-.srow input{width:100%;font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:inherit;min-height:40px}
-.srow input.nt{font-size:14px;margin-top:6px}
-.srow label{display:block}
-.u{border-top:1px solid var(--line);padding:8px 0}
-.u table{border-collapse:collapse;width:100%;font-size:15px;margin-top:6px}
-.u th,.u td{text-align:left;padding:3px 8px 3px 0;border-bottom:1px solid var(--line)}
+.mv{display:flex;gap:6px}.mv button{min-height:40px;padding:6px 12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar .main{color:#2b1d00;background:var(--yel);border-color:var(--yel2)}
+#status{font-weight:700}#status.ok{color:var(--good)}#status.err{color:var(--bad)}
+.u{padding:8px 0;border-top:1px solid var(--line)}
+.u table{width:100%;margin-top:6px;border-collapse:collapse;font-size:15px}
+.u th,.u td{padding:3px 8px 3px 0;text-align:left;border-bottom:1px solid var(--line)}
 .u small{color:var(--muted)}
-.credit{margin:10px 0 0;text-align:center;font-size:13px;color:var(--muted)}
-footer{margin-top:28px;display:flex;justify-content:center}footer button{font-size:14px;min-height:36px;color:var(--muted)}
 .hint2{font-size:14px}
-.sint{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#fff4e8,#ffe3e3);border:2px solid #f0b4b0;border-radius:20px;padding:10px 16px;margin:0 0 16px}.sintb{width:80px;height:96px;flex:none;padding:0;border:0;background:none;min-height:0;border-radius:12px}.sintb svg{width:100%;height:100%;display:block}.sintb.wig{animation:wig .6s}.sbub{position:relative;flex:1;min-width:0;margin:0;background:#fff;color:#14213d;border-radius:14px;padding:10px 14px;font:600 16px var(--disp);line-height:1.35}.sbub::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:#fff;border-left:0}.sbub small{display:block;font:600 13px var(--body);color:#8a3b37;margin-top:4px}@media(prefers-reduced-motion:reduce){.sintb.wig{animation:none}}
+
+/* onderkant */
+footer{display:flex;justify-content:center;margin-top:40px}
+footer button{min-height:40px;font-size:14px;font-weight:600;color:var(--muted);background:none;border-color:transparent}
+footer button:hover{border-color:var(--line)}
+.credit{margin:8px 0 0;padding-bottom:40px;text-align:center;font-size:13px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.mas.wig,.sintb.wig{animation:none}.go-les:active,.lesson:active{transform:none}.vak:hover .pijl{transform:none}}
 </style><script src="dyslexie.js"></script></head><body>
-<div class="wrap">
-  <header class="hero" id="hero">
+<nav class="topnav" id="top" aria-label="Menu"><div class="wrap navin">
+  <a class="logo" href="#top"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 31V5l26 26z" fill="#ffc533" stroke="#d99e00" stroke-width="2" stroke-linejoin="round"/><path d="M11 25v-7.5l7.5 7.5z" fill="#0f2463"/><path d="M5 12h3M5 18h3M5 24h3M12 31v-3M18 31v-3M24 31v-3" stroke="#0f2463" stroke-width="1.6"/></svg><span>Wiskunde<b>Klas</b></span></a>
+  <div class="links"><a class="on" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5l9-7 9 7V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#lessen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c4-1.5 6-1 9 1.5V20c-3-2.5-5-3-9-1.5zM21 5.5c-4-1.5-6-1-9 1.5V20c3-2.5 5-3 9-1.5z"/></svg>Lessen</a><a href="#voortgang"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg>Voortgang</a><a href="#bek"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Prestaties</a></div>
+  <div class="tip"><button type="button" class="mas" id="mas" aria-label="Tik op mij voor een tip"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffc533" stroke="#c98f00" stroke-width="4"/><path d="M26 74 L26 28 L76 74 Z" fill="#fff" stroke="#17324d" stroke-width="4" stroke-linejoin="round"/><path d="M26 62 L38 62 L38 74" fill="none" stroke="#d6336c" stroke-width="3.5"/><circle cx="40" cy="52" r="3" fill="#17324d"/><circle cx="52" cy="60" r="3" fill="#17324d"/><path d="M42 64 Q47 69 53 66" fill="none" stroke="#17324d" stroke-width="2.5" stroke-linecap="round"/></svg></button><p class="bub" id="bub" role="status">Tik op mij voor een tip!</p></div>
+  <span class="wie" id="wie" hidden><i id="wieletter"></i><span id="wienaam"></span></span>
+</div></nav>
+<header class="hero">
+  <div class="wrap heroin">
     <div class="hl">
-      <p class="hi" id="hi"></p>
-      <h1 id="hh">Lessenoverzicht</h1>
-      <p id="hp">Kies een les om te beginnen.</p>
-      <div class="hst" id="hst"></div>
-      <div class="hbt"><a class="go" id="go" href="#" hidden></a></div>
+      <h1 class="hi" id="hi">Goedemorgen! 👋</h1>
+      <p class="welkom" id="hh">Welkom bij WiskundeKlas!</p>
+      <p id="hp">Oefen wiskunde en rekenen, verbeter je vaardigheden en volg je voortgang.</p>
+      <a class="go-les" href="#lessen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/></svg>Kies een les en ga oefenen</a>
     </div>
-    <div class="hm">
-      <button type="button" class="mas" id="mas" aria-label="Tik op mij voor een tip"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffc533" stroke="#c98f00" stroke-width="4"/><path d="M26 74 L26 28 L76 74 Z" fill="#fff" stroke="#17324d" stroke-width="4" stroke-linejoin="round"/><path d="M26 62 L38 62 L38 74" fill="none" stroke="#d6336c" stroke-width="3.5"/><circle cx="40" cy="52" r="3" fill="#17324d"/><circle cx="52" cy="60" r="3" fill="#17324d"/><path d="M42 64 Q47 69 53 66" fill="none" stroke="#17324d" stroke-width="2.5" stroke-linecap="round"/></svg></button>
-      <p class="bub" id="bub" role="status">Tik op mij voor een tip!</p>
-    </div>
-  </header>
+  </div>
+  <img class="kopfoto" src="afbeeldingen/kop-bureau.jpg" alt="" width="611" height="191">
+</header>
+<div class="wrap">
+  <div class="stats" id="hst"></div>
   <section class="sint" id="sint" hidden aria-label="Sinterklaas"><button type="button" class="sintb" id="sintb" aria-label="Tik op Sinterklaas"><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M82 36 V116" stroke="#c9922a" stroke-width="5" stroke-linecap="round"/><path d="M82 40 Q80 22 92 22 Q100 24 98 32 Q96 38 89 35" fill="none" stroke="#e8b33a" stroke-width="5" stroke-linecap="round"/><path d="M28 62 Q18 100 22 117 H78 Q82 100 72 62 Q62 70 50 70 Q38 70 28 62 Z" fill="#c1121f" stroke="#f2c14e" stroke-width="3" stroke-linejoin="round"/><path d="M42 70 H58 V117 H42 Z" fill="#fff"/><path d="M50 72 V115" stroke="#f2c14e" stroke-width="3"/><circle cx="80" cy="74" r="6" fill="#f6c9a8"/><path d="M33 42 L35 13 Q50 0 65 13 L67 42 Z" fill="#d62828" stroke="#f2c14e" stroke-width="3" stroke-linejoin="round"/><path d="M50 16 V34 M43 23 H57" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="51" r="13" fill="#f6c9a8"/><circle cx="45" cy="48" r="1.8" fill="#14213d"/><circle cx="55" cy="48" r="1.8" fill="#14213d"/><circle cx="41" cy="53" r="2.6" fill="#f29b9b"/><circle cx="59" cy="53" r="2.6" fill="#f29b9b"/><path d="M36 52 Q34 80 50 90 Q66 80 64 52 Q58 62 50 62 Q42 62 36 52 Z" fill="#fff" stroke="#d9dee8" stroke-width="1.5"/><path d="M41 58 Q46 54 50 57 Q54 54 59 58 Q54 61 50 59 Q46 61 41 58 Z" fill="#fff" stroke="#d9dee8" stroke-width="1.2"/><path d="M37 44 Q50 38 63 44" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button><p class="sbub" id="sbub" role="status"></p></section>
-  <div class="chips" id="chips" role="group" aria-label="Kies een vak"><button type="button" data-f="alle" aria-pressed="true">Alle lessen</button><button type="button" data-f="wiskunde" aria-pressed="false">Wiskunde</button><button type="button" data-f="rekenen" aria-pressed="false">Rekenen</button></div>
-  <section class="dag" id="dag" aria-label="Vraag van de dag"></section>
-  <section class="bek" id="bek" aria-label="Jouw bekers"></section>
+  <div class="dash">
+    <div class="kol">
+      <section class="blok vakken" aria-labelledby="vk-kop"><h2 id="vk-kop">Kies een vak en oefen</h2><div class="vk">
+        <button type="button" class="vak wis" data-vak="wiskunde"><svg class="vi" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 56V8l48 48z" fill="#2f6be0"/><path d="M17 47V29l18 18z" fill="#e7f0ff"/><path d="M8 18h5M8 26h5M8 34h5M8 42h5M18 56v-5M26 56v-5M34 56v-5M42 56v-5" stroke="#fff" stroke-width="2"/></svg><span class="vt"><b>Wiskunde</b><span>Hoeken, kompasroos, lijnen en ruimtefiguren.</span><small id="vn-wiskunde"></small></span><span class="pijl"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button>
+        <button type="button" class="vak rek" data-vak="rekenen"><svg class="vi" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="5" width="40" height="54" rx="9" fill="#e06a10"/><rect x="18" y="11" width="28" height="13" rx="3" fill="#fff4e8"/><text x="42" y="21.5" text-anchor="end" font-size="10" font-weight="700" fill="#b0500a" font-family="Nunito,sans-serif">7</text><rect x="19" y="30" width="7" height="6.5" rx="2" fill="#fff"/><rect x="29" y="30" width="7" height="6.5" rx="2" fill="#fff"/><rect x="39" y="30" width="7" height="6.5" rx="2" fill="#fff"/><rect x="19" y="39" width="7" height="6.5" rx="2" fill="#fff"/><rect x="29" y="39" width="7" height="6.5" rx="2" fill="#fff"/><rect x="39" y="39" width="7" height="6.5" rx="2" fill="#fff"/><rect x="19" y="48" width="7" height="6.5" rx="2" fill="#fff"/><rect x="29" y="48" width="7" height="6.5" rx="2" fill="#fff"/><rect x="39" y="48" width="7" height="6.5" rx="2" fill="#fff"/></svg><span class="vt"><b>Rekenen</b><span>Getallen, plus en min, keer en delen, breuken en decimalen.</span><small id="vn-rekenen"></small></span><span class="pijl"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button>
+      </div></section>
+      <section class="blok verder" aria-labelledby="vd-kop"><div class="vtop"><svg class="vi" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="10" width="44" height="50" rx="8" fill="#7c4ddc"/><rect x="16" y="17" width="32" height="37" rx="4" fill="#fff"/><rect x="22" y="5" width="20" height="11" rx="4" fill="#b9a2ff"/><path d="M21 28l3 3 5-6M21 41l3 3 5-6" stroke="#18a058" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 29h10M33 42h10" stroke="#a3aec4" stroke-width="2.8" stroke-linecap="round"/></svg><div><h2 id="vd-kop">Ga verder met je laatste les</h2><p id="laatst"></p></div><a class="go" id="go" href="#lessen">Kies een les</a></div>
+        <section class="dag" id="dag" aria-label="Vraag van de dag"></section>
+      </section>
+    </div>
+    <div class="kol">
+      <section class="blok" id="voortgang" aria-labelledby="vg-kop"><h2 id="vg-kop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#18a058" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/></svg>Jouw voortgang</h2><div id="vg"></div></section>
+      <section class="blok bek" id="bek" aria-label="Jouw prestaties"></section>
+    </div>
+  </div>
   <section id="settings" hidden>
     <h2>Instellingen</h2>
     <p>Verander de titel en de uitleg van elke les. Kies of het wiskunde of rekenen is. Gebruik de pijltjes om de volgorde te veranderen. Wat je hier verandert, bewaart deze browser. Wil je dat alle leerlingen het zien? Download dan lessen.json en zet dat bestand in GitHub.</p>
@@ -124,11 +263,12 @@ footer{margin-top:28px;display:flex;justify-content:center}footer button{font-si
     <div id="usage"></div>
     <div class="bar"><button class="main" id="dl">Download lessen.json</button><button id="reset">Terug naar standaard</button><span id="status" role="status"></span></div>
   </section>
-  <input id="zoek" type="search" placeholder="Zoek een les, bijvoorbeeld breuken" aria-label="Zoek een les" autocomplete="off">
+  <section class="lessen" id="lessen" aria-labelledby="ls-kop"><div class="kop"><h2 id="ls-kop">Alle lessen</h2><div class="tools"><input id="zoek" type="search" placeholder="Zoek een les, bijvoorbeeld breuken" aria-label="Zoek een les" autocomplete="off"><div class="chips" id="chips" role="group" aria-label="Kies een vak"><button type="button" data-f="alle" aria-pressed="true">Alle lessen</button><button type="button" data-f="wiskunde" aria-pressed="false">Wiskunde</button><button type="button" data-f="rekenen" aria-pressed="false">Rekenen</button></div></div></div>
   <main class="cols">
     <section class="col wiskunde"><h2>Wiskunde <small id="n-wiskunde"></small></h2><ul id="list-wiskunde"></ul></section>
     <section class="col rekenen"><h2>Rekenen <small id="n-rekenen"></small></h2><ul id="list-rekenen"></ul></section>
   </main>
+  </section>
   <footer><button id="gear" aria-expanded="false">Instellingen (voor de docent)</button></footer>
   <p class="credit">Ontwikkeld door Ani Davtyan</p>
 </div>
@@ -156,14 +296,33 @@ footer{margin-top:28px;display:flex;justify-content:center}footer button{font-si
     if(id==='getallen')return rek(1);if(id==='plusmin')return rek(2);if(id==='keerdelen')return rek(3);return null}
   var TIPS=['Lees de vraag rustig. Je hebt tijd.','Een fout maken is niet erg. Zo leer je.','Gebruik je geodriehoek bij hoeken.','Oefen elke dag een beetje. Dat werkt het best.','Lukt het niet? Lees de tip nog eens.','Teken het op papier. Dan zie je het beter.','Kijk goed naar het plaatje voor je antwoordt.','Pak je boek erbij als de les over een opdracht gaat.'];
   function myName(){var n='';['wiskunde-recht-scherp-stomp-v2','wiskunde-kompasroos-v2','wiskunde-hoeken-meten-v2','wiskunde-hoeken-51-v2','wiskunde-recht-scherp-stomp-v1','rekenles-breuken-v1','wiskunde-hoeken51-v1','wiskunde-hoeken-v1'].forEach(function(k){var o=ls(k);if(!n&&o&&o.name)n=o.name});if(!n){var db=ls('rekenles-getallen-v1');if(db&&db.pupils){var best=0;Object.keys(db.pupils).forEach(function(k){var p=db.pupils[k],t=(p.sessions&&p.sessions.length)?p.sessions[p.sessions.length-1].id:0;if(p.name&&t>=best){best=t;n=p.name}})}}return n}
+  var SI={boek:'<svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="#2f6be0" stroke-width="2.4" stroke-linejoin="round"><path d="M4 8c5-2 9-2 14 2v19c-5-4-9-4-14-2z"/><path d="M32 8c-5-2-9-2-14 2v19c5-4 9-4 14-2z"/></svg>',
+    play:'<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="#2f6be0" stroke-width="2.4"/><path d="M15 12l9 6-9 6z" fill="#2f6be0"/></svg>',
+    bars:'<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="20" width="6" height="11" rx="1.5" fill="#18a058"/><rect x="15" y="13" width="6" height="18" rx="1.5" fill="#18a058"/><rect x="25" y="6" width="6" height="25" rx="1.5" fill="#18a058"/><path d="M3 33h30" stroke="#18a058" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    medal:'<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M11 20l-4 13 6-3 3 5 3-11z" fill="#7c4ddc"/><path d="M25 20l4 13-6-3-3 5-3-11z" fill="#7c4ddc"/><circle cx="18" cy="14" r="10" fill="#ffc533" stroke="#d99e00" stroke-width="2"/><path d="M18 8.5l1.7 3.5 3.8.5-2.8 2.6.7 3.8-3.4-1.9-3.4 1.9.7-3.8-2.8-2.6 3.8-.5z" fill="#fff"/></svg>',
+    pijl:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+    vink:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#18a058"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    doel:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e5484d" stroke-width="2.2"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.8" fill="#e5484d"/></svg>',
+    trofee:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#ffc533" stroke="#d99e00" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 5H4a3 3 0 0 0 3 5M17 5h3a3 3 0 0 1-3 5M12 14v4M8 21h8" fill="none" stroke="#d99e00" stroke-width="2.2" stroke-linecap="round"/></svg>'};
   function renderHero(){var h=new Date().getHours(),g=h<12?'Goedemorgen':h<18?'Goedemiddag':'Goedenavond',n=myName();
-    $('#hi').textContent=g+(n?', '+n:'')+'!';$('#hh').textContent=n?'Kies een les en ga oefenen':'Lessenoverzicht';
-    var ids=Object.keys(state.lessons),done=0,sum=0,cnt=0;ids.forEach(function(id){var p=progress(id);if(p){done++;sum+=p.goed;cnt++}});
-    var st=$('#hst');st.textContent='';var t1=el('span');t1.appendChild(document.createTextNode('Lessen: '));t1.appendChild(el('b',null,String(ids.length)));st.appendChild(t1);
-    if(done){var t2=el('span');t2.appendChild(document.createTextNode('Jij speelde: '));t2.appendChild(el('b',null,done+(done===1?' les':' lessen')));st.appendChild(t2);var t3=el('span');t3.appendChild(document.createTextNode('Gemiddeld goed: '));t3.appendChild(el('b',null,Math.round(sum/cnt)+'%'));st.appendChild(t3)}
-    var last=null;try{last=localStorage.getItem('laatste-les')}catch(e){}var go=$('#go');
-    if(last&&state.lessons[last]){go.hidden=false;go.href=state.lessons[last].url;go.textContent='Ga verder: '+state.lessons[last].title+' ▶';go.onclick=null}else go.hidden=true;var n=renderBadges();$('#mas').innerHTML=mascotSvg(n);var lv=n>=5?'Meester':n>=3?'Hoek-held':n>=1?'Slimme leerling':'Beginner';var t4=el('span');t4.appendChild(document.createTextNode('Niveau: '));t4.appendChild(el('b','lvl',lv));$('#hst').appendChild(t4)}
-  $('#mas').onclick=function(){var m=this;m.classList.remove('wig');void m.offsetWidth;m.classList.add('wig');$('#bub').textContent=TIPS[Math.floor(Math.random()*TIPS.length)]};
+    var hi=$('#hi');hi.textContent=g;if(n){hi.appendChild(document.createTextNode(', '));hi.appendChild(el('span','naam',n+'!'));hi.appendChild(document.createTextNode(' 👋'))}else hi.appendChild(document.createTextNode('! 👋'));
+    var w=$('#wie');if(n){w.hidden=false;$('#wieletter').textContent=n.charAt(0).toUpperCase();$('#wienaam').textContent=n}else w.hidden=true;
+    var ids=Object.keys(state.lessons),done=0,sum=0,cnt=0;ids.forEach(function(id){var p=progress(id);if(p){done++;sum+=p.goed;cnt++}});var avg=cnt?Math.round(sum/cnt):0;
+    var nb=renderBadges();$('#mas').innerHTML=mascotSvg(nb);var lv=nb>=5?'Meester':nb>=3?'Hoek-held':nb>=1?'Slimme leerling':'Beginner';
+    var st=$('#hst');st.textContent='';
+    function stat(ic,lab,val,cls){var d=el('div','stat');d.innerHTML=ic;var t=el('div');t.appendChild(el('small',null,lab));t.appendChild(el('b',cls||null,val));d.appendChild(t);st.appendChild(d)}
+    stat(SI.boek,'Lessen',String(ids.length));stat(SI.play,'Jij speelde',done+(done===1?' les':' lessen'));stat(SI.bars,'Gemiddeld goed',done?avg+'%':'–','pct');stat(SI.medal,'Niveau',lv,'lvl');
+    var last=null;try{last=localStorage.getItem('laatste-les')}catch(e){}var go=$('#go'),la=$('#laatst');la.textContent='';
+    if(last&&state.lessons[last]){go.href=state.lessons[last].url;go.innerHTML='Verdergaan '+SI.pijl;la.appendChild(document.createTextNode('Je laatste les: '));la.appendChild(el('b',null,state.lessons[last].title))}
+    else{go.href='#lessen';go.innerHTML='Kies een les '+SI.pijl;la.textContent='Je hebt nog geen les gespeeld. Kies een vak of een les.'}
+    renderVoortgang(done,avg)}
+  function renderVoortgang(done,avg){var C=2*Math.PI*40,box=$('#vg');
+    box.innerHTML='<svg class="donut" viewBox="0 0 100 100" role="img" aria-label="'+(done?'Gemiddeld '+avg+' procent goed':'Nog geen score')+'"><circle class="ring" cx="50" cy="50" r="40" fill="none" stroke-width="12"/>'+(done&&avg>0?'<circle class="vol" cx="50" cy="50" r="40" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*avg/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 50 50)"/>':'')+'<text x="50" y="58" text-anchor="middle">'+(done?avg+'%':'–')+'</text></svg>';
+    var l=el('div','vgl');l.appendChild(el('b',null,'Gemiddelde score'));
+    var a=el('span');a.innerHTML=SI.vink;a.appendChild(document.createTextNode(done?done+(done===1?' les gemaakt':' lessen gemaakt'):'Nog geen les gemaakt'));l.appendChild(a);
+    var ok=done&&avg>=70,b=el('span',ok?'gehaald':null);b.innerHTML=SI.doel;b.appendChild(document.createTextNode(ok?'Doel gehaald: 70% of hoger':'Doel: 70% of hoger'));l.appendChild(b);box.appendChild(l)}
+  $('#mas').onclick=function(){var m=this;m.classList.remove('wig');void m.offsetWidth;m.classList.add('wig');$('#bub').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];$('#bub').classList.add('open');document.querySelector('.tip').classList.add('gezien')};
+  document.addEventListener('click',function(e){if(!e.target.closest('.tip'))$('#bub').classList.remove('open')});
   $('#chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;var f=b.getAttribute('data-f');[].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',String(x===b))});
     COLS.forEach(function(c){document.querySelector('.col.'+c).hidden=(f!=='alle'&&f!==c)});$('main.cols').classList.toggle('only',f!=='alle')};
 
@@ -182,21 +341,43 @@ footer{margin-top:28px;display:flex;justify-content:center}footer button{font-si
   function earned(){var ids=Object.keys(state.lessons),played=0,top=0;ids.forEach(function(id){var p=progress(id);if(p){played++;if(p.goed>top)top=p.goed}});var db=dagDB(),good=Object.keys(db).some(function(k){return db[k].ok}),st=streak(db);
     return [['Eerste les gespeeld',played>=1,'start'],['Vraag van de dag goed',good,'dag'],['3 lessen gespeeld',played>=3,'drie'],['Een les 90% goed',top>=90,'ster'],['3 dagen achter elkaar',st>=3,'reeks'],['5 lessen gespeeld',played>=5,'vijf']]}
   var ICON={start:'<path d="M13 24 L20 31 L32 15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',dag:'<text x="22" y="29" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="sans-serif">?</text>',drie:'<text x="22" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="sans-serif">3</text>',ster:'<path d="M22 9 L26 18 L36 19 L28 26 L30 36 L22 31 L14 36 L16 26 L8 19 L18 18 Z" fill="#fff"/>',reeks:'<path d="M24 8 C26 16 34 18 32 28 C31 34 26 36 22 36 C16 36 11 31 13 25 C14 21 18 20 19 15 C21 17 23 14 24 8Z" fill="#fff"/>',vijf:'<text x="22" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="sans-serif">5</text>'};
-  function renderBadges(){var list=earned(),n=list.filter(function(x){return x[1]}).length,box=$('#bek');box.textContent='';box.appendChild(el('h2',null,'Jouw bekers: '+n+' van '+list.length));var row=el('div','row');
-    list.forEach(function(x){var d=el('div','bd '+(x[1]?'on':'off'));d.title=x[1]?'Gehaald!':'Nog te halen';d.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="'+(x[1]?'#ffc533':'none')+'" stroke="'+(x[1]?'#c98f00':'currentColor')+'" stroke-width="3"'+(x[1]?'':' stroke-dasharray="5 5"')+'/>'+(x[1]?ICON[x[2]]:'')+'</svg>';d.appendChild(document.createTextNode(x[0]));row.appendChild(d)});box.appendChild(row);return n}
+  var MED={start:['#e8a15c','#b8732f'],dag:['#6aa8ff','#2f6be0'],drie:['#e8a15c','#b8732f'],ster:['#ffc533','#c98f00'],reeks:['#ff8a5c','#d0562a'],vijf:['#ffc533','#c98f00']};
+  function renderBadges(){var list=earned(),n=list.filter(function(x){return x[1]}).length,box=$('#bek');box.textContent='';var h=el('h2');h.innerHTML=SI.trofee;h.appendChild(document.createTextNode('Jouw prestaties: '+n+' van '+list.length));box.appendChild(h);var row=el('div','row');
+    list.forEach(function(x){var d=el('div','bd '+(x[1]?'on':'off')),m=MED[x[2]];d.title=x[1]?'Gehaald!':'Nog te halen';
+      d.innerHTML='<svg viewBox="0 0 44 54" aria-hidden="true">'+(x[1]?'<path d="M13 30L7 51l7-3 4 6 4-20z" fill="#7c4ddc"/><path d="M31 30l6 21-7-3-4 6-4-20z" fill="#2f6be0"/><circle cx="22" cy="21" r="18" fill="'+m[0]+'" stroke="'+m[1]+'" stroke-width="3"/><g transform="translate(0,-1)">'+ICON[x[2]]+'</g>':'<circle cx="22" cy="21" r="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 5"/>')+'</svg>';
+      d.appendChild(document.createTextNode(x[0]));row.appendChild(d)});box.appendChild(row);return n}
   function mascotSvg(n){var acc='';if(n>=5)acc+='<path d="M30 20 L36 8 L44 17 L50 6 L56 17 L64 8 L70 20 Z" fill="#ffc533" stroke="#c98f00" stroke-width="2.5" stroke-linejoin="round"/>';else if(n>=3)acc+='<path d="M28 20 L50 10 L72 20 L50 30 Z" fill="#17324d"/><path d="M36 25 V34 Q50 40 64 34 V25" fill="#2a4f8f"/><path d="M72 20 V34" stroke="#ffc533" stroke-width="3"/>';if(n>=1)acc+='<path d="M80 62 L82 67 L88 67.5 L83.5 71 L85 77 L80 74 L75 77 L76.5 71 L72 67.5 L78 67 Z" fill="#fff" stroke="#c98f00" stroke-width="1.5"/>';
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="42" fill="#ffc533" stroke="#c98f00" stroke-width="4"/><path d="M26 76 L26 32 L76 76 Z" fill="#fff" stroke="#17324d" stroke-width="4" stroke-linejoin="round"/><path d="M26 64 L38 64 L38 76" fill="none" stroke="#d6336c" stroke-width="3.5"/><circle cx="40" cy="55" r="3" fill="#17324d"/><circle cx="52" cy="63" r="3" fill="#17324d"/><path d="M42 67 Q47 72 53 69" fill="none" stroke="#17324d" stroke-width="2.5" stroke-linecap="round"/>'+acc+'</svg>'}
+  function svgI(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
+  var ICN={kubus:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    hoek:'<path d="M4 19h16M4 19L16 6"/><path d="M10.5 19a6.5 6.5 0 0 0-2-4.7"/>',
+    kompas:'<circle cx="12" cy="12" r="8.5"/><path d="M12 6.5l2.2 5.5-2.2 5.5-2.2-5.5z"/>',
+    breuk:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" opacity=".35"/><path d="M12 3.5v17"/>',
+    vereenv:'<path d="M3.6 5.6h8.4v3.8H3.6zM3.6 14.6h8.4v3.8H3.6z" fill="currentColor" stroke="none" opacity=".35"/><rect x="3" y="5" width="18" height="5" rx="1"/><path d="M7.5 5v5M12 5v5M16.5 5v5"/><rect x="3" y="14" width="18" height="5" rx="1"/><path d="M12 14v5"/>',
+    keer:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    delen:'<path d="M5 12h14"/><circle cx="12" cy="6.5" r="1.3" fill="currentColor"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor"/>',
+    keerdelen:'<path d="M4 4l6 6M10 4l-6 6M14 12h7"/><circle cx="17.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="17.5" cy="15.5" r="1.1" fill="currentColor"/><path d="M4 17h6"/>',
+    plusmin:'<path d="M8 4v8M4 8h8M13 17h7"/>',
+    getallen:'<path d="M3 16h18M6 13v6M12 13v6M18 13v6"/><path d="M10 7l2-2v5"/>',
+    decimaal:'<path d="M6 6v12"/><circle cx="10.5" cy="17.5" r="1.2" fill="currentColor"/><rect x="14" y="6" width="5.5" height="12" rx="2.75"/>',
+    driehoek:'<path d="M5 19V5l14 14z"/><path d="M5 15h4v4"/>',
+    reken:'<path d="M7 4v6M4 7h6M14 7h6M4.5 14.5l5 5M9.5 14.5l-5 5M14 17h6"/>'};
+  var ICID={ruimtefiguren:'kubus',uitslag:'kubus',lab:'kubus',hoeken:'hoek',rss:'hoek',lijnen:'hoek',hoekenmeten:'hoek',kompas:'kompas',breuken:'breuk',vereenvoudigen:'vereenv',breukenkeer2:'keer',breukenkeer:'keer',breukendelen:'delen',keerdelen:'keerdelen',plusmin:'plusmin',getallen:'getallen',decimalen:'decimaal'};
+  function lessonIcon(id,L,col){var k=ICID[id];if(!k){var t=(L.title||'').toLowerCase();k=/vereenvoud/.test(t)?'vereenv':/breuk.*(keer|×)/.test(t)?'keer':/breuk.*(delen|÷)/.test(t)?'delen':/breuk/.test(t)?'breuk':/kompas/.test(t)?'kompas':/hoek|lijn/.test(t)?'hoek':/ruimte|kubus|uitslag|figur/.test(t)?'kubus':/decima|komma|afrond/.test(t)?'decimaal':/plus|min/.test(t)?'plusmin':/keer|delen/.test(t)?'keerdelen':/getal/.test(t)?'getallen':(col==='rekenen'?'reken':'driehoek')}return svgI(ICN[k])}
   function filterLists(){var q=($('#zoek').value||'').trim().toLowerCase(),any=false;
     COLS.forEach(function(c){var ul=$('#list-'+c),shown=0;[].forEach.call(ul.children,function(li){if(li.className==='empty')return;var ok=!q||li.textContent.toLowerCase().indexOf(q)>-1;li.hidden=!ok;if(ok)shown++});any=any||shown>0;var m=ul.querySelector('.nores');if(m)m.remove();if(q&&!shown){var e=el('li','nores','Geen les gevonden.');ul.appendChild(e)}})}
   $('#zoek').oninput=filterLists;
+  [].forEach.call(document.querySelectorAll('.vak'),function(b){b.onclick=function(){var c=document.querySelector('#chips button[data-f="'+b.getAttribute('data-vak')+'"]');if(c)c.click();var t=$('#lessen');if(t)t.scrollIntoView({block:'start'})}});
   function renderLists(){
     COLS.forEach(function(c){
       var ul=$('#list-'+c);ul.textContent='';var ids=state.columns[c];
-      $('#n-'+c).textContent=ids.length+(ids.length===1?' les':' lessen');
+      $('#n-'+c).textContent=ids.length+(ids.length===1?' les':' lessen');var vn=document.getElementById('vn-'+c);if(vn)vn.textContent=ids.length+(ids.length===1?' les':' lessen');
       if(!ids.length){ul.appendChild(el('li','empty','Nog geen lessen.'));return}
-      ids.forEach(function(id){var L=state.lessons[id],li=el('li'),a=el('a','lesson');
-        a.href=L.url;
-        a.appendChild(el('b',null,L.title));if(L.note)a.appendChild(el('span',null,L.note));var pg=progress(id);if(pg){var d=el('div','pr'),b=el('i'),f=el('s');f.style.width=pg.gedaan+'%';b.appendChild(f);d.appendChild(b);d.appendChild(el('span',null,'Gedaan: '+pg.gedaan+'% · Goed: '+pg.goed+'%'+(pg.keer?' · '+pg.keer+(pg.keer===1?' keer':' keer')+' gespeeld':'')+(pg.toets!=null?' · Toets: '+pg.toets+'%':'')));a.appendChild(d)}a.appendChild(el('em',null,'Open les →'));
+      ids.forEach(function(id){var L=state.lessons[id],li=el('li'),pg=progress(id),a=el('a','lesson '+(pg?(pg.gedaan>=100?'klaar':'bezig'):'nieuw'));
+        a.href=L.url;var ic=el('span','ic');ic.innerHTML=lessonIcon(id,L,c);a.appendChild(ic);
+        var tx=el('span','tx');tx.appendChild(el('b',null,L.title));if(L.note)tx.appendChild(el('span','nt',L.note));
+        if(pg){var d=el('span','pr'),bar=el('i'),f=el('s');f.style.width=pg.gedaan+'%';bar.appendChild(f);d.appendChild(bar);d.appendChild(el('small',null,pg.gedaan+'% gedaan, '+pg.goed+'% goed'+(pg.keer?', '+pg.keer+' keer gespeeld':'')+(pg.toets!=null?', toets '+pg.toets+'%':'')));tx.appendChild(d)}
+        a.appendChild(tx);var g=el('span','gaan');g.setAttribute('aria-hidden','true');g.innerHTML=svgI(pg&&pg.gedaan>=100?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M9.5 6l6 6-6 6"/>');a.appendChild(g);
         a.onclick=function(){try{localStorage.setItem('laatste-les',id)}catch(e){}};li.appendChild(a);ul.appendChild(li)})});filterLists();renderHero();renderDag()
   }
   function renderSettings(){
