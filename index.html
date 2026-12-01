@@ -40,7 +40,8 @@ button[disabled]{cursor:default}
 .links a.on{color:#2b1d00;background:var(--yel)}
 .wie{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(255,255,255,.12);font:700 15px var(--body)}
 .wie i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-weight:800;color:#2b1d00;background:var(--yel)}
-@media(max-width:760px){.navin{padding-top:10px;padding-bottom:10px;gap:10px 12px}.links{order:3;width:100%;margin:0}.links a{padding:8px 10px;font-size:14px}.tip{margin-left:auto}}
+@media(max-width:960px){.navin{column-gap:12px}.links a{padding:9px 10px}.links a svg{display:none}}
+@media(max-width:820px){.navin{padding-top:10px;padding-bottom:10px;gap:10px 12px}.links{order:3;width:100%;margin:0}.links a{padding:8px 10px;font-size:14px}.tip{margin-left:auto}}
 @media(max-width:370px){.logo{font-size:20px;gap:8px}.logo svg{width:30px;height:30px}.mas{width:38px;height:38px}}
 @media(max-width:430px){.wie{padding:4px}#wienaam{display:none}.links{gap:2px}.links a{flex:1 1 auto;justify-content:center;padding:8px 6px;font-size:13.5px}.links a svg{display:none}}
 
@@ -48,14 +49,11 @@ button[disabled]{cursor:default}
 .hero{position:relative;overflow:hidden;padding:36px 0 70px;min-height:calc(min(66vw,960px)*191/611);color:#fff;background:linear-gradient(90deg,#0e3770 0%,#104b88 28%,#0f629f 44%,#1983c3 56%,#1e93d4 72%)}
 .kopfoto{position:absolute;z-index:1;right:0;bottom:0;display:block;width:min(66%,960px);height:auto;aspect-ratio:611/191;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 4%),linear-gradient(to bottom,transparent 0,#000 9%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 4%),linear-gradient(to bottom,transparent 0,#000 9%);mask-composite:intersect}
 .heroin{position:relative;z-index:2}
+@media(min-width:821px){.hero{display:flex;align-items:center}.heroin{flex:1}}
 .hl{max-width:min(46vw,540px)}
 .hero .hi{margin:0;font:600 clamp(30px,3.6vw,46px)/1.1 var(--head);color:#fff}
 .hero .hi .naam{color:var(--yel)}
 .hero .welkom{margin:10px 0 0;font:600 clamp(19px,2vw,24px)/1.25 var(--head);color:#fff}
-.hero #hp{max-width:440px;margin:8px 0 0;color:rgba(255,255,255,.9)}
-.go-les{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:13px 24px;border-radius:999px;color:#2b1d00;background:var(--yel);text-decoration:none;font:800 17px var(--body);box-shadow:0 3px 0 var(--yel2)}
-.go-les svg{width:16px;height:16px}
-.go-les:hover{filter:brightness(1.05)}.go-les:active{transform:translateY(2px);box-shadow:0 1px 0 var(--yel2)}
 @media(max-width:820px){.hero{min-height:0;padding:28px 0 0}.hl{max-width:none}
   .kopfoto{position:relative;width:calc(100% + 2*max(16px,env(safe-area-inset-left,0px)));max-width:none;aspect-ratio:487/191;object-fit:cover;object-position:right bottom;margin:20px calc(-1*max(16px,env(safe-area-inset-left,0px))) 0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}}
 /* mascotte in de menubalk: tik voor een tip */
@@ -78,7 +76,7 @@ button[disabled]{cursor:default}
 .stat b{display:block;font:600 23px/1.2 var(--head);color:var(--ink);overflow-wrap:break-word}
 .stat b.pct{color:var(--green)}.stat b.lvl{color:var(--purple)}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px;padding:14px 2px;margin-top:-22px}.stat{gap:10px;padding:4px 12px}.stat:nth-child(3){border-left:0}.stat svg{width:30px;height:30px}.stat b{font-size:19px}}
-@media(max-width:380px){.stat{gap:8px;padding:4px 8px}.stat svg{width:24px;height:24px}.stat small{font-size:12.5px}.stat b{font-size:16px}.go-les{padding:12px 18px;font-size:15.5px}}
+@media(max-width:380px){.stat{gap:8px;padding:4px 8px}.stat svg{width:24px;height:24px}.stat small{font-size:12.5px}.stat b{font-size:16px}}
 
 /* Sinterklaas */
 .sint{display:flex;align-items:center;gap:14px;margin:0 0 22px;padding:12px 18px;background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
@@ -220,7 +218,7 @@ footer{display:flex;justify-content:center;margin-top:40px}
 footer button{min-height:40px;font-size:14px;font-weight:600;color:var(--muted);background:none;border-color:transparent}
 footer button:hover{border-color:var(--line)}
 .credit{margin:8px 0 0;padding-bottom:40px;text-align:center;font-size:13px;color:var(--muted)}
-@media(prefers-reduced-motion:reduce){.dagpop[open]{animation:none}.mas.wig,.sintb.wig{animation:none}.go-les:active,.lesson:active{transform:none}}
+@media(prefers-reduced-motion:reduce){.dagpop[open]{animation:none}.mas.wig,.sintb.wig{animation:none}.lesson:active{transform:none}}
 </style><script src="dyslexie.js"></script></head><body>
 <nav class="topnav" id="top" aria-label="Menu"><div class="wrap navin">
   <a class="logo" href="#top"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 31V5l26 26z" fill="#ffc533" stroke="#d99e00" stroke-width="2" stroke-linejoin="round"/><path d="M11 25v-7.5l7.5 7.5z" fill="#0f2463"/><path d="M5 12h3M5 18h3M5 24h3M12 31v-3M18 31v-3M24 31v-3" stroke="#0f2463" stroke-width="1.6"/></svg><span>Wiskunde<b>Klas</b></span></a>
@@ -233,8 +231,6 @@ footer button:hover{border-color:var(--line)}
     <div class="hl">
       <h1 class="hi" id="hi">Goedemorgen! 👋</h1>
       <p class="welkom" id="hh">Welkom bij WiskundeKlas!</p>
-      <p id="hp">Oefen wiskunde en rekenen, verbeter je vaardigheden en volg je voortgang.</p>
-      <a class="go-les" href="#lessen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/></svg>Kies een les en ga oefenen</a>
     </div>
   </div>
   <img class="kopfoto" src="afbeeldingen/kop-bureau.jpg" alt="" width="611" height="191">
