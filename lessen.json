@@ -74,6 +74,11 @@
    "title": "Breuken keer (2 regels)",
    "note": "Regel 1: breuk × breuk. Regel 2: getal × breuk. Plaatje met pijlen en 30 vragen.",
    "url": "rekenles-breuken-keer-regels.html"
+  },
+  "vereenvoudigen": {
+   "title": "Breuken vereenvoudigen",
+   "note": "Boven (teller) en beneden (noemer) delen door hetzelfde getal. Plaatjes en 30 vragen.",
+   "url": "rekenles-breuken-vereenvoudigen.html"
   }
  },
  "columns": {
@@ -93,6 +98,7 @@
    "keerdelen",
    "decimalen",
    "breuken",
+   "vereenvoudigen",
    "breukenkeer2",
    "breukendelen"
   ]
