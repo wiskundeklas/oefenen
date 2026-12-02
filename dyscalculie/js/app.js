@@ -900,7 +900,7 @@
   }, chapterSource = (ch) => `${src("slo").short}, ${ch.slo}; Referentiekader rekenen, domein ${ch.domain}. Uitleg op twee manieren volgens het handelingsmodel (${src("erwd").short}); manier 2 met een model (${src("advieskaart").short}).`;
 
   // src/dossier.js
-  var APP = "RekenScan Basis", APP_VERSION = "2.0.0";
+  var APP = "RekenScan Basis", APP_VERSION = "2.1.0";
   var DEFAULT_SETTINGS = {
     passPct: 55,
     // vanaf dit percentage goed is een lesdeel of hoofdstuk "voldoende"
@@ -920,8 +920,29 @@
     { key: "klad", text: "Gebruikte kladpapier of maakte een tekening" },
     { key: "goed", text: "Werkte rustig en geconcentreerd" }
   ], obsText = (k) => OBS.find((o) => o.key === k)?.text || k;
-  function newStudentCode() {
-    return `LL-${[...globalThis.crypto.getRandomValues(new Uint8Array(5))].map((b) => b % 10).join("")}`;
+  // Leerlingcode: LL-12345-KM. De twee controleletters worden berekend met de geheime inhoudssleutel (HKDF),
+  // dus alleen RekenScan kan een geldige code maken. Een zelfbedachte code of een tikfout wordt geweigerd.
+  // Werkt op elke laptop; er wordt geen lijst met codes bewaard.
+  var CODE_LETTERS = "ACDEFGHJKMNPQRTUVWXY";
+  async function codeCheck(digits) {
+    let base = await subtle.importKey("raw", S.session.contentKey, "HKDF", !1, ["deriveBits"]), bits = new Uint8Array(await subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: enc.encode("rekenscan-leerlingcode"), info: enc.encode(digits) }, base, 16));
+    return CODE_LETTERS[bits[0] % 20] + CODE_LETTERS[bits[1] % 20];
+  }
+  async function newStudentCode() {
+    let digits = [...globalThis.crypto.getRandomValues(new Uint8Array(5))].map((b) => b % 10).join("");
+    return `LL-${digits}-${await codeCheck(digits)}`;
+  }
+  var codeParts = (s) => codeKey(s).match(/^LL(\d{5})([A-Z]{2})$/), canonCode = (s) => {
+    let m = codeParts(s);
+    return m ? `LL-${m[1]}-${m[2]}` : cleanStudentCode(s);
+  };
+  async function validCode(s) {
+    let m = codeParts(s);
+    try {
+      return !!m && await codeCheck(m[1]) === m[2];
+    } catch {
+      return !1;
+    }
   }
   function newDossier(studentCode, slot, settings = DEFAULT_SETTINGS) {
     return {
@@ -1340,6 +1361,118 @@
     ], chapters, hardnekkig: hardnekkig.map((c) => c.nr), unstable: unstable.map((c) => c.nr), growth, auto, help, vm, nm, obs, settings: s, pctFn: pct };
   }
 
+  // src/feedback.js
+  // Feedback na elk onderdeel: wat ging goed, waar is nog moeite, welke fouten, hoe lang dacht de leerling na, en wat kan de docent doen.
+  var subskillOf = (it) => {
+    try {
+      return S.idx?.item(it.id)?.subskill || null;
+    } catch {
+      return null;
+    }
+  }, fbSecs = (ms) => ms < 1e3 ? "minder dan 1 seconde" : ms < 1500 ? "1 seconde" : ms < 1e4 ? `${(Math.round(ms / 100) / 10).toString().replace(".", ",")} seconden` : `${Math.round(ms / 1e3)} seconden`, fbList = (arr) => arr.length <= 1 ? arr.join("") : `${arr.slice(0, -1).join(", ")} en ${arr[arr.length - 1]}`;
+  var chList = (cs, total) => cs.length > 4 ? cs.length === total ? "alle hoofdstukken" : `${cs.length} van de ${total} hoofdstukken` : fbList(cs.map((c) => `${c.nr}. ${c.title}`));
+  function hardParts(items, max = 3) {
+    let c = {};
+    for (let it of items) !it.correct && (c[subskillOf(it) || it.templateId] = (c[subskillOf(it) || it.templateId] || 0) + 1);
+    return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, max).map(([k]) => k.toLowerCase());
+  }
+  function errorFeedback(items, max = 3) {
+    let all = countErrors(items), known = all.filter((e) => e.category !== "onbekend"), other = all.find((e) => e.category === "onbekend"), out = (known.length ? known : all).slice(0, max).map((e) => {
+      let ex = items.find((it) => !it.correct && !it.skipped && it.category === e.category), c = ERROR_CATEGORIES[e.category];
+      return `${errorName(e.category)}: ${e.count} keer.${ex ? ` Voorbeeld: “${shortText(ex.prompt, 90)}” Antwoord van de leerling: ${ex.given || "–"}. Goed antwoord: ${ex.answer}.` : ""}${c?.suggestion ? ` Tip: ${c.suggestion}` : ""}`;
+    });
+    let rest = known.slice(max);
+    return rest.length && out.push(`Nog ${rest.reduce((n, e) => n + e.count, 0)} andere ${rest.reduce((n, e) => n + e.count, 0) === 1 ? "fout" : "fouten"} van ${rest.length === 1 ? "1 andere soort" : `${rest.length} andere soorten`}: ${fbList(rest.slice(0, 4).map((e) => errorName(e.category).toLowerCase()))}${rest.length > 4 ? " en meer" : ""}. Zie ook de tabel Foutsoorten.`), known.length && other && out.push(`Andere fouten, waarbij de soort niet duidelijk is: ${other.count} keer. Tip: ${ERROR_CATEGORIES.onbekend.suggestion}`), out;
+  }
+  function topError(items) {
+    let e = countErrors(items).filter((x) => x.category !== "onbekend")[0];
+    return e ? `Meest voorkomende fout: ${errorName(e.category).toLowerCase()}, ${e.count} keer.` : null;
+  }
+  function skipSpread(skipped) {
+    let per = Object.entries(skipped.reduce((m, it) => (m[it.chapter] = (m[it.chapter] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]), mean = skipped.length / Math.max(1, CHAPTERS.length), top = per.filter(([, n]) => n >= 2 && n >= 1.5 * mean);
+    return top.length && top.length <= 3 ? `, vooral bij ${fbList(top.map(([nr]) => `${nr}. ${CHAPTERS.find((c) => c.nr === Number(nr))?.title}`))}` : skipped.length >= 6 && per.length >= 5 ? ", verspreid over veel hoofdstukken" : "";
+  }
+  function timeFeedback(items) {
+    let all = items.filter((it) => Number.isFinite(it.timeMs)), med = median(all.map((it) => it.timeMs));
+    if (!all.length || med == null) return { lines: [], long: [], quick: [], qskip: [], med: null };
+    let longT = Math.max(45e3, 3 * med), long = all.filter((it) => it.timeMs >= longT).sort((a, b) => b.timeMs - a.timeMs), quick = all.filter((it) => !it.skipped && !it.correct && it.timeMs < 4e3), qskip = all.filter((it) => it.skipped && it.timeMs < 4e3), qright = all.filter((it) => it.correct && it.timeMs < 1e4), lines = [`De middelste denktijd per vraag was ${med < 1e3 ? "minder dan 1 seconde" : `${(Math.round(med / 100) / 10).toString().replace(".", ",")} seconden`}.`];
+    qright.length && lines.push(`Snel en goed (binnen 10 seconden): ${qright.length} van de ${all.length} vragen.`);
+    if (med < 3e3 && all.length >= 5) lines.push("De leerling werkte erg snel: bij de helft van de vragen minder dan 3 seconden. Controleer of de leerling de vragen echt heeft gelezen.");
+    if (long.length) {
+      let good = long.filter((it) => it.correct).length;
+      lines.push(`Lang nagedacht (${Math.round(longT / 1e3)} seconden of langer) bij ${long.length} ${long.length === 1 ? "vraag" : "vragen"}, bijvoorbeeld: ${long.slice(0, 3).map((it) => `“${shortText(it.prompt, 50)}” (${fbSecs(it.timeMs)}, ${it.correct ? "goed" : it.skipped ? "overgeslagen" : "fout"})`).join("; ")}.${good ? ` ${good === long.length ? "Al deze vragen waren" : `${good} daarvan ${good === 1 ? "was" : "waren"}`} toch goed: de leerling kan het wel, maar het kost veel moeite.` : ""}`);
+    } else lines.push("Bij geen enkele vraag dacht de leerling heel lang na.");
+    quick.length && lines.push(`Heel snel (binnen 4 seconden) een fout antwoord: ${quick.length} keer. Misschien gegokt, of de vraag niet goed gelezen.`), qskip.length >= 3 && lines.push(`Snel “Ik weet het niet” gekozen (binnen 4 seconden): ${qskip.length} keer. De leerling gaf het dan snel op.`);
+    let sp = speedSummary(items);
+    return sp.n && items.some((it) => !it.skipped) && lines.push(`Rekenfeiten (sommen tot 20 en 100, tafels): ${sp.vlot} van de ${sp.n} goed \xE9n vlot, ${sp.traag} goed maar traag, ${sp.fout} fout.${sp.n >= 4 && sp.vlotPct < 50 ? " Deze rekenfeiten gaan nog niet vlot." : ""}`), { lines, long, quick, qskip, med, sp };
+  }
+  function adviceCommon(items, tf) {
+    let out = [], skipped = items.filter((it) => it.skipped).length;
+    return skipped >= Math.max(5, items.length * 0.25) && out.push("Bespreek met de leerling waarom hij of zij vaak “Ik weet het niet” koos: te moeilijk, onzeker of te weinig tijd? Een kort rekengesprek helpt."), tf.quick.length >= 4 && out.push("De leerling antwoordde vaak heel snel en fout. Vraag de leerling om de vraag rustig te lezen, eerst te schatten en het antwoord te controleren."), tf.long.length >= 4 && out.push("De leerling dacht bij veel vragen lang na. Laat de leerling hardop vertellen hoe hij of zij rekent: dan ziet u waar het vastloopt."), tf.sp?.n >= 4 && tf.sp.vlotPct < 50 && out.push("Oefen de rekenfeiten kort en vaak, bijvoorbeeld 5 minuten aan het begin van elke les, met hulp van steunpunten (\xD72, \xD75, \xD710, splitsen via 10)."), out;
+  }
+  function testFeedback(d, kind) {
+    let t = d[kind], s = summarizeTest(t), items = t.items, pass = d.settings.passPct, skipped = items.filter((it) => it.skipped), cl = (cs) => cs.map((c) => `${c.nr}. ${c.title}`), strong = s.chapters.filter((c) => c.n && c.pct >= 83), ok = s.chapters.filter((c) => c.n && c.pct >= pass && c.pct < 83), weak = s.chapters.filter((c) => c.n && c.pct < pass), tf = timeFeedback(items), groups = [], short = [];
+    if (skipped.length >= items.length - 2) {
+      short.push(`De leerling heeft ${skipped.length} van de ${items.length} vragen overgeslagen met “Ik weet het niet”. Daardoor is er nog geen goed beeld van wat de leerling kan.`), short.push(tf.med != null && tf.med < 3e3 ? "De leerling klikte de vragen heel snel weg. Doe dit onderdeel opnieuw, samen met de leerling." : "Doe dit onderdeel opnieuw, en bespreek eerst met de leerling waarom hij of zij geen antwoord gaf.");
+      return { short, groups: [{ title: "Lang nagedacht of snel?", items: tf.lines }, { title: "Wat kunt u doen?", items: [short[1]] }] };
+    }
+    let nCh = s.chapters.filter((c) => c.n).length;
+    short.push(`${s.correct} van de ${s.n} vragen goed (${s.pct}%).${kind === "nameting" && d.voormeting ? ` Bij de voormeting: ${summarizeTest(d.voormeting).pct}%.` : ""}`), strong.length && short.push(`Sterk: ${chList(strong, nCh)}.`), weak.length && short.push(`Nog moeilijk: ${chList(weak, nCh)}.`);
+    let errs = errorFeedback(items, 3), te = topError(items);
+    te && short.push(te), tf.long.length >= 3 ? short.push(`Lang nagedacht bij ${tf.long.length} vragen.`) : tf.med != null && tf.med < 3e3 && short.push("De leerling werkte erg snel."), skipped.length >= 5 && short.push(`${skipped.length} keer “Ik weet het niet”.`);
+    let goed = [...strong.length ? [`Sterk (5 of 6 van de 6 goed): ${fbList(cl(strong))}.`] : [], ...ok.length ? [`Voldoende: ${fbList(cl(ok))}.`] : []];
+    goed.length || goed.push("Er was nog geen hoofdstuk waarin de leerling voldoende had.");
+    let moeite = weak.map((c) => {
+      let its = items.filter((it) => it.chapter === c.nr), hp = hardParts(its), sk = its.filter((it) => it.skipped).length;
+      return `${c.nr}. ${c.title}: ${c.correct} van de ${c.n} goed.${hp.length ? ` Lastig: ${fbList(hp)}.` : ""}${sk ? ` ${sk} keer “Ik weet het niet”.` : ""}`;
+    });
+    moeite.length || moeite.push(`Geen hoofdstuk onder de grens van ${pass}%.`);
+    let fouten = errs.length ? errs : ["Er zijn geen duidelijke foutsoorten gevonden."];
+    skipped.length && fouten.push(`“Ik weet het niet”: ${skipped.length} keer${skipSpread(skipped)}.`);
+    let advies = [];
+    let lowest = [...weak].sort((a, b) => a.pct - b.pct || a.nr - b.nr).slice(0, 3);
+    if (kind === "voormeting") advies.push(weak.length > 3 ? `De leerling heeft nog moeite in ${weak.length} van de ${nCh} hoofdstukken. Geef in de tien weken extra aandacht aan de hoofdstukken met de minste punten: ${fbList(cl(lowest))}.` : weak.length ? `Geef in de tien weken extra aandacht aan ${fbList(cl(weak))}.` : "De leerling haalde in alle hoofdstukken de grens. Bespreek met de intern begeleider of de tien weken nodig zijn.");
+    else if (d.voormeting) {
+      let vm = summarizeTest(d.voormeting), up = s.chapters.filter((c, i) => c.n && vm.chapters[i].n && c.pct > vm.chapters[i].pct), down = s.chapters.filter((c, i) => c.n && vm.chapters[i].n && c.pct < vm.chapters[i].pct);
+      advies.push(`Vergeleken met de voormeting: ${s.pct - vm.pct >= 0 ? "+" : ""}${s.pct - vm.pct} procentpunten.${up.length ? ` Vooruit: ${fbList(cl(up))}.` : ""}${down.length ? ` Achteruit: ${fbList(cl(down))}.` : ""}`);
+    } else advies.push(weak.length ? `Na de tien weken is nog moeilijk: ${fbList(cl(weak))}. Neem dit mee in de eindbeoordeling en in het plan voor de leerling.` : "De leerling haalde in de nameting in alle hoofdstukken de grens.", "In de eindbeoordeling ziet u de nameting naast de voormeting: kies daar alle 12 PDF's.");
+    return advies.push(...adviceCommon(items, tf)), groups.push({ title: "Wat ging goed?", items: goed }, { title: "Waar heeft de leerling nog moeite mee?", items: moeite }, { title: "Welke fouten maakte de leerling?", items: fouten }, { title: "Lang nagedacht of snel?", items: tf.lines }, { title: "Wat kunt u doen?", items: advies }), { short, groups };
+  }
+  function weekFeedback(d, week) {
+    let wk = d.weeks.find((w) => w.week === week), ch = CHAPTERS.find((c) => c.nr === wk.chapter), items = wk.parts.flatMap((p) => p.rounds.flatMap((r) => r.items)), s = summarizeWeek(wk), w1 = wk.parts.filter((p) => p.mastered && p.masteredWay === 1), w2 = wk.parts.filter((p) => p.mastered && p.masteredWay >= 2), not = wk.parts.filter((p) => !p.mastered), pn = (ps) => ps.map((p) => `${p.part} ${p.title}`), tf = timeFeedback(items), skipped = items.filter((it) => it.skipped), short = [], groups = [];
+    if (skipped.length >= items.length - 2) {
+      short.push(`De leerling heeft ${skipped.length} van de ${items.length} vragen overgeslagen met “Ik weet het niet”. Daardoor is er nog geen goed beeld van wat de leerling kan.`), short.push(tf.med != null && tf.med < 3e3 ? "De leerling klikte de vragen heel snel weg. Doe deze week opnieuw, samen met de leerling." : "Doe deze week opnieuw, en bespreek eerst met de leerling waarom hij of zij geen antwoord gaf.");
+      return { short, groups: [{ title: "Lang nagedacht of snel?", items: tf.lines }, { title: "Wat kunt u doen?", items: [short[1]] }] };
+    }
+    short.push(`${wk.parts.filter((p) => p.mastered).length} van de ${wk.parts.length} lesdelen gehaald; ${s.correct} van de ${s.questions} vragen goed (${s.pct}%).`), w2.length && short.push(`De uitleg met een plaatje hielp bij ${fbList(w2.map((p) => p.part))}.`), not.length && short.push(`Nog niet gehaald: ${not.length === wk.parts.length ? `alle ${not.length} lesdelen` : fbList(pn(not))}.`);
+    let errs = errorFeedback(items, 3), te = topError(items);
+    te && short.push(te), tf.long.length >= 3 ? short.push(`Lang nagedacht bij ${tf.long.length} vragen.`) : tf.med != null && tf.med < 3e3 && short.push("De leerling werkte erg snel.");
+    let goed = [...w1.length ? [`Meteen gehaald met de uitleg in stappen: ${fbList(pn(w1))}.`] : [], ...w2.length ? [`Gehaald na de uitleg met een plaatje: ${fbList(pn(w2))}. Het plaatje of model hielp hier.`] : []];
+    goed.length || goed.push("Nog geen lesdeel gehaald deze week.");
+    let moeite = not.map((p) => {
+      let its = p.rounds.flatMap((r) => r.items), hp = hardParts(its), rs = p.rounds.map((r) => `${r.items.filter((it) => it.correct).length}/${r.items.length}`).join(", daarna ");
+      return `${p.part} ${p.title}: ${rs} goed.${hp.length ? ` Lastig: ${fbList(hp)}.` : ""}`;
+    }), better = wk.parts.filter((p) => p.rounds.length >= 2 && p.rounds[1].pct > p.rounds[0].pct);
+    better.length && moeite.push(`Bij ${fbList(better.map((p) => p.part))} ging de tweede ronde (met een plaatje) beter dan de eerste.`), moeite.length || moeite.push("Alle lesdelen zijn gehaald.");
+    let fouten = errs.length ? errs : ["Er zijn geen duidelijke foutsoorten gevonden."];
+    skipped.length && fouten.push(`“Ik weet het niet”: ${skipped.length} keer.`);
+    let advies = [];
+    return not.length ? advies.push(`Herhaal ${not.length === wk.parts.length ? "deze week" : fbList(pn(not))} samen met de leerling. Gebruik echt materiaal: ${ch.materiaal}. Laat de leerling hardop vertellen wat hij of zij doet.`) : advies.push("Alle lesdelen zijn gehaald. Herhaal deze week later nog eens kort, zodat de leerling het niet vergeet."), w2.length > w1.length && advies.push("Deze leerling leerde deze week vooral van plaatjes en modellen (getallenlijn, strook, tabel). Gebruik die ook in de klas."), advies.push(...adviceCommon(items, tf)), groups.push({ title: "Wat ging goed?", items: goed }, { title: "Waar heeft de leerling nog moeite mee?", items: moeite }, { title: "Welke fouten maakte de leerling?", items: fouten }, { title: "Lang nagedacht of snel?", items: tf.lines }, { title: "Wat kunt u doen?", items: advies }), { short, groups };
+  }
+  var feedbackFor = (d, kind, week = null) => kind === "week" ? weekFeedback(d, week) : testFeedback(d, kind);
+  function feedbackHtml(fb) {
+    return `<ul class="fb-short">${fb.short.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    <details class="fb-more"><summary>Meer feedback</summary>${fb.groups.map((g) => `<h3>${esc(g.title)}</h3><ul>${g.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}</details>`;
+  }
+  function feedbackPdfShort(w, fb) {
+    w.box(fb.short.map((x) => `• ${x}`).join("\n"), { title: "Feedback in het kort", size: 9, bg: colors().head, border: colors().line });
+  }
+  function feedbackPdfFull(w, fb, nr) {
+    w.heading(`${nr}. Feedback en advies`, 1, 80);
+    for (let g of fb.groups) g.items.length && (w.heading(g.title, 2, 30), w.bullets(g.items, { size: 9 }));
+    w.para("Deze feedback is automatisch gemaakt uit de antwoorden en de tijden. Het is geen diagnose. Kijk ook naar wat u zelf zag (hierboven).", { size: 8, color: colors().muted });
+  }
+
   // src/categories.js
   var ERROR_CATEGORIES = {
     geen_antwoord: { name: "Geen antwoord gegeven", suggestion: "Bespreek met de leerling waarom de opgave is overgeslagen (onbekend, te lastig, faalangst of tijd)." },
@@ -1442,7 +1575,7 @@
     goodBorder: hex2("#b9e0b9"),
     badBg: hex2("#fbeaea"),
     badBorder: hex2("#efc0c0")
-  }), EXTRA = "\u20AC\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u017D\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u017E\u0178", MAP = { "\u2212": "-", "\u2265": ">=", "\u2264": "<=", "\u2713": "v", "\u2715": "x", "\u2717": "x", "\u2192": "->", "\u2190": "<-", "\u2248": "~", "\u202F": " ", "\xA0": " ", "\xB7": "\xB7" };
+  }), EXTRA = "\u20AC\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u017D\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u017E\u0178", MAP = { "\u2212": "-", "\u2265": ">=", "\u2264": "<=", "\u2713": "v", "\u2715": "x", "\u2717": "x", "\u2192": "->", "\u2190": "<-", "\u2248": "~", "\u2260": "is niet", "\u2194": "<->", "\u202F": " ", "\xA0": " ", "\xB7": "\xB7" };
   function clean(s) {
     return [...String(s ?? "")].map((ch) => {
       if (MAP[ch]) return MAP[ch];
@@ -1620,8 +1753,8 @@
     o.length ? w.bullets(o) : w.para("Er is niets aangekruist.", { size: 9, color: colors().muted }), rec.note ? w.box(rec.note, { title: "Opmerkingen van de docent", size: 9 }) : w.para("Geen opmerkingen ingevuld.", { size: 9, color: colors().muted });
   }
   function testReport(w, d, kind) {
-    let t = d[kind], s = summarizeTest(t), isNa = kind === "nameting", vm = isNa && d.voormeting ? summarizeTest(d.voormeting) : null;
-    w.heading("1. Samenvatting"), w.kv([["Leerlingcode", d.studentCode], ["Datum", fmtDate(t.finishedAt)], ["Aantal vragen", String(s.n)], ["Goed", `${s.correct} van ${s.n} (${s.pct}%)`], ['"Ik weet het niet"', String(s.dontKnow)], ["Werktijd", fmtMin(s.durationMs)], ["Middelste tijd per vraag", fmtSec(s.medianMs)], ["Docentcode", teachers(d)]]), isNa && (vm ? w.para(`Bij de voormeting had de leerling ${vm.correct} van de ${vm.n} goed (${vm.pct}%). Nu ${s.correct} van de ${s.n} (${s.pct}%). Verschil: ${s.pct - vm.pct >= 0 ? "+" : ""}${s.pct - vm.pct} procentpunten.`) : w.para("De vergelijking met de voormeting staat in de eindbeoordeling. Daar kiest u alle 12 PDF's van de leerling.", { size: 9 }), w.para(`De nameting is een gelijkwaardige versie van de voormeting: dezelfde soort vragen, dezelfde afname, andere getallen ${ref("voraad")}.`, { size: 8.6, color: colors().text2 })), w.heading("2. Resultaten per hoofdstuk", 1, 120);
+    let t = d[kind], s = summarizeTest(t), isNa = kind === "nameting", vm = isNa && d.voormeting ? summarizeTest(d.voormeting) : null, fb = feedbackFor(d, kind);
+    w.heading("1. Samenvatting"), w.kv([["Leerlingcode", d.studentCode], ["Datum", fmtDate(t.finishedAt)], ["Aantal vragen", String(s.n)], ["Goed", `${s.correct} van ${s.n} (${s.pct}%)`], ['"Ik weet het niet"', String(s.dontKnow)], ["Werktijd", fmtMin(s.durationMs)], ["Middelste tijd per vraag", fmtSec(s.medianMs)], ["Docentcode", teachers(d)]]), isNa && (vm ? w.para(`Bij de voormeting had de leerling ${vm.correct} van de ${vm.n} goed (${vm.pct}%). Nu ${s.correct} van de ${s.n} (${s.pct}%). Verschil: ${s.pct - vm.pct >= 0 ? "+" : ""}${s.pct - vm.pct} procentpunten.`) : w.para("De vergelijking met de voormeting staat in de eindbeoordeling. Daar kiest u alle 12 PDF's van de leerling.", { size: 9 }), w.para(`De nameting is een gelijkwaardige versie van de voormeting: dezelfde soort vragen, dezelfde afname, andere getallen ${ref("voraad")}.`, { size: 8.6, color: colors().text2 })), feedbackPdfShort(w, fb), w.heading("2. Resultaten per hoofdstuk", 1, 120);
     let pass = d.settings.passPct;
     isNa && vm ? (w.table(
       [{ label: "Hoofdstuk", w: 0.42 }, { label: "Voormeting", w: 0.14, align: "right" }, { label: "Nameting", w: 0.14, align: "right" }, { label: "Verschil", w: 0.12, align: "right" }, { label: "Nameting", w: 0.18 }],
@@ -1631,13 +1764,13 @@
       s.chapters.map((c) => [`${c.nr}. ${c.title}`, `${c.correct} van ${c.n}`, `${c.pct}%`, fmtSec(c.medianMs), { text: c.pct >= pass ? "voldoende" : "onder de grens", dot: c.pct >= pass ? colors().good : colors().bad }])
     ), chapterBars(w, s.chapters.map((c) => `${c.nr}. ${c.title}`), [{ name: "Percentage goed", color: colors().series, values: s.chapters.map((c) => c.pct) }], pass)), w.para("Per hoofdstuk zijn er 6 vragen. E\xE9n vraag meer of minder goed is al 17 procentpunten verschil: kijk daarom vooral naar grote verschillen.", { size: 8, color: colors().muted }), w.heading("3. Automatiseren: goed en vlot?");
     let sp = s.speed;
-    sp.n ? (w.para(`Bij ${sp.n} opgaven (tafels, optellen en aftrekken) telt ook de snelheid. Goed \xE9n vlot: ${sp.vlot}. Goed maar traag: ${sp.traag}. Fout: ${sp.fout}.`), w.para(`"Vlot" betekent: goed binnen ${d.settings.fluencyDefault} seconden (bij grotere sommen iets langer). Dit is een werkafspraak. Een tekort aan automatisering hoort bij de kenmerken van dyscalculie ${ref("nassau", "nds")}, maar \xE9\xE9n meting zegt weinig.`, { size: 8.4, color: colors().text2 })) : w.para("Geen automatiseringsopgaven."), w.heading("4. Niveau 1F en 2F (indicatie)"), w.para(`Opgaven op niveau 1F: ${s.byRef["1F"].correct} van ${s.byRef["1F"].n} goed (${pctT(s.byRef["1F"].pct)}). Opgaven op niveau 2F: ${s.byRef["2F"].correct} van ${s.byRef["2F"].n} goed (${pctT(s.byRef["2F"].pct)}). In het vmbo wordt rekenniveau 2F verwacht ${ref("rijksoverheid")}. De indeling van de opgaven in 1F en 2F is een inschatting van de makers en niet onderzocht.`), w.heading("5. Foutsoorten"), errorsTable(w, s.errors), obsSection(w, t, 6), answersAppendix(w, t.items), sourcesSection(w, ["slo", "refkader", "rijksoverheid", "kerndoelen", "erwd", "sloerwd", "voraad", "kpc", "nassau", "nds"]);
+    sp.n ? (w.para(`Bij ${sp.n} opgaven (tafels, optellen en aftrekken) telt ook de snelheid. Goed \xE9n vlot: ${sp.vlot}. Goed maar traag: ${sp.traag}. Fout: ${sp.fout}.`), w.para(`"Vlot" betekent: goed binnen ${d.settings.fluencyDefault} seconden (bij grotere sommen iets langer). Dit is een werkafspraak. Een tekort aan automatisering hoort bij de kenmerken van dyscalculie ${ref("nassau", "nds")}, maar \xE9\xE9n meting zegt weinig.`, { size: 8.4, color: colors().text2 })) : w.para("Geen automatiseringsopgaven."), w.heading("4. Niveau 1F en 2F (indicatie)"), w.para(`Opgaven op niveau 1F: ${s.byRef["1F"].correct} van ${s.byRef["1F"].n} goed (${pctT(s.byRef["1F"].pct)}). Opgaven op niveau 2F: ${s.byRef["2F"].correct} van ${s.byRef["2F"].n} goed (${pctT(s.byRef["2F"].pct)}). In het vmbo wordt rekenniveau 2F verwacht ${ref("rijksoverheid")}. De indeling van de opgaven in 1F en 2F is een inschatting van de makers en niet onderzocht.`), w.heading("5. Foutsoorten"), errorsTable(w, s.errors), obsSection(w, t, 6), feedbackPdfFull(w, fb, 7), answersAppendix(w, t.items), sourcesSection(w, ["slo", "refkader", "rijksoverheid", "kerndoelen", "erwd", "sloerwd", "voraad", "kpc", "nassau", "nds"]);
   }
   function weekReport(w, d, week) {
-    let ch = CHAPTERS.find((c) => c.nr === week.chapter), s = summarizeWeek(week), pass = d.settings.passPct, ways = s.parts.some((p) => p.rounds.some((r) => r.way === 3)) ? [1, 2, 3] : [1, 2];
+    let ch = CHAPTERS.find((c) => c.nr === week.chapter), s = summarizeWeek(week), pass = d.settings.passPct, fb = feedbackFor(d, "week", week.week), ways = s.parts.some((p) => p.rounds.some((r) => r.way === 3)) ? [1, 2, 3] : [1, 2];
     w.heading("1. Samenvatting"), w.kv([["Leerlingcode", d.studentCode], ["Datum", fmtDate(week.finishedAt)], ["Hoofdstuk", `${ch.nr}. ${ch.title}`], ["Lesdelen gehaald", `${week.parts.filter((p) => p.mastered).length} van ${week.parts.length}`], ["Vragen gemaakt", String(s.questions)], ["Goed", `${s.correct} (${s.pct}%)`], ["Werktijd", fmtMin(s.durationMs)], ["Middelste tijd per vraag", fmtSec(s.medianMs)]]);
     let notM = week.parts.filter((p) => !p.mastered), later = week.parts.filter((p) => p.mastered && p.masteredWay > 1), summary = [];
-    !notM.length && !later.length && summary.push("Alle lesdelen gehaald met de eerste uitleg."), later.length && summary.push(`Gehaald na de uitleg met een plaatje (manier 2): ${later.map((p) => p.part).join(", ")}.`), notM.length && summary.push(`Nog niet gehaald, ook niet na twee manieren van uitleg: ${notM.map((p) => `${p.part} ${p.title}`).join(", ")}. Hier is extra aandacht nodig.`), w.box(summary.join(" "), { title: "Wat zien we deze week?", size: 9 }), w.heading("2. Lesdelen en manieren van uitleg", 1, 80);
+    !notM.length && !later.length && summary.push("Alle lesdelen gehaald met de eerste uitleg."), later.length && summary.push(`Gehaald na de uitleg met een plaatje (manier 2): ${later.map((p) => p.part).join(", ")}.`), notM.length && summary.push(`Nog niet gehaald, ook niet na twee manieren van uitleg: ${notM.map((p) => `${p.part} ${p.title}`).join(", ")}. Hier is extra aandacht nodig.`), feedbackPdfShort(w, fb), w.heading("2. Lesdelen en manieren van uitleg", 1, 80);
     let cell = (p, k) => {
       let r = p.rounds.find((x) => x.way === k);
       return r ? `${r.correct}/${r.n} (${r.pct}%)` : "–";
@@ -1645,14 +1778,15 @@
     w.table(
       [{ label: "Lesdeel", w: 1 - wcol * ways.length - 0.27 }, ...ways.map((k) => ({ label: `Manier ${k}`, w: wcol, align: "right" })), { label: "Resultaat", w: 0.27 }],
       s.parts.map((p) => [`${p.id} ${p.title}`, ...ways.map((k) => cell(p, k)), { text: p.mastered ? `gehaald (manier ${p.masteredWay})` : "niet gehaald", dot: p.mastered ? p.masteredWay === 1 ? colors().good : colors().warn : colors().bad }])
-    ), w.para(`Manier 1 = ${WAYS[1].name.toLowerCase()} (formeel). Manier 2 = ${WAYS[2].name.toLowerCase()}: een model zoals een getallenlijn, strook of tabel, en een voorbeeld uit het echte leven (handelingsmodel ${ref("erwd", "advieskaart")}). Een lesdeel is gehaald vanaf ${pass}% goed (werkafspraak). Na twee manieren gaat de leerling altijd door naar het volgende lesdeel.`, { size: 8.2, color: colors().text2 }), w.heading("3. Welke uitleg hielp?"), w.para(`Gehaald met manier 1: ${s.helped[1]} \xB7 met manier 2: ${s.helped[2]}${s.helped[3] ? ` \xB7 met manier 3: ${s.helped[3]}` : ""} \xB7 niet gehaald: ${s.helped.none}.`), w.heading("4. Tijd"), w.para(`De leerling werkte ${fmtMin(s.durationMs)} aan de vragen. De middelste tijd per vraag was ${fmtSec(s.medianMs)}.`), s.slowest.length && (w.para("De drie vragen waar de leerling het langst over deed:", { size: 9 }), w.bullets(s.slowest.map((it) => `"${it.prompt}" – ${fmtSec(it.timeMs)} (${it.correct ? "goed" : "fout"})`), { size: 8.6 })), s.speed.n && w.para(`Automatiseren: ${s.speed.vlot} van de ${s.speed.n} opgaven goed \xE9n vlot, ${s.speed.traag} goed maar traag, ${s.speed.fout} fout.`, { size: 9 }), w.heading("5. Foutsoorten"), errorsTable(w, s.errors), obsSection(w, week, 6), answersAppendix(w, week.parts.flatMap((p) => p.rounds.flatMap((r) => r.items)), "Bijlage: alle antwoorden van deze week"), sourcesSection(w, ["slo", "refkader", "erwd", "advieskaart", "inspectie", "kpc", "nassau"], [`Dit hoofdstuk: ${chapterSource(ch)}`]);
+    ), w.para(`Manier 1 = ${WAYS[1].name.toLowerCase()} (formeel). Manier 2 = ${WAYS[2].name.toLowerCase()}: een model zoals een getallenlijn, strook of tabel, en een voorbeeld uit het echte leven (handelingsmodel ${ref("erwd", "advieskaart")}). Een lesdeel is gehaald vanaf ${pass}% goed (werkafspraak). Na twee manieren gaat de leerling altijd door naar het volgende lesdeel.`, { size: 8.2, color: colors().text2 }), w.heading("3. Welke uitleg hielp?"), w.para(`Gehaald met manier 1: ${s.helped[1]} \xB7 met manier 2: ${s.helped[2]}${s.helped[3] ? ` \xB7 met manier 3: ${s.helped[3]}` : ""} \xB7 niet gehaald: ${s.helped.none}.`), w.heading("4. Tijd"), w.para(`De leerling werkte ${fmtMin(s.durationMs)} aan de vragen. De middelste tijd per vraag was ${fmtSec(s.medianMs)}.`), s.slowest.length && (w.para("De drie vragen waar de leerling het langst over deed:", { size: 9 }), w.bullets(s.slowest.map((it) => `"${it.prompt}" – ${fmtSec(it.timeMs)} (${it.correct ? "goed" : "fout"})`), { size: 8.6 })), s.speed.n && w.para(`Automatiseren: ${s.speed.vlot} van de ${s.speed.n} opgaven goed \xE9n vlot, ${s.speed.traag} goed maar traag, ${s.speed.fout} fout.`, { size: 9 }), w.heading("5. Foutsoorten"), errorsTable(w, s.errors), obsSection(w, week, 6), feedbackPdfFull(w, fb, 7), answersAppendix(w, week.parts.flatMap((p) => p.rounds.flatMap((r) => r.items)), "Bijlage: alle antwoorden van deze week"), sourcesSection(w, ["slo", "refkader", "erwd", "advieskaart", "inspectie", "kpc", "nassau"], [`Dit hoofdstuk: ${chapterSource(ch)}`]);
   }
+  var allItems = (d) => [...d.voormeting?.items || [], ...d.weeks.flatMap((w) => w.parts.flatMap((p) => p.rounds.flatMap((r) => r.items))), ...d.nameting?.items || []];
   function finalReport(w, d) {
     let a = assess(d), pass = d.settings.passPct, tone = a.outcome === "voorleggen" ? [colors().badBg, colors().badBorder] : a.outcome === "voldoende" ? [colors().goodBg, colors().goodBorder] : [colors().noteBg, colors().noteBorder];
     w.box(a.text, { title: a.title, bg: tone[0], border: tone[1], size: 9.6 }), a.nextSteps.length && (w.heading("Volgende stappen"), w.bullets(a.nextSteps)), d.conclusion && (w.heading("Conclusie van de docent"), w.box(d.conclusion, { size: 9.4 })), w.heading("1. Overzicht per hoofdstuk", 1, 120), w.table(
       [{ label: "Hoofdstuk", w: 0.34 }, { label: "Voormeting", w: 0.12, align: "right" }, { label: "Lesdelen niet gehaald", w: 0.18 }, { label: "Nameting", w: 0.12, align: "right" }, { label: "Uitkomst", w: 0.24 }],
       a.chapters.map((c) => [`${c.nr}. ${c.title}`, pctT(c.vm), c.notMastered.length ? c.notMastered.join(", ") : "geen", pctT(c.nm), { text: STATUS[c.status].label, dot: colors()[STATUS[c.status].tone] }])
-    ), w.bullets(Object.entries(STATUS).filter(([k]) => k !== "onbekend").map(([, v]) => `${v.label}: ${v.text}`), { size: 8.2, color: colors().text2 }), a.vm && a.nm && chapterBars(w, a.chapters.map((c) => `${c.nr}. ${c.title}`), [{ name: "Voormeting", color: colors().nul, values: a.chapters.map((c) => c.vm) }, { name: "Nameting", color: colors().eind, values: a.chapters.map((c) => c.nm) }], pass), a.reasons.length && (w.heading("2. Waarom dit advies?"), w.bullets(a.reasons)), w.heading("3. Wat zag de docent?", 1, 60), a.obs.counts.length ? w.table([{ label: "Observatie", w: 0.46 }, { label: "Hoe vaak", w: 0.14, align: "right" }, { label: "Wanneer", w: 0.4 }], a.obs.counts.map((o) => [o.text, `${o.n} van ${a.obs.total}`, o.where.join(", ")]), { size: 8 }) : w.para("Er zijn geen observaties aangekruist.", { size: 9, color: colors().muted }), a.obs.notes.length && w.bullets(a.obs.notes.map((n) => `${n.part}: ${n.note}`), { size: 8.6 }), w.heading("4. Wat kan RekenScan Basis wel en niet beoordelen?", 1, 90), w.para(`Een diagnosticus kijkt naar drie criteria ${ref("ddg", "vanluit")}. RekenScan Basis levert alleen informatie voor \xE9\xE9n daarvan echt aan:`), w.table([{ label: "Criterium", w: 0.22 }, { label: "Wat betekent het?", w: 0.4 }, { label: "RekenScan Basis", w: 0.38 }], [
+    ), w.bullets(Object.entries(STATUS).filter(([k]) => k !== "onbekend").map(([, v]) => `${v.label}: ${v.text}`), { size: 8.2, color: colors().text2 }), a.vm && a.nm && chapterBars(w, a.chapters.map((c) => `${c.nr}. ${c.title}`), [{ name: "Voormeting", color: colors().nul, values: a.chapters.map((c) => c.vm) }, { name: "Nameting", color: colors().eind, values: a.chapters.map((c) => c.nm) }], pass), a.reasons.length && (w.heading("2. Waarom dit advies?"), w.bullets(a.reasons)), w.heading("Foutsoorten in alle onderdelen", 2, 80), errorsTable(w, countErrors(allItems(d)), 6), w.heading("3. Wat zag de docent?", 1, 60), a.obs.counts.length ? w.table([{ label: "Observatie", w: 0.46 }, { label: "Hoe vaak", w: 0.14, align: "right" }, { label: "Wanneer", w: 0.4 }], a.obs.counts.map((o) => [o.text, `${o.n} van ${a.obs.total}`, o.where.join(", ")]), { size: 8 }) : w.para("Er zijn geen observaties aangekruist.", { size: 9, color: colors().muted }), a.obs.notes.length && w.bullets(a.obs.notes.map((n) => `${n.part}: ${n.note}`), { size: 8.6 }), w.heading("4. Wat kan RekenScan Basis wel en niet beoordelen?", 1, 90), w.para(`Een diagnosticus kijkt naar drie criteria ${ref("ddg", "vanluit")}. RekenScan Basis levert alleen informatie voor \xE9\xE9n daarvan echt aan:`), w.table([{ label: "Criterium", w: 0.22 }, { label: "Wat betekent het?", w: 0.4 }, { label: "RekenScan Basis", w: 0.38 }], [
       [{ text: "Ernst", bold: !0 }, `Zeer zwak vergeleken met leeftijdsgenoten op genormeerde toetsen ${ref("rug")}.`, "Niet: de opgaven zijn niet genormeerd. Gebruik uitslagen van genormeerde toetsen."],
       [{ text: "Achterstand", bold: !0 }, `Duidelijk achter op wat verwacht wordt; in het vmbo is dat niveau 2F ${ref("rijksoverheid")}.`, "Alleen een indicatie: resultaten op opgaven van niveau 1F en 2F."],
       [{ text: "Didactische resistentie", bold: !0 }, `De problemen blijven, ook na gerichte hulp ${ref("erwd", "rug")}.`, "Ja: tien weken begeleiding, elk lesdeel tot twee manieren van uitleg, voor- en nameting en de observaties van de docent."]
@@ -1830,7 +1964,7 @@
         <p>RekenScan Basis helpt bij \xE9\xE9n vraag: <strong>gaat deze leerling vooruit als hij of zij tien weken gerichte uitleg en oefening krijgt?</strong> Blijft vooruitgang uit, ondanks goede hulp, dan zijn de problemen hardnekkig. Het verschil tussen ernstige rekenproblemen en dyscalculie zit vooral in die hardnekkigheid ${b("erwd", "lentiz", "rug")}.</p>
         <p>Het programma geeft aan het eind een <strong>advies</strong>: de leerling heeft genoeg geleerd, of doorgaan met begeleiding (waarschijnlijk een rekenachterstand), of de leerling bespreken met de orthopedagoog (signalen van hardnekkige problemen). De orthopedagoog beoordeelt. Alleen een psycholoog of orthopedagoog met een erkende registratie mag dyscalculie vaststellen ${b("hooghuis")}.</p></section>
       <section class="card"><h2>Zo werkt u ermee</h2>
-        <ol class="steps"><li><strong>Nieuwe leerling:</strong> de laptop maakt een leerlingcode. Schrijf de code met de naam op een lijst die u veilig bewaart.</li>
+        <ol class="steps"><li><strong>Nieuwe leerling:</strong> de laptop maakt een leerlingcode, zoals LL-48213-KM. Schrijf de code met de naam op een lijst die u veilig bewaart. De 2 letters aan het eind zijn een controle: alleen codes die RekenScan maakt, werken. Een zelfbedachte code of een tikfout wordt geweigerd, ook op een andere laptop. De website bewaart geen lijst met codes.</li>
         <li><strong>Voormeting, week 1 tot en met 10, nameting:</strong> elk onderdeel start u apart. U vult steeds de leerlingcode in (en bij de weken: welke week).</li>
         <li><strong>Na elk onderdeel</strong> geeft de leerling de laptop terug. U kruist aan wat u zag, schrijft eventueel een opmerking en downloadt de PDF. Bewaar alle PDF's goed.</li>
         <li><strong>Eindbeoordeling:</strong> u vult de leerlingcode in en kiest de 12 PDF's (voormeting, week 1 tot en met 10, nameting). Het programma voegt ze samen en geeft een advies. U kunt er uw eigen conclusie bij schrijven.</li></ol></section>
@@ -1886,8 +2020,8 @@
       return `<h1>Start</h1>${top}
       <div class="steps-grid">
         <section class="card"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">1</span>Nieuwe leerling</h2>
-          <p>De laptop maakt een nieuwe leerlingcode. Gebruik geen naam.</p>
-          ${code ? `<p class="newcode" aria-live="polite">${esc(code)}</p><p class="small">Schrijf deze code op, met de naam van de leerling, op een lijst die u veilig bewaart (niet in RekenScan). U gebruikt de code bij alle onderdelen.</p>` : ""}
+          <p>De laptop maakt een nieuwe leerlingcode. Gebruik geen naam. Alleen codes die RekenScan maakt, werken: de 2 letters aan het eind zijn een controle.</p>
+          ${code ? `<p class="newcode" aria-live="polite">${esc(code)}</p><p class="small">Schrijf deze code op, met de naam van de leerling, op een lijst die u veilig bewaart (niet in RekenScan). U gebruikt de code bij alle onderdelen, ook op een andere laptop.</p>` : ""}
           <div class="btn-row"><button class="btn ${code ? "btn-secondary" : "btn-primary"}" data-action="new-code">${code ? "Nog een code maken" : "Maak een leerlingcode"}</button>${code ? `<button class="btn btn-primary" data-action="start-part" data-kind="voormeting" data-code="${esc(code)}">Start de voormeting</button>` : ""}</div></section>
         <section class="card"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">2</span>Voormeting</h2>
           <p>60 vragen, ongeveer 50 minuten. Doe dit v\xF3\xF3r week 1.</p>
@@ -2000,6 +2134,7 @@
       let title = kind === "week" ? `Week ${week} klaar` : kind === "voormeting" ? "Voormeting klaar" : "Nameting klaar", rec = kind === "week" ? d.weeks.find((w) => w.week === week) : d[kind];
       return `<div class="teacher-banner"><h1 tabindex="-1">Nu gaat de docent verder</h1><p>${esc(title)} \xB7 leerling ${esc(d.studentCode)}</p></div>
       <section class="card"><h2>Uitslag in het kort</h2>${body}</section>
+      <section class="card"><h2>Feedback</h2>${feedbackHtml(feedbackFor(d, kind, week))}<p class="small muted">Deze feedback komt ook in de PDF.</p></section>
       <section class="card"><h2>Wat heeft u gezien?</h2>
         <form data-form="note" class="form">
           <p class="small muted">Kruis aan wat u zag terwijl de leerling werkte. Dit is een hulp bij het kijken, geen test.</p>
@@ -2026,6 +2161,10 @@
       <section class="card"><h2>Overzicht per hoofdstuk</h2><div class="table-wrap"><table class="table"><thead><tr><th scope="col">Hoofdstuk</th><th scope="col">Voormeting</th><th scope="col">Lesdelen niet gehaald</th><th scope="col">Nameting</th><th scope="col">Uitkomst</th></tr></thead><tbody>${chRows}</tbody></table></div>
         <ul class="small">${Object.entries(STATUS).filter(([k]) => k !== "onbekend").map(([, v]) => `<li><strong>${esc(v.label)}:</strong> ${esc(v.text)}</li>`).join("")}</ul></section>
       ${a.reasons.length ? `<section class="card"><h2>Waarom dit advies?</h2><ul>${a.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
+      ${(() => {
+        let errs = countErrors(allItems(d)).slice(0, 5);
+        return errs.length ? `<section class="card"><h2>Foutsoorten in alle onderdelen</h2><ul>${errs.map((e) => `<li><strong>${esc(errorName(e.category))}</strong> (${e.count} keer). ${esc(ERROR_CATEGORIES[e.category]?.suggestion || "")}</li>`).join("")}</ul></section>` : "";
+      })()}
       <section class="card"><h2>Wat zag de docent?</h2>${a.obs.counts.length ? `<ul class="obs-summary">${a.obs.counts.map((o) => `<li><strong>${esc(o.text)}</strong>: ${o.n} van de ${a.obs.total} keer <span class="muted small">(${esc(o.where.join(", "))})</span></li>`).join("")}</ul>` : '<p class="muted">Er zijn geen observaties aangekruist.</p>'}
         ${a.obs.notes.length ? `<h3>Opmerkingen</h3><ul>${a.obs.notes.map((n) => `<li><strong>${esc(n.part)}:</strong> ${esc(n.note)}</li>`).join("")}</ul>` : ""}</section>
       <section class="card"><h2>Uw eigen conclusie</h2>
@@ -2173,7 +2312,7 @@
     return new Promise((resolve) => {
       let dlg = document.createElement("dialog"), title = { voormeting: "Start de voormeting", week: "Start een week", nameting: "Start de nameting", eind: "Eindbeoordeling" }[kind];
       dlg.className = "dialog", dlg.setAttribute("aria-labelledby", "dlg-title"), dlg.innerHTML = `<form class="form" novalidate><h2 id="dlg-title">${esc(title)}</h2>
-        <label for="dlg-code">Leerlingcode</label><input id="dlg-code" name="code" value="${esc(preset)}" placeholder="bijvoorbeeld LL-48213" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="14">
+        <label for="dlg-code">Leerlingcode</label><input id="dlg-code" name="code" value="${esc(preset)}" placeholder="bijvoorbeeld LL-48213-KM" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="14">
         ${kind === "week" ? `<label for="dlg-week">Welke week?</label><select id="dlg-week" name="week">${CHAPTERS.map((c) => `<option value="${c.nr}">Week ${c.nr}: ${esc(c.title)}</option>`).join("")}</select>` : ""}
         ${kind === "eind" ? `<label for="dlg-files">De 12 PDF's van deze leerling (u mag ze allemaal tegelijk kiezen)</label><input id="dlg-files" class="file" type="file" accept="application/pdf,.pdf" multiple>` : ""}
         ${kind === "nameting" ? '<p class="small muted">Doe de nameting na week 10, op dezelfde manier als de voormeting.</p>' : ""}
@@ -2193,18 +2332,22 @@
         e.target.closest('[data-answer="nee"]') && done(null);
       }), dlg.addEventListener("cancel", (e) => {
         e.preventDefault(), done(null);
-      }), dlg.querySelector("form").addEventListener("submit", (e) => {
+      }), dlg.querySelector("form").addEventListener("submit", async (e) => {
         e.preventDefault();
         let f = e.target, code = cleanStudentCode(f.code.value), err = dlg.querySelector("#dlg-error"), files = kind === "eind" ? [...dlg.querySelector("#dlg-files").files] : null;
         if (codeKey(code).length < 3) {
           err.textContent = "Vul de leerlingcode in.", f.code.focus();
           return;
         }
+        if (!await validCode(code)) {
+          err.textContent = "Deze leerlingcode is niet door RekenScan gemaakt. Controleer de code (ook de 2 letters aan het eind), of maak een nieuwe code bij \u201CNieuwe leerling\u201D.", f.code.focus();
+          return;
+        }
         if (kind === "eind" && !files.length) {
           err.textContent = "Kies de PDF's van de leerling.";
           return;
         }
-        done({ code, week: kind === "week" ? Number(f.week.value) : null, files });
+        done({ code: canonCode(code), week: kind === "week" ? Number(f.week.value) : null, files });
       }), document.body.appendChild(dlg), typeof dlg.showModal == "function" ? dlg.showModal() : dlg.setAttribute("open", ""), dlg.querySelector("#dlg-code").focus();
     });
   }
@@ -2284,7 +2427,7 @@
       case "logout":
         return (S.unsaved || d?.current) && !await ask("Er is werk dat nog niet in een PDF staat. Toch uitloggen?", { ok: "Ja, uitloggen", cancel: "Nee, terug" }) ? void 0 : (clearAll(), S.session = null, S.content = null, S.idx = null, S.dossier = null, S.unsaved = !1, S.pending = null, S.newCode = null, go("home"));
       case "new-code":
-        return S.newCode = newStudentCode(), go("start");
+        return S.newCode = await newStudentCode(), go("start");
       case "start-part":
         return startPart(el.dataset.kind, el.dataset.code || "");
       case "open-final":
