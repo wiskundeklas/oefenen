@@ -150,6 +150,579 @@
     return s += `<circle class="nl-marker" cx="${640 / 2}" cy="40" r="11" fill="#1c5cab" stroke="#fff" stroke-width="3" opacity="0"/>`, `<svg class="nl-svg" viewBox="0 0 640 90" width="100%" role="img" aria-label="Lege getallenlijn van ${num(c.min)} tot ${num(c.max)}" data-x0="30" data-x1="610">${s}</svg>`;
   }
 
+  // src/model.js
+  // Manier 2: uitleg met een plaatje. Bij elke opgave een model op een lager handelingsniveau
+  // (Protocol ERWD: abstract en concreet voorstellen; SLO: getallenlijn, strook, verhoudingstabel, positieschema).
+  var MC = { a: "#2a78d6", b: "#e8890c", c: "#2f9e5b", d: "#8a5cc7", soft: "#eef4fc", hl: "#fff1c9", red: "#c22f2f", grey: "#9b9a94" }, MCOL = [MC.a, MC.b, MC.c, MC.d], unminus = (s) => String(s ?? "").replace(/−/g, "-"), nlv = (s) => Number(unminus(s).replace(/[\s ]/g, "").replace("€", "").replace(",", ".")), fmtN = (v) => {
+    let r = Math.round(v * 1e3) / 1e3, s = num(r);
+    return Number.isInteger(r) && Math.abs(r) >= 1e4 && (s = s.replace(/\B(?=(\d{3})+(?!\d))/g, " ")), s;
+  }, money2 = (v) => (Math.round(v * 100) / 100).toFixed(2).replace(".", ","), fmtE = (v) => `€ ${(Math.round(v * 100) / 100).toFixed(Number.isInteger(Math.round(v * 100) / 100) ? 0 : 2).replace(".", ",")}`, sign = (d) => `${d >= 0 ? "+" : "−"}${fmtN(Math.abs(d))}`, decs = (...vs) => Math.max(0, ...vs.map((v) => {
+    let s = String(Math.round(Math.abs(v) * 1e6) / 1e6);
+    return s.includes(".") ? s.split(".")[1].length : 0;
+  })), mtext = (x, y, s, o = {}) => `<text x="${x.toFixed ? x.toFixed(1) : x}" y="${y.toFixed ? y.toFixed(1) : y}" text-anchor="${o.anchor || "middle"}" font-size="${o.size || 16}" ${FONT}${o.bold ? ' font-weight="700"' : ""} fill="${o.color || STROKE}">${esc(s)}</text>`, msvg = (w, h, body, label) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${esc(label)}">${body}</svg>`, figure = (inner, caption) => `<figure class="model">${inner}${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`, mstrong = (s) => `<strong>${esc(s)}</strong>`;
+  function arrowHead(x, y, fromX, fromY, col) {
+    let a = Math.atan2(y - fromY, x - fromX), l = 11, w = 6, p1 = [x - l * Math.cos(a) + w * Math.sin(a), y - l * Math.sin(a) - w * Math.cos(a)], p2 = [x - l * Math.cos(a) - w * Math.sin(a), y - l * Math.sin(a) + w * Math.cos(a)];
+    return `<path d="M${x.toFixed(1)},${y.toFixed(1)} L${p1[0].toFixed(1)},${p1[1].toFixed(1)} L${p2[0].toFixed(1)},${p2[1].toFixed(1)} Z" fill="${col}"/>`;
+  }
+  function jumpLine({ jumps = [], points = [], ticks = [], min = null, max = null, zero = !1, label = "Getallenlijn met sprongen", unit = "", money = !1 }) {
+    let tl = (v) => money ? fmtE(v) : `${fmtN(v)}${unit}`, jl = (d) => money ? `${d >= 0 ? "+" : "\u2212"} ${fmtE(Math.abs(d))}` : sign(d);
+    let vals = [...jumps.flatMap((j) => [j[0], j[1]]), ...points.map((p) => p.v), ...ticks, ...zero ? [0] : []], lo = min ?? Math.min(...vals), hi = max ?? Math.max(...vals);
+    if (min === null || max === null) {
+      let pad = Math.max((hi - lo) * 0.07, 1e-9);
+      min === null && (lo -= pad), max === null && (hi += pad);
+    }
+    hi === lo && (hi = lo + 1);
+    let W = 520, Y = 118, x = (v) => 24 + (v - lo) / (hi - lo) * (W - 48), s = `<line x1="10" y1="${Y}" x2="${W - 10}" y2="${Y}" stroke="${STROKE}" stroke-width="2.5"/>`, tickSet = [...new Set([...jumps.flatMap((j) => [j[0], j[1]]), ...ticks, ...zero ? [0] : []].map((v) => Math.round(v * 1e6) / 1e6))].sort((a, b) => a - b), lastX = -1e3, row = 0;
+    for (let t of tickSet) {
+      let tx = x(t);
+      row = tx - lastX < 46 ? 1 - row : 0, lastX = tx, s += `<line x1="${tx.toFixed(1)}" y1="${Y - 9}" x2="${tx.toFixed(1)}" y2="${Y + 9}" stroke="${t === 0 && zero ? MC.red : STROKE}" stroke-width="2.5"/>` + mtext(tx, Y + 30 + row * 20, tl(t), { size: 15, bold: t === 0 && zero, color: t === 0 && zero ? MC.red : STROKE });
+    }
+    jumps.forEach((j, i) => {
+      let x1 = x(j[0]), x2 = x(j[1]), mid = (x1 + x2) / 2, h = Math.min(92, 30 + Math.abs(x2 - x1) * 0.42), cy = Y - h * 2, col = j[3] || MCOL[i % MCOL.length], apex = Y - h;
+      s += `<path d="M${x1.toFixed(1)},${Y - 3} Q${mid.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${Y - 3}" fill="none" stroke="${col}" stroke-width="3"/>`, s += arrowHead(x2, Y - 3, mid + (x2 - mid) * 0.5, (Y + cy) / 2, col), s += mtext(mid, apex - 9, j[2] ?? jl(j[1] - j[0]), { bold: !0, color: col, size: 16 });
+    });
+    let lastP = -1e3, prow = 0;
+    return [...points].sort((a, b) => a.v - b.v).forEach((p) => {
+      let px = x(p.v);
+      prow = px - lastP < 54 ? prow + 1 : 0, lastP = px, s += `<circle cx="${px.toFixed(1)}" cy="${Y}" r="7" fill="${p.color || MC.red}" stroke="#fff" stroke-width="2"/>`, p.label && (prow && (s += `<line x1="${px.toFixed(1)}" y1="${Y - 8}" x2="${px.toFixed(1)}" y2="${Y - 14 - prow * 20}" stroke="${p.color || MC.red}" stroke-width="1.5"/>`), s += mtext(px, Y - 16 - prow * 20, p.label, { bold: !0, color: p.color || MC.red, size: 15 }));
+    }), msvg(W, 182, s, label);
+  }
+  function aanvulJumps(from, to, bases = null) {
+    let d = decs(from, to), f = 10 ** d, a = Math.round(from * f), b = Math.round(to * f), out = [], cur = a;
+    bases = bases || Array.from({ length: d + 5 }, (_, i) => 10 ** (i - d + 1));
+    for (let base of bases) {
+      let bs = Math.round(base * f);
+      if (bs >= 1 && cur % bs !== 0) {
+        let nxt = Math.ceil(cur / bs) * bs;
+        nxt <= b && nxt !== cur && (out.push([cur, nxt]), cur = nxt);
+      }
+    }
+    return cur < b && out.push([cur, b]), out.map(([p, q]) => [p / f, q / f]);
+  }
+  function rijgPlus(a, b) {
+    let out = [], cur = a;
+    if (a % 100 >= 95 && b >= 10) {
+      let n = (Math.floor(a / 100) + 1) * 100;
+      out.push([cur, n]), b -= n - a, cur = n;
+    }
+    let tens = b - b % 10, ones = b % 10;
+    if (tens) {
+      let nextH = Math.ceil((cur + 1) / 100) * 100;
+      b % 10 === 0 && cur + tens > nextH && cur < nextH && tens < 100 ? (out.push([cur, nextH]), out.push([nextH, cur + tens])) : out.push([cur, cur + tens]), cur += tens;
+    }
+    if (ones) {
+      let nextT = Math.ceil((cur + 1) / 10) * 10;
+      cur + ones > nextT && cur % 10 !== 0 ? (out.push([cur, nextT]), out.push([nextT, cur + ones])) : out.push([cur, cur + ones]);
+    }
+    return out;
+  }
+  function rijgMin(a, b) {
+    let out = [], cur = a, tens = b - b % 10, ones = b % 10;
+    if (tens) {
+      let prevH = Math.floor((cur - 1) / 100) * 100;
+      b % 10 === 0 && cur - tens < prevH && cur > prevH && cur % 100 !== 0 ? (out.push([cur, prevH]), out.push([prevH, cur - tens])) : out.push([cur, cur - tens]), cur -= tens;
+    }
+    if (ones) {
+      let prevT = Math.floor((cur - 1) / 10) * 10;
+      cur - ones < prevT && cur % 10 !== 0 ? (out.push([cur, prevT]), out.push([prevT, cur - ones])) : out.push([cur, cur - ones]);
+    }
+    return out;
+  }
+  var jumpText = (jumps, start) => `Begin bij ${mstrong(fmtN(start))}. ${jumps.map((j) => `Spring ${mstrong(sign(j[1] - j[0]))} naar ${fmtN(j[1])}.`).join(" ")}`;
+  function placeTable(cols, rows, hl = -1) {
+    return `<div class="model-wrap"><table class="model-table"><thead><tr>${rows.some((r) => r.label !== void 0) ? "<th></th>" : ""}${cols.map((c, i) => `<th scope="col"${i === hl ? ' class="hl"' : ""}><span>${esc(c[0])}</span><small>${esc(c[1])}</small></th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr${r.cls ? ` class="${r.cls}"` : ""}>${r.label !== void 0 ? `<th scope="row">${esc(r.label)}</th>` : ""}${r.cells.map((v, i) => `<td class="${[i === hl ? "hl" : "", String(v).startsWith("~") ? "pad" : "", v === "0" && r.zero ? "zero" : ""].join(" ").trim()}">${esc(String(v).replace(/^~/, ""))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  }
+  var PLACE_COLS = { TD: ["TD", "tienduizend\xADtallen"], D: ["D", "duizend\xADtallen"], H: ["H", "honderd\xADtallen"], T: ["T", "tientallen"], E: ["E", "eenheden"], t: ["t", "tienden"], h: ["h", "honderdsten"], d: ["d", "duizendsten"] }, PLACE_KEYS = ["TD", "D", "H", "T", "E"];
+  function digitsOf(v, intLen, decLen) {
+    let s = Math.abs(v).toFixed(decLen), [ip, dp = ""] = s.split(".");
+    return { int: ip.padStart(intLen, "~").split(""), dec: dp.split("") };
+  }
+  function compareTable(nums) {
+    let da = decs(...nums), ia = Math.max(...nums.map((v) => String(Math.floor(Math.abs(v))).length)), keys = [...PLACE_KEYS.slice(Math.max(0, 5 - ia)), ...["t", "h", "d"].slice(0, da)], cols = keys.map((k) => PLACE_COLS[k]), rows = nums.map((v) => {
+      let D = digitsOf(v, ia, da);
+      return [...D.int, ...D.dec.map((c, i) => i >= decs(v) ? `~${c}` : c)];
+    }), clean = (c) => c.replace("~", ""), first = rows.length === 2 ? rows[0].findIndex((c, i) => clean(c) !== clean(rows[1][i])) : -1;
+    return { html: placeTable(cols, nums.map((v, i) => ({ label: fmtN(v), cells: rows[i] })), first), col: first >= 0 ? cols[first][1].replace("\xAD", "") : null, digits: first >= 0 ? [clean(rows[0][first]), clean(rows[1][first])] : null, padNote: new Set(nums.map((v) => decs(v))).size > 1 };
+  }
+  function stripSvg(parts, shades, { label = "Strook", texts = [], width = 460, height = 64, y = 14, bracket = null, topLabels = null } = {}) {
+    let w = width / parts, s = "";
+    for (let i = 0; i < parts; i++) {
+      let sh = shades.find((q) => i >= q.from && i < q.to);
+      s += `<rect x="${(20 + i * w).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${height}" fill="${sh ? sh.color : "#fff"}" stroke="${STROKE}" stroke-width="2"/>`, texts[i] && (s += mtext(20 + (i + 0.5) * w, y + height / 2 + 6, texts[i], { size: parts > 12 ? 11 : 15, bold: !0, color: sh ? "#fff" : STROKE }));
+    }
+    return topLabels && topLabels.forEach((t) => {
+      s += `<line x1="${(20 + t.at * w).toFixed(1)}" y1="${y - 6}" x2="${(20 + t.at * w).toFixed(1)}" y2="${y + height + 6}" stroke="${STROKE}" stroke-width="2.5"/>` + mtext(20 + t.at * w, y + height + 24, t.text, { size: 15, bold: !!t.bold, color: t.color || STROKE });
+    }), bracket && (s += `<path d="M${20 + bracket.from * w},${y + height + 10} v10 H${20 + bracket.to * w} v-10" fill="none" stroke="${bracket.color || STROKE}" stroke-width="2"/>` + mtext(20 + (bracket.from + bracket.to) / 2 * w, y + height + 40, bracket.text, { bold: !0, color: bracket.color || STROKE })), msvg(width + 40, y + height + (bracket || topLabels ? 50 : 14), s, label);
+  }
+  function doubleStrip({ topLeft = "0%", topRight = "100%", bottomLeft, bottomRight, marks = [], shade = null, label = "Dubbele strook" }) {
+    let W = 460, T = 50, x = (f) => 30 + f * W, s = `<rect x="30" y="${T}" width="${W}" height="50" fill="#fff" stroke="${STROKE}" stroke-width="2"/>`;
+    shade && (s += `<rect x="${x(shade.from)}" y="${T}" width="${(shade.to - shade.from) * W}" height="50" fill="${shade.color || MC.a}" opacity="0.85"/>`), shade?.second && (s += `<rect x="${x(shade.second.from)}" y="${T}" width="${(shade.second.to - shade.second.from) * W}" height="50" fill="${shade.second.color}" opacity="0.85"/>`), s += mtext(30, T - 10, topLeft, { size: 14 }) + mtext(30 + W, T - 10, topRight, { size: 14 }), bottomLeft !== void 0 && (s += mtext(30, T + 72, bottomLeft, { size: 14 })), bottomRight !== void 0 && (s += mtext(30 + W, T + 72, bottomRight, { size: 14, bold: !0 }));
+    let last = -1e3, row = 0;
+    for (let m of [...marks].sort((a, b) => a.f - b.f)) {
+      let mx = x(m.f);
+      row = mx - last < 44 ? 1 - row : 0, last = mx, s += `<line x1="${mx}" y1="${T - 6 - row * 18}" x2="${mx}" y2="${T + 56 + row * 18}" stroke="${m.color || STROKE}" stroke-width="${m.bold ? 3 : 1.5}"${m.dash ? ' stroke-dasharray="4 3"' : ""}/>`, m.top && (s += mtext(mx, T - 10 - row * 18, m.top, { size: 14, bold: !!m.bold, color: m.color || STROKE })), m.bottom && (s += mtext(mx, T + 72 + row * 18, m.bottom, { size: 14, bold: !!m.bold, color: m.color || STROKE }));
+    }
+    return msvg(W + 60, T + 96, s, label);
+  }
+  function ratioTable(head, rows, arrows) {
+    let n = rows[0].length, html = `<div class="rcol head"><span>${esc(head[0])}</span><span>${esc(head[1])}</span></div>`;
+    for (let i = 0; i < n; i++) {
+      html += `<div class="rcol${i === n - 1 ? " hl" : ""}"><span>${esc(rows[0][i])}</span><span>${esc(rows[1][i])}</span></div>`;
+      let a = arrows.find((x) => x[0] === i);
+      i < n - 1 && (html += a ? `<div class="rarrow" aria-hidden="true"><span>${esc(a[2])} →</span><span>${esc(a[2])} →</span></div>` : '<div class="rarrow" aria-hidden="true"><span>→</span><span>→</span></div>');
+    }
+    return `<div class="ratio-flex" role="table" aria-label="Verhoudingstabel">${html}</div>`;
+  }
+  function dotArray(rows, cols, { label = "Stippen in rijen", colorRows = null } = {}) {
+    let r = 13, gap = 6, gx = (c) => 24 + c * (2 * r + gap) + Math.floor(c / 5) * 10, gy = (q) => 20 + q * (2 * r + gap) + Math.floor(q / 5) * 10, s = "";
+    for (let q = 0; q < rows; q++) for (let c = 0; c < cols; c++) s += `<circle cx="${gx(c) + r}" cy="${gy(q) + r}" r="${r}" fill="${colorRows ? MCOL[q % 2 === 0 ? 0 : 2] : MC.a}"/>`;
+    let w = gx(cols - 1) + 2 * r + 60, h = gy(rows - 1) + 2 * r + 20;
+    for (let q = 0; q < rows; q++) s += mtext(gx(cols - 1) + 2 * r + 30, gy(q) + r + 6, cols, { size: 14, color: MC.grey });
+    return msvg(w, h, s, label);
+  }
+  function areaModel(a, parts, label) {
+    let total = parts.reduce((x, y) => x + Math.abs(y), 0), W = 420, H = 120, x0 = 50, s = "", x = x0;
+    parts.forEach((p, i) => {
+      let w = Math.max(130, W * Math.abs(p) / total);
+      s += `<rect x="${x}" y="30" width="${w}" height="${H}" fill="${MCOL[i % MCOL.length]}" opacity="0.18" stroke="${STROKE}" stroke-width="2"/>`, s += mtext(x + w / 2, 22, fmtN(p), { bold: !0, size: 16 }), s += mtext(x + w / 2, 30 + H / 2 + 6, `${fmtN(a)} \xD7 ${fmtN(p)} = ${fmtN(a * p)}`, { bold: !0, size: 15, color: MCOL[i % MCOL.length] }), x += w;
+    }), s += mtext(30, 30 + H / 2 + 6, fmtN(a), { bold: !0, size: 16 });
+    return msvg(x + 20, H + 50, s, label);
+  }
+  function chain(steps) {
+    return `<div class="model-chain">${steps.map((st, i) => i % 2 === 0 ? `<span class="chain-box">${esc(st)}</span>` : `<span class="chain-arrow"><small>${esc(st)}</small>→</span>`).join("")}</div>`;
+  }
+  function busRow(total, size) {
+    let full = Math.floor(total / size), rest = total % size, n = full + (rest ? 1 : 0), shown = Math.min(n, 12), bw = 38, s = "";
+    for (let i = 0; i < shown; i++) {
+      let isRest = rest && i === shown - 1, x = 14 + i * (bw + 6);
+      s += `<rect x="${x}" y="20" width="${bw}" height="44" rx="7" fill="${isRest ? MC.hl : MC.soft}" stroke="${isRest ? MC.b : MC.a}" stroke-width="2.5"/>` + mtext(x + bw / 2, 48, isRest ? rest : size, { bold: !0, size: 15, color: isRest ? MC.b : MC.a });
+    }
+    return msvg(14 + shown * (bw + 6) + 10, 80, s, `${n} groepen`);
+  }
+  var timeStr = (m) => `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, "0")}`, parseT = (s) => {
+    let m = String(s).match(/(\d{1,2}):(\d{2})/);
+    return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+  };
+  function timeJumps(from, to) {
+    let out = [], cur = from;
+    if (cur % 60) {
+      let n = Math.ceil(cur / 60) * 60;
+      n <= to && (out.push([cur, n]), cur = n);
+    }
+    let hrs = Math.floor((to - cur) / 60) * 60;
+    return hrs && (out.push([cur, cur + hrs]), cur += hrs), cur < to && out.push([cur, to]), out;
+  }
+  function timeLine(jumps, caption) {
+    let lo = jumps[0][0], hi = jumps[jumps.length - 1][1], W = 520, Y = 112, x = (v) => 30 + (v - lo) / (hi - lo || 1) * (W - 60), s = `<line x1="16" y1="${Y}" x2="${W - 16}" y2="${Y}" stroke="${STROKE}" stroke-width="2.5"/>`, last = -1e3, row = 0;
+    for (let t of [lo, ...jumps.map((j) => j[1])]) {
+      let tx = x(t);
+      row = tx - last < 50 ? 1 - row : 0, last = tx, s += `<line x1="${tx}" y1="${Y - 9}" x2="${tx}" y2="${Y + 9}" stroke="${STROKE}" stroke-width="2.5"/>` + mtext(tx, Y + 30 + row * 20, timeStr(t), { size: 15, bold: !0 });
+    }
+    return jumps.forEach((j, i) => {
+      let x1 = x(j[0]), x2 = x(j[1]), mid = (x1 + x2) / 2, h = Math.min(86, 30 + (x2 - x1) * 0.4), col = MCOL[i % MCOL.length];
+      s += `<path d="M${x1},${Y - 3} Q${mid},${Y - 2 * h} ${x2},${Y - 3}" fill="none" stroke="${col}" stroke-width="3"/>` + arrowHead(x2, Y - 3, mid + (x2 - mid) * 0.5, Y - h, col) + mtext(mid, Y - h - 9, `+${j[1] - j[0]} min`, { bold: !0, color: col, size: 15 });
+    }), figure(msvg(W, 176, s, "Tijdlijn"), caption);
+  }
+  var METRIC = {
+    lengte: ["km", "hm", "dam", "m", "dm", "cm", "mm"],
+    gewicht: ["kg", "hg", "dag", "g"],
+    inhoud: ["L", "dL", "cL", "mL"]
+  }, UNIT_ALIAS = { kilometer: "km", meter: "m", centimeter: "cm", millimeter: "mm", decimeter: "dm", kilogram: "kg", kilo: "kg", gram: "g", liter: "L", milliliter: "mL", deciliter: "dL", centiliter: "cL" };
+  function stairs(kind, fromU, toU, value) {
+    let units = METRIC[kind], i1 = units.indexOf(fromU), i2 = units.indexOf(toU), sw = 62, sh = 30, s = "", n = units.length;
+    units.forEach((u, i) => {
+      let x = 16 + i * sw, y = 16 + i * sh, on = i === i1 || i === i2;
+      s += `<rect x="${x}" y="${y}" width="${sw}" height="${sh}" fill="${on ? i === i1 ? MC.a : MC.c : MC.soft}" stroke="${STROKE}" stroke-width="1.5"/>` + mtext(x + sw / 2, y + 21, u, { bold: !0, size: 15, color: on ? "#fff" : STROKE });
+    });
+    let lo = Math.min(i1, i2), hi = Math.max(i1, i2);
+    for (let i = lo; i < hi; i++) s += mtext(16 + (i + 1) * sw + 6, 16 + i * sh + sh / 2 + 6, i1 < i2 ? "\xD7 10" : ": 10", { size: 14, bold: !0, color: i1 < i2 ? MC.c : MC.b, anchor: "start" });
+    return msvg(16 + n * sw + 70, 16 + n * sh + 24, s, `Metriek trapje van ${fromU} naar ${toU}`);
+  }
+  function overlayChart(svg, extra, textsOnTop = !1) {
+    if (!textsOnTop) return svg.replace(/<\/svg>$/, `${extra}</svg>`);
+    let texts = [], body = svg.replace(/<text\b[^>]*>[^<]*<\/text>/g, (t) => (texts.push(t), ""));
+    return body.replace(/<\/svg>$/, `${extra}${texts.join("")}</svg>`);
+  }
+  var fracParse = (t) => {
+    let m = unminus(t).match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/);
+    return m ? { n: Number(m[1]), d: Number(m[2]), v: Number(m[1]) / Number(m[2]) } : null;
+  }, anyParse = (t) => {
+    let s = unminus(t).trim();
+    if (/%$/.test(s)) return { text: s, v: nlv(s.replace("%", "")) / 100 };
+    let f = fracParse(s);
+    return f ? { text: s, v: f.v, f } : /^-?[\d\s.,]+$/.test(s) ? { text: s, v: nlv(s) } : null;
+  }, optNums = (it) => (it.content.options || []).filter((o) => o.id !== "x").map((o) => ({ id: o.id, text: o.text, p: anyParse(o.text) })).filter((o) => o.p);
+  function chartLabelIndex(labels, prompt) {
+    let p = prompt.toLowerCase().replace("lopend", "lopen");
+    return labels.map((l, i) => ({ i, at: p.indexOf(l.toLowerCase()) })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at).map((x) => x.i);
+  }
+  var MODELS = {
+    "GB-PLAATS"(it) {
+      let p = it.prompt;
+      if (/tiende|honderdste/.test(p)) {
+        let m = unminus(p).match(/(\d+) (tiende|tienden|honderdste|honderdsten) \(([\d,]+)\) (groter|kleiner) dan ([\d,]+)/);
+        if (!m) return "";
+        let step = nlv(m[3]) * (m[4] === "kleiner" ? -1 : 1), start = nlv(m[5]), res = Math.round((start + step) * 1e3) / 1e3, d = decs(start, res, step), ia = String(Math.floor(Math.max(start, res))).length, keys = [...PLACE_KEYS.slice(5 - ia), ...["t", "h", "d"].slice(0, d)], A = digitsOf(start, ia, d), R = digitsOf(res, ia, d), stepCells = keys.map((k, i) => {
+          let pos = i - ia;
+          return k === (m[2].startsWith("tiend") ? "t" : "h") ? `${step < 0 ? "−" : "+"}${m[1]}` : "";
+        });
+        return figure(placeTable(keys.map((k) => PLACE_COLS[k]), [{ label: fmtN(start), cells: [...A.int, ...A.dec] }, { label: m[4] === "kleiner" ? "eraf" : "erbij", cells: stepCells, cls: "step" }, { label: "=", cells: [...R.int, ...R.dec], cls: "sum" }], keys.indexOf(m[2].startsWith("tiend") ? "t" : "h")), `Zet ${mstrong(fmtN(start))} in het schema. Tel ${m[1]} ${m[2].startsWith("tiend") ? "tiende" : "honderdste"} ${m[4] === "kleiner" ? "eraf" : "erbij"} in de kolom ${mstrong(m[2].startsWith("tiend") ? "t (tienden)" : "h (honderdsten)")}. Wordt het 10 of meer? Dan gaat er 1 naar de kolom links. Je krijgt ${mstrong(fmtN(res))}.`);
+      }
+      let found = [...p.matchAll(/(\d+) (tienduizendtal(?:len)?|duizendtal(?:len)?|honderdtal(?:len)?|tiental(?:len)?|eenhe(?:id|den))/g)];
+      if (!found.length) return "";
+      let idx = (w) => w.startsWith("tienduizend") ? 0 : w.startsWith("duizend") ? 1 : w.startsWith("honderd") ? 2 : w.startsWith("tient") ? 3 : 4, dig = [0, 0, 0, 0, 0];
+      found.forEach((f) => dig[idx(f[2])] += Number(f[1]));
+      let top = Math.min(...found.map((f) => idx(f[2]))), keys = PLACE_KEYS.slice(top), cells = dig.slice(top).map(String), value = dig.reduce((s, d, i) => s + d * 10 ** (4 - i), 0), sumText = keys.map((k, i) => `${cells[i]} \xD7 ${fmtN(10 ** (4 - top - i))}`).join(" + ");
+      return figure(placeTable(keys.map((k) => PLACE_COLS[k]), [{ cells, zero: !0 }]), `Zet elk cijfer in de goede kolom. Staat er niets in een kolom? Schrijf dan een ${mstrong("0")}. ${esc(sumText)} = ${mstrong(fmtN(value))}.`);
+    },
+    "GB-VERGELIJK"(it) {
+      let o = optNums(it);
+      if (o.length < 2) return "";
+      let [a, b] = [o[0].p.v, o[1].p.v], t = compareTable([Math.max(a, b), Math.min(a, b)]);
+      return figure(t.html, `${t.padNote ? `Maak de getallen even lang: zet ${mstrong("0")} erachter (grijs). ` : ""}${String(Math.floor(Math.max(a, b))).length !== String(Math.floor(Math.min(a, b))).length ? `${mstrong(fmtN(Math.max(a, b)))} heeft meer cijfers voor de komma. Dus dat getal is groter.` : t.col ? `Kijk van links naar rechts. Het eerste verschil zit bij de ${mstrong(t.col)}: ${t.digits[0]} is meer dan ${t.digits[1]}. Dus ${mstrong(fmtN(Math.max(a, b)))} is groter.` : "De getallen zijn gelijk."}`);
+    },
+    "GB-ORDENEN"(it) {
+      let vals = it.content.items.map((t) => nlv(t)), sorted = [...vals].sort((a, b) => a - b), dec = decs(...vals) > 0;
+      if (!dec) {
+        let t = compareTable(sorted);
+        return figure(t.html, `Zet de getallen onder elkaar in een ${mstrong("positieschema")}, de eenheden recht onder elkaar. Tel eerst de cijfers: meer cijfers is groter. Bij evenveel cijfers kijk je van links naar rechts. Van klein naar groot: ${mstrong(sorted.map(fmtN).join(" – "))}.`);
+      }
+      let lo = Math.floor(sorted[0] * 10 + 1e-9) / 10, hi = Math.ceil(sorted[3] * 10 - 1e-9) / 10;
+      hi - lo < 0.1 + 1e-9 && (hi = Math.round((lo + 0.1) * 10) / 10);
+      let tstep = hi - lo <= 0.31 ? 0.05 : 0.1, ticks = Array.from({ length: Math.round((hi - lo) / tstep) + 1 }, (_, i) => Math.round((lo + i * tstep) * 1e3) / 1e3);
+      return figure(jumpLine({ min: lo, max: hi, ticks, points: sorted.map((v, i) => ({ v, label: fmtN(v), color: MCOL[i % MCOL.length], up: i % 2 ? 22 : 0 })), label: "Getallen op de getallenlijn" }), `Zet de getallen op de getallenlijn van ${fmtN(lo)} tot ${fmtN(hi)}. Hoe verder naar rechts, hoe groter. Van links naar rechts: ${mstrong(sorted.map(fmtN).join(" – "))}.`);
+    },
+    "GB-LIJN"(it) {
+      let c = it.content, v = Number(it.answer.value), mid = (c.min + c.max) / 2, q1 = c.min + (c.max - c.min) / 4, q3 = c.min + 3 * (c.max - c.min) / 4, near = [c.min, q1, mid, q3, c.max].reduce((b, x) => Math.abs(x - v) < Math.abs(b - v) ? x : b, c.min), ticks = [c.min, mid, c.max, q1, q3];
+      return figure(jumpLine({ min: c.min, max: c.max, ticks, zero: c.min < 0 && c.max > 0, points: [{ v, label: fmtN(v) }], label: "Getallenlijn met ijkpunten" }), `Zoek eerst het midden: ${mstrong(fmtN(mid))}. Een kwart van de lijn is ${mstrong(fmtN(q1))}, driekwart is ${mstrong(fmtN(q3))}. ${fmtN(v)} ligt ${v === near ? `precies bij ${fmtN(near)}` : `vlak bij ${mstrong(fmtN(near))}`}.`);
+    },
+    "GR-SPLITSEN"(it) {
+      let m = unminus(it.prompt).match(/([\d,.]+)\s*=\s*([\d,.]+)\s*\+/);
+      if (!m) return "";
+      let total = nlv(m[1]), start = nlv(m[2]), jumps = aanvulJumps(start, total), res = Math.round((total - start) * 1e3) / 1e3;
+      return figure(jumpLine({ jumps, label: "Aanvullen op de getallenlijn" }), `${jumpText(jumps, start)} Tel de sprongen op: ${jumps.map((j) => fmtN(Math.round((j[1] - j[0]) * 1e3) / 1e3)).join(" + ")} = ${mstrong(fmtN(res))}.`);
+    },
+    "AU-PLUSMIN"(it) {
+      let m = unminus(it.prompt).match(/(\d+)\s*([+-])\s*(\d+)/);
+      if (!m) return "";
+      let a = Number(m[1]), b = Number(m[3]), plus = m[2] === "+", jumps = plus ? rijgPlus(a, b) : rijgMin(a, b), res = plus ? a + b : a - b;
+      return figure(jumpLine({ jumps, label: "Sprongen op de getallenlijn" }), `${jumpText(jumps, a)} Je komt uit op ${mstrong(fmtN(res))}.`);
+    },
+    "ST-OPTELLEN"(it) {
+      return MODELS["AU-PLUSMIN"](it);
+    },
+    "ST-AFTREKKEN"(it) {
+      let m = unminus(it.prompt).match(/(\d+)\s*-\s*(\d+)/);
+      if (!m) return "";
+      let a = Number(m[1]), b = Number(m[2]);
+      if (it.level === "B" || b > a / 2) {
+        let jumps = aanvulJumps(b, a);
+        return figure(jumpLine({ jumps, label: "Aftrekken door aanvullen" }), `Aftrekken door ${mstrong("aanvullen")}: hoeveel is het van ${fmtN(b)} naar ${fmtN(a)}? ${jumps.map((j) => `Spring ${mstrong(sign(j[1] - j[0]))} naar ${fmtN(j[1])}.`).join(" ")} Samen ${mstrong(fmtN(a - b))}.`);
+      }
+      return MODELS["AU-PLUSMIN"](it);
+    },
+    "GR-SCHATTEN"(it) {
+      let m = unminus(it.prompt).match(/(\d+)\s*([+-])\s*(\d+)/);
+      if (!m) return "";
+      let a = Number(m[1]), b = Number(m[3]), base = Math.max(a, b) >= 200 ? 100 : 10, ra = Math.round(a / base) * base, rb = Math.round(b / base) * base, res = m[2] === "+" ? ra + rb : ra - rb;
+      return figure(`<div class="model-round">${[[a, ra], [b, rb]].map(([v, r]) => `<div><span class="r-from">${fmtN(v)}</span><span class="r-arrow">≈</span><span class="r-to">${fmtN(r)}</span></div>`).join("")}</div>`, `Maak er ronde getallen van: ${fmtN(a)} is ongeveer ${mstrong(fmtN(ra))} en ${fmtN(b)} is ongeveer ${mstrong(fmtN(rb))}. Dan is het ongeveer ${fmtN(ra)} ${m[2] === "+" ? "+" : "−"} ${fmtN(rb)} = ${mstrong(fmtN(res))}.`);
+    },
+    "AU-TAFELS"(it) {
+      let m = unminus(it.prompt).match(/(\d+)\s*\xD7\s*(\d+)/);
+      if (!m) return "";
+      let a = Number(m[1]), b = Number(m[2]);
+      if (a <= 10 && b <= 10) {
+        let easy = [10, 5, 2].find((k) => k < a && a > 2), help = easy && a > 5 ? ` Handig: ${easy} \xD7 ${b} = ${easy * b}, en ${a - easy} \xD7 ${b} = ${(a - easy) * b} erbij: ${mstrong(fmtN(a * b))}.` : "";
+        return figure(dotArray(a, b, { colorRows: !1 }), `${a} rijen van ${b} stippen. Tel per rij: ${Array.from({ length: Math.min(a, 4) }, (_, i) => (i + 1) * b).join(", ")}${a > 4 ? ", …" : ""} Samen ${mstrong(fmtN(a * b))}.${help}`);
+      }
+      let [s1, big] = a <= b ? [a, b] : [b, a], z = String(big).match(/0+$/)?.[0].length || 0, core = big / 10 ** z;
+      return figure(chain([`${s1} \xD7 ${core}`, "=", `${fmtN(s1 * core)}`, `\xD7 ${fmtN(10 ** z)}`, `${fmtN(s1 * big)}`]), `Reken eerst zonder de nullen: ${s1} \xD7 ${core} = ${s1 * core}. Zet de ${z === 1 ? "0" : `${z} nullen`} er weer achter: ${mstrong(fmtN(s1 * big))}.`);
+    },
+    "AU-DELEN"(it) {
+      let m = unminus(it.prompt).match(/(\d+)\s*:\s*(\d+)/);
+      if (!m) return "";
+      let a = Number(m[1]), b = Number(m[2]), q = a / b;
+      if (a <= 100 && b <= 10 && q <= 10) return figure(dotArray(b, q), `Verdeel ${a} stippen over ${b} rijen. In elke rij komen ${mstrong(q)} stippen. Controle: ${b} \xD7 ${q} = ${a}.`);
+      let z = String(a).match(/0+$/)?.[0].length || 0, core = a / 10 ** z;
+      for (; z > 0 && core % b !== 0; ) core = core * 10, z--;
+      return figure(chain([fmtN(a), `: ${fmtN(10 ** z)}`, fmtN(core), `: ${b}`, fmtN(core / b), `\xD7 ${fmtN(10 ** z)}`, fmtN(q)]), `Haal de nullen eraf: ${fmtN(core)} : ${b} = ${fmtN(core / b)} (tafel van ${b}). Zet de nullen er weer achter: ${mstrong(fmtN(q))}.`);
+    },
+    "GR-KEERDEEL"(it) {
+      let m = unminus(it.prompt).match(/(\d+)\s*\xD7\s*(\d+)\s*=\s*(\d+)[^\d]+(\d+)\s*:\s*(\d+)/);
+      if (!m) return "";
+      let [x, y, prod, a, b] = m.slice(1).map(Number), q = a / b;
+      return figure(dotArray(b, q), `${a} stippen in ${b} rijen: in elke rij ${mstrong(q)}. Want ${q} \xD7 ${b} = ${a}. Delen is terugrekenen met de keersom.`);
+    },
+    "ST-KEERDEEL"(it) {
+      let m = unminus(it.prompt).match(/(\d+)\s*\xD7\s*(\d+)/);
+      if (!m) return "";
+      let a = Number(m[1]), b = Number(m[2]), [s1, big] = a <= b ? [a, b] : [b, a], parts;
+      big >= 100 ? parts = [Math.floor(big / 100) * 100, big % 100].filter(Boolean) : big % 10 === 9 && big > 10 ? parts = [big + 1, -1] : parts = [Math.floor(big / 10) * 10, big % 10].filter(Boolean);
+      let ps = parts.filter((p) => p > 0), neg = parts.find((p) => p < 0), total = s1 * big;
+      return neg ? figure(areaModel(s1, [big + 1]), `Handig: ${big} is bijna ${big + 1}. Reken ${s1} \xD7 ${big + 1} = ${fmtN(s1 * (big + 1))}. Je hebt ${s1} \xD7 1 = ${s1} te veel: ${fmtN(s1 * (big + 1))} − ${s1} = ${mstrong(fmtN(total))}.`) : figure(areaModel(s1, ps), `Splits ${fmtN(big)} in ${ps.map(fmtN).join(" en ")}. Reken elk deel uit: ${ps.map((p) => `${s1} \xD7 ${fmtN(p)} = ${fmtN(s1 * p)}`).join(" en ")}. Samen ${mstrong(fmtN(total))}.`);
+    },
+    "CX-VERDELEN"(it) {
+      let m = unminus(it.story || "").match(/(\d+)[^.]*?\.\s*In elk[^.]*?(\d+)/);
+      if (!m) return "";
+      let total = Number(m[1]), size = Number(m[2]), full = Math.floor(total / size), rest = total % size, n = full + (rest ? 1 : 0);
+      return figure(busRow(total, size), `${total} : ${size} = ${full}, en er blijven er ${rest} over. ${rest ? `Ook voor die ${rest} is er nog een groep nodig. Samen ${mstrong(n)}.` : `Dat past precies: ${mstrong(n)}.`}${n > 12 ? " (Niet alle groepen staan op het plaatje.)" : ""}`);
+    },
+    "GR-VERDUBBEL"(it) {
+      let m = unminus(it.prompt).match(/helft van ([\d,]+)/);
+      if (!m) return "";
+      let v = nlv(m[1]), w = Math.floor(v), d = Math.round((v - w) * 1e3) / 1e3, a = w % 2 ? w - 1 : w, b = Math.round((v - a) * 1e3) / 1e3;
+      return figure(`<div class="model-tree"><div class="t-top">${fmtN(v)}</div><div class="t-row"><span>${fmtN(a)}</span><span>${fmtN(b)}</span></div><div class="t-half"><span>helft: ${fmtN(a / 2)}</span><span>helft: ${fmtN(b / 2)}</span></div><div class="t-sum">${fmtN(a / 2)} + ${fmtN(b / 2)} = ${fmtN(v / 2)}</div></div>`, `Splits ${fmtN(v)} in twee handige delen: ${fmtN(a)} en ${fmtN(b)}. Neem van elk deel de helft. Samen ${mstrong(fmtN(v / 2))}.`);
+    },
+    "BR-HERKEN"(it) {
+      let v = it.content.visual;
+      if (v && v.parts) {
+        let g = gcd(v.shaded, v.parts), texts = Array.from({ length: v.parts }, (_, i) => String(i + 1)), groups = g > 1 && it.level === "B" ? Array.from({ length: v.parts / g + 1 }, (_, i) => ({ at: i * g, text: "" })) : null;
+        return figure(stripSvg(v.parts, [{ from: 0, to: v.shaded, color: MC.a }], { texts, topLabels: groups, label: "Breukenstrook" }), `Leg het geheel plat als een ${mstrong("strook")}. Het geheel heeft ${v.parts} gelijke stukken (de noemer). ${v.shaded === 1 ? "Er is 1 stuk" : `Er zijn ${v.shaded} stukken`} gekleurd (de teller): ${mstrong(`${v.shaded}/${v.parts}`)}.${g > 1 && it.level === "B" ? ` Neem steeds ${g} stukken samen (dikke streep): dan zijn er ${v.parts / g} groepen, en ${v.shaded / g === 1 ? "1 groep is" : `${v.shaded / g} groepen zijn`} gekleurd. ${v.shaded}/${v.parts} = ${mstrong(`${v.shaded / g}/${v.parts / g}`)}.` : ""}`);
+      }
+      let o = optNums(it).filter((x) => x.p.f);
+      if (o.length < 2) return "";
+      return figure(o.map((x, i) => stripSvg(x.p.f.d, [{ from: 0, to: x.p.f.n, color: MCOL[i % MCOL.length] }], { height: 34, y: 6, label: `Strook ${x.text}` }) + `<p class="strip-label">${esc(x.text)}</p>`).join(""), `Teken elke breuk als een strook, allemaal even lang. Welke strook is het verst gekleurd? ${mstrong(o.reduce((b, x) => x.p.v > b.p.v ? x : b).text)} is het grootst.`);
+    },
+    "BR-REKENEN"(it) {
+      let p = unminus(it.prompt), m = p.match(/(\d+)\/(\d+)\s*\+\s*(\d+)\/(\d+)/);
+      if (m) {
+        let [n1, d1, n2, d2] = m.slice(1).map(Number), D = d1 * d2 / gcd(d1, d2), a = n1 * D / d1, b = n2 * D / d2, total = a + b, whole = total >= D;
+        if (D > 24 || total > D * 2) return "";
+        let parts = whole ? D * Math.ceil(total / D) : D;
+        let conv = [[n1, d1, a], [n2, d2, b]].filter((q) => q[1] !== D).map((q) => `${q[0]}/${q[1]} = ${q[2]}/${D}`);
+        return figure((conv.length ? `<p class="strip-label">Maak eerst gelijknamig: ${conv.join(" en ")}.</p>` : "") + stripSvg(parts, [{ from: 0, to: a, color: MC.a }, { from: a, to: a + b, color: MC.b }], { label: "Breukenstrook", topLabels: whole ? [{ at: D, text: "1 geheel", bold: !0 }] : null }), `Een strook in ${mstrong(D)} gelijke stukken. Kleur eerst ${a} stukken (blauw), dan nog ${b} stukken (oranje). Samen ${mstrong(`${total}/${D}`)}${whole ? `, dat is ${total === D ? "1 geheel" : `meer dan 1 geheel`}` : ""}.`);
+      }
+      let q = p.match(/(\d+)\/(\d+) van (\d+)/);
+      if (!q) return "";
+      let [n, d, N] = q.slice(1).map(Number), each = N / d;
+      return figure(stripSvg(d, [{ from: 0, to: n, color: MC.a }], { texts: Array.from({ length: d }, () => fmtN(each)), label: "Strook verdeeld in gelijke delen" }), `Verdeel ${fmtN(N)} in ${mstrong(d)} gelijke stukken: ${fmtN(N)} : ${d} = ${fmtN(each)}. Je hebt er ${n} nodig: ${n} \xD7 ${fmtN(each)} = ${mstrong(fmtN(n * each))}.`);
+    },
+    "BR-OMZETTEN"(it) {
+      let p = unminus(it.prompt), m = p.match(/procent is ([\d,/]+)\?/);
+      if (m) {
+        let x = anyParse(m[1]);
+        if (!x) return "";
+        let pc = Math.round(x.v * 1e3) / 10;
+        return figure(doubleStrip({ topLeft: "0", topRight: "1", bottomLeft: "0%", bottomRight: "100%", shade: { from: 0, to: x.v }, marks: [{ f: x.v, top: m[1], bottom: `${fmtN(pc)}%`, bold: !0, color: MC.red }, ...[0.25, 0.5, 0.75].map((f) => ({ f, dash: !0, color: MC.grey }))], label: "Dubbele strook: getal en procent" }), `Boven staat het getal (van 0 tot 1), onder de procenten (van 0% tot 100%). 1 geheel = 100%. ${esc(m[1])} staat op dezelfde plek als ${mstrong(`${fmtN(pc)}%`)}.`);
+      }
+      let k = p.match(/Schrijf (\d+)\/(\d+) als kommagetal/);
+      if (k) {
+        let [n, d] = [Number(k[1]), Number(k[2])];
+        if (d > 20) {
+          if (100 % d) return "";
+          let per = 100 / d, filled = n * per, c = 26, sv = "";
+          for (let i = 0; i < 100; i++) sv += `<rect x="${16 + i % 10 * c}" y="${10 + Math.floor(i / 10) * c}" width="${c}" height="${c}" fill="${i < filled ? MC.a : "#fff"}" stroke="#9c9b95" stroke-width="1"/>`;
+          return figure(msvg(10 * c + 32, 10 * c + 20, sv, "Honderdveld"), `Een ${mstrong("honderdveld")}: 1 geheel = 100 hokjes. ${d} \xD7 ${per} = 100, dus 1/${d} is ${per} hokjes. ${n}/${d} is ${n} \xD7 ${per} = ${filled} hokjes van de 100 = ${filled}/100 = ${mstrong(fmtN(filled / 100))}.`);
+        }
+        let lbl = Array.from({ length: d + 1 }, (_, i) => ({ at: i, text: i === n ? fmtN(i / d) : i === 0 ? "0" : i === d ? "1" : d <= 10 ? fmtN(i / d) : "", bold: i === n, color: i === n ? MC.red : STROKE }));
+        return figure(stripSvg(d, [{ from: 0, to: n, color: MC.a }], { topLabels: lbl, label: "Strook van 0 tot 1" }), `Een strook van 0 tot 1 in ${d} gelijke stukken. Elk stuk is 1 : ${d} = ${fmtN(1 / d)}. ${n} stukken is ${n} \xD7 ${fmtN(1 / d)} = ${mstrong(fmtN(n / d))}.`);
+      }
+      let o = optNums(it);
+      if (o.length < 2) return "";
+      return figure(jumpLine({ min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], points: o.map((x, i) => ({ v: x.p.v, label: x.text, color: MCOL[i % MCOL.length], up: i % 2 ? 22 : 0 })), label: "Getallenlijn van 0 tot 1" }), `Zet alles op dezelfde getallenlijn van 0 tot 1 (0% tot 100%). ${o.map((x) => `${esc(x.text)} = ${fmtN(Math.round(x.p.v * 1e3) / 10)}%`).join(", ")}. Het grootste getal staat het meest rechts.`);
+    },
+    "BR-PROCENT"(it) {
+      let p = unminus(it.prompt), m = p.match(/(\d+)% van ([\d\s.,]+)\?/);
+      if (m) {
+        let pc = Number(m[1]), N = nlv(m[2]), ten = N / 10, res = N * pc / 100, marks = [{ f: 0.1, top: "10%", bottom: fmtN(ten), color: MC.c }, ...pc !== 10 ? [{ f: pc / 100, top: `${pc}%`, bottom: fmtN(res), bold: !0, color: MC.red }] : [], ...[50].filter((q) => q !== pc).map((q) => ({ f: q / 100, top: `${q}%`, bottom: fmtN(N * q / 100), dash: !0, color: MC.grey }))];
+        let how = pc === 50 ? `50% is de helft: ${fmtN(N)} : 2 = ${fmtN(res)}.` : pc === 25 ? `25% is een kwart: ${fmtN(N)} : 4 = ${fmtN(res)}.` : pc === 10 ? `10% is een tiende: ${fmtN(N)} : 10 = ${fmtN(res)}.` : pc % 10 === 0 ? `10% = ${fmtN(ten)}. ${pc}% is ${pc / 10} \xD7 zo veel: ${pc / 10} \xD7 ${fmtN(ten)} = ${fmtN(res)}.` : `10% = ${fmtN(ten)}, 5% = ${fmtN(ten / 2)}. Samen ${pc}% = ${fmtN(res)}.`;
+        return figure(doubleStrip({ bottomLeft: "0", bottomRight: fmtN(N), shade: { from: 0, to: pc / 100 }, marks, label: "Procentenstrook" }), `Boven de procenten, onder de getallen. 100% = ${mstrong(fmtN(N))}. ${how}`);
+      }
+      let k = (it.story || "") + " " + p, mm = unminus(k).match(/kost €\s*([\d.,]+)[^%]*?(\d+)% korting/);
+      if (!mm) return "";
+      let price = nlv(mm[1]), pc = Number(mm[2]), off = price * pc / 100, pay = price - off;
+      return figure(doubleStrip({ bottomLeft: "€ 0", bottomRight: fmtE(price), shade: { from: 0, to: 1 - pc / 100, color: MC.c, second: { from: 1 - pc / 100, to: 1, color: MC.b } }, marks: [{ f: 1 - pc / 100, top: `${100 - pc}% betalen`, bottom: fmtE(pay), bold: !0, color: MC.c }], label: "Procentenstrook met korting" }), `De hele prijs is 100% = ${fmtE(price)}. De korting is ${pc}% (oranje): ${fmtE(off)}. Jij betaalt de rest, ${100 - pc}% (groen): ${fmtE(price)} − ${fmtE(off)} = ${mstrong(fmtE(pay))}.`);
+    },
+    "CX-GELD"(it) {
+      let s = unminus(it.story || ""), m = s.match(/(\d+) [^.]*? van €\s*([\d,]+) per stuk\. [^.]*?€\s*([\d,]+)/);
+      if (m) {
+        let n = Number(m[1]), each = nlv(m[2]), paid = nlv(m[3]), cost = n * each, jumps = aanvulJumps(cost, paid, [1, 10, 100]);
+        return figure(jumpLine({ jumps, label: "Wisselgeld: aanvullen", money: !0 }), `Eerst wat het kost: ${n} \xD7 ${fmtE(each)} = ${mstrong(fmtE(cost))}. Tel dan terug zoals in de winkel: van ${fmtE(cost)} naar ${fmtE(paid)}. ${jumps.map((j) => `+ ${fmtE(j[1] - j[0])}`).join(", ")}. Samen ${mstrong(fmtE(paid - cost))}.`);
+      }
+      let k = s.match(/kost €\s*([\d,]+)\.[^€]*€\s*([\d,]+) korting[^€]*€\s*([\d,]+)/);
+      if (k) {
+        let [price, off, bon] = k.slice(1, 4).map(nlv), rest = price - off - bon, parts = [{ v: off, t: "korting", c: MC.b }, { v: bon, t: "bon", c: MC.d }, { v: rest, t: "zelf betalen", c: MC.c }], W = 460, x = 20, sv = "";
+        for (let q of parts) {
+          let w = W * q.v / price;
+          sv += `<rect x="${x}" y="18" width="${w}" height="54" fill="${q.c}" opacity="0.85" stroke="#fff" stroke-width="2"/>` + mtext(x + w / 2, 50, fmtE(q.v), { bold: !0, color: "#fff", size: 15 }) + mtext(x + w / 2, 92, q.t, { size: 13 }), x += w;
+        }
+        return figure(msvg(W + 40, 104, sv, "Strook van de prijs"), `De hele strook is de prijs: ${fmtE(price)}. Haal de korting (${fmtE(off)}) en de bon (${fmtE(bon)}) eraf. Wat overblijft betaal je zelf: ${mstrong(fmtE(rest))}.`);
+      }
+      let pv = [...s.matchAll(/Provider (\w) kost €\s*([\d,]+) per maand(?: plus eenmalig €\s*([\d,]+))?/g)];
+      if (pv.length < 2) return "";
+      let months = 12, rows = pv.map((q) => ({ name: q[1], per: nlv(q[2]), once: q[3] ? nlv(q[3]) : 0 }));
+      rows.forEach((r) => r.total = r.per * months + r.once);
+      let best = rows.reduce((a, b) => a.total <= b.total ? a : b), other = rows.find((r) => r !== best);
+      return figure(`<div class="model-wrap"><table class="model-table"><thead><tr><th></th><th scope="col">12 maanden</th><th scope="col">eenmalig</th><th scope="col">totaal</th></tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">Provider ${esc(r.name)}</th><td>12 \xD7 ${fmtE(r.per)} = ${fmtE(r.per * months)}</td><td>${r.once ? fmtE(r.once) : "–"}</td><td class="${r === best ? "hl" : ""}">${fmtE(r.total)}</td></tr>`).join("")}</tbody></table></div>`, `Zet alles in een tabel. Reken per provider het totaal voor een jaar uit. Verschil: ${fmtE(other.total)} − ${fmtE(best.total)} = ${mstrong(fmtE(other.total - best.total))}.`);
+    },
+    "CX-TIJD"(it) {
+      let s = unminus(`${it.story || ""} ${it.prompt}`), times = [...s.matchAll(/(\d{1,2}):(\d{2})/g)].map((x) => Number(x[1]) * 60 + Number(x[2])), dur = s.match(/duurt (\d+) minuten/);
+      if (times.length >= 1 && dur) {
+        let from = times[0], to = from + Number(dur[1]), jumps = timeJumps(from, to);
+        return timeLine(jumps, `Begin om ${mstrong(timeStr(from))}. Spring eerst naar het hele uur. ${jumps.map((j) => `+${j[1] - j[0]} minuten: ${timeStr(j[1])}.`).join(" ")} Je komt aan om ${mstrong(timeStr(to))}.`);
+      }
+      if (times.length >= 2) {
+        let [from, to] = times, jumps = timeJumps(from, to);
+        return timeLine(jumps, `Van ${timeStr(from)} naar ${timeStr(to)}: spring eerst naar het hele uur. Tel de sprongen op: ${jumps.map((j) => j[1] - j[0]).join(" + ")} = ${mstrong(`${to - from} minuten`)}. Let op: een uur heeft 60 minuten.`);
+      }
+      return "";
+    },
+    "ME-TIJD"(it) {
+      let v = it.content.visual;
+      if (v && v.type === "klok") {
+        let m = v.m, nxt = m > 15, hr = (nxt ? v.h % 12 + 1 : v.h % 12) || 12, W = ["", "een", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien", "elf", "twaalf", "dertien", "veertien"], mw = m === 0 ? "heel" : m < 15 ? `${W[m]} over` : m === 15 ? "kwart over" : m < 30 ? `${W[30 - m]} voor half` : m === 30 ? "half" : m < 45 ? `${W[m - 30]} over half` : m === 45 ? "kwart voor" : `${W[60 - m]} voor`, phrase = m === 0 ? `${hr} uur` : `${mw} ${hr}`, svg = renderVisual(v).replace('<div class="q-visual">', "").replace(/<\/div>$/, ""), extra = `${mtext(100, 3, "heel uur", { size: 14, bold: !0, color: MC.c })}${mtext(196, 105, "kwart over", { size: 14, bold: !0, color: MC.c, anchor: "start" })}${mtext(100, 208, "half", { size: 14, bold: !0, color: MC.c })}${mtext(4, 105, "kwart voor", { size: 14, bold: !0, color: MC.c, anchor: "end" })}`;
+        return figure(overlayChart(svg.replace('viewBox="0 0 200 200" width="200"', 'viewBox="-84 -12 368 226" width="368"'), extra), `Kijk eerst naar de ${mstrong("grote wijzer")} (blauw): die staat op ${m === 0 ? 12 : m / 5}. Dat is ${mstrong(m === 0 ? "het hele uur" : mw)}. Kijk dan naar de ${mstrong("kleine wijzer")}. ${nxt ? `Na kwart over noem je het ${mstrong("volgende")} uur: ${hr}.` : `Het uur is ${hr}.`} Het is ${mstrong(phrase)}.`);
+      }
+      return MODELS["CX-TIJD"](it);
+    },
+    "TE-TEMP"(it) {
+      let s = unminus(`${it.story || ""} ${it.prompt}`), m = s.match(/Het is (-?\d+) \xB0C\. Het wordt (\d+) graden (warmer|kouder)/);
+      if (m) {
+        let a = Number(m[1]), d = Number(m[2]) * (m[3] === "warmer" ? 1 : -1), b = a + d, jumps = a < 0 && b > 0 || a > 0 && b < 0 ? [[a, 0], [0, b]] : [[a, b]];
+        return figure(jumpLine({ jumps, zero: !0, label: "Temperatuur op de getallenlijn", unit: "\xB0" }), `Begin bij ${mstrong(`${fmtN(a)} \xB0C`)}. ${jumps.length > 1 ? `Spring eerst naar ${mstrong("0")}: dat is ${Math.abs(a)} graden. Dan nog ${Math.abs(b)} graden verder.` : `Spring ${Math.abs(d)} graden.`} Je komt uit op ${mstrong(`${fmtN(b)} \xB0C`)}.`);
+      }
+      let v = s.match(/(-?\d+) \xB0C\. Overdag was het (-?\d+) \xB0C/);
+      if (v) {
+        let a = Number(v[1]), b = Number(v[2]), jumps = a < 0 && b > 0 ? [[a, 0], [0, b]] : [[a, b]];
+        return figure(jumpLine({ jumps, zero: !0, label: "Verschil op de getallenlijn", unit: "\xB0" }), `Het verschil is de afstand op de getallenlijn. ${jumps.length > 1 ? `Van ${fmtN(a)} naar 0 is ${Math.abs(a)}. Van 0 naar ${fmtN(b)} is ${b}. Samen ${mstrong(Math.abs(a) + b)} graden.` : `${mstrong(Math.abs(b - a))} graden.`}`);
+      }
+      let o = optNums({ content: { options: (it.content.options || []).map((x) => ({ ...x, text: x.text.replace(/\s*\xB0C/, "") })) } });
+      if (o.length < 2) return "";
+      let lo = Math.min(...o.map((x) => x.p.v)), hi = Math.max(...o.map((x) => x.p.v));
+      return figure(jumpLine({ min: Math.min(lo, 0) - 2, max: Math.max(hi, 0) + 2, ticks: [0], zero: !0, points: o.map((x, i) => ({ v: x.p.v, label: `${fmtN(x.p.v)}\xB0`, color: MCOL[i % MCOL.length], up: i % 2 ? 22 : 0 })), label: "Temperaturen op de getallenlijn" }), `Zet de temperaturen op een getallenlijn (een liggende thermometer). Links is het kouder, rechts warmer. Het koudst: ${mstrong(`${fmtN(lo)} \xB0C`)}. Het warmst: ${fmtN(hi)} \xB0C.`);
+    },
+    "VH-TABEL"(it) {
+      let s = unminus(`${it.story || ""} ${it.prompt}`), m = s.match(/(\d+(?:,\d+)?)\s+([a-zé ]+?)\s+kost(?:en)?\s+€\s*([\d,]+)\.\s*(?:Hoeveel|Wat)\s+kost(?:en)?\s+(\d+(?:,\d+)?)\s+([a-zé ]+?)(?:\s+van dezelfde [a-z]+)?\?/i);
+      if (!m) return "";
+      return ratioModel(nlv(m[1]), nlv(m[3]), nlv(m[4]), m[2].trim(), "prijs (\u20ac)", money2);
+    },
+    "VH-RECEPT"(it) {
+      let m = unminus(it.prompt).match(/voor (\d+) personen gebruikt (\d+) (gram|ml|milliliter|stuks?) ([a-zé]+).*?voor (\d+) personen/i);
+      if (!m) return "";
+      return ratioModel(Number(m[1]), Number(m[2]), Number(m[5]), "personen", `${m[4]} (${m[3]})`, fmtN);
+    },
+    "VH-PRIJS"(it) {
+      let p = unminus(it.prompt), offers = [...p.matchAll(/Aanbieding (\d): (\d+) ([a-z ]+?) voor €\s*([\d,]+)/g)];
+      if (offers.length >= 2) {
+        let rows = offers.map((o) => ({ nr: o[1], n: Number(o[2]), what: o[3], price: nlv(o[4]) }));
+        rows.forEach((r) => r.each = r.price / r.n);
+        let best = rows.reduce((a, b) => a.each <= b.each ? a : b);
+        return figure(`<div class="model-wrap"><table class="model-table"><thead><tr><th></th><th scope="col">aantal</th><th scope="col">prijs</th><th scope="col">→ 1 stuk</th></tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">Aanbieding ${r.nr}</th><td>${r.n}</td><td>${fmtE(r.price)}</td><td class="${r === best ? "hl" : ""}">${fmtE(r.price)} : ${r.n} = ${fmtE(r.each)}</td></tr>`).join("")}</tbody></table></div>`, `Reken voor elke aanbieding uit wat ${mstrong("1 stuk")} kost (delen door het aantal). Het laagste bedrag per stuk is het goedkoopst: ${mstrong(`aanbieding ${best.nr}`)}.`);
+      }
+      let m = p.match(/(\d+(?:,\d+)?) (kilo|liter|meter|stuks?) ([a-zé]+) kost €\s*([\d,]+)\. Wat kost (\d+(?:,\d+)?) /i);
+      return m ? ratioModel(nlv(m[1]), nlv(m[4]), nlv(m[5]), m[2], "prijs (\u20ac)", money2) : "";
+    },
+    "ME-EENHEDEN"(it) {
+      let p = unminus(it.prompt), m = p.match(/Hoeveel (\w+) is ([\d,]+) (\w+)\?/);
+      if (!m) return "";
+      let toW = m[1], v = nlv(m[2]), fromW = m[3];
+      if (/minuten/.test(toW) && /uur/.test(fromW)) {
+        let mins = v * 60, whole = Math.floor(v), frac = Math.round((v - whole) * 1e3) / 1e3;
+        return figure(ratioTable(["uren", "minuten"], [["1", ...whole > 1 ? [String(whole)] : [], ...frac ? [fmtN(frac)] : [], fmtN(v)], ["60", ...whole > 1 ? [String(whole * 60)] : [], ...frac ? [fmtN(frac * 60)] : [], fmtN(mins)]], []), `1 uur = ${mstrong("60 minuten")} (niet 100!). ${whole > 1 ? `${whole} uur = ${whole * 60} minuten. ` : ""}${frac ? `${fmtN(frac)} uur is ${{ 0.25: "een kwart uur", 0.5: "een half uur", 0.75: "driekwart uur" }[frac] || `${fmtN(frac)} \xD7 60 minuten`} = ${fmtN(frac * 60)} minuten. ` : ""}Samen ${mstrong(`${fmtN(mins)} minuten`)}.`);
+      }
+      let fu = UNIT_ALIAS[fromW] || fromW, tu = UNIT_ALIAS[toW] || toW, kind = Object.keys(METRIC).find((k) => METRIC[k].includes(fu) && METRIC[k].includes(tu));
+      if (!kind) return "";
+      let steps = METRIC[kind].indexOf(tu) - METRIC[kind].indexOf(fu), factor = 10 ** Math.abs(steps), res = steps > 0 ? v * factor : v / factor;
+      return figure(stairs(kind, fu, tu, v), `Het ${mstrong("metriek trapje")}: van ${fu} naar ${tu} is ${Math.abs(steps)} ${Math.abs(steps) === 1 ? "stap" : "stappen"} ${steps > 0 ? "omlaag. Elke stap omlaag is \xD7 10" : "omhoog. Elke stap omhoog is : 10"}. Dus ${steps > 0 ? "\xD7" : ":"} ${fmtN(factor)}: ${fmtN(v)} ${steps > 0 ? "\xD7" : ":"} ${fmtN(factor)} = ${mstrong(`${fmtN(Math.round(res * 1e3) / 1e3)} ${tu}`)}.`);
+    },
+    "ME-OMTREK"(it) {
+      let v = it.content.visual;
+      if (!v) return "";
+      if (v.type === "balk") {
+        let f = v.unit === "cm" ? 10 : 1, l = v.l / f, b = v.b / f, h = v.h / f, vol = Math.round(l * b * h * 1e3) / 1e3;
+        return figure(`<div class="model-chain">${[["lengte", v.l, l], ["breedte", v.b, b], ["hoogte", v.h, h]].map(([n, a, d]) => `<span class="chain-box"><small>${n}</small> ${fmtN(a)} ${esc(v.unit)} = ${fmtN(d)} dm</span>`).join("")}</div>`, `Een bakje van 10 bij 10 bij 10 cm (1 dm\xB3) is precies ${mstrong("1 liter")}. Reken daarom eerst om naar dm. Dan: lengte \xD7 breedte \xD7 hoogte = ${fmtN(l)} \xD7 ${fmtN(b)} \xD7 ${fmtN(h)} = ${mstrong(`${fmtN(vol)} liter`)}.`);
+      }
+      let w = v.w, h = v.h, area = /oppervlakte/i.test(it.prompt);
+      if (w > 14 || h > 10 || !Number.isInteger(w * 2) || !Number.isInteger(h * 2)) return "";
+      let c = 34, s = "", cols = Math.ceil(w), rows = Math.ceil(h);
+      for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+        let cw = Math.min(1, w - j) * c, ch = Math.min(1, h - i) * c;
+        s += `<rect x="${30 + j * c}" y="${24 + i * c}" width="${cw}" height="${ch}" fill="${area ? cw < c || ch < c ? MC.b : MC.a : "#fff"}" opacity="${area ? 0.35 : 1}" stroke="#bdbcb5" stroke-width="1"/>`;
+      }
+      let half = !Number.isInteger(w) || !Number.isInteger(h);
+      return s += `<rect x="30" y="24" width="${w * c}" height="${h * c}" fill="none" stroke="${area ? STROKE : MC.red}" stroke-width="${area ? 2 : 4}"/>`, s += mtext(30 + w * c / 2, 17, `${fmtN(w)} ${v.unit}`, { bold: !0, size: 14 }) + mtext(30 + w * c + 8, 24 + h * c / 2 + 5, `${fmtN(h)} ${v.unit}`, { bold: !0, size: 14, anchor: "start" }), figure(msvg(w * c + 110, h * c + 40, s, area ? "Rooster met hokjes" : "Rand van de rechthoek"), area ? `De ${mstrong("oppervlakte")} is de vloer binnenin: tel de hokjes van 1 ${v.unit}\xB2. ${half ? "Oranje is een half hokje. " : ""}${fmtN(h)} rijen van ${fmtN(w)} hokjes = ${fmtN(h)} \xD7 ${fmtN(w)} = ${mstrong(`${fmtN(w * h)} ${v.unit}\xB2`)}.` : `De ${mstrong("omtrek")} is de rand eromheen (rood). Loop er met je vinger omheen: ${fmtN(w)} + ${fmtN(h)} + ${fmtN(w)} + ${fmtN(h)} = ${mstrong(`${fmtN(2 * (w + h))} ${v.unit}`)}.`);
+    },
+    "TB-TABEL"(it) {
+      let v = it.content.visual;
+      if (!v || v.type !== "tabel") return "";
+      let p = unminus(it.prompt), hl = new Set(), how = "";
+      let m = p.match(/om (\d{1,2}:\d{2}) in de bus bij ([^.]+)\. Hoe laat ben je bij ([^?]+)\?/);
+      if (m) {
+        let r1 = v.rows.findIndex((r) => r[0] === m[2]), col = r1 >= 0 ? v.rows[r1].indexOf(m[1]) : -1, r2 = v.rows.findIndex((r) => r[0] === m[3].trim());
+        if (col < 1 || r2 < 0) return "";
+        hl.add(`${r1},${col}`), hl.add(`${r2},${col}`), how = `Zoek de rij ${mstrong(m[2])} en daarin ${m[1]}. Blijf in die kolom (${esc(v.head[col])}) en ga omlaag naar de rij ${mstrong(m[3].trim())}: ${mstrong(v.rows[r2][col])}.`;
+      } else {
+        let k = p.match(/op (\w+) meer [a-z]+ dan op (\w+)\?/i);
+        if (!k) return "";
+        let r1 = v.rows.findIndex((r) => r[0].toLowerCase() === k[1].toLowerCase()), r2 = v.rows.findIndex((r) => r[0].toLowerCase() === k[2].toLowerCase());
+        if (r1 < 0 || r2 < 0) return "";
+        hl.add(`${r1},1`), hl.add(`${r2},1`), how = `Zoek de twee rijen: ${esc(v.rows[r1][0])} (${v.rows[r1][1]}) en ${esc(v.rows[r2][0])} (${v.rows[r2][1]}). Het verschil: ${v.rows[r1][1]} − ${v.rows[r2][1]} = ${mstrong(fmtN(nlv(v.rows[r1][1]) - nlv(v.rows[r2][1])))}.`;
+      }
+      return figure(`<div class="model-wrap"><table class="model-table"><caption>${esc(v.title)}</caption><thead><tr>${v.head.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${v.rows.map((r, ri) => `<tr>${r.map((cell, ci) => ci === 0 ? `<th scope="row">${esc(cell)}</th>` : `<td class="${hl.has(`${ri},${ci}`) ? "hl" : ""}">${esc(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`, `Gebruik een ${mstrong("liniaal of je vinger")}: eerst de goede rij, dan de goede kolom. ${how}`);
+    },
+    "TB-STAAF"(it) {
+      let v = it.content.visual;
+      if (!v || v.type !== "staaf") return "";
+      let idx = chartLabelIndex(v.labels, it.prompt);
+      if (!idx.length) return "";
+      let y = (val) => 260 - val / v.max * 226, cx = (i) => 50 + 460 / v.labels.length * (i + 0.5), extra = idx.slice(0, 2).map((i, k) => `<line x1="50" y1="${y(v.values[i])}" x2="${cx(i)}" y2="${y(v.values[i])}" stroke="${k ? MC.b : MC.red}" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="50" cy="${y(v.values[i])}" r="5" fill="${k ? MC.b : MC.red}"/>`).join("");
+      return figure(overlayChart(barChart(v), extra, !0), idx.length >= 2 ? `Trek bij beide staven een lijn naar de kant (stippellijn). ${esc(v.labels[idx[0]])}: ${v.values[idx[0]]}, ${esc(v.labels[idx[1]])}: ${v.values[idx[1]]}. Het verschil: ${v.values[idx[0]]} − ${v.values[idx[1]]} = ${mstrong(v.values[idx[0]] - v.values[idx[1]])}.` : `Trek een lijn van de bovenkant van de staaf ${esc(v.labels[idx[0]])} naar de kant (stippellijn). Lees daar af: ${mstrong(v.values[idx[0]])}. Tip: elk hokje is ${v.step}.`);
+    },
+    "TB-CIRKEL"(it) {
+      let v = it.content.visual;
+      if (!v || v.type !== "cirkel") return "";
+      let idx = chartLabelIndex(v.slices.map((s) => s.label), it.prompt);
+      if (!idx.length) return "";
+      let sl = v.slices[idx[0]], frac = sl.parts / v.total, word = { 0.5: "de helft (1/2 = 50%)", 0.25: "een kwart (1/4 = 25%)", 0.75: "driekwart (3/4 = 75%)", 0.125: "een achtste (1/8 = 12,5%)" }[frac] || `${sl.parts}/${v.total}`, extra = `<line x1="130" y1="20" x2="130" y2="240" stroke="${STROKE}" stroke-width="2" stroke-dasharray="5 4"/><line x1="20" y1="130" x2="240" y2="130" stroke="${STROKE}" stroke-width="2" stroke-dasharray="5 4"/>`, N = unminus(it.prompt).match(/Er zijn ([\d\s.]+) /);
+      let g = gcd(sl.parts, v.total);
+      return figure(overlayChart(pieChart(v), extra, !0), `De stippellijnen verdelen de cirkel in ${mstrong("4 kwarten")}. ${esc(sl.label)} is ${mstrong(word)}.${N ? ` Van ${fmtN(nlv(N[1]))} is dat ${fmtN(nlv(N[1]))} : ${v.total / g}${sl.parts / g > 1 ? ` \xD7 ${sl.parts / g}` : ""} = ${mstrong(fmtN(nlv(N[1]) * frac))}.` : ""}`);
+    },
+    "TB-LIJN"(it) {
+      let v = it.content.visual;
+      if (!v || v.type !== "lijn") return "";
+      let n = v.values.length, x = (i) => 50 + 490 / (n - 1) * i, y = (val) => 280 - (val - v.yMin) / (v.yMax - v.yMin) * 246, p = unminus(it.prompt), extra = "", cap = "";
+      if (/warmst|hoogst/i.test(p)) {
+        let i = v.values.indexOf(Math.max(...v.values));
+        extra = `<line x1="${x(i)}" y1="${y(v.values[i])}" x2="${x(i)}" y2="280" stroke="${MC.red}" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="${x(i)}" cy="${y(v.values[i])}" r="8" fill="none" stroke="${MC.red}" stroke-width="3"/>`, cap = `Zoek het ${mstrong("hoogste punt")} van de lijn (rode cirkel). Ga recht naar beneden naar de tijd: ${mstrong(v.xLabels[i])}.`;
+      } else if (/tussen ([\d:]+) en ([\d:]+)/.test(p)) {
+        let [, t1, t2] = p.match(/tussen ([\d:]+) en ([\d:]+)/), i1 = v.xLabels.indexOf(t1), i2 = v.xLabels.indexOf(t2);
+        if (i1 < 0 || i2 < 0) return "";
+        let up = v.values[i2] > v.values[i1];
+        extra = `<path d="M${x(i1)},${y(v.values[i1])} ${v.values.slice(i1, i2 + 1).map((val, k) => `L${x(i1 + k)},${y(val)}`).join(" ")}" fill="none" stroke="${MC.red}" stroke-width="5" opacity="0.7"/>`, cap = `Volg de lijn met je vinger van ${t1} naar ${t2} (rood). ${up ? `De lijn gaat ${mstrong("omhoog")}: het wordt warmer.` : v.values[i2] < v.values[i1] ? `De lijn gaat ${mstrong("omlaag")}: het wordt kouder.` : "De lijn blijft gelijk."}`;
+      } else {
+        let t = p.match(/om ([\d:]+)/);
+        if (!t) return "";
+        let i = v.xLabels.indexOf(t[1]);
+        if (i < 0) return "";
+        extra = `<line x1="${x(i)}" y1="280" x2="${x(i)}" y2="${y(v.values[i])}" stroke="${MC.red}" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="50" y1="${y(v.values[i])}" x2="${x(i)}" y2="${y(v.values[i])}" stroke="${MC.red}" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="50" cy="${y(v.values[i])}" r="5" fill="${MC.red}"/>`, cap = `Begin onderaan bij ${mstrong(t[1])}. Ga recht omhoog tot de lijn, en dan opzij naar de kant (stippellijnen). Lees af: ${mstrong(`${v.values[i]} ${v.unit}`)}.`;
+      }
+      return figure(overlayChart(lineChart(v), extra, !0), cap);
+    }
+  };
+  function ratioModel(a, pa, b, headA, headB, f) {
+    let cols, arrows, how;
+    if (b % a === 0 && b !== a) {
+      let k = b / a;
+      cols = [[a, pa], [b, pa * k]], arrows = [[0, 1, `\xD7 ${k}`]], how = `${fmtN(b)} is ${k} keer zo veel als ${fmtN(a)}. Dan doe je de onderste rij ook \xD7 ${k}.`;
+    } else if (a % b === 0 && a !== b) {
+      let k = a / b;
+      cols = [[a, pa], [b, pa / k]], arrows = [[0, 1, `: ${k}`]], how = `${fmtN(b)} is ${fmtN(a)} gedeeld door ${k}. Dan deel je de onderste rij ook door ${k}.`;
+    } else {
+      let g = gcd(Math.round(a * 100), Math.round(b * 100)) / 100;
+      g >= 1 && Number.isInteger(a / g) && Number.isInteger(b / g) && g !== 1 && a !== g ? (cols = [[a, pa], [g, pa * g / a], [b, pa * b / a]], arrows = [[0, 1, `: ${fmtN(a / g)}`], [1, 2, `\xD7 ${fmtN(b / g)}`]], how = `Reken eerst terug naar ${fmtN(g)} (: ${fmtN(a / g)}), daarna naar ${fmtN(b)} (\xD7 ${fmtN(b / g)}).`) : (cols = [[a, pa], [1, pa / a], [b, pa * b / a]], arrows = [[0, 1, `: ${fmtN(a)}`], [1, 2, `\xD7 ${fmtN(b)}`]], how = `Reken eerst uit hoeveel het is voor ${mstrong("1")} (: ${fmtN(a)}), daarna voor ${fmtN(b)} (\xD7 ${fmtN(b)}).`);
+    }
+    let res = cols[cols.length - 1][1];
+    return figure(ratioTable([headA, headB], [cols.map((c) => fmtN(c[0])), cols.map((c) => f(Math.round(c[1] * 1e3) / 1e3))], arrows), `Een ${mstrong("verhoudingstabel")}: wat je boven doet, doe je ook onder. ${how} Je krijgt ${mstrong(f(Math.round(res * 1e3) / 1e3))}.`);
+  }
+  function modelVisual(it) {
+    try {
+      let fn = MODELS[it?.templateId];
+      return fn ? fn(it) || "" : "";
+    } catch {
+      return "";
+    }
+  }
+
   // src/chapters.js
   var CHAPTERS = [
     {
@@ -296,13 +869,19 @@
 
   // src/sources.js
   var SOURCES = [
-    { key: "slo", short: "SLO (2017) Passende perspectieven rekenen vmbo-bb/kb", text: "SLO (2017). Passende perspectieven rekenen: leerroutes vmbo-bb/kb (V. Schmidt & R. Brandt-Bosma). Enschede: SLO. Overnemen en bewerken is toegestaan met bronvermelding.", url: "https://www.slo.nl/publish/pages/3154/passende-perspectieven-leerroutes-rekenen-vmbo-bbkb.pdf" },
-    { key: "refkader", short: "Referentiekader rekenen (2010)", text: "Expertgroep Doorlopende Leerlijnen Taal en Rekenen (2010). Referentiekader taal en rekenen: de domeinen Getallen, Verhoudingen, Meten en meetkunde, en Verbanden.", url: "https://www.fisme.science.uu.nl/publicaties/literatuur/2010_referentiekader_taal_en_rekenen.pdf" },
-    { key: "rijksoverheid", short: "Rijksoverheid: referentieniveaus", text: "Rijksoverheid. Referentieniveaus taal en rekenen: voor het vmbo geldt rekenniveau 2F.", url: "https://www.rijksoverheid.nl/themas/onderwijs/basisvaardigheden/referentieniveaus-taal-en-rekenen" },
-    { key: "erwd", short: "Protocol ERWD VO (2012)", text: "Van Groenestijn, M., Van Dijken, G., & Janson, D. (2012). Protocol Ernstige RekenWiskunde-problemen en Dyscalculie VO en VSO. Assen: Van Gorcum. Hieruit: het handelingsmodel (formeel \u2013 abstract/model \u2013 concreet \u2013 informeel) en het onderscheid tussen ernstige rekenproblemen en dyscalculie (hardnekkigheid).", url: "https://erwd.nl" },
+    { key: "slo", short: "SLO (2017) Passende perspectieven rekenen vmbo-bb/kb", text: "SLO (2017). Passende perspectieven rekenen: leerroutes vmbo-bb/kb (V. Schmidt & R. Brandt-Bosma). Enschede: SLO. Hieruit: de doelenlijsten (getalbegrip, bewerkingen, kommagetallen, breuken, procenten, geld, tijd, meten) en de grootte van de getallen voor het vmbo: getallen boven 1000 en tot 1 miljoen, 1 cijfer \xD7 3 cijfers (7 \xD7 165), delen tot 3 cijfers door 2 cijfers, procenten 10%, 20%, 25% en 50%; modellen: getallenlijn, strook en verhoudingstabel.", url: "https://www.slo.nl/publish/pages/3154/passende-perspectieven-leerroutes-rekenen-vmbo-bbkb.pdf" },
+    { key: "refkader", short: "Referentiekader rekenen (2010)", text: "Expertgroep Doorlopende Leerlijnen Taal en Rekenen (2010). Referentiekader taal en rekenen. Domeinen Getallen, Verhoudingen, Meten en meetkunde, Verbanden. Niveau 1F onder meer: hoofdrekenen onder de 100, tafels tot en met 10, rekenen met eenvoudige breuken en 10% en 50%. Niveau 2F onder meer: getallen met miljoen, negatieve getallen, breuken, kommagetallen en procenten.", url: "https://www.fisme.science.uu.nl/publicaties/literatuur/2010_referentiekader_taal_en_rekenen.pdf" },
+    { key: "rijksoverheid", short: "Rijksoverheid: referentieniveaus", text: "Rijksoverheid. Referentieniveaus taal en rekenen: voor het vmbo geldt rekenniveau 2F. Niveau 1F is de basis die zo veel mogelijk leerlingen moeten beheersen.", url: "https://www.rijksoverheid.nl/themas/onderwijs/basisvaardigheden/referentieniveaus-taal-en-rekenen" },
+    { key: "kerndoelen", short: "Kerndoelen rekenen en wiskunde (2026)", text: "Besluit vernieuwde kerndoelen Nederlands en rekenen en wiskunde (Staatsblad 2026, 198), van kracht vanaf 1 augustus 2026; uitgewerkt door SLO. In het voortgezet onderwijs worden de rekenvaardigheden uit het primair onderwijs onderhouden (kerndoel 10: redeneren en rekenen met getallen, grootheden en verhoudingen).", url: "https://zoek.officielebekendmakingen.nl/stb-2026-198.pdf" },
+    { key: "erwd", short: "Protocol ERWD VO (2012)", text: "Van Groenestijn, M., Van Dijken, G., & Janson, D. (2012). Protocol Ernstige RekenWiskunde-problemen en Dyscalculie VO en VSO. Assen: Van Gorcum. Hieruit: het handelingsmodel (informeel handelen, concreet voorstellen, abstract voorstellen, formeel handelen), het drieslagmodel, en hardnekkigheid: na ongeveer een half jaar aangepaste hulp is de vooruitgang nog onvoldoende.", url: "https://www.fisme.science.uu.nl/publicaties/literatuur/2012_protocol_erwd_vo.pdf" },
+    { key: "advieskaart", short: "SLO: advieskaart ondersteunende materialen vmbo", text: "SLO. Advieskaart vmbo rekenen-wiskunde: gebruik ondersteunende materialen. Visueel maken helpt (schets, getallenlijn, verhoudingstabel); het handelingsmodel helpt bij de overgang van concreet naar abstract.", url: "https://www.slo.nl/publish/pages/23669/advieskaart-vmbo-rekenen-wiskunde-ondersteunende-materialen.pdf" },
+    { key: "inspectie", short: "Inspectie (2024) Peil.Rekenen-Wiskunde vo", text: "Inspectie van het Onderwijs (2024). Peil.Rekenen-Wiskunde einde leerjaar 2 voortgezet onderwijs 2021-2022: visualisatie is een krachtig didactisch hulpmiddel (geciteerd in de SLO-advieskaart).", url: null },
+    { key: "sloerwd", short: "SLO: toetsen voor ERWD-leerlingen", text: "SLO. Toetsen voor ERWD-leerlingen. Kenmerken van opgaven die leerlingen met ernstige rekenproblemen belemmeren: veel en grote getallen, overbodige gegevens en moeilijke woorden. Gebruik zo veel mogelijk ronde getallen en weinig getallen per opgave.", url: "https://www.slo.nl/publish/pages/14376/toetsen_voor_erwd-leerlingen.pdf" },
+    { key: "voraad", short: "VO-raad: voormeting en nameting", text: "VO-raad. Cognitieve prestatietool: de voormeting vindt plaats voor de begeleiding en de nameting erna; beide toetsen moeten hetzelfde meten, zodat de uitslagen te vergelijken zijn.", url: "https://vo-raad.nl/artikelen/cognitieve-prestatietool" },
+    { key: "kpc", short: "Masterplan Dyscalculie: signaleringskaart VO", text: "Masterplan Dyscalculie / KPC Groep. Signaleringskaart ernstige rekenwiskunde-problemen en dyscalculie VO: signalen (onder meer moeite met het onthouden van rekenprocedures en een zwak getalbegrip), observatie, rekengesprek en foutenanalyse.", url: "https://www.kpcgroep.nl/wp-content/uploads/2024/04/signaleringskaart-ernstige-rekenwiskunde-problemen-en-dyscalculie-vo.pdf" },
     { key: "ddg", short: "Protocol DDG (Van Luit & M\xF6nch, 2020)", text: "Van Luit, J.E.H., & M\xF6nch, M.E. (2020). Protocol Dyscalculie: Diagnostiek voor Gedragsdeskundigen (DDG), versie 3.0. Eerdere drukken: Van Luit, Bloemert, Ganzinga & M\xF6nch (2012; 2014). Doetinchem: Graviant. Hieruit: de drie criteria ernst, achterstand en didactische resistentie.", url: null },
     { key: "vanluit", short: "Van Luit (2012)", text: "Van Luit, J.E.H. (2012). Protocol dyscalculie als leidraad voor diagnostiek. Reken-wiskundeonderwijs: Onderzoek, Ontwikkeling, Praktijk, 31(3), 16-21.", url: "https://www.fisme.science.uu.nl/publicaties/literatuur/7383.pdf" },
-    { key: "rug", short: "RUG, Centrum voor Dyslexie en Dyscalculie", text: "Rijksuniversiteit Groningen, Centrum voor Dyslexie en Dyscalculie. Dyscalculie: wat het is en hoe het wordt vastgesteld (ernst wordt vastgesteld met genormeerde toetsen).", url: "https://www.rug.nl/research/groninger-expertisecentrum-taal-en-communicatiestoornissen/cdd/dyscalculie" },
+    { key: "rug", short: "RUG, Centrum voor Dyslexie en Dyscalculie", text: "Rijksuniversiteit Groningen, Centrum voor Dyslexie en Dyscalculie. Dyscalculie: pas als een probleem hardnekkig is en niet verbetert ondanks intensieve en gestructureerde hulp, kan men van dyscalculie spreken; ernst wordt vastgesteld met genormeerde toetsen.", url: "https://www.rug.nl/research/groninger-expertisecentrum-taal-en-communicatiestoornissen/cdd/dyscalculie" },
     { key: "nassau", short: "Dr. Nassau College (2021)", text: "Dr. Nassau College (2021). Protocol Dyscalculie en Ernstige rekenproblemen. Kenmerkend voor dyscalculie: een tekort aan automatisering, een traag en moeizaam rekenleerproces en hardnekkigheid.", url: "https://scholenopdekaart.nl/api/v1/bijlage/161/158997c1-821e-4db8-9512-d356b9578b50" },
     { key: "nds", short: "Boom: Nederlandse Dyscalculie Screener", text: "Boom uitgevers. Nederlandse Dyscalculie Screener (NDS): meet de automatiseringsgraad van elementaire rekentaken; genormeerd onder meer voor klas 1 vo.", url: "https://boom.nl/primair-onderwijs/toetsen/verdiepen/rekenen-nds" },
     { key: "zorgplan", short: "Boom: zorgplan dyscalculie", text: "Boom uitgevers. Dyscalculie en rekenproblemen: zo bouw je een zorgplan op (ondersteuningsniveau 3: individueel handelingsplan; niveau 4: diagnostiek en behandeling).", url: "https://boom.nl/primair-onderwijs/artikelen/80-4156_Dyscalculie-en-rekenproblemen-zo-bouw-je-een-zorgplan-op" },
@@ -314,14 +893,14 @@
     let s = SOURCES.find((x) => x.key === key);
     if (!s) throw new Error(`Onbekende bron: ${key}`);
     return s;
-  }, ref = (...keys) => `[${keys.map((k) => src(k).id).join(", ")}]`, FOOTER_SOURCES = "Bronnen: SLO (2017) Passende perspectieven rekenen vmbo-bb/kb \xB7 Protocol ERWD VO (2012) \xB7 Protocol DDG (2020) \xB7 volledige lijst achteraan", WAYS = {
-    1: { name: "Uitleg in stappen", short: "stappen", level: "formeel handelen: rekenen met getallen en stappen", key: "explanation" },
-    2: { name: "Uitleg met een model", short: "model", level: "abstract voorstellen: getallenlijn, strook, tabel of schema", key: "model" },
-    3: { name: "Uitleg met iets uit het dagelijks leven", short: "concreet", level: "concreet voorstellen: geld, eten en situaties die de leerling kent", key: "concreet" }
-  }, chapterSource = (ch) => `${src("slo").short}, ${ch.slo}; Referentiekader rekenen, domein ${ch.domain}. Uitleg op drie manieren volgens het handelingsmodel (${src("erwd").short}).`;
+  }, ref = (...keys) => `[${keys.map((k) => src(k).id).join(", ")}]`, FOOTER_SOURCES = "Bronnen: SLO Passende perspectieven vmbo-bb/kb \xB7 Referentiekader rekenen \xB7 Protocol ERWD VO \xB7 Protocol DDG \xB7 volledige lijst achteraan", WAYS = {
+    1: { name: "Uitleg in stappen", short: "stappen", level: "formeel handelen: rekenen met getallen, stap voor stap", key: "explanation" },
+    2: { name: "Uitleg met een plaatje", short: "plaatje", level: "voorstellen: een model (getallenlijn, strook, tabel of schema) en een voorbeeld uit het echte leven, met eenvoudiger getallen", key: "model" },
+    3: { name: "Uitleg met iets uit het dagelijks leven", short: "concreet", level: "concreet voorstellen (oude versie)", key: "concreet" }
+  }, chapterSource = (ch) => `${src("slo").short}, ${ch.slo}; Referentiekader rekenen, domein ${ch.domain}. Uitleg op twee manieren volgens het handelingsmodel (${src("erwd").short}); manier 2 met een model (${src("advieskaart").short}).`;
 
   // src/dossier.js
-  var APP = "RekenScan Basis", APP_VERSION = "1.0.0";
+  var APP = "RekenScan Basis", APP_VERSION = "2.0.0";
   var DEFAULT_SETTINGS = {
     passPct: 55,
     // vanaf dit percentage goed is een lesdeel of hoofdstuk "voldoende"
@@ -329,19 +908,30 @@
     // vanaf zoveel hoofdstukken met hardnekkige problemen: advies voorleggen aan de orthopedagoog
     fluencyDefault: 6
     // seconden: binnen deze tijd goed = "vlot" bij automatiseringsopgaven
-  }, hex = (n) => [...globalThis.crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join(""), cleanStudentCode = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12);
+  }, hex = (n) => [...globalThis.crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join(""), cleanStudentCode = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12), codeKey = (s) => cleanStudentCode(s).replace(/-/g, "");
+  // Wat de docent kan aankruisen na elk onderdeel (observatie; Masterplan Dyscalculie/KPC, Protocol ERWD, Dr. Nassau College).
+  var OBS = [
+    { key: "vingers", text: "Telde op de vingers of met streepjes" },
+    { key: "traag", text: "Werkte erg langzaam" },
+    { key: "aanpak", text: "Wist de aanpak niet meer (vergat de stappen)" },
+    { key: "taal", text: "Had moeite met de tekst van de vragen" },
+    { key: "spanning", text: "Was onzeker of gespannen, of wilde stoppen" },
+    { key: "afgeleid", text: "Was snel afgeleid" },
+    { key: "klad", text: "Gebruikte kladpapier of maakte een tekening" },
+    { key: "goed", text: "Werkte rustig en geconcentreerd" }
+  ], obsText = (k) => OBS.find((o) => o.key === k)?.text || k;
   function newStudentCode() {
-    return `LL-${[...globalThis.crypto.getRandomValues(new Uint8Array(4))].map((b) => b % 10).join("")}`;
+    return `LL-${[...globalThis.crypto.getRandomValues(new Uint8Array(5))].map((b) => b % 10).join("")}`;
   }
   function newDossier(studentCode, slot, settings = DEFAULT_SETTINGS) {
     return {
       app: APP,
-      schema: 1,
+      schema: 2,
       appVersion: APP_VERSION,
       id: `D-${hex(6)}`,
       studentCode: cleanStudentCode(studentCode),
       createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-      teacherSlots: slot ? [slot] : [],
+      teacherSlots: slot != null ? [slot] : [],
       settings: { ...settings },
       voormeting: null,
       weeks: [],
@@ -350,7 +940,7 @@
     };
   }
   function isDossier(d) {
-    return d && d.app === APP && d.schema === 1 && typeof d.id == "string" && Array.isArray(d.weeks);
+    return d && d.app === APP && (d.schema === 1 || d.schema === 2) && typeof d.id == "string" && Array.isArray(d.weeks);
   }
   function nextStep(d) {
     return d.current ? { type: d.current.type, week: d.current.week ?? null, resume: !0 } : d.voormeting ? d.weeks.length < 10 ? { type: "week", week: d.weeks.length + 1 } : d.nameting ? { type: "eind" } : { type: "nameting" } : { type: "voormeting" };
@@ -361,12 +951,28 @@
     return { dossier: [...dossiers].sort((a, b) => progressScore(b) - progressScore(a) || (b.current ? 0 : 1) - (a.current ? 0 : 1))[0], sameStudent: ids.length === 1, ids };
   }
   function addTeacher(d, slot) {
-    slot && !d.teacherSlots.includes(slot) && d.teacherSlots.push(slot);
+    slot != null && !d.teacherSlots.includes(slot) && d.teacherSlots.push(slot);
+  }
+  // Eindbeoordeling: de losse PDF's (voormeting, week 1-10, nameting) van één leerling samenvoegen.
+  function mergeDossiers(list, code) {
+    let key = codeKey(code), mine = list.filter((d) => codeKey(d.studentCode) === key), other = [...new Set(list.filter((d) => codeKey(d.studentCode) !== key).map((d) => d.studentCode || "?"))], warnings = [], dup = /* @__PURE__ */ new Set();
+    if (other.length && warnings.push(`Niet gebruikt: deze PDF's horen bij een andere leerlingcode (${other.join(", ")}).`), !mine.length) return { dossier: null, warnings };
+    let d = newDossier(mine[0].studentCode, null), newest = mine.reduce((a, b) => (a.createdAt || "") >= (b.createdAt || "") ? a : b), pick = (a, b, label) => !a ? b : !b ? a : a.finishedAt === b.finishedAt ? a : (dup.add(label), (a.finishedAt || "") >= (b.finishedAt || "") ? a : b);
+    d.settings = { ...DEFAULT_SETTINGS, ...newest.settings || {} }, d.conclusion = "";
+    for (let x of mine) {
+      for (let s of x.teacherSlots || []) addTeacher(d, s);
+      d.voormeting = pick(d.voormeting, x.voormeting, "voormeting"), d.nameting = pick(d.nameting, x.nameting, "nameting");
+      for (let w of x.weeks || []) {
+        let i = d.weeks.findIndex((y) => y.week === w.week);
+        i < 0 ? d.weeks.push(w) : d.weeks[i] = pick(d.weeks[i], w, `week ${w.week}`);
+      }
+    }
+    return d.weeks.sort((a, b) => a.week - b.week), dup.size && warnings.push(`Dubbel gevonden: ${[...dup].join(", ")}. Steeds is de nieuwste gebruikt.`), { dossier: d, warnings };
   }
   var pad2 = (n) => String(n).padStart(2, "0");
   function fileName(d, kind, week = null) {
     let code = d.studentCode || "leerling", day = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-    return kind === "voormeting" ? `RekenScan_${code}_01_voormeting.pdf` : kind === "week" ? `RekenScan_${code}_${pad2(week + 1)}_week${pad2(week)}.pdf` : kind === "nameting" ? `RekenScan_${code}_12_nameting.pdf` : kind === "eind" ? `RekenScan_${code}_13_eindrapport.pdf` : `RekenScan_${code}_tussenstand_${day}.pdf`;
+    return kind === "voormeting" ? `RekenScan_${code}_01_voormeting.pdf` : kind === "week" ? `RekenScan_${code}_${pad2(week + 1)}_week${pad2(week)}.pdf` : kind === "nameting" ? `RekenScan_${code}_12_nameting.pdf` : kind === "eind" ? `RekenScan_${code}_13_eindbeoordeling.pdf` : `RekenScan_${code}_tussenstand_${day}.pdf`;
   }
   function usedItemIds(d) {
     let ids = /* @__PURE__ */ new Set();
@@ -508,7 +1114,7 @@
   }
 
   // src/engine.js
-  var ROUND_SIZE = 10, MAX_WAYS = 3, now = () => (/* @__PURE__ */ new Date()).toISOString();
+  var ROUND_SIZE = 10, MAX_WAYS = 2, now = () => (/* @__PURE__ */ new Date()).toISOString();
   function indexContent(content) {
     let items = /* @__PURE__ */ new Map(), add = (it) => items.set(it.id, it);
     content.tests.voormeting.forEach(add), content.tests.nameting.forEach(add);
@@ -672,9 +1278,17 @@
     beheerst: { label: "Beheerst", tone: "good", text: "Bij de voormeting en de nameting voldoende." },
     verbeterd: { label: "Verbeterd", tone: "good", text: "Bij de nameting voldoende, bij de voormeting nog niet." },
     nog_niet_stabiel: { label: "Nog niet stabiel", tone: "warn", text: "Tijdens de lessen gehaald, maar bij de nameting onder de grens." },
-    hardnekkig: { label: "Hardnekkig", tone: "bad", text: "Een lesdeel bleef onder de grens na drie manieren van uitleg, en bij de nameting nog steeds onder de grens." },
+    hardnekkig: { label: "Hardnekkig", tone: "bad", text: "Een lesdeel bleef onder de grens, ook na twee manieren van uitleg, en bij de nameting nog steeds onder de grens." },
     onbekend: { label: "Onbekend", tone: "neutral", text: "Niet alle gegevens zijn er." }
   };
+  function obsSummary(d) {
+    let parts = [["Voormeting", d.voormeting], ...[...d.weeks].sort((a, b) => a.week - b.week).map((w) => [`Week ${w.week}`, w]), ["Nameting", d.nameting]].filter(([, r]) => r);
+    return {
+      total: parts.length,
+      counts: OBS.map((o) => ({ ...o, n: parts.filter(([, r]) => (r.obs || []).includes(o.key)).length, where: parts.filter(([, r]) => (r.obs || []).includes(o.key)).map(([k]) => k) })).filter((o) => o.n),
+      notes: parts.filter(([, r]) => r.note).map(([k, r]) => ({ part: k, note: r.note }))
+    };
+  }
   function assess(d) {
     let s = d.settings, missing = [];
     d.voormeting || missing.push("voormeting");
@@ -686,39 +1300,44 @@
     }), hardnekkig = chapters.filter((c) => c.status === "hardnekkig"), unstable = chapters.filter((c) => c.status === "nog_niet_stabiel"), help = { 1: 0, 2: 0, 3: 0, none: 0, total: 0 };
     for (let w of d.weeks) for (let p of w.parts)
       help.total++, help[p.mastered ? p.masteredWay : "none"]++;
-    let bestWay = [1, 2, 3].sort((a, b) => help[b] - help[a])[0], growth = vm && nm ? { vm: vm.pct, nm: nm.pct, delta: nm.pct - vm.pct } : null, auto = nm ? { ...nm.speed, signal: nm.speed.n > 0 && nm.speed.vlotPct < s.passPct } : null, complete = missing.length === 0, outcome = "onvolledig";
-    complete && (outcome = hardnekkig.length >= s.minChaptersReferral ? "voorleggen" : "doorgaan");
+    let bestWay = help[2] > help[1] ? 2 : 1, growth = vm && nm ? { vm: vm.pct, nm: nm.pct, delta: nm.pct - vm.pct } : null, auto = nm ? { ...nm.speed, signal: nm.speed.n > 0 && nm.speed.vlotPct < s.passPct } : null, complete = missing.length === 0, outcome = "onvolledig", obs = obsSummary(d);
+    complete && (outcome = hardnekkig.length >= s.minChaptersReferral ? "voorleggen" : !hardnekkig.length && !unstable.length && nm && nm.pct >= s.passPct && chapters.every((c) => c.nm === null || c.nm >= s.passPct) ? "voldoende" : "doorgaan");
     let list = (arr) => arr.map((c) => `${c.nr}. ${c.title}`).join(", "), title, text, nextSteps = [];
     if (outcome === "onvolledig")
-      title = "Nog geen eindadvies", text = `Er ontbreken nog gegevens: ${missing.join(", ")}. Een eindadvies is pas mogelijk na de voormeting, tien weken begeleiding en de nameting.`;
+      title = "Nog geen eindbeoordeling", text = `Er ontbreken nog gegevens: ${missing.join(", ")}. Een eindbeoordeling is pas mogelijk na de voormeting, tien weken begeleiding en de nameting (12 PDF's).`;
     else if (outcome === "voorleggen")
-      title = "Advies: bespreek de leerling met de orthopedagoog", text = `Na tien weken gerichte begeleiding blijven de problemen in ${hardnekkig.length} hoofdstukken bestaan: ${list(hardnekkig)}. Ook na drie manieren van uitleg bleef de leerling hier onder de grens, en bij de nameting nog steeds. Dit zijn signalen van hardnekkige rekenproblemen. Of er sprake is van dyscalculie, beoordeelt de orthopedagoog.`, nextSteps.push("Bespreek dit eindrapport met de orthopedagoog van school."), nextSteps.push("Geef ook mee: de 12 PDF-bestanden (voormeting, week 1 tot en met 10, nameting), uitslagen van genormeerde toetsen (bijvoorbeeld uit het leerlingvolgsysteem) en uw eigen observaties."), nextSteps.push("Bespreek de uitkomst met de leerling en de ouders. Extern onderzoek gebeurt alleen met hun toestemming."), nextSteps.push(`Ga intussen door met begeleiding. De manier van uitleg die het vaakst hielp: ${WAYS[bestWay].name.toLowerCase()}.`);
+      title = "Advies: bespreek de leerling met de orthopedagoog", text = `Na tien weken gerichte begeleiding blijven de problemen in ${hardnekkig.length} hoofdstukken bestaan: ${list(hardnekkig)}. Ook na twee manieren van uitleg bleef de leerling hier onder de grens, en bij de nameting nog steeds. Dit zijn signalen van hardnekkige rekenproblemen (didactische resistentie). Of er sprake is van dyscalculie, beoordeelt een orthopedagoog of psycholoog.`, nextSteps.push("Bespreek dit eindrapport met de orthopedagoog of de rekenspecialist van school."), nextSteps.push("Geef ook mee: de 12 PDF-bestanden (voormeting, week 1 tot en met 10, nameting), uitslagen van genormeerde toetsen (bijvoorbeeld uit het leerlingvolgsysteem) en uw eigen observaties."), nextSteps.push("Bespreek de uitkomst met de leerling en de ouders. Extern onderzoek gebeurt alleen met hun toestemming."), nextSteps.push(`Ga intussen door met begeleiding. De manier van uitleg die het vaakst hielp: ${WAYS[bestWay].name.toLowerCase()}.`);
+    else if (outcome === "voldoende")
+      title = "Advies: de leerling heeft genoeg geleerd – blijf volgen", text = `Bij de nameting heeft de leerling in alle hoofdstukken ${s.passPct}% of meer goed, en de leerling leerde van de uitleg. Er zijn geen signalen van hardnekkige rekenproblemen. Een eventuele rekenachterstand lijkt ingehaald.`, nextSteps.push("Volg de leerling verder in de gewone rekenlessen."), nextSteps.push("Herhaal af en toe de onderwerpen die net voldoende waren."), nextSteps.push("Komen er later toch weer problemen? Begin dan opnieuw met een voormeting.");
     else {
-      title = "Advies: ga door met de begeleiding \u2013 waarschijnlijk een rekenachterstand", text = hardnekkig.length ? `Alleen in hoofdstuk ${list(hardnekkig)} blijven de problemen bestaan. In de andere hoofdstukken leert de leerling van de uitleg en de oefening. Dat past eerder bij een rekenachterstand dan bij hardnekkige problemen.` : "De leerling leert van de uitleg en de oefening: er zijn geen hoofdstukken waarin de problemen na drie manieren van uitleg \xE9n bij de nameting blijven bestaan. Dat past bij een rekenachterstand.";
+      title = "Advies: ga door met de begeleiding – waarschijnlijk een rekenachterstand", text = hardnekkig.length ? `Alleen in hoofdstuk ${list(hardnekkig)} blijven de problemen bestaan. In de andere hoofdstukken leert de leerling van de uitleg en de oefening. Dat past eerder bij een rekenachterstand dan bij hardnekkige problemen.` : "De leerling leert van de uitleg en de oefening: er zijn geen hoofdstukken waarin de problemen na twee manieren van uitleg \xE9n bij de nameting blijven bestaan. Dat past bij een rekenachterstand.";
       let focus = [...hardnekkig, ...unstable];
-      focus.length && nextSteps.push(`Plan een nieuwe periode begeleiding met extra aandacht voor: ${list(focus)}.`), nextSteps.push(`Gebruik vooral de manier van uitleg die het vaakst hielp: ${WAYS[bestWay].name.toLowerCase()}.`), nextSteps.push("Blijven de problemen na een volgende periode bestaan? Bespreek de leerling dan alsnog met de orthopedagoog.");
+      focus.length && nextSteps.push(`Plan een nieuwe periode begeleiding met extra aandacht voor: ${list(focus)}.`), nextSteps.push(`Gebruik vooral de manier van uitleg die het vaakst hielp: ${WAYS[bestWay].name.toLowerCase()}.`), nextSteps.push("Blijven de problemen na een volgende periode bestaan? Bespreek de leerling dan alsnog met de orthopedagoog. Het Protocol ERWD noemt ongeveer een half jaar aangepaste hulp voordat je over hardnekkigheid spreekt.");
     }
     let reasons = [];
-    complete && (reasons.push(`Hoofdstukken met hardnekkige problemen: ${hardnekkig.length ? list(hardnekkig) : "geen"}. Werkafspraak: vanaf ${s.minChaptersReferral} hoofdstukken is het advies "bespreek met de orthopedagoog".`), unstable.length && reasons.push(`Nog niet stabiel (in de les gehaald, bij de nameting onder ${s.passPct}%): ${list(unstable)}.`), growth && reasons.push(`Totaal goed: ${growth.vm}% bij de voormeting en ${growth.nm}% bij de nameting (${growth.delta >= 0 ? "+" : ""}${growth.delta} procentpunten).`), reasons.push(`Lesdelen: ${help[1]} gehaald met de eerste uitleg, ${help[2]} met de tweede, ${help[3]} met de derde, ${help.none} niet gehaald na drie manieren (van de ${help.total}).`), auto && auto.n && reasons.push(`Automatiseren bij de nameting: ${auto.vlot} van de ${auto.n} opgaven goed \xE9n vlot (binnen de tijd), ${auto.traag} goed maar traag, ${auto.fout} fout.${auto.signal ? " Opvallend: minder dan " + s.passPct + "% goed \xE9n vlot." : ""}`), nm && reasons.push(`Opgaven op niveau 1F: ${nm.byRef["1F"].pct ?? "\u2013"}% goed; op niveau 2F (het niveau dat in het vmbo wordt verwacht): ${nm.byRef["2F"].pct ?? "\u2013"}% goed. Deze niveau-indeling is een inschatting.`));
+    complete && (reasons.push(`Hoofdstukken met hardnekkige problemen: ${hardnekkig.length ? list(hardnekkig) : "geen"}. Werkafspraak: vanaf ${s.minChaptersReferral} hoofdstukken is het advies "bespreek met de orthopedagoog".`), unstable.length && reasons.push(`Nog niet stabiel (in de les gehaald, bij de nameting onder ${s.passPct}%): ${list(unstable)}.`), growth && reasons.push(`Totaal goed: ${growth.vm}% bij de voormeting en ${growth.nm}% bij de nameting (${growth.delta >= 0 ? "+" : ""}${growth.delta} procentpunten).`), reasons.push(`Lesdelen: ${help[1]} gehaald met de eerste uitleg (in stappen), ${help[2]} met de tweede uitleg (met een plaatje)${help[3] ? `, ${help[3]} met een derde uitleg (oude versie)` : ""}, ${help.none} niet gehaald (van de ${help.total}).`), auto && auto.n && reasons.push(`Automatiseren bij de nameting: ${auto.vlot} van de ${auto.n} opgaven goed \xE9n vlot (binnen de tijd), ${auto.traag} goed maar traag, ${auto.fout} fout.${auto.signal ? " Opvallend: minder dan " + s.passPct + "% goed \xE9n vlot." : ""}`), nm && reasons.push(`Opgaven op niveau 1F: ${nm.byRef["1F"].pct ?? "–"}% goed; op niveau 2F (het niveau dat in het vmbo wordt verwacht): ${nm.byRef["2F"].pct ?? "–"}% goed. Deze niveau-indeling is een inschatting.`), obs.counts.length && reasons.push(`De docent zag het vaakst: ${obs.counts.sort((a, b) => b.n - a.n).slice(0, 3).map((o) => `${o.text.toLowerCase()} (${o.n} van de ${obs.total} keer)`).join("; ")}.`));
     let cautions = [
       "Dit advies is geen diagnose. Alleen een psycholoog of orthopedagoog met een erkende registratie in de psychodiagnostiek mag dyscalculie vaststellen.",
       'Voor het criterium "ernst" zijn genormeerde toetsen nodig (vergelijking met leeftijdsgenoten). Die zitten niet in RekenScan Basis.',
       `De grens van ${s.passPct}% en de regel "vanaf ${s.minChaptersReferral} hoofdstukken" zijn werkafspraken van de school. De bronnen geven hiervoor geen getal.`,
-      "Tien weken is een korte periode. Op sommige scholen is een half jaar gespecialiseerde hulp een voorwaarde voor doorverwijzing.",
+      "Tien weken is korter dan het halve jaar aangepaste hulp dat het Protocol ERWD noemt voordat je over hardnekkigheid spreekt. Zie deze tien weken als een eerste periode.",
       "De voormeting en de nameting hebben 6 vragen per hoofdstuk. Kleine verschillen zeggen daarom weinig.",
-      "De opgaven zijn zelf gemaakt op basis van de SLO-doelen. Ze zijn niet genormeerd en niet wetenschappelijk onderzocht."
+      "De opgaven zijn zelf gemaakt op basis van de SLO-doelen en het referentiekader rekenen. Ze zijn niet genormeerd en niet wetenschappelijk onderzocht."
     ];
     return { complete, missing, outcome, title, text, nextSteps, reasons, cautions, basis: [
       { text: "Een diagnosticus kijkt naar drie criteria: ernst, achterstand en didactische resistentie (de problemen blijven, ook na goede hulp).", sources: ["ddg", "vanluit", "frontiers"] },
-      { text: "Het verschil tussen ernstige rekenproblemen en dyscalculie zit vooral in de hardnekkigheid.", sources: ["erwd", "lentiz"] },
+      { text: "Het verschil tussen ernstige rekenproblemen en dyscalculie zit vooral in de hardnekkigheid: na ongeveer een half jaar aangepaste hulp is de vooruitgang nog onvoldoende.", sources: ["erwd", "lentiz", "rug"] },
       { text: "RekenScan Basis kijkt naar didactische resistentie: wordt de leerling beter na tien weken gerichte uitleg en oefening (begeleiding buiten de klas, ondersteuningsniveau 3)?", sources: ["erwd", "zorgplan"] },
-      { text: "Elk lesdeel wordt tot drie keer anders uitgelegd, volgens het handelingsmodel: in stappen (formeel), met een model en met iets uit het dagelijks leven (concreet).", sources: ["erwd"] },
-      { text: "De hoofdstukken en lesdoelen volgen de SLO-doelenlijsten voor vmbo-bb/kb en het referentiekader rekenen (vmbo: niveau 2F).", sources: ["slo", "refkader", "rijksoverheid"] },
+      { text: "Elk lesdeel krijgt eerst een uitleg in stappen (formeel). Lukt dat niet, dan volgt een uitleg met een plaatje of model en een situatie uit het echte leven (een lager handelingsniveau). Visueel maken is een krachtig hulpmiddel.", sources: ["erwd", "advieskaart", "inspectie"] },
+      { text: "De hoofdstukken, lesdoelen en de grootte van de getallen volgen de SLO-doelenlijsten voor vmbo-bb/kb, het referentiekader rekenen (vmbo: niveau 2F) en de kerndoelen van 2026 (onderhoud van rekenen in het vo).", sources: ["slo", "refkader", "rijksoverheid", "kerndoelen"] },
+      { text: "De voormeting en de nameting zijn gelijkwaardig: dezelfde soort vragen, dezelfde afname en andere getallen. Zo meten ze hetzelfde en zijn de uitslagen te vergelijken.", sources: ["voraad"] },
+      { text: "De opgaven hebben weinig getallen en geen overbodige gegevens, zodat het rekenen zelf gemeten wordt.", sources: ["sloerwd"] },
       { text: "Een tekort aan automatisering en een traag rekenleerproces horen bij de kenmerken van dyscalculie. Daarom kijkt RekenScan ook naar de tijd per vraag.", sources: ["nassau", "nds"] },
+      { text: "Na elk onderdeel noteert de docent wat hij of zij zag. Observatie en een rekengesprek horen bij het signaleren.", sources: ["kpc", "erwd"] },
       { text: "Ernst wordt vastgesteld met genormeerde toetsen. Dat doet RekenScan niet; dat hoort bij de orthopedagoog.", sources: ["rug"] },
       { text: "Alleen een bevoegde psycholoog of orthopedagoog stelt dyscalculie vast en geeft een verklaring af.", sources: ["hooghuis"] },
       { text: "Op sommige scholen is weinig vooruitgang na een half jaar gespecialiseerde hulp een voorwaarde voor doorverwijzing.", sources: ["durendael"] }
-    ], chapters, hardnekkig: hardnekkig.map((c) => c.nr), unstable: unstable.map((c) => c.nr), growth, auto, help, vm, nm, settings: s, pctFn: pct };
+    ], chapters, hardnekkig: hardnekkig.map((c) => c.nr), unstable: unstable.map((c) => c.nr), growth, auto, help, vm, nm, obs, settings: s, pctFn: pct };
   }
 
   // src/categories.js
@@ -987,17 +1606,22 @@
       { size: 7.2 }
     );
   }
-  function header(w, title, d, subtitle) {
+  function header(w, title, d, subtitle, kind = "") {
     w.page.drawRectangle({ x: 0, y: w.H - 86, width: w.W, height: 86, color: colors().brand }), w.textAt(title, w.M, w.H - 28, { size: 18, font: "bold", color: colors().white }), w.textAt(subtitle, w.M, w.H - 54, { size: 10.5, color: hex2("#d5deea") });
     let right = `${APP} \xB7 VERTROUWELIJK`;
     w.textAt(right, w.W - w.M - w.tw(right, 8.5, "bold"), w.H - 28, { size: 8.5, font: "bold", color: hex2("#fab219") });
     let made = `Gemaakt op ${fmtDate((/* @__PURE__ */ new Date()).toISOString())}`;
-    w.textAt(made, w.W - w.M - w.tw(made, 8.5), w.H - 44, { size: 8.5, color: hex2("#d5deea") }), w.y = w.H - 102, w.box(`Dit rapport is geen diagnose. RekenScan Basis is een hulpmiddel voor begeleiding en signalering. De opgaven zijn zelf gemaakt op basis van de doelen van SLO; ze zijn niet genormeerd. Alleen een psycholoog of orthopedagoog met een erkende registratie mag dyscalculie vaststellen. Werkafspraken van de school: een lesdeel of hoofdstuk is voldoende vanaf ${d.settings.passPct}% goed.`, { size: 8.4 });
+    w.textAt(made, w.W - w.M - w.tw(made, 8.5), w.H - 44, { size: 8.5, color: hex2("#d5deea") }), w.y = w.H - 102, w.box(`Dit rapport is geen diagnose. RekenScan Basis is een hulpmiddel voor begeleiding en signalering. De opgaven zijn zelf gemaakt op basis van de doelen van SLO en het referentiekader rekenen; ze zijn niet genormeerd. Alleen een psycholoog of orthopedagoog met een erkende registratie mag dyscalculie vaststellen. Werkafspraken van de school: een lesdeel of hoofdstuk is voldoende vanaf ${d.settings.passPct}% goed.`, { size: 8.4 }), ["voormeting", "week", "nameting"].includes(kind) && w.box("Bewaar deze PDF goed, op een veilige plek van school (niet op een USB-stick). Voor de eindbeoordeling heeft u alle 12 PDF's van deze leerling nodig: voormeting, week 1 tot en met 10 en nameting.", { size: 8.4, bg: colors().goodBg, border: colors().goodBorder, title: "Bewaren" });
   }
-  var teachers = (d) => d.teacherSlots.length ? d.teacherSlots.map((s) => s === 0 ? "beheer" : `nr. ${s}`).join(", ") : "\u2013";
+  var teachers = (d) => d.teacherSlots.length ? d.teacherSlots.map((s) => s === 0 ? "beheer" : `nr. ${s}`).join(", ") : "–";
+  function obsSection(w, rec, nr) {
+    w.heading(`${nr}. Wat zag de docent?`);
+    let o = (rec.obs || []).map(obsText);
+    o.length ? w.bullets(o) : w.para("Er is niets aangekruist.", { size: 9, color: colors().muted }), rec.note ? w.box(rec.note, { title: "Opmerkingen van de docent", size: 9 }) : w.para("Geen opmerkingen ingevuld.", { size: 9, color: colors().muted });
+  }
   function testReport(w, d, kind) {
     let t = d[kind], s = summarizeTest(t), isNa = kind === "nameting", vm = isNa && d.voormeting ? summarizeTest(d.voormeting) : null;
-    w.heading("1. Samenvatting"), w.kv([["Leerlingcode", d.studentCode], ["Datum", fmtDate(t.finishedAt)], ["Aantal vragen", String(s.n)], ["Goed", `${s.correct} van ${s.n} (${s.pct}%)`], ['"Ik weet het niet"', String(s.dontKnow)], ["Werktijd", fmtMin(s.durationMs)], ["Middelste tijd per vraag", fmtSec(s.medianMs)], ["Docentcode", teachers(d)]]), isNa && vm && w.para(`Bij de voormeting had de leerling ${vm.correct} van de ${vm.n} goed (${vm.pct}%). Nu ${s.correct} van de ${s.n} (${s.pct}%). Verschil: ${s.pct - vm.pct >= 0 ? "+" : ""}${s.pct - vm.pct} procentpunten. De nameting is een gelijkwaardige versie van de voormeting: dezelfde soort vragen, andere getallen.`), w.heading("2. Resultaten per hoofdstuk", 1, 120);
+    w.heading("1. Samenvatting"), w.kv([["Leerlingcode", d.studentCode], ["Datum", fmtDate(t.finishedAt)], ["Aantal vragen", String(s.n)], ["Goed", `${s.correct} van ${s.n} (${s.pct}%)`], ['"Ik weet het niet"', String(s.dontKnow)], ["Werktijd", fmtMin(s.durationMs)], ["Middelste tijd per vraag", fmtSec(s.medianMs)], ["Docentcode", teachers(d)]]), isNa && (vm ? w.para(`Bij de voormeting had de leerling ${vm.correct} van de ${vm.n} goed (${vm.pct}%). Nu ${s.correct} van de ${s.n} (${s.pct}%). Verschil: ${s.pct - vm.pct >= 0 ? "+" : ""}${s.pct - vm.pct} procentpunten.`) : w.para("De vergelijking met de voormeting staat in de eindbeoordeling. Daar kiest u alle 12 PDF's van de leerling.", { size: 9 }), w.para(`De nameting is een gelijkwaardige versie van de voormeting: dezelfde soort vragen, dezelfde afname, andere getallen ${ref("voraad")}.`, { size: 8.6, color: colors().text2 })), w.heading("2. Resultaten per hoofdstuk", 1, 120);
     let pass = d.settings.passPct;
     isNa && vm ? (w.table(
       [{ label: "Hoofdstuk", w: 0.42 }, { label: "Voormeting", w: 0.14, align: "right" }, { label: "Nameting", w: 0.14, align: "right" }, { label: "Verschil", w: 0.12, align: "right" }, { label: "Nameting", w: 0.18 }],
@@ -1007,45 +1631,45 @@
       s.chapters.map((c) => [`${c.nr}. ${c.title}`, `${c.correct} van ${c.n}`, `${c.pct}%`, fmtSec(c.medianMs), { text: c.pct >= pass ? "voldoende" : "onder de grens", dot: c.pct >= pass ? colors().good : colors().bad }])
     ), chapterBars(w, s.chapters.map((c) => `${c.nr}. ${c.title}`), [{ name: "Percentage goed", color: colors().series, values: s.chapters.map((c) => c.pct) }], pass)), w.para("Per hoofdstuk zijn er 6 vragen. E\xE9n vraag meer of minder goed is al 17 procentpunten verschil: kijk daarom vooral naar grote verschillen.", { size: 8, color: colors().muted }), w.heading("3. Automatiseren: goed en vlot?");
     let sp = s.speed;
-    sp.n ? (w.para(`Bij ${sp.n} opgaven (tafels, optellen en aftrekken) telt ook de snelheid. Goed \xE9n vlot: ${sp.vlot}. Goed maar traag: ${sp.traag}. Fout: ${sp.fout}.`), w.para(`"Vlot" betekent: goed binnen ${d.settings.fluencyDefault} seconden (bij grotere sommen iets langer). Dit is een werkafspraak. Een tekort aan automatisering hoort bij de kenmerken van dyscalculie ${ref("nassau", "nds")}, maar \xE9\xE9n meting zegt weinig.`, { size: 8.4, color: colors().text2 })) : w.para("Geen automatiseringsopgaven."), w.heading("4. Niveau 1F en 2F (indicatie)"), w.para(`Opgaven op niveau 1F: ${s.byRef["1F"].correct} van ${s.byRef["1F"].n} goed (${pctT(s.byRef["1F"].pct)}). Opgaven op niveau 2F: ${s.byRef["2F"].correct} van ${s.byRef["2F"].n} goed (${pctT(s.byRef["2F"].pct)}). In het vmbo wordt rekenniveau 2F verwacht ${ref("rijksoverheid")}. De indeling van de opgaven in 1F en 2F is een inschatting van de makers en niet onderzocht.`), w.heading("5. Foutsoorten"), errorsTable(w, s.errors), t.note && (w.heading("6. Opmerking van de docent"), w.para(t.note)), answersAppendix(w, t.items), sourcesSection(w, ["slo", "refkader", "rijksoverheid", "erwd", "nassau", "nds"]);
+    sp.n ? (w.para(`Bij ${sp.n} opgaven (tafels, optellen en aftrekken) telt ook de snelheid. Goed \xE9n vlot: ${sp.vlot}. Goed maar traag: ${sp.traag}. Fout: ${sp.fout}.`), w.para(`"Vlot" betekent: goed binnen ${d.settings.fluencyDefault} seconden (bij grotere sommen iets langer). Dit is een werkafspraak. Een tekort aan automatisering hoort bij de kenmerken van dyscalculie ${ref("nassau", "nds")}, maar \xE9\xE9n meting zegt weinig.`, { size: 8.4, color: colors().text2 })) : w.para("Geen automatiseringsopgaven."), w.heading("4. Niveau 1F en 2F (indicatie)"), w.para(`Opgaven op niveau 1F: ${s.byRef["1F"].correct} van ${s.byRef["1F"].n} goed (${pctT(s.byRef["1F"].pct)}). Opgaven op niveau 2F: ${s.byRef["2F"].correct} van ${s.byRef["2F"].n} goed (${pctT(s.byRef["2F"].pct)}). In het vmbo wordt rekenniveau 2F verwacht ${ref("rijksoverheid")}. De indeling van de opgaven in 1F en 2F is een inschatting van de makers en niet onderzocht.`), w.heading("5. Foutsoorten"), errorsTable(w, s.errors), obsSection(w, t, 6), answersAppendix(w, t.items), sourcesSection(w, ["slo", "refkader", "rijksoverheid", "kerndoelen", "erwd", "sloerwd", "voraad", "kpc", "nassau", "nds"]);
   }
   function weekReport(w, d, week) {
-    let ch = CHAPTERS.find((c) => c.nr === week.chapter), s = summarizeWeek(week), pass = d.settings.passPct;
+    let ch = CHAPTERS.find((c) => c.nr === week.chapter), s = summarizeWeek(week), pass = d.settings.passPct, ways = s.parts.some((p) => p.rounds.some((r) => r.way === 3)) ? [1, 2, 3] : [1, 2];
     w.heading("1. Samenvatting"), w.kv([["Leerlingcode", d.studentCode], ["Datum", fmtDate(week.finishedAt)], ["Hoofdstuk", `${ch.nr}. ${ch.title}`], ["Lesdelen gehaald", `${week.parts.filter((p) => p.mastered).length} van ${week.parts.length}`], ["Vragen gemaakt", String(s.questions)], ["Goed", `${s.correct} (${s.pct}%)`], ["Werktijd", fmtMin(s.durationMs)], ["Middelste tijd per vraag", fmtSec(s.medianMs)]]);
     let notM = week.parts.filter((p) => !p.mastered), later = week.parts.filter((p) => p.mastered && p.masteredWay > 1), summary = [];
-    !notM.length && !later.length && summary.push("Alle lesdelen gehaald met de eerste uitleg."), later.length && summary.push(`Gehaald na een andere uitleg: ${later.map((p) => `${p.part} (manier ${p.masteredWay})`).join(", ")}.`), notM.length && summary.push(`Nog niet gehaald na drie manieren van uitleg: ${notM.map((p) => `${p.part} ${p.title}`).join(", ")}. Hier is extra aandacht nodig.`), w.box(summary.join(" "), { title: "Wat zien we deze week?", size: 9 }), w.heading("2. Lesdelen en manieren van uitleg", 1, 80);
+    !notM.length && !later.length && summary.push("Alle lesdelen gehaald met de eerste uitleg."), later.length && summary.push(`Gehaald na de uitleg met een plaatje (manier 2): ${later.map((p) => p.part).join(", ")}.`), notM.length && summary.push(`Nog niet gehaald, ook niet na twee manieren van uitleg: ${notM.map((p) => `${p.part} ${p.title}`).join(", ")}. Hier is extra aandacht nodig.`), w.box(summary.join(" "), { title: "Wat zien we deze week?", size: 9 }), w.heading("2. Lesdelen en manieren van uitleg", 1, 80);
     let cell = (p, k) => {
       let r = p.rounds.find((x) => x.way === k);
-      return r ? `${r.correct}/${r.n} (${r.pct}%)` : "\u2013";
-    };
+      return r ? `${r.correct}/${r.n} (${r.pct}%)` : "–";
+    }, wcol = ways.length === 3 ? 0.13 : 0.17;
     w.table(
-      [{ label: "Lesdeel", w: 0.34 }, { label: "Manier 1", w: 0.13, align: "right" }, { label: "Manier 2", w: 0.13, align: "right" }, { label: "Manier 3", w: 0.13, align: "right" }, { label: "Resultaat", w: 0.27 }],
-      s.parts.map((p) => [`${p.id} ${p.title}`, cell(p, 1), cell(p, 2), cell(p, 3), { text: p.mastered ? `gehaald (manier ${p.masteredWay})` : "niet gehaald", dot: p.mastered ? p.masteredWay === 1 ? colors().good : colors().warn : colors().bad }])
-    ), w.para(`Manier 1 = ${WAYS[1].name.toLowerCase()}, manier 2 = ${WAYS[2].name.toLowerCase()}, manier 3 = ${WAYS[3].name.toLowerCase()} (handelingsmodel ${ref("erwd")}). Een lesdeel is gehaald vanaf ${pass}% goed (werkafspraak). Na drie manieren gaat de leerling altijd door naar het volgende lesdeel.`, { size: 8.2, color: colors().text2 }), w.heading("3. Welke uitleg hielp?"), w.para(`Gehaald met manier 1: ${s.helped[1]} \xB7 met manier 2: ${s.helped[2]} \xB7 met manier 3: ${s.helped[3]} \xB7 niet gehaald: ${s.helped.none}.`), w.heading("4. Tijd"), w.para(`De leerling werkte ${fmtMin(s.durationMs)} aan de vragen. De middelste tijd per vraag was ${fmtSec(s.medianMs)}.`), s.slowest.length && (w.para("De drie vragen waar de leerling het langst over deed:", { size: 9 }), w.bullets(s.slowest.map((it) => `"${it.prompt}" \u2013 ${fmtSec(it.timeMs)} (${it.correct ? "goed" : "fout"})`), { size: 8.6 })), s.speed.n && w.para(`Automatiseren: ${s.speed.vlot} van de ${s.speed.n} opgaven goed \xE9n vlot, ${s.speed.traag} goed maar traag, ${s.speed.fout} fout.`, { size: 9 }), w.heading("5. Foutsoorten"), errorsTable(w, s.errors), week.note && (w.heading("6. Opmerking van de docent"), w.para(week.note)), answersAppendix(w, week.parts.flatMap((p) => p.rounds.flatMap((r) => r.items)), "Bijlage: alle antwoorden van deze week"), sourcesSection(w, ["slo", "refkader", "erwd", "nassau"], [`Dit hoofdstuk: ${chapterSource(ch)}`]);
+      [{ label: "Lesdeel", w: 1 - wcol * ways.length - 0.27 }, ...ways.map((k) => ({ label: `Manier ${k}`, w: wcol, align: "right" })), { label: "Resultaat", w: 0.27 }],
+      s.parts.map((p) => [`${p.id} ${p.title}`, ...ways.map((k) => cell(p, k)), { text: p.mastered ? `gehaald (manier ${p.masteredWay})` : "niet gehaald", dot: p.mastered ? p.masteredWay === 1 ? colors().good : colors().warn : colors().bad }])
+    ), w.para(`Manier 1 = ${WAYS[1].name.toLowerCase()} (formeel). Manier 2 = ${WAYS[2].name.toLowerCase()}: een model zoals een getallenlijn, strook of tabel, en een voorbeeld uit het echte leven (handelingsmodel ${ref("erwd", "advieskaart")}). Een lesdeel is gehaald vanaf ${pass}% goed (werkafspraak). Na twee manieren gaat de leerling altijd door naar het volgende lesdeel.`, { size: 8.2, color: colors().text2 }), w.heading("3. Welke uitleg hielp?"), w.para(`Gehaald met manier 1: ${s.helped[1]} \xB7 met manier 2: ${s.helped[2]}${s.helped[3] ? ` \xB7 met manier 3: ${s.helped[3]}` : ""} \xB7 niet gehaald: ${s.helped.none}.`), w.heading("4. Tijd"), w.para(`De leerling werkte ${fmtMin(s.durationMs)} aan de vragen. De middelste tijd per vraag was ${fmtSec(s.medianMs)}.`), s.slowest.length && (w.para("De drie vragen waar de leerling het langst over deed:", { size: 9 }), w.bullets(s.slowest.map((it) => `"${it.prompt}" – ${fmtSec(it.timeMs)} (${it.correct ? "goed" : "fout"})`), { size: 8.6 })), s.speed.n && w.para(`Automatiseren: ${s.speed.vlot} van de ${s.speed.n} opgaven goed \xE9n vlot, ${s.speed.traag} goed maar traag, ${s.speed.fout} fout.`, { size: 9 }), w.heading("5. Foutsoorten"), errorsTable(w, s.errors), obsSection(w, week, 6), answersAppendix(w, week.parts.flatMap((p) => p.rounds.flatMap((r) => r.items)), "Bijlage: alle antwoorden van deze week"), sourcesSection(w, ["slo", "refkader", "erwd", "advieskaart", "inspectie", "kpc", "nassau"], [`Dit hoofdstuk: ${chapterSource(ch)}`]);
   }
   function finalReport(w, d) {
-    let a = assess(d), pass = d.settings.passPct, tone = a.outcome === "voorleggen" ? [colors().badBg, colors().badBorder] : a.outcome === "doorgaan" ? [colors().goodBg, colors().goodBorder] : [colors().noteBg, colors().noteBorder];
-    w.box(a.text, { title: a.title, bg: tone[0], border: tone[1], size: 9.6 }), a.nextSteps.length && (w.heading("Volgende stappen"), w.bullets(a.nextSteps)), w.heading("1. Overzicht per hoofdstuk", 1, 120), w.table(
+    let a = assess(d), pass = d.settings.passPct, tone = a.outcome === "voorleggen" ? [colors().badBg, colors().badBorder] : a.outcome === "voldoende" ? [colors().goodBg, colors().goodBorder] : [colors().noteBg, colors().noteBorder];
+    w.box(a.text, { title: a.title, bg: tone[0], border: tone[1], size: 9.6 }), a.nextSteps.length && (w.heading("Volgende stappen"), w.bullets(a.nextSteps)), d.conclusion && (w.heading("Conclusie van de docent"), w.box(d.conclusion, { size: 9.4 })), w.heading("1. Overzicht per hoofdstuk", 1, 120), w.table(
       [{ label: "Hoofdstuk", w: 0.34 }, { label: "Voormeting", w: 0.12, align: "right" }, { label: "Lesdelen niet gehaald", w: 0.18 }, { label: "Nameting", w: 0.12, align: "right" }, { label: "Uitkomst", w: 0.24 }],
       a.chapters.map((c) => [`${c.nr}. ${c.title}`, pctT(c.vm), c.notMastered.length ? c.notMastered.join(", ") : "geen", pctT(c.nm), { text: STATUS[c.status].label, dot: colors()[STATUS[c.status].tone] }])
-    ), w.bullets(Object.entries(STATUS).filter(([k]) => k !== "onbekend").map(([, v]) => `${v.label}: ${v.text}`), { size: 8.2, color: colors().text2 }), a.vm && a.nm && chapterBars(w, a.chapters.map((c) => `${c.nr}. ${c.title}`), [{ name: "Voormeting", color: colors().nul, values: a.chapters.map((c) => c.vm) }, { name: "Nameting", color: colors().eind, values: a.chapters.map((c) => c.nm) }], pass), a.reasons.length && (w.heading("2. Waarom dit advies?"), w.bullets(a.reasons)), w.heading("3. Wat kan RekenScan Basis wel en niet beoordelen?", 1, 90), w.para(`Een diagnosticus kijkt naar drie criteria ${ref("ddg", "vanluit")}. RekenScan Basis levert alleen informatie voor \xE9\xE9n daarvan echt aan:`), w.table([{ label: "Criterium", w: 0.22 }, { label: "Wat betekent het?", w: 0.4 }, { label: "RekenScan Basis", w: 0.38 }], [
+    ), w.bullets(Object.entries(STATUS).filter(([k]) => k !== "onbekend").map(([, v]) => `${v.label}: ${v.text}`), { size: 8.2, color: colors().text2 }), a.vm && a.nm && chapterBars(w, a.chapters.map((c) => `${c.nr}. ${c.title}`), [{ name: "Voormeting", color: colors().nul, values: a.chapters.map((c) => c.vm) }, { name: "Nameting", color: colors().eind, values: a.chapters.map((c) => c.nm) }], pass), a.reasons.length && (w.heading("2. Waarom dit advies?"), w.bullets(a.reasons)), w.heading("3. Wat zag de docent?", 1, 60), a.obs.counts.length ? w.table([{ label: "Observatie", w: 0.46 }, { label: "Hoe vaak", w: 0.14, align: "right" }, { label: "Wanneer", w: 0.4 }], a.obs.counts.map((o) => [o.text, `${o.n} van ${a.obs.total}`, o.where.join(", ")]), { size: 8 }) : w.para("Er zijn geen observaties aangekruist.", { size: 9, color: colors().muted }), a.obs.notes.length && w.bullets(a.obs.notes.map((n) => `${n.part}: ${n.note}`), { size: 8.6 }), w.heading("4. Wat kan RekenScan Basis wel en niet beoordelen?", 1, 90), w.para(`Een diagnosticus kijkt naar drie criteria ${ref("ddg", "vanluit")}. RekenScan Basis levert alleen informatie voor \xE9\xE9n daarvan echt aan:`), w.table([{ label: "Criterium", w: 0.22 }, { label: "Wat betekent het?", w: 0.4 }, { label: "RekenScan Basis", w: 0.38 }], [
       [{ text: "Ernst", bold: !0 }, `Zeer zwak vergeleken met leeftijdsgenoten op genormeerde toetsen ${ref("rug")}.`, "Niet: de opgaven zijn niet genormeerd. Gebruik uitslagen van genormeerde toetsen."],
       [{ text: "Achterstand", bold: !0 }, `Duidelijk achter op wat verwacht wordt; in het vmbo is dat niveau 2F ${ref("rijksoverheid")}.`, "Alleen een indicatie: resultaten op opgaven van niveau 1F en 2F."],
-      [{ text: "Didactische resistentie", bold: !0 }, `De problemen blijven, ook na gerichte hulp ${ref("erwd")}.`, "Ja: tien weken begeleiding, elk lesdeel tot drie manieren van uitleg, voor- en nameting."]
-    ]), w.heading("4. Let op"), w.bullets(a.cautions, { size: 8.8 }), w.heading("5. Werkafspraken van de school"), w.kv([["Grens voldoende", `${pass}% goed`], ['Advies "orthopedagoog"', `vanaf ${d.settings.minChaptersReferral} hoofdstukken hardnekkig`], ["Vlot (automatiseren)", `goed binnen ${d.settings.fluencyDefault} seconden`], ["Manieren van uitleg", "maximaal 3 per lesdeel"]]), w.heading("6. Volledigheid");
+      [{ text: "Didactische resistentie", bold: !0 }, `De problemen blijven, ook na gerichte hulp ${ref("erwd", "rug")}.`, "Ja: tien weken begeleiding, elk lesdeel tot twee manieren van uitleg, voor- en nameting en de observaties van de docent."]
+    ]), w.heading("5. Let op"), w.bullets(a.cautions, { size: 8.8 }), w.heading("6. Werkafspraken van de school"), w.kv([["Grens voldoende", `${pass}% goed`], ['Advies "orthopedagoog"', `vanaf ${d.settings.minChaptersReferral} hoofdstukken hardnekkig`], ["Vlot (automatiseren)", `goed binnen ${d.settings.fluencyDefault} seconden`], ["Manieren van uitleg", "maximaal 2 per lesdeel"]]), w.heading("7. Volledigheid");
     let steps = [["Voormeting", d.voormeting?.finishedAt], ...Array.from({ length: 10 }, (_, i) => [`Week ${i + 1} (${CHAPTERS[i].title})`, d.weeks.find((x) => x.week === i + 1)?.finishedAt]), ["Nameting", d.nameting?.finishedAt]];
-    w.table([{ label: "Onderdeel", w: 0.6 }, { label: "Datum", w: 0.4 }], steps.map(([k, v]) => [k, v ? fmtDate(v) : { text: "ontbreekt", dot: colors().bad }]), { size: 8 }), w.heading("7. Waarop is dit advies gebaseerd?", 1, 60), w.bullets(a.basis.map((b) => `${b.text} ${ref(...b.sources)}`), { marker: (i) => `${i + 1}.`, indent: 16, size: 9 }), sourcesSection(w, SOURCES.map((s) => s.key));
+    w.table([{ label: "Onderdeel", w: 0.6 }, { label: "Datum", w: 0.4 }], steps.map(([k, v]) => [k, v ? fmtDate(v) : { text: "ontbreekt", dot: colors().bad }]), { size: 8 }), w.heading("8. Waarop is dit advies gebaseerd?", 1, 60), w.bullets(a.basis.map((b) => `${b.text} ${ref(...b.sources)}`), { marker: (i) => `${i + 1}.`, indent: 16, size: 9 }), sourcesSection(w, SOURCES.map((s) => s.key));
   }
   function progressReport(w, d) {
     let cur = d.current, what = cur.type === "week" ? `week ${cur.week} (${CHAPTERS.find((c) => c.nr === cur.chapter)?.title})` : cur.type;
-    w.box(`De leerling is bezig met ${what}. Kies deze PDF op de website bij "Verder met een leerling" om verder te gaan waar de leerling was gebleven.`, { title: "Tussenstand", size: 9.5 }), w.kv([["Leerlingcode", d.studentCode], ["Opgeslagen op", fmtDate((/* @__PURE__ */ new Date()).toISOString())], ["Voormeting", d.voormeting ? "klaar" : "nog niet"], ["Weken klaar", String(d.weeks.length)], ["Nameting", d.nameting ? "klaar" : "nog niet"]]), cur.type === "week" ? w.para(`In deze week: ${cur.parts.length} lesdeel/lesdelen afgerond. De leerling is bij lesdeel ${cur.partIndex + 1} van 4.`) : w.para(`De leerling heeft ${cur.index} van de ${cur.ids.length} vragen gemaakt.`), sourcesSection(w, ["slo", "erwd"]);
+    w.box(`De leerling is bezig met ${what}. Kies deze PDF op de startpagina bij "Verder na een pauze" om verder te gaan waar de leerling was gebleven.`, { title: "Tussenstand", size: 9.5 }), w.kv([["Leerlingcode", d.studentCode], ["Opgeslagen op", fmtDate((/* @__PURE__ */ new Date()).toISOString())], ["Voormeting", d.voormeting ? "klaar" : "nog niet"], ["Weken klaar", String(d.weeks.length)], ["Nameting", d.nameting ? "klaar" : "nog niet"]]), cur.type === "week" ? w.para(`In deze week: ${cur.parts.length} lesdeel/lesdelen afgerond. De leerling is bij lesdeel ${cur.partIndex + 1} van 4.`) : w.para(`De leerling heeft ${cur.index} van de ${cur.ids.length} vragen gemaakt.`), sourcesSection(w, ["slo", "erwd"]);
   }
-  var TITLES = { voormeting: "Voormeting", nameting: "Nameting", eind: "Eindrapport en advies", tussenstand: "Tussenstand" };
+  var TITLES = { voormeting: "Voormeting", nameting: "Nameting", eind: "Eindbeoordeling", tussenstand: "Tussenstand" };
   async function buildPdf(d, kind, { week = null } = {}) {
     let { PDFDocument, StandardFonts } = lib(), doc = await PDFDocument.create(), fonts = { regular: await doc.embedFont(StandardFonts.Helvetica), bold: await doc.embedFont(StandardFonts.HelveticaBold) }, wk = kind === "week" ? d.weeks.find((x) => x.week === week) : null, ch = wk ? CHAPTERS.find((c) => c.nr === wk.chapter) : null, title = kind === "week" ? `Week ${week}: ${ch.title}` : TITLES[kind];
     doc.setTitle(clean(`${APP} \u2013 ${title} \u2013 ${d.studentCode}`)), doc.setSubject("Rekenontwikkeling (vertrouwelijk). Geen diagnose."), doc.setKeywords([APP, kind, d.id]), doc.setCreator(`${APP} ${APP_VERSION}`), doc.setProducer(`${APP} (pdf-lib)`), doc.setLanguage("nl-NL");
     let w = new Writer(doc, fonts);
-    return header(w, title, d, `Leerling ${d.studentCode} \xB7 docentcode ${teachers(d)}`), kind === "voormeting" || kind === "nameting" ? testReport(w, d, kind) : kind === "week" ? weekReport(w, d, wk) : kind === "eind" ? finalReport(w, d) : progressReport(w, d), w.footers(`${APP} \xB7 Leerling ${d.studentCode} \xB7 ${title} \xB7 Vertrouwelijk`), await doc.attach(new TextEncoder().encode(JSON.stringify(d)), DATA_FILE, { mimeType: "application/json", description: `Gegevens van ${APP}: nodig om met deze leerling verder te gaan.`, creationDate: /* @__PURE__ */ new Date(), modificationDate: /* @__PURE__ */ new Date() }), doc.save();
+    return header(w, title, d, `Leerling ${d.studentCode} \xB7 docentcode ${teachers(d)}`, kind), kind === "voormeting" || kind === "nameting" ? testReport(w, d, kind) : kind === "week" ? weekReport(w, d, wk) : kind === "eind" ? finalReport(w, d) : progressReport(w, d), w.footers(`${APP} \xB7 Leerling ${d.studentCode} \xB7 ${title} \xB7 Vertrouwelijk`), await doc.attach(new TextEncoder().encode(JSON.stringify(d)), DATA_FILE, { mimeType: "application/json", description: `Gegevens van ${APP}: nodig om met deze leerling verder te gaan.`, creationDate: /* @__PURE__ */ new Date(), modificationDate: /* @__PURE__ */ new Date() }), doc.save();
   }
   async function readPdfData(bytes) {
     let { PDFDocument, PDFName, PDFDict, PDFArray, decodePDFRawStream } = lib(), doc;
@@ -1081,7 +1705,7 @@
   }
 
   // src/app.js
-  var main = document.getElementById("main"), S = { session: null, content: null, idx: null, dossier: null, view: "home", data: {}, item: null, shownAt: 0, order: [], nlValue: null, feedback: null, unsaved: !1, busy: !1 }, SESSION_KEY = "rsb-sessie", WORK_KEY = "rsb-werk";
+  var main = document.getElementById("main"), S = { session: null, content: null, idx: null, dossier: null, view: "home", data: {}, item: null, shownAt: 0, order: [], nlValue: null, feedback: null, unsaved: !1, busy: !1, pending: null, newCode: null }, SESSION_KEY = "rsb-sessie", WORK_KEY = "rsb-werk";
   function saveSession() {
     try {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role: S.session.role, slot: S.session.slot, key: b64(S.session.contentKey), codes: S.session.codes || null }));
@@ -1090,7 +1714,7 @@
   }
   function saveWork() {
     try {
-      S.dossier ? sessionStorage.setItem(WORK_KEY, JSON.stringify({ dossier: S.dossier, unsaved: S.unsaved, view: S.view, data: S.data })) : sessionStorage.removeItem(WORK_KEY);
+      S.dossier ? sessionStorage.setItem(WORK_KEY, JSON.stringify({ dossier: S.dossier, unsaved: S.unsaved, view: S.view, data: S.data, pending: S.pending })) : sessionStorage.removeItem(WORK_KEY);
     } catch {
     }
   }
@@ -1182,7 +1806,7 @@
   var VIEWS = {
     home() {
       return `<section class="hero"><h1>RekenScan Basis</h1>
-      <p class="lead">Tien weken rekenen oefenen, met een voormeting en een nameting. Voor vmbo-leerlingen die al lang moeite hebben met rekenen.</p></section>
+      <p class="lead">Tien weken rekenen oefenen, met een voormeting en een nameting. Voor leerlingen in het vmbo die al lang moeite hebben met rekenen.</p></section>
       <div class="grid2">
         <section class="card"><h2>Inloggen voor docenten</h2>
           <form data-form="login" class="form" autocomplete="off">
@@ -1193,35 +1817,52 @@
           </form>
           <p class="small muted">Geen code? Vraag die aan de beheerder van RekenScan op uw school.</p></section>
         <section class="card"><h2>Hoe werkt het?</h2>
-          <ol class="steps"><li><strong>Voormeting:</strong> 60 vragen, ongeveer 50 minuten.</li><li><strong>Tien weken:</strong> elke week \xE9\xE9n hoofdstuk in 4 lesdelen. Elk lesdeel: uitleg en 10 vragen. Minder dan ${DEFAULT_SETTINGS.passPct}% goed? Dan volgt uitleg op een andere manier (maximaal 3 manieren).</li><li><strong>Nameting:</strong> 60 vragen, gelijkwaardig aan de voormeting.</li><li><strong>Eindbeoordeling:</strong> advies voor de school.</li></ol>
-          <p>Na elk onderdeel krijgt de docent een PDF. <strong>De website bewaart niets over leerlingen.</strong></p>
+          <ol class="steps"><li><strong>Nieuwe leerling:</strong> de laptop maakt een leerlingcode.</li><li><strong>Voormeting:</strong> 60 vragen, ongeveer 50 minuten.</li><li><strong>Tien weken:</strong> elke week \xE9\xE9n hoofdstuk in 4 lesdelen. Elk lesdeel: uitleg en 10 vragen. Minder dan ${DEFAULT_SETTINGS.passPct}% goed? Dan nog \xE9\xE9n keer uitleg, nu met een plaatje. Daarna gaat de leerling door.</li><li><strong>Nameting:</strong> 60 vragen, gelijkwaardig aan de voormeting.</li><li><strong>Eindbeoordeling:</strong> u kiest de 12 PDF's, het programma geeft een advies.</li></ol>
+          <p>Na elk onderdeel schrijft de docent op wat hij of zij zag, en downloadt een PDF. <strong>De website bewaart niets over leerlingen.</strong></p>
           <p><a href="#" data-action="go" data-view="bronnen">Waarop is RekenScan Basis gebaseerd?</a></p></section>
       </div>
       ${notice("RekenScan Basis stelt <strong>geen diagnose</strong>. Het geeft een advies aan de school. Alleen een psycholoog of orthopedagoog met een erkende registratie mag dyscalculie vaststellen.", "neutral")}`;
     },
     bronnen() {
-      let rows = CHAPTERS.map((c) => `<tr><th scope="row">${c.nr}. ${esc(c.title)}</th><td>${c.parts.map((p) => `${esc(p.id)} ${esc(p.title)}`).join("<br>")}</td><td>${esc(c.slo)}<br><span class="muted small">Domein: ${esc(c.domain)}</span></td></tr>`).join("");
+      let rows = CHAPTERS.map((c) => `<tr><th scope="row">${c.nr}. ${esc(c.title)}</th><td>${c.parts.map((p) => `${esc(p.id)} ${esc(p.title)}`).join("<br>")}</td><td>${esc(c.slo)}<br><span class="muted small">Domein: ${esc(c.domain)}</span></td></tr>`).join(""), b = (...keys) => keys.map((k) => `<a href="#bron-${src(k).id}">[${src(k).id}]</a>`).join(" ");
       return `<h1>Hulp &amp; bronnen</h1>
       <section class="card"><h2>Waarvoor is RekenScan Basis?</h2>
-        <p>RekenScan Basis helpt bij \xE9\xE9n vraag: <strong>gaat deze leerling vooruit als hij of zij tien weken gerichte uitleg en oefening krijgt?</strong> Blijft vooruitgang uit, ondanks goede hulp, dan zijn de problemen hardnekkig. Het verschil tussen ernstige rekenproblemen en dyscalculie zit vooral in die hardnekkigheid <a href="#bron-${src("erwd").id}">[${src("erwd").id}]</a> <a href="#bron-${src("lentiz").id}">[${src("lentiz").id}]</a>.</p>
-        <p>Het programma geeft aan het eind een <strong>advies</strong>: doorgaan met begeleiding (waarschijnlijk een rekenachterstand), of de leerling bespreken met de orthopedagoog (signalen van hardnekkige problemen). De orthopedagoog beoordeelt. Alleen een psycholoog of orthopedagoog met een erkende registratie mag dyscalculie vaststellen <a href="#bron-${src("hooghuis").id}">[${src("hooghuis").id}]</a>.</p></section>
+        <p>RekenScan Basis helpt bij \xE9\xE9n vraag: <strong>gaat deze leerling vooruit als hij of zij tien weken gerichte uitleg en oefening krijgt?</strong> Blijft vooruitgang uit, ondanks goede hulp, dan zijn de problemen hardnekkig. Het verschil tussen ernstige rekenproblemen en dyscalculie zit vooral in die hardnekkigheid ${b("erwd", "lentiz", "rug")}.</p>
+        <p>Het programma geeft aan het eind een <strong>advies</strong>: de leerling heeft genoeg geleerd, of doorgaan met begeleiding (waarschijnlijk een rekenachterstand), of de leerling bespreken met de orthopedagoog (signalen van hardnekkige problemen). De orthopedagoog beoordeelt. Alleen een psycholoog of orthopedagoog met een erkende registratie mag dyscalculie vaststellen ${b("hooghuis")}.</p></section>
+      <section class="card"><h2>Zo werkt u ermee</h2>
+        <ol class="steps"><li><strong>Nieuwe leerling:</strong> de laptop maakt een leerlingcode. Schrijf de code met de naam op een lijst die u veilig bewaart.</li>
+        <li><strong>Voormeting, week 1 tot en met 10, nameting:</strong> elk onderdeel start u apart. U vult steeds de leerlingcode in (en bij de weken: welke week).</li>
+        <li><strong>Na elk onderdeel</strong> geeft de leerling de laptop terug. U kruist aan wat u zag, schrijft eventueel een opmerking en downloadt de PDF. Bewaar alle PDF's goed.</li>
+        <li><strong>Eindbeoordeling:</strong> u vult de leerlingcode in en kiest de 12 PDF's (voormeting, week 1 tot en met 10, nameting). Het programma voegt ze samen en geeft een advies. U kunt er uw eigen conclusie bij schrijven.</li></ol></section>
       <section class="card"><h2>De drie criteria</h2>
-        <p>Een diagnosticus kijkt naar drie criteria: <strong>ernst</strong>, <strong>achterstand</strong> en <strong>didactische resistentie</strong> <a href="#bron-${src("ddg").id}">[${src("ddg").id}]</a> <a href="#bron-${src("vanluit").id}">[${src("vanluit").id}]</a>.</p>
-        <ul><li><strong>Ernst</strong> wordt vastgesteld met genormeerde toetsen <a href="#bron-${src("rug").id}">[${src("rug").id}]</a>. Dat doet RekenScan Basis niet.</li>
-        <li><strong>Achterstand:</strong> RekenScan Basis geeft alleen een indicatie (opgaven op niveau 1F en 2F; in het vmbo wordt 2F verwacht <a href="#bron-${src("rijksoverheid").id}">[${src("rijksoverheid").id}]</a>).</li>
-        <li><strong>Didactische resistentie:</strong> hier gaat RekenScan Basis over. Tien weken begeleiding, elk lesdeel tot drie manieren van uitleg, met een voormeting en een nameting.</li></ul></section>
+        <p>Een diagnosticus kijkt naar drie criteria: <strong>ernst</strong>, <strong>achterstand</strong> en <strong>didactische resistentie</strong> ${b("ddg", "vanluit")}.</p>
+        <ul><li><strong>Ernst</strong> wordt vastgesteld met genormeerde toetsen ${b("rug")}. Dat doet RekenScan Basis niet.</li>
+        <li><strong>Achterstand:</strong> RekenScan Basis geeft alleen een indicatie (opgaven op niveau 1F en 2F; in het vmbo wordt 2F verwacht ${b("rijksoverheid")}).</li>
+        <li><strong>Didactische resistentie:</strong> hier gaat RekenScan Basis over. Tien weken begeleiding, elk lesdeel tot twee manieren van uitleg, met een voormeting, een nameting en de observaties van de docent. Het Protocol ERWD noemt ongeveer een half jaar aangepaste hulp voordat je over hardnekkigheid spreekt ${b("erwd")}; deze tien weken zijn een eerste periode.</li></ul></section>
       <section class="card"><h2>De tien hoofdstukken</h2>
-        <p>Elke week is \xE9\xE9n hoofdstuk. De hoofdstukken en lesdoelen volgen de doelenlijsten van SLO voor vmbo-bb/kb <a href="#bron-${src("slo").id}">[${src("slo").id}]</a> en de domeinen van het referentiekader rekenen <a href="#bron-${src("refkader").id}">[${src("refkader").id}]</a>.</p>
+        <p>Elke week is \xE9\xE9n hoofdstuk. De hoofdstukken en lesdoelen volgen de doelenlijsten van SLO voor vmbo-bb/kb ${b("slo")}, de domeinen van het referentiekader rekenen ${b("refkader")} en de kerndoelen rekenen en wiskunde van 2026: in het vo worden de rekenvaardigheden uit de basisschool onderhouden ${b("kerndoelen")}.</p>
         <div class="table-wrap"><table class="table"><thead><tr><th scope="col">Hoofdstuk</th><th scope="col">Lesdelen</th><th scope="col">Bron</th></tr></thead><tbody>${rows}</tbody></table></div>
         <p class="small muted">Meetkunde (SLO-doelenlijst 10: kaarten, aanzichten, symmetrie) zit niet in deze tien weken.</p></section>
-      <section class="card"><h2>Drie manieren van uitleg</h2>
-        <p>De uitleg volgt het handelingsmodel uit het Protocol ERWD <a href="#bron-${src("erwd").id}">[${src("erwd").id}]</a>. Lukt het niet met de eerste uitleg, dan komt er een uitleg op een ander niveau:</p>
-        <ol>${[1, 2, 3].map((k) => `<li><strong>${esc(WAYS[k].name)}</strong> \u2013 ${esc(WAYS[k].level)}.</li>`).join("")}</ol>
-        <p>Bij manier 3 krijgt de docent een tip om het samen met echt materiaal te doen (informeel handelen).</p></section>
+      <section class="card"><h2>Hoe groot zijn de getallen?</h2>
+        <p>Het programma is voor de middelbare school. Het referentiekader noemt niveau 1F als basis en 2F als doel voor het vmbo ${b("refkader", "rijksoverheid")}. De getallen volgen de SLO-doelen voor vmbo-bb/kb ${b("slo")}:</p>
+        <ul><li><strong>Getalbegrip:</strong> getallen tot 1000 \xE9n grote getallen tot 100 000 (plaatswaarde met een 0, vergelijken en ordenen); kommagetallen tot op duizendsten.</li>
+        <li><strong>Automatiseren:</strong> optellen en aftrekken tot 20 en tot 100, de tafels tot en met 10 en delen met de tafels. Deze sommen zijn bewust klein: daar zie je of rekenfeiten vlot en zonder tellen gaan ${b("nassau", "nds")}.</li>
+        <li><strong>Handig rekenen:</strong> optellen en aftrekken tot 1000, 1 cijfer \xD7 2 of 3 cijfers (zoals 4 \xD7 125), delen met nullen (6400 : 8).</li>
+        <li><strong>Breuken, procenten en verhoudingen:</strong> veelvoorkomende breuken, 10%, 25%, 50% en daarvan afgeleid, en verhoudingen met “mooie” getallen.</li>
+        <li><strong>Geld, tijd en meten:</strong> bedragen tot een paar honderd euro, tijdsduur en het metriek stelsel.</li></ul>
+        <p>Voor leerlingen met ernstige rekenproblemen geldt: weinig getallen per opgave, ronde getallen en geen overbodige gegevens ${b("sloerwd")}. De voorbeelden bij manier 2 hebben daarom eenvoudiger getallen.</p></section>
+      <section class="card"><h2>Twee manieren van uitleg</h2>
+        <p>De uitleg volgt het handelingsmodel uit het Protocol ERWD ${b("erwd")}. Lukt het niet met de eerste uitleg (minder dan ${DEFAULT_SETTINGS.passPct}% goed), dan komt er \xE9\xE9n keer een uitleg op een lager niveau. Daarna gaat de leerling door.</p>
+        <ol><li><strong>${esc(WAYS[1].name)}</strong> – ${esc(WAYS[1].level)}.</li><li><strong>${esc(WAYS[2].name)}</strong> – ${esc(WAYS[2].level)}. Visueel maken is een krachtig hulpmiddel ${b("advieskaart", "inspectie")}.</li></ol>
+        <p>Bij manier 2 krijgt de docent een tip om het samen met echt materiaal te doen (informeel handelen).</p></section>
+      <section class="card"><h2>Voormeting en nameting</h2>
+        <p>De nameting is gelijkwaardig aan de voormeting: dezelfde soort vragen (6 per hoofdstuk), dezelfde instructie en geen hulp, maar andere getallen. Zo meten beide hetzelfde en kunt u ze vergelijken ${b("voraad")}. Doe de nameting na week 10, op dezelfde manier als de voormeting.</p></section>
+      <section class="card"><h2>Wat ziet de docent?</h2>
+        <p>Na elk onderdeel kruist de docent aan wat hij of zij zag, zoals tellen op de vingers, erg langzaam werken of de aanpak vergeten. Observatie en een kort rekengesprek horen bij het signaleren ${b("kpc", "erwd")}. Deze lijst is een hulp bij het kijken, geen test.</p></section>
       <section class="card"><h2>Werkafspraken</h2>
         <p>De bronnen geven geen vaste getallen. Daarom gebruikt RekenScan Basis deze werkafspraken van de school. Ze staan ook in elk rapport.</p>
         <ul><li>Een lesdeel of hoofdstuk is voldoende vanaf <strong>${DEFAULT_SETTINGS.passPct}%</strong> goed.</li>
-        <li>Advies "bespreek met de orthopedagoog": vanaf <strong>${DEFAULT_SETTINGS.minChaptersReferral}</strong> hoofdstukken met hardnekkige problemen (een lesdeel na drie manieren niet gehaald \xE9n bij de nameting onder de grens).</li>
+        <li>Advies "bespreek met de orthopedagoog": vanaf <strong>${DEFAULT_SETTINGS.minChaptersReferral}</strong> hoofdstukken met hardnekkige problemen (een lesdeel na twee manieren niet gehaald \xE9n bij de nameting onder de grens).</li>
         <li>Automatiseren: "vlot" is goed binnen <strong>${DEFAULT_SETTINGS.fluencyDefault} seconden</strong> (bij grotere sommen iets langer).</li></ul></section>
       <section class="card"><h2>Privacy</h2>
         <ul><li>De website bewaart niets over leerlingen. Er is geen server die gegevens ontvangt.</li>
@@ -1229,49 +1870,56 @@
         <li>De resultaten staan in de PDF's. Bewaar die op een veilige plek van school (niet op een USB-stick).</li>
         <li>Tijdens het werk houdt de browser een tijdelijke kopie bij, zodat er niets verloren gaat als de pagina per ongeluk herlaadt. Die kopie verdwijnt als u uitlogt of het tabblad sluit.</li></ul></section>
       <section class="card" id="bronnen"><h2>Bronnen</h2><ol class="sources">${SOURCES.map((s) => `<li id="bron-${s.id}">${esc(s.text)}${s.url ? ` <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a>` : ""}</li>`).join("")}</ol>
-        <p class="small muted">De links zijn gecontroleerd in november 2026. ${APP} versie ${APP_VERSION}.</p></section>
+        <p class="small muted">De bronnen zijn gecontroleerd in december 2026. ${APP} versie ${APP_VERSION}.</p></section>
       <p><button class="btn btn-secondary" data-action="go" data-view="${S.session ? "start" : "home"}">Terug</button></p>`;
     },
     start() {
-      let resume = "";
-      if (S.dossier) {
-        let st = nextStep(S.dossier);
-        resume = `<section class="card card-accent"><h2>U was bezig met leerling ${esc(S.dossier.studentCode)}</h2>
-        <p>${S.unsaved ? "<strong>Let op:</strong> de laatste PDF is nog niet gedownload." : `Volgende stap: ${esc(stepLabel(st))}.`}</p>
-        <div class="btn-row"><button class="btn btn-primary" data-action="open-dossier">Verder met ${esc(S.dossier.studentCode)}</button><button class="btn btn-ghost" data-action="close-dossier">Sluiten</button></div></section>`;
-      }
-      return `<h1>Start</h1>${resume}
-      <div class="grid2">
-        <section class="card"><h2>Nieuwe leerling</h2>
-          <form data-form="new-student" class="form" autocomplete="off">
-            <label for="sc">Leerlingcode</label>
-            <div class="input-row"><input id="sc" name="code" maxlength="12" placeholder="bijvoorbeeld LL-4821" required spellcheck="false"><button class="btn btn-secondary" type="button" data-action="make-code">Maak een code</button></div>
-            <p class="small muted">Gebruik geen naam. Schrijf zelf op welke leerling bij deze code hoort.</p>
-            <button class="btn btn-primary" type="submit">Start de voormeting</button>
-          </form></section>
-        <section class="card"><h2>Verder met een leerling</h2>
-          <p>Kies de <strong>laatste PDF</strong> van de leerling. Daarin staat alles wat de leerling al heeft gedaan.</p>
-          <label for="f-continue">Laatste PDF van de leerling</label><input id="f-continue" class="file" type="file" accept="application/pdf,.pdf" data-file="continue">
+      let d = S.dossier, top = "";
+      if (d?.current) {
+        let cur = d.current, what = cur.type === "week" ? `week ${cur.week}: ${chapter(cur.week).title}` : cur.type;
+        top = `<section class="card card-accent"><h2>Bezig: leerling ${esc(d.studentCode)}</h2><p>De leerling is bezig met ${esc(what)}.</p>
+        <div class="btn-row"><button class="btn btn-primary" data-action="resume">Verder</button><button class="btn btn-ghost" data-action="close-dossier">Stoppen</button></div></section>`;
+      } else if (d && S.unsaved && S.pending)
+        top = `<section class="card card-accent"><h2>De PDF is nog niet gedownload</h2><p>Leerling ${esc(d.studentCode)} is klaar met ${esc(S.pending.kind === "week" ? `week ${S.pending.week}` : S.pending.kind)}, maar de PDF is nog niet gedownload.</p>
+        <div class="btn-row"><button class="btn btn-primary" data-action="teacher-summary">Naar de PDF</button></div></section>`;
+      let code = S.newCode;
+      return `<h1>Start</h1>${top}
+      <div class="steps-grid">
+        <section class="card"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">1</span>Nieuwe leerling</h2>
+          <p>De laptop maakt een nieuwe leerlingcode. Gebruik geen naam.</p>
+          ${code ? `<p class="newcode" aria-live="polite">${esc(code)}</p><p class="small">Schrijf deze code op, met de naam van de leerling, op een lijst die u veilig bewaart (niet in RekenScan). U gebruikt de code bij alle onderdelen.</p>` : ""}
+          <div class="btn-row"><button class="btn ${code ? "btn-secondary" : "btn-primary"}" data-action="new-code">${code ? "Nog een code maken" : "Maak een leerlingcode"}</button>${code ? `<button class="btn btn-primary" data-action="start-part" data-kind="voormeting" data-code="${esc(code)}">Start de voormeting</button>` : ""}</div></section>
+        <section class="card"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">2</span>Voormeting</h2>
+          <p>60 vragen, ongeveer 50 minuten. Doe dit v\xF3\xF3r week 1.</p>
+          <div class="btn-row"><button class="btn btn-primary" data-action="start-part" data-kind="voormeting">Start de voormeting</button></div></section>
+        <section class="card"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">3</span>Tien weken oefenen</h2>
+          <p>Elke week \xE9\xE9n hoofdstuk in 4 lesdelen. U kiest de leerlingcode en de week.</p>
+          <div class="btn-row"><button class="btn btn-primary" data-action="start-part" data-kind="week">Start een week</button></div></section>
+        <section class="card"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">4</span>Nameting</h2>
+          <p>60 vragen, net als de voormeting, met andere getallen. Doe dit na week 10.</p>
+          <div class="btn-row"><button class="btn btn-primary" data-action="start-part" data-kind="nameting">Start de nameting</button></div></section>
+        <section class="card card-final"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">5</span>Eindbeoordeling</h2>
+          <p>Na de nameting. U vult de leerlingcode in en kiest de 12 PDF's van de leerling. Het programma geeft dan zijn beoordeling.</p>
+          <div class="btn-row"><button class="btn btn-primary" data-action="open-final">Maak de eindbeoordeling</button></div></section>
+        <section class="card"><h2>Verder na een pauze</h2>
+          <p>Heeft u een <strong>tussenstand</strong> (PDF) gedownload? Kies die hier om verder te gaan.</p>
+          <label for="f-continue" class="sr-only">Tussenstand (PDF)</label><input id="f-continue" class="file" type="file" accept="application/pdf,.pdf" data-file="continue">
           <p class="form-error" id="continue-error" aria-live="polite"></p></section>
-        <section class="card"><h2>Eindbeoordeling</h2>
-          <p>Kies de PDF's van \xE9\xE9n leerling: voormeting, week 1 tot en met 10 en nameting (12 bestanden). Het programma geeft dan een advies.</p>
-          <label for="f-final">De PDF's van de leerling (meerdere tegelijk kiezen mag)</label><input id="f-final" class="file" type="file" accept="application/pdf,.pdf" multiple data-file="final">
-          <p class="form-error" id="final-error" aria-live="polite"></p></section>
-        ${S.session.role === "beheer" ? '<section class="card"><h2>Beheer</h2><p>Bekijk de docentcodes en geef elke docent een eigen code.</p><button class="btn btn-secondary" data-action="go" data-view="beheer">Docentcodes</button></section>' : ""}
-      </div>`;
+        ${S.session.role === "beheer" ? '<section class="card"><h2>Beheer</h2><p>Bekijk de docentcodes en geef elke docent een eigen code.</p><div class="btn-row"><button class="btn btn-secondary" data-action="go" data-view="beheer">Docentcodes</button></div></section>' : ""}
+      </div>
+      <p class="keep-note"><strong>Let op:</strong> de website bewaart niets over leerlingen. Na elk onderdeel downloadt u een PDF. Bewaar alle PDF's goed: u heeft ze nodig voor de eindbeoordeling.</p>`;
     },
     dossier() {
-      let d = S.dossier, st = nextStep(d), rows = [["Voormeting", d.voormeting?.finishedAt], ...Array.from({ length: 10 }, (_, i) => [`Week ${i + 1}: ${chapter(i + 1).title}`, d.weeks.find((w) => w.week === i + 1)?.finishedAt]), ["Nameting", d.nameting?.finishedAt]], label = st.resume ? `Ga verder: ${stepLabel(st)}` : st.type === "eind" ? "Naar de eindbeoordeling" : `Start ${stepLabel(st)}`;
+      let d = S.dossier, rows = [["Voormeting", d.voormeting?.finishedAt], ...Array.from({ length: 10 }, (_, i) => [`Week ${i + 1}: ${chapter(i + 1).title}`, d.weeks.find((w) => w.week === i + 1)?.finishedAt]), ["Nameting", d.nameting?.finishedAt]];
       return `<h1>Leerling ${esc(d.studentCode)}</h1>
-      <section class="card"><h2>Volgende stap</h2><p class="lead">${esc(stepLabel(st))}</p>
-        <div class="btn-row"><button class="btn btn-primary btn-lg" data-action="next-step">${esc(label)}</button>
-        <button class="btn btn-secondary" data-action="download-all">Alles downloaden (zip)</button></div></section>
-      <section class="card"><h2>Wat is al gedaan?</h2><ul class="checklist">${rows.map(([k, v]) => `<li class="${v ? "done" : ""}"><span class="mark" aria-hidden="true">${v ? "\u2713" : "\u25CB"}</span> ${esc(k)}${v ? ` <span class="muted small">\u2013 ${fmtDate2(v)}</span>` : ""}</li>`).join("")}</ul></section>
-      <p><button class="btn btn-ghost" data-action="go" data-view="start">Terug naar start</button></p>`;
+      <section class="card"><h2>Wat staat in deze PDF?</h2><ul class="checklist">${rows.map(([k, v]) => `<li class="${v ? "done" : ""}"><span class="mark" aria-hidden="true">${v ? "✓" : "○"}</span> ${esc(k)}${v ? ` <span class="muted small">– ${fmtDate2(v)}</span>` : ""}</li>`).join("")}</ul>
+      <p>Start het volgende onderdeel met de blokken op de startpagina.</p></section>
+      <p><button class="btn btn-ghost" data-action="close-dossier">Terug naar start</button></p>`;
     },
     // ----- Voormeting en nameting -----
     "test-intro"() {
       return `<section class="card student"><h1>${S.dossier.current.type === "voormeting" ? "Voormeting" : "Nameting"}</h1>
+      <p class="small muted">Leerling ${esc(S.dossier.studentCode)}</p>
       <p class="lead">Je krijgt 60 vragen over rekenen. Dat duurt ongeveer 50 minuten.</p>
       <ul><li>Je ziet niet of je antwoord goed of fout is.</li><li>Weet je het niet? Klik dan op <strong>Ik weet het niet</strong>.</li><li>Je mag kladpapier gebruiken.</li><li>Neem de tijd. Het is geen proefwerk: het helpt je docent om te zien wat je al kunt.</li></ul>
       <button class="btn btn-primary btn-lg" data-action="test-begin">Beginnen</button></section>`;
@@ -1285,97 +1933,110 @@
         <div class="btn-row"><button class="btn btn-primary btn-lg" type="submit">Volgende</button><button class="btn btn-secondary" type="button" data-action="skip">Ik weet het niet</button></div></form></section>`;
     },
     "student-done"() {
-      return '<section class="card student center"><h1>Klaar!</h1><p class="lead">Goed gewerkt. Geef de computer terug aan je docent.</p><button class="btn btn-primary" data-action="teacher-summary">Docent: verder</button></section>';
+      return '<section class="card student center"><h1>Klaar!</h1><p class="lead">Goed gewerkt. Geef de laptop terug aan je docent.</p><button class="btn btn-primary btn-lg" data-action="teacher-summary">Docent: verder</button></section>';
     },
     // ----- Weekles -----
     "week-intro"() {
       let run = S.dossier.current, ch = S.idx.chapter(run.chapter);
       return `<section class="card student"><h1>Week ${run.week}: ${esc(ch.title)}</h1>
+      <p class="small muted">Leerling ${esc(S.dossier.studentCode)}</p>
       <p class="lead">Deze week oefen je in 4 lesdelen:</p><ol>${ch.parts.map((p) => `<li>${esc(p.title)}</li>`).join("")}</ol>
-      <p>Bij elk lesdeel krijg je eerst uitleg. Daarna maak je 10 vragen. Heb je er ${S.dossier.settings.passPct}% of meer goed? Dan ga je door. Anders krijg je de uitleg nog een keer, op een andere manier.</p>
+      <p>Bij elk lesdeel krijg je eerst uitleg. Daarna maak je 10 vragen. Heb je er minder dan ${S.dossier.settings.passPct}% goed? Dan krijg je de uitleg nog \xE9\xE9n keer, nu met een plaatje. Daarna ga je door.</p>
       <button class="btn btn-primary btn-lg" data-action="week-begin">Beginnen</button></section>
       ${sourcesFooter(chapterSource(ch))}`;
     },
     "week-uitleg"() {
-      let run = S.dossier.current, ch = S.idx.chapter(run.chapter), part = ch.parts[run.partIndex], way = WAYS[run.round], examples = part.examples[run.round] || [], exHtml = examples.map((it, i) => {
-        let text = run.round === 1 ? it.explanation : it.alt[way.key];
-        return `<div class="example"><p class="example-title">Voorbeeld${examples.length > 1 ? ` ${i + 1}` : ""}</p>
-        ${it.story ? `<p class="q-story">${esc(it.story)}</p>` : ""}<p class="q-prompt">${esc(it.prompt)}</p>${renderVisual(it.content.visual)}
-        ${it.qtype === "getallenlijn" ? `<p class="small muted">Getallenlijn van ${esc(it.content.min)} tot ${esc(it.content.max)}.</p>` : ""}
-        <p><strong>Antwoord:</strong> ${esc(it.answerText)}</p><p class="explain">${esc(text)}</p>${it.strategy && run.round === 1 ? `<p class="small"><strong>Handige aanpak:</strong> ${esc(it.strategy)}</p>` : ""}</div>`;
+      let run = S.dossier.current, ch = S.idx.chapter(run.chapter), part = ch.parts[run.partIndex], two = run.round >= 2, way = WAYS[two ? 2 : 1], examples = (two ? part.examples[3] || part.examples[2] : part.examples[1]) || [], exHtml = examples.map((it, i) => {
+        let head = `<p class="example-title">Voorbeeld${examples.length > 1 ? ` ${i + 1}` : ""}</p>${it.story ? `<p class="q-story">${esc(it.story)}</p>` : ""}<p class="q-prompt">${esc(it.prompt)}</p>`;
+        if (!two) return `<div class="example">${head}${renderVisual(it.content.visual)}${it.qtype === "getallenlijn" ? `<p class="small muted">Getallenlijn van ${esc(num(it.content.min))} tot ${esc(num(it.content.max))}.</p>` : ""}<p><strong>Antwoord:</strong> ${esc(it.answerText)}</p><p class="explain">${esc(it.explanation)}</p>${it.strategy ? `<p class="small"><strong>Handige aanpak:</strong> ${esc(it.strategy)}</p>` : ""}</div>`;
+        let model = modelVisual(it);
+        return `<div class="example">${head}${model ? "" : renderVisual(it.content.visual)}${model || `<p class="explain">${esc(it.alt.model)}</p>`}${it.alt.concreet ? `<p class="real"><strong>In het echt:</strong> ${esc(it.alt.concreet)}</p>` : ""}<p><strong>Antwoord:</strong> ${esc(it.answerText)}</p></div>`;
       }).join("");
-      return `<div class="runbar"><span>Week ${run.week} \xB7 lesdeel ${run.partIndex + 1} van ${ch.parts.length} \xB7 manier ${run.round} van 3</span><button class="btn btn-ghost btn-sm" data-action="pause">Pauze</button></div>
-      <section class="card student"><p class="way way-${run.round}">${esc(way.name)}</p><h1>${esc(part.id)} ${esc(part.title)}</h1>
-        ${run.round > 1 ? '<p class="lead">We leggen het nog een keer uit, op een andere manier.</p>' : ""}<p class="lead">${esc(part.intro)}</p>${exHtml}
-        ${run.round === 3 ? notice(`<strong>Tip voor de docent:</strong> doe dit samen met echt materiaal, bijvoorbeeld ${esc(ch.materiaal)}.`, "tip") : ""}
+      return `<div class="runbar"><span>Week ${run.week} \xB7 lesdeel ${run.partIndex + 1} van ${ch.parts.length} \xB7 manier ${two ? 2 : 1} van 2</span><button class="btn btn-ghost btn-sm" data-action="pause">Pauze</button></div>
+      <section class="card student${two ? " way2" : ""}"><p class="way way-${two ? 2 : 1}">Manier ${two ? 2 : 1}: ${esc(way.name)}</p><h1>${esc(part.id)} ${esc(part.title)}</h1>
+        ${two ? '<div class="way2-intro"><span class="icon" aria-hidden="true">✏️</span><span>We leggen het nog een keer uit, nu met een plaatje. Kijk eerst goed naar het plaatje. Lees dan wat eronder staat.</span></div>' : `<p class="lead">${esc(part.intro)}</p>`}${exHtml}
+        ${two ? notice(`<strong>Tip voor de docent:</strong> doe het samen met echt materiaal, bijvoorbeeld ${esc(ch.materiaal)}. Laat de leerling hardop vertellen wat hij of zij doet.`, "tip") : ""}
         <button class="btn btn-primary btn-lg" data-action="round-begin">Ik ga oefenen: 10 vragen</button></section>
       ${sourcesFooter(`${chapterSource(ch)} ${way.name}: ${way.level}.`)}`;
     },
     "week-q"() {
-      let run = S.dossier.current, ch = S.idx.chapter(run.chapter), part = ch.parts[run.partIndex], it = S.item, fb = S.feedback, p = Math.round(run.qIndex / run.roundItems.length * 100), actions;
+      let run = S.dossier.current, ch = S.idx.chapter(run.chapter), part = ch.parts[run.partIndex], it = S.item, fb = S.feedback, p = Math.round(run.qIndex / run.roundItems.length * 100), two = run.round >= 2, actions;
       if (fb) {
-        let text = run.round === 1 ? it.explanation : it.alt[WAYS[run.round].key];
+        let model = two && !fb.correct ? modelVisual(it) : "", help = two ? `${model ? `<div class="fb-model">${model}</div>` : `<p>${esc(it.alt.model)}</p>`}${it.alt.concreet ? `<p class="real"><strong>In het echt:</strong> ${esc(it.alt.concreet)}</p>` : ""}` : `<p><strong>Zo kun je het uitrekenen:</strong> ${esc(it.explanation)}</p>`;
         actions = `<div class="feedback ${fb.correct ? "ok" : "nok"}" role="status" aria-live="polite">
-        ${fb.correct ? '<p class="fb-title">\u2713 Goed!</p>' : `<p class="fb-title">Nog niet goed.</p><p>Het goede antwoord is: <strong>${esc(it.answerText)}</strong></p><p><strong>Zo kun je het uitrekenen:</strong> ${esc(text)}</p>`}</div>
+        ${fb.correct ? '<p class="fb-title">✓ Goed!</p>' : `<p class="fb-title">Nog niet goed.</p><p>Het goede antwoord is: <strong>${esc(it.answerText)}</strong></p>${help}`}</div>
         <div class="btn-row"><button class="btn btn-primary btn-lg" type="button" data-action="week-next" id="next-btn">${run.qIndex >= run.roundItems.length ? "Klaar" : "Volgende vraag"}</button></div>`;
       } else
         actions = '<p class="form-error" id="q-error" aria-live="assertive"></p><div class="btn-row"><button class="btn btn-primary btn-lg" type="submit">Controleer</button><button class="btn btn-secondary" type="button" data-action="skip">Ik weet het niet</button></div>';
-      return `<div class="runbar"><span>${esc(part.id)} ${esc(part.title)} \xB7 vraag ${Math.min(run.qIndex + (fb ? 0 : 1), run.roundItems.length)} van ${run.roundItems.length}</span><button class="btn btn-ghost btn-sm" data-action="pause">Pauze</button></div>
+      return `<div class="runbar"><span>${esc(part.id)} ${esc(part.title)} \xB7 manier ${two ? 2 : 1} \xB7 vraag ${Math.min(run.qIndex + (fb ? 0 : 1), run.roundItems.length)} van ${run.roundItems.length}</span><button class="btn btn-ghost btn-sm" data-action="pause">Pauze</button></div>
       <div class="progress" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><span style="width:${p}%"></span></div>
-      <section class="card student"><form data-form="answer" class="question${fb ? " answered" : ""}" autocomplete="off">${questionHtml(it, !!fb)}${actions}</form></section>
+      <section class="card student${two ? " way2" : ""}"><form data-form="answer" class="question${fb ? " answered" : ""}" autocomplete="off">${questionHtml(it, !!fb)}${actions}</form></section>
       ${sourcesFooter(chapterSource(ch))}`;
     },
     "week-uitslag"() {
-      let run = S.dossier.current, r = run.lastRound, msg = r.outcome === "gehaald" ? '<p class="lead">Goed gedaan! Je gaat door naar het volgende lesdeel.</p>' : r.outcome === "opnieuw" ? '<p class="lead">Dit is nog lastig. Je krijgt de uitleg nog een keer, op een andere manier.</p>' : '<p class="lead">Dit lesdeel is nog lastig. Je docent helpt je hier later verder mee. We gaan door.</p>', done = run.partIndex >= (run.partsInChapter || 4) && r.outcome !== "opnieuw";
+      let run = S.dossier.current, r = run.lastRound, msg = r.outcome === "gehaald" ? '<p class="lead">Goed gedaan! Je gaat door naar het volgende lesdeel.</p>' : r.outcome === "opnieuw" ? '<p class="lead">Dit is nog lastig. Je krijgt de uitleg nog een keer, nu met een plaatje.</p>' : '<p class="lead">Dit lesdeel is nog lastig. Je docent helpt je hier later verder mee. We gaan door.</p>', done = run.partIndex >= (run.partsInChapter || 4) && r.outcome !== "opnieuw";
       return `<section class="card student center"><h1>${esc(r.part)} ${esc(r.title)}</h1>
       <p class="score ${r.outcome === "gehaald" ? "ok" : "nok"}">${r.correct} van de ${r.n} goed (${r.pct}%)</p>${msg}
       <button class="btn btn-primary btn-lg" data-action="after-result">${done ? "Klaar met deze week" : "Verder"}</button></section>`;
     },
-    // ----- Docent: samenvatting en PDF -----
+    // ----- Docent: wat zag u, en de PDF -----
     "step-summary"() {
       let { kind, week } = S.data, d = S.dossier, body = "";
+      if (!d || !kind) return '<section class="card"><p>Er is geen onderdeel om af te ronden.</p><button class="btn btn-secondary" data-action="go" data-view="start">Naar start</button></section>';
       if (kind === "week") {
         let wk = d.weeks.find((w) => w.week === week), s = summarizeWeek(wk);
-        body = `<div class="table-wrap"><table class="table"><thead><tr><th scope="col">Lesdeel</th><th scope="col">Manier 1</th><th scope="col">Manier 2</th><th scope="col">Manier 3</th><th scope="col">Resultaat</th></tr></thead><tbody>
-        ${s.parts.map((p) => `<tr><th scope="row">${esc(p.id)} ${esc(p.title)}</th>${[1, 2, 3].map((k) => {
+        body = `<div class="table-wrap"><table class="table"><thead><tr><th scope="col">Lesdeel</th><th scope="col">Manier 1</th><th scope="col">Manier 2</th><th scope="col">Resultaat</th></tr></thead><tbody>
+        ${s.parts.map((p) => `<tr><th scope="row">${esc(p.id)} ${esc(p.title)}</th>${[1, 2].map((k) => {
           let r = p.rounds.find((x) => x.way === k);
-          return `<td class="num">${r ? `${r.correct}/${r.n}` : "\u2013"}</td>`;
-        }).join("")}<td>${p.mastered ? `<span class="lvl lvl-ok">\u2713 gehaald (manier ${p.masteredWay})</span>` : '<span class="lvl lvl-bad">\u2715 niet gehaald</span>'}</td></tr>`).join("")}</tbody></table></div>
+          return `<td class="num">${r ? `${r.correct}/${r.n}` : "–"}</td>`;
+        }).join("")}<td>${p.mastered ? `<span class="lvl lvl-ok">✓ gehaald (manier ${p.masteredWay})</span>` : '<span class="lvl lvl-bad">✕ niet gehaald</span>'}</td></tr>`).join("")}</tbody></table></div>
         <p>Werktijd: ${fmtMin2(s.durationMs)} \xB7 middelste tijd per vraag: ${fmtSec2(s.medianMs)}.${s.errors.length ? ` Meest voorkomende fout: ${esc(errorName(s.errors[0].category))}.` : ""}</p>`;
       } else {
         let s = summarizeTest(d[kind]);
         body = `<p class="lead">${s.correct} van de ${s.n} goed (${s.pct}%). Werktijd: ${fmtMin2(s.durationMs)}.</p>
         <div class="table-wrap"><table class="table"><thead><tr><th scope="col">Hoofdstuk</th><th scope="col">Goed</th><th scope="col">Uitslag</th></tr></thead><tbody>
-        ${s.chapters.map((c) => `<tr><th scope="row">${c.nr}. ${esc(c.title)}</th><td class="num">${c.correct} van ${c.n}</td><td>${c.pct >= d.settings.passPct ? '<span class="lvl lvl-ok">\u2713 voldoende</span>' : '<span class="lvl lvl-bad">\u2715 onder de grens</span>'}</td></tr>`).join("")}</tbody></table></div>`;
+        ${s.chapters.map((c) => `<tr><th scope="row">${c.nr}. ${esc(c.title)}</th><td class="num">${c.correct} van ${c.n}</td><td>${c.pct >= d.settings.passPct ? '<span class="lvl lvl-ok">✓ voldoende</span>' : '<span class="lvl lvl-bad">✕ onder de grens</span>'}</td></tr>`).join("")}</tbody></table></div>`;
       }
-      let title = kind === "week" ? `Week ${week} klaar` : kind === "voormeting" ? "Voormeting klaar" : "Nameting klaar", rec = kind === "week" ? d.weeks.find((w) => w.week === week) : d[kind], st = nextStep(d);
-      return `<h1>${title} \u2013 leerling ${esc(d.studentCode)}</h1>
-      <section class="card">${body}</section>
-      <section class="card"><h2>PDF opslaan</h2>
-        <form data-form="note" class="form"><label for="note">Opmerking van de docent (komt in de PDF, schrijf geen namen)</label>
-        <textarea id="note" name="note" rows="3" maxlength="1500">${esc(rec.note || "")}</textarea>
-        <div class="btn-row"><button class="btn btn-primary btn-lg" type="submit">Download de PDF</button></div></form>
-        ${S.unsaved ? notice("<strong>Belangrijk:</strong> download de PDF. De website bewaart niets. Volgende keer kiest u deze PDF om verder te gaan.", "warn") : notice(`\u2713 De PDF is gedownload: <strong>${esc(fileName(d, kind, week))}</strong>. Volgende stap: ${esc(stepLabel(st))}.`, "ok")}
-        <div class="btn-row"><button class="btn btn-secondary" data-action="open-dossier"${S.unsaved ? " disabled" : ""}>Naar het overzicht van de leerling</button></div></section>`;
+      let title = kind === "week" ? `Week ${week} klaar` : kind === "voormeting" ? "Voormeting klaar" : "Nameting klaar", rec = kind === "week" ? d.weeks.find((w) => w.week === week) : d[kind];
+      return `<div class="teacher-banner"><h1 tabindex="-1">Nu gaat de docent verder</h1><p>${esc(title)} \xB7 leerling ${esc(d.studentCode)}</p></div>
+      <section class="card"><h2>Uitslag in het kort</h2>${body}</section>
+      <section class="card"><h2>Wat heeft u gezien?</h2>
+        <form data-form="note" class="form">
+          <p class="small muted">Kruis aan wat u zag terwijl de leerling werkte. Dit is een hulp bij het kijken, geen test.</p>
+          <fieldset class="obs"><legend class="sr-only">Wat zag u?</legend>${OBS.map((o) => `<label><input type="checkbox" name="obs" value="${o.key}"${(rec.obs || []).includes(o.key) ? " checked" : ""}> <span>${esc(o.text)}</span></label>`).join("")}</fieldset>
+          <label for="note">Uw opmerkingen of feedback (komt in de PDF; schrijf geen namen)</label>
+          <textarea id="note" name="note" rows="4" maxlength="1500" placeholder="Bijvoorbeeld: wat ging goed, wat was lastig, wat zei de leerling zelf?">${esc(rec.note || "")}</textarea>
+          <div class="btn-row"><button class="btn btn-primary btn-lg" type="submit">${S.unsaved ? "Maak en download de PDF" : "PDF opnieuw downloaden"}</button></div>
+        </form>
+        ${S.unsaved ? notice("<strong>Belangrijk:</strong> download de PDF. De website bewaart niets.", "warn") : notice(`✓ De PDF is gedownload: <strong>${esc(fileName(d, kind, week))}</strong>.`, "ok")}
+        <p class="keep-note"><strong>Bewaar deze PDF goed</strong> op een veilige plek van school (niet op een USB-stick). U heeft alle 12 PDF's van deze leerling nodig voor de eindbeoordeling.</p>
+        <div class="btn-row"><button class="btn btn-secondary" data-action="finish-part"${S.unsaved ? " disabled" : ""}>Klaar: terug naar start</button></div></section>`;
     },
     pauze() {
-      return `<section class="card"><h1>Pauze</h1><p>Wilt u stoppen? Download dan eerst de tussenstand. Volgende keer kiest u die PDF bij "Verder met een leerling".</p>
+      return `<section class="card"><h1>Pauze</h1><p>Wilt u stoppen? Download dan eerst de tussenstand. Volgende keer kiest u die PDF bij "Verder na een pauze" op de startpagina.</p>
       <div class="btn-row"><button class="btn btn-primary" data-action="download-progress">Download de tussenstand (PDF)</button><button class="btn btn-secondary" data-action="resume">Toch verder werken</button></div>
-      ${S.data.saved ? notice("\u2713 De tussenstand is gedownload. U kunt nu stoppen.", "ok") + '<p><button class="btn btn-ghost" data-action="go" data-view="start">Naar start</button></p>' : ""}</section>`;
+      ${S.data.saved ? notice("✓ De tussenstand is gedownload. U kunt nu stoppen.", "ok") + '<p><button class="btn btn-ghost" data-action="pause-exit">Naar start</button></p>' : ""}</section>`;
     },
     eind() {
-      let a = S.data.assessment, d = S.dossier, tone = a.outcome === "voorleggen" ? "bad" : a.outcome === "doorgaan" ? "ok" : "warn", chRows = a.chapters.map((c) => `<tr><th scope="row">${c.nr}. ${esc(c.title)}</th><td class="num">${c.vm ?? "\u2013"}%</td><td>${c.notMastered.length ? esc(c.notMastered.join(", ")) : "geen"}</td><td class="num">${c.nm ?? "\u2013"}%</td><td><span class="lvl lvl-${STATUS[c.status].tone}">${esc(STATUS[c.status].label)}</span></td></tr>`).join("");
-      return `<h1>Eindbeoordeling \u2013 leerling ${esc(d.studentCode)}</h1>
+      let a = S.data.assessment, d = S.dossier, tone = a.outcome === "voorleggen" ? "bad" : a.outcome === "voldoende" ? "ok" : "warn", chRows = a.chapters.map((c) => `<tr><th scope="row">${c.nr}. ${esc(c.title)}</th><td class="num">${c.vm ?? "–"}%</td><td>${c.notMastered.length ? esc(c.notMastered.join(", ")) : "geen"}</td><td class="num">${c.nm ?? "–"}%</td><td><span class="lvl lvl-${STATUS[c.status].tone}">${esc(STATUS[c.status].label)}</span></td></tr>`).join(""), parts = [["Voormeting", d.voormeting], ...Array.from({ length: 10 }, (_, i) => [`Week ${i + 1}`, d.weeks.find((w) => w.week === i + 1)]), ["Nameting", d.nameting]];
+      return `<h1>Eindbeoordeling – leerling ${esc(d.studentCode)}</h1>
       ${S.data.warnings?.length ? notice(S.data.warnings.map(esc).join("<br>"), "warn") : ""}
+      <section class="card"><h2>Gelezen PDF's</h2><ul class="checklist">${parts.map(([k, r]) => `<li class="${r ? "done" : ""}"><span class="mark" aria-hidden="true">${r ? "✓" : "○"}</span> ${esc(k)}${r ? "" : ' <span class="missing">ontbreekt</span>'}</li>`).join("")}</ul></section>
       <section class="card advice advice-${tone}"><h2>${esc(a.title)}</h2><p class="lead">${esc(a.text)}</p>${a.nextSteps.length ? `<h3>Volgende stappen</h3><ul>${a.nextSteps.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</section>
       <section class="card"><h2>Overzicht per hoofdstuk</h2><div class="table-wrap"><table class="table"><thead><tr><th scope="col">Hoofdstuk</th><th scope="col">Voormeting</th><th scope="col">Lesdelen niet gehaald</th><th scope="col">Nameting</th><th scope="col">Uitkomst</th></tr></thead><tbody>${chRows}</tbody></table></div>
         <ul class="small">${Object.entries(STATUS).filter(([k]) => k !== "onbekend").map(([, v]) => `<li><strong>${esc(v.label)}:</strong> ${esc(v.text)}</li>`).join("")}</ul></section>
       ${a.reasons.length ? `<section class="card"><h2>Waarom dit advies?</h2><ul>${a.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
+      <section class="card"><h2>Wat zag de docent?</h2>${a.obs.counts.length ? `<ul class="obs-summary">${a.obs.counts.map((o) => `<li><strong>${esc(o.text)}</strong>: ${o.n} van de ${a.obs.total} keer <span class="muted small">(${esc(o.where.join(", "))})</span></li>`).join("")}</ul>` : '<p class="muted">Er zijn geen observaties aangekruist.</p>'}
+        ${a.obs.notes.length ? `<h3>Opmerkingen</h3><ul>${a.obs.notes.map((n) => `<li><strong>${esc(n.part)}:</strong> ${esc(n.note)}</li>`).join("")}</ul>` : ""}</section>
+      <section class="card"><h2>Uw eigen conclusie</h2>
+        <label for="conclusion">Wat concludeert u zelf? Dit komt in het eindrapport (schrijf geen namen).</label>
+        <textarea id="conclusion" rows="4" maxlength="2000" placeholder="Bijvoorbeeld: wat herkent u, wat zou u nog willen weten, wat is de volgende stap?">${esc(d.conclusion || "")}</textarea></section>
       <section class="card"><h2>Let op</h2><ul>${a.cautions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
       <section class="card"><h2>Waarop is dit advies gebaseerd?</h2><ol>${a.basis.map((b) => `<li>${esc(b.text)} ${b.sources.map((k) => `<a href="#" data-action="go" data-view="bronnen">[${src(k).id}]</a>`).join(" ")}</li>`).join("")}</ol></section>
-      <section class="card"><h2>Downloaden</h2><div class="btn-row"><button class="btn btn-primary" data-action="download-final"${a.complete ? "" : " disabled"}>Download het eindrapport (PDF)</button><button class="btn btn-secondary" data-action="download-all">Alles downloaden (zip)</button></div>
-        <p class="small muted">Gelezen bestanden: ${esc((S.data.files || []).join(", ") || "\u2013")}</p></section>
-      <p><button class="btn btn-ghost" data-action="go" data-view="start">Terug naar start</button></p>`;
+      <section class="card"><h2>Downloaden</h2><div class="btn-row"><button class="btn btn-primary" data-action="download-final"${a.complete ? "" : " disabled"}>Download de eindbeoordeling (PDF)</button><button class="btn btn-secondary" data-action="download-all">Alle rapporten opnieuw (zip)</button></div>
+        ${a.complete ? "" : '<p class="small">De eindbeoordeling kan pas als alle 12 PDF\'s er zijn.</p>'}
+        <p class="small muted">Gelezen bestanden: ${esc((S.data.files || []).join(", ") || "–")}</p></section>
+      <p><button class="btn btn-ghost" data-action="close-dossier">Terug naar start</button></p>`;
     },
     beheer() {
       return `<h1>Docentcodes</h1>
@@ -1447,14 +2108,14 @@
     return addTeacher(d, S.session.slot), st.resume ? resumeCurrent() : st.type === "voormeting" || st.type === "nameting" ? (d.current = startTest(st.type, S.content), saveWork(), go("test-intro")) : st.type === "week" ? (d.current = startWeek(st.week, st.week), saveWork(), go("week-intro")) : openFinal([S.dossier], ["(huidige leerling)"]);
   }
   function resumeCurrent() {
-    let cur = S.dossier.current;
-    return cur ? cur.type === "week" ? cur.phase === "oefenen" ? roundDone(cur) ? weekNext() : (showQuestion(cur.roundItems[cur.qIndex]), go("week-q")) : cur.phase === "uitslag" ? go("week-uitslag") : go(cur.parts.length === 0 && cur.round === 1 ? "week-intro" : "week-uitleg") : testDone(cur) ? finishTestStep() : (showQuestion(cur.ids[cur.index]), go(cur.index ? "test-q" : "test-intro")) : go("dossier");
+    let cur = S.dossier?.current;
+    return cur ? cur.type === "week" ? cur.phase === "oefenen" ? roundDone(cur) ? weekNext() : (showQuestion(cur.roundItems[cur.qIndex]), go("week-q")) : cur.phase === "uitslag" ? go("week-uitslag") : go(cur.parts.length === 0 && cur.round === 1 ? "week-intro" : "week-uitleg") : testDone(cur) ? finishTestStep() : (showQuestion(cur.ids[cur.index]), go(cur.index ? "test-q" : "test-intro")) : go("start");
   }
   function finishTestStep() {
     let d = S.dossier, run = d.current;
     d[run.type] = finishTest(run);
     let kind = run.type;
-    d.current = null, S.unsaved = !0, go("student-done", { kind }), saveWork();
+    d.current = null, S.unsaved = !0, S.pending = { kind, week: null }, go("student-done", S.pending), saveWork();
   }
   async function submitAnswer(response) {
     let run = S.dossier.current, it = S.item, problem = inputProblem(it, response);
@@ -1481,14 +2142,14 @@
   function afterRound() {
     let d = S.dossier, run = d.current;
     if (afterResult(run), run.phase === "klaar")
-      return d.weeks.push(finishWeek(run)), d.current = null, S.unsaved = !0, go("student-done", { kind: "week", week: run.week }), saveWork();
+      return d.weeks.push(finishWeek(run)), d.current = null, S.unsaved = !0, S.pending = { kind: "week", week: run.week }, go("student-done", S.pending), saveWork();
     saveWork(), go("week-uitleg");
   }
-  async function downloadStep(note) {
+  async function downloadStep(form) {
     let { kind, week } = S.data, d = S.dossier, rec = kind === "week" ? d.weeks.find((w) => w.week === week) : d[kind];
-    rec.note = String(note || "").slice(0, 1500);
+    rec.note = String(form.note.value || "").trim().slice(0, 1500), rec.obs = [...form.querySelectorAll('input[name="obs"]:checked')].map((x) => x.value), saveWork();
     let saved = !1;
-    await busy("De PDF wordt gemaakt\u2026", async () => {
+    await busy("De PDF wordt gemaakt…", async () => {
       let bytes = await buildPdf(d, kind, { week });
       saved = await download(bytes, fileName(d, kind, week));
     }), saved && (S.unsaved = !1, saveWork()), render();
@@ -1507,6 +2168,69 @@
     }
     return { dossiers, read, bad };
   }
+  // Klein venster: leerlingcode (en week, of de PDF's voor de eindbeoordeling)
+  function partDialog(kind, preset = "") {
+    return new Promise((resolve) => {
+      let dlg = document.createElement("dialog"), title = { voormeting: "Start de voormeting", week: "Start een week", nameting: "Start de nameting", eind: "Eindbeoordeling" }[kind];
+      dlg.className = "dialog", dlg.setAttribute("aria-labelledby", "dlg-title"), dlg.innerHTML = `<form class="form" novalidate><h2 id="dlg-title">${esc(title)}</h2>
+        <label for="dlg-code">Leerlingcode</label><input id="dlg-code" name="code" value="${esc(preset)}" placeholder="bijvoorbeeld LL-48213" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="14">
+        ${kind === "week" ? `<label for="dlg-week">Welke week?</label><select id="dlg-week" name="week">${CHAPTERS.map((c) => `<option value="${c.nr}">Week ${c.nr}: ${esc(c.title)}</option>`).join("")}</select>` : ""}
+        ${kind === "eind" ? `<label for="dlg-files">De 12 PDF's van deze leerling (u mag ze allemaal tegelijk kiezen)</label><input id="dlg-files" class="file" type="file" accept="application/pdf,.pdf" multiple>` : ""}
+        ${kind === "nameting" ? '<p class="small muted">Doe de nameting na week 10, op dezelfde manier als de voormeting.</p>' : ""}
+        <p class="form-error" id="dlg-error" aria-live="polite"></p>
+        <div class="btn-row"><button type="button" class="btn btn-secondary" data-answer="nee">Annuleren</button><button type="submit" class="btn btn-primary">${kind === "eind" ? "Maak de eindbeoordeling" : "Beginnen"}</button></div></form>`;
+      let open = !0, done = (v) => {
+        if (open) {
+          open = !1;
+          try {
+            dlg.close();
+          } catch {
+          }
+          dlg.remove(), resolve(v);
+        }
+      };
+      dlg.addEventListener("click", (e) => {
+        e.target.closest('[data-answer="nee"]') && done(null);
+      }), dlg.addEventListener("cancel", (e) => {
+        e.preventDefault(), done(null);
+      }), dlg.querySelector("form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        let f = e.target, code = cleanStudentCode(f.code.value), err = dlg.querySelector("#dlg-error"), files = kind === "eind" ? [...dlg.querySelector("#dlg-files").files] : null;
+        if (codeKey(code).length < 3) {
+          err.textContent = "Vul de leerlingcode in.", f.code.focus();
+          return;
+        }
+        if (kind === "eind" && !files.length) {
+          err.textContent = "Kies de PDF's van de leerling.";
+          return;
+        }
+        done({ code, week: kind === "week" ? Number(f.week.value) : null, files });
+      }), document.body.appendChild(dlg), typeof dlg.showModal == "function" ? dlg.showModal() : dlg.setAttribute("open", ""), dlg.querySelector("#dlg-code").focus();
+    });
+  }
+  async function startPart(kind, preset = "") {
+    if ((S.dossier?.current || S.unsaved) && !await ask("Er is nog werk dat niet in een PDF staat. Toch iets nieuws starten?", { ok: "Ja, nieuw starten", cancel: "Nee, terug" })) return;
+    let r = await partDialog(kind, preset);
+    if (!r) return;
+    let d = S.dossier = newDossier(r.code, S.session.slot);
+    S.unsaved = !1, S.pending = null, S.newCode = null, kind === "week" ? (d.current = startWeek(r.week, r.week), saveWork(), go("week-intro")) : (d.current = startTest(kind, S.content), saveWork(), go("test-intro"));
+  }
+  async function finalFromDialog() {
+    if ((S.dossier?.current || S.unsaved) && !await ask("Er is nog werk dat niet in een PDF staat. Toch verder?", { ok: "Ja", cancel: "Nee, terug" })) return;
+    let r = await partDialog("eind");
+    if (!r) return;
+    let res = await busy("De PDF's worden gelezen…", async () => {
+      let { dossiers, read, bad } = await readFiles(r.files), warnings = bad.length ? [`Niet gelezen (geen gegevens van RekenScan Basis): ${bad.join(", ")}.`] : [];
+      if (!dossiers.length) return { error: "In deze bestanden staan geen gegevens van RekenScan Basis. Kies de PDF's die RekenScan Basis heeft gemaakt." };
+      let m = mergeDossiers(dossiers, r.code);
+      return m.dossier ? { dossier: m.dossier, read, warnings: [...warnings, ...m.warnings] } : { error: `Er is geen PDF gevonden van leerling <strong>${esc(r.code)}</strong>. Controleer de leerlingcode. ${m.warnings.map(esc).join(" ")}` };
+    });
+    if (!res) return;
+    if (res.error) return void await tell(res.error);
+    S.dossier = res.dossier, S.unsaved = !1, S.pending = null, saveWork();
+    let assessment = assess(res.dossier);
+    assessment.complete || res.warnings.push(`Nog niet compleet. Ontbreekt: ${assessment.missing.join(", ")}.`), go("eind", { assessment, files: res.read, warnings: res.warnings });
+  }
   main.addEventListener("submit", async (e) => {
     let form = e.target.closest("form[data-form]");
     if (!form) return;
@@ -1514,7 +2238,7 @@
     let kind = form.dataset.form;
     if (kind === "login") {
       let err = document.getElementById("login-error");
-      err.textContent = "", await busy("Code controleren\u2026", async () => {
+      err.textContent = "", await busy("Code controleren…", async () => {
         let res = await login(form.code.value, window.RS_CODES);
         if (!res) {
           err.textContent = "Deze code is niet bekend. Controleer de code of vraag de beheerder.";
@@ -1528,35 +2252,25 @@
         }
         S.idx = indexContent(S.content), S.session = res, saveSession(), go("start");
       });
-    } else if (kind === "new-student") {
-      let code = cleanStudentCode(form.code.value);
-      if (code.length < 3) {
-        form.code.focus();
-        return;
-      }
-      if (S.unsaved && !await ask("De laatste PDF is nog niet gedownload. Toch een nieuwe leerling starten?", { ok: "Ja, nieuwe leerling", cancel: "Nee, terug" })) return;
-      S.dossier = newDossier(code, S.session.slot), S.unsaved = !1, saveWork(), startStep();
     } else if (kind === "answer") {
       if (S.feedback) return weekNext();
       await submitAnswer(readResponse(S.item, form));
-    } else kind === "note" && await downloadStep(form.note.value);
+    } else kind === "note" && await downloadStep(form);
   });
   main.addEventListener("change", async (e) => {
     let input = e.target.closest("input[data-file]");
     if (!input || !input.files.length) return;
-    let which = input.dataset.file, errEl = document.getElementById(which === "continue" ? "continue-error" : "final-error");
-    errEl.textContent = "", await busy("PDF lezen\u2026", async () => {
-      let { dossiers, read, bad } = await readFiles([...input.files]);
-      if (!dossiers.length) {
-        errEl.textContent = "In deze PDF staan geen gegevens van RekenScan Basis. Kies een PDF die door RekenScan Basis is gemaakt.";
-        return;
-      }
-      let warnings = bad.length ? [`Niet gelezen (geen gegevens van RekenScan Basis): ${bad.join(", ")}.`] : [];
-      if (which === "continue") {
-        let { dossier } = pickMostComplete(dossiers);
-        S.dossier = dossier, S.unsaved = !1, saveWork(), go("dossier");
-      } else await openFinal(dossiers, read, warnings);
-    }), input.value = "";
+    let errEl = document.getElementById("continue-error");
+    errEl && (errEl.textContent = "");
+    let res = await busy("PDF lezen…", async () => readFiles([...input.files]));
+    if (input.value = "", !res) return;
+    if (!res.dossiers.length) {
+      errEl && (errEl.textContent = "In deze PDF staan geen gegevens van RekenScan Basis. Kies een PDF die door RekenScan Basis is gemaakt.");
+      return;
+    }
+    let { dossier } = pickMostComplete(res.dossiers);
+    if (!dossier.current) return void await tell("In deze PDF is geen onderdeel meer bezig. Start het volgende onderdeel met de blokken op de startpagina.");
+    S.dossier = dossier, S.unsaved = !1, S.pending = null, addTeacher(dossier, S.session.slot), saveWork(), resumeCurrent();
   });
   document.addEventListener("click", async (e) => {
     let el = e.target.closest("[data-action]");
@@ -1568,15 +2282,21 @@
       case "go":
         return go(el.dataset.view);
       case "logout":
-        return (S.unsaved || d?.current) && !await ask("Er is werk dat nog niet in een PDF staat. Toch uitloggen?", { ok: "Ja, uitloggen", cancel: "Nee, terug" }) ? void 0 : (clearAll(), S.session = null, S.content = null, S.idx = null, S.dossier = null, S.unsaved = !1, go("home"));
-      case "make-code": {
-        let inp = document.getElementById("sc");
-        return inp.value = newStudentCode(), inp.focus();
-      }
+        return (S.unsaved || d?.current) && !await ask("Er is werk dat nog niet in een PDF staat. Toch uitloggen?", { ok: "Ja, uitloggen", cancel: "Nee, terug" }) ? void 0 : (clearAll(), S.session = null, S.content = null, S.idx = null, S.dossier = null, S.unsaved = !1, S.pending = null, S.newCode = null, go("home"));
+      case "new-code":
+        return S.newCode = newStudentCode(), go("start");
+      case "start-part":
+        return startPart(el.dataset.kind, el.dataset.code || "");
+      case "open-final":
+        return finalFromDialog();
       case "open-dossier":
         return go("dossier");
       case "close-dossier":
-        return (S.unsaved || d?.current) && !await ask("Er is werk dat nog niet in een PDF staat. Toch sluiten?", { ok: "Ja, sluiten", cancel: "Nee, terug" }) ? void 0 : (S.dossier = null, S.unsaved = !1, saveWork(), go("start"));
+        return (S.unsaved || d?.current) && !await ask("Er is werk dat nog niet in een PDF staat. Toch stoppen?", { ok: "Ja, stoppen", cancel: "Nee, terug" }) ? void 0 : (S.dossier = null, S.unsaved = !1, S.pending = null, saveWork(), go("start"));
+      case "pause-exit":
+        return S.dossier = null, S.unsaved = !1, S.pending = null, saveWork(), go("start");
+      case "finish-part":
+        return S.dossier = null, S.unsaved = !1, S.pending = null, saveWork(), go("start");
       case "next-step":
         return startStep();
       case "test-begin":
@@ -1584,7 +2304,7 @@
       case "skip":
         return submitAnswer({ skip: !0 });
       case "teacher-summary":
-        return go("step-summary", S.data);
+        return go("step-summary", S.pending || S.data);
       case "week-begin":
         return go("week-uitleg");
       case "round-begin": {
@@ -1607,17 +2327,19 @@
         return resumeCurrent();
       case "download-progress": {
         let saved = !1;
-        return await busy("De PDF wordt gemaakt\u2026", async () => {
+        return await busy("De PDF wordt gemaakt…", async () => {
           saved = await download(await buildPdf(d, "tussenstand"), fileName(d, "tussenstand"));
         }), go("pauze", { saved });
       }
       case "download-all":
-        return busy("Alle PDF's worden gemaakt\u2026", async () => {
+        return busy("Alle PDF's worden gemaakt…", async () => {
           let { zip } = await buildAllZip(d);
           await download(zip, `RekenScan_${d.studentCode}_alle_rapporten.zip`, "application/zip");
         });
-      case "download-final":
-        return busy("Het eindrapport wordt gemaakt\u2026", async () => download(await buildPdf(d, "eind"), fileName(d, "eind")));
+      case "download-final": {
+        let c = document.getElementById("conclusion");
+        return c && (d.conclusion = c.value.trim().slice(0, 2e3), saveWork()), busy("De eindbeoordeling wordt gemaakt…", async () => download(await buildPdf(d, "eind"), fileName(d, "eind")));
+      }
       case "print":
         try {
           window.print();
@@ -1634,7 +2356,7 @@
         let key = unb64(saved.key);
         S.content = await decryptContent(key, window.RS_CONTENT), S.idx = indexContent(S.content), S.session = { role: saved.role, slot: saved.slot, contentKey: key, codes: saved.codes };
         let work = JSON.parse(sessionStorage.getItem(WORK_KEY) || "null");
-        return work?.dossier && (S.dossier = work.dossier, S.unsaved = !!work.unsaved), work?.unsaved && ["step-summary", "student-done"].includes(work.view) ? go("step-summary", work.data) : go("start");
+        return work?.dossier && (S.dossier = work.dossier, S.unsaved = !!work.unsaved, S.pending = work.pending || null), S.unsaved && S.pending ? go("step-summary", S.pending) : go("start");
       }
     } catch {
       clearAll();
@@ -1643,3 +2365,4 @@
   }
   !window.RS_CODES || !window.RS_CONTENT ? main.innerHTML = notice("De gegevens van de website ontbreken (map data). Neem contact op met de beheerder.", "warn") : boot();
 })();
+
