@@ -1,0 +1,458 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Project: Een dag als student – WiskundeKlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Projectopdracht "Een dag als student". Eén bestand: opmaak, tekst en rekenwerk. Voortgang in localStorage (project-dag-als-student-v1). */
+:root{--bg:#f3f7fd;--card:#ffffff;--ink:#14213d;--muted:#56637f;--line:#dde6f2;--soft:#eef3fb;
+  --good:#1d8a4a;--goodbg:#dff3e6;--bad:#c0392b;--badbg:#fde7e3;--warn:#8a5a00;--warnbg:#fff4d6;--focus:#ffb703;
+  --head:'Fredoka','Nunito',system-ui,sans-serif;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;--c:#5f3dc4;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1526;--card:#17223b;--ink:#eaf0ff;--muted:#a6b4cf;--line:#2a3a5c;--soft:#1d2a47;
+  --good:#58d8a0;--goodbg:rgba(88,216,160,.16);--bad:#ff8a80;--badbg:rgba(255,138,128,.14);--warn:#ffd27a;--warnbg:rgba(255,197,51,.14);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body);padding-bottom:96px}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0}
+a{color:inherit}
+button{font:800 16px var(--body);cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 16px;min-height:48px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button[disabled]{cursor:default;opacity:.6}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))}
+/* bovenbalk */
+.top{position:sticky;top:0;z-index:20;background:#0b336d;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.topin{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.terug{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.12)}
+.titel{font:600 19px var(--head);flex:1 1 140px;min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 10px;font:800 15px var(--body);white-space:nowrap}
+.chip svg{width:18px;height:18px;flex:none}
+.chip.min{background:#c92a2a}
+/* stapkop */
+.kop{margin:16px 0 12px;border-radius:20px;background:var(--c);color:#fff;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center}
+.kop .nr{font:800 14px var(--body);opacity:.92;text-transform:uppercase;letter-spacing:.04em}
+.kop h1{font-size:28px;margin:2px 0 4px}
+.kop p{margin:0;font-weight:700;opacity:.95}
+.kop svg{width:84px;height:84px}
+.balk{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 0}
+.balk i{display:block;height:100%;background:linear-gradient(90deg,#ffc533,#18a058);border-radius:99px}
+/* kaarten */
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.card h2{font-size:21px;margin:0 0 8px}
+.card p{margin:6px 0}
+.doel{border-color:var(--c);border-width:3px}
+.doel ol{margin:6px 0 0;padding-left:22px}.doel li{margin:6px 0}
+.tip{background:var(--warnbg);border-color:transparent}
+.bron{font-size:13px;color:var(--muted);margin:8px 0 0}
+.bron a{color:var(--muted)}
+.link{display:inline-flex;align-items:center;gap:8px;margin:8px 8px 0 0;padding:10px 16px;border-radius:999px;background:var(--c);color:#fff;text-decoration:none;font-weight:800}
+.link svg{width:16px;height:16px}
+.feit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 0}
+.feit dt{font-weight:800}.feit dd{margin:0}
+/* reisadvies */
+.reis{list-style:none;margin:10px 0 0;padding:0}
+.reis li{display:grid;grid-template-columns:56px 34px minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;position:relative}
+.reis .tijd{font:800 17px var(--body);text-align:right}
+.reis .bol{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft)}
+.reis .bol svg{width:20px;height:20px}
+.reis .wat{padding-top:5px}.reis .wat small{display:block;color:var(--muted);font-size:14px}
+.reis li:not(:last-child)::after{content:"";position:absolute;left:80px;top:40px;bottom:-6px;width:3px;background:var(--line)}
+/* vragen */
+.vraag{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 14px}
+.vraag.is-ok{border-color:var(--good)}.vraag.is-shown{border-color:#d9a400}
+.qt{margin:0 0 10px;font-weight:700;display:flex;gap:10px;align-items:flex-start}
+.qn{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font:800 15px var(--body)}
+.inp{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.field{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:14px;padding:0 12px;background:var(--card);min-height:52px}
+.field:focus-within{border-color:var(--c)}
+.field input{border:0;outline:0;background:transparent;color:var(--ink);font:800 20px var(--body);width:7.5ch;min-width:0;padding:10px 0}
+.field.wide input{width:6ch}
+.pre,.suf{font-weight:800;color:var(--muted)}
+.chk{background:var(--c);color:#fff;border-color:transparent}
+.mc{display:flex;flex-wrap:wrap;gap:10px}
+.opt{min-width:92px}
+.opt.good{background:var(--goodbg);border-color:var(--good);color:var(--good);opacity:1}
+.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.fb{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-weight:700}
+.fb.ok{background:var(--goodbg);color:var(--good)}.fb.no{background:var(--badbg);color:var(--bad)}.fb.hint{background:var(--warnbg);color:var(--warn)}.fb.shown{background:var(--warnbg);color:var(--warn)}
+.fb .uit{display:block;margin-top:4px;font-weight:600;color:var(--ink)}
+/* kiezen (ochtend, kantine, supermarkt) */
+.kies{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 0}
+.item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-radius:16px;padding:10px 12px;min-height:72px}
+.item b{font-size:16px}.item span{font-weight:800;color:var(--c)}
+.item.aan{background:var(--c);color:#fff;border-color:transparent}.item.aan span{color:#fff}
+.lijst{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.lijst li{background:var(--soft);border-radius:999px;padding:6px 12px;font-weight:700}
+.groot{width:100%;margin-top:12px;background:var(--c);color:#fff;border-color:transparent;font-size:18px;min-height:56px}
+/* pinnen */
+.pin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;margin:10px 0 0}
+.paal{border-radius:18px;background:#1f2937;color:#fff;padding:14px;text-align:center;min-height:132px;display:grid;place-items:center;transition:background .3s}
+.paal.ok{background:#18a058}
+.paal .scherm{font:800 18px var(--body)}.paal small{display:block;font-weight:700;opacity:.9}
+.pas{border:0;padding:0;background:none;display:grid;place-items:center;min-height:132px}
+.pas svg{width:150px;max-width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.2));transition:transform .5s}
+.pas.tik svg{transform:translateX(30%) rotate(-8deg) scale(.9)}
+.pas:disabled{opacity:1}
+/* budget */
+.staaf{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:8px;align-items:center;margin:6px 0}
+.staaf .spoor{display:block;height:18px;border-radius:9px;background:var(--soft)}.staaf .b{display:block;height:18px;border-radius:9px;background:var(--c)}
+.staaf .b.in{background:#18a058}.staaf .w{text-align:right;font-weight:800}
+.slider{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 0}
+.slider input{flex:1 1 200px;accent-color:var(--c);height:32px}
+.slider output{font:800 20px var(--body);min-width:86px}
+/* eind */
+.ster{font-size:40px;letter-spacing:4px}
+.doelres li{margin:8px 0}
+.ok-tekst{color:var(--good);font-weight:800}.nee-tekst{color:var(--bad);font-weight:800}
+/* menu */
+.menu{list-style:none;margin:0;padding:0}
+.menu li{margin:0 0 8px}
+.menu button{width:100%;display:flex;align-items:center;gap:12px;text-align:left}
+.menu .dot{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:14px}
+.menu .klaar{margin-left:auto;color:var(--good)}
+/* onderbalk (zelfde knoppen als in de lessen) */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradient(to top,var(--bg) 78%,rgba(243,247,253,0));padding:16px 0 max(12px,env(safe-area-inset-bottom,0px))}
+.navin{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.nav button{min-height:54px;font-size:17px;box-shadow:0 3px 0 rgba(20,40,90,.12)}
+.nav .volg{background:#0b336d;color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){.nav{background:linear-gradient(to top,var(--bg) 78%,rgba(14,21,38,0))}}
+@media (max-width:480px){.kop{grid-template-columns:minmax(0,1fr) 60px}.kop svg{width:60px;height:60px}.kop h1{font-size:24px}.pin{grid-template-columns:1fr}.staaf{grid-template-columns:86px minmax(0,1fr) 84px}.reis li{grid-template-columns:50px 30px minmax(0,1fr)}.reis li:not(:last-child)::after{left:70px}.nav button{font-size:15px;padding:8px 6px}}
+@media (prefers-reduced-motion:reduce){.pas svg,.paal{transition:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style><script src="../dyslexie.js"></script></head><body>
+<header class="top"><div class="wrap topin">
+  <a class="terug" href="./"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Projecten</a>
+  <span class="titel">Een dag als student</span>
+  <div class="chips">
+    <span class="chip" id="klok" title="Tijd in het verhaal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span></span></span>
+    <span class="chip" id="geld" title="Op je bankrekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M2.5 10h19" stroke="currentColor" stroke-width="2.6"/></svg><span></span></span>
+    <span class="chip" id="sterren" title="Sterren: in één keer goed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="#ffc533"/></svg><span></span></span>
+  </div>
+</div></header>
+<main class="wrap" id="app" tabindex="-1"></main>
+<nav class="nav" aria-label="Stappen"><div class="wrap navin">
+  <button type="button" id="vorige">← Vorige</button>
+  <button type="button" id="menuknop">Menu</button>
+  <button type="button" id="volgende" class="volg">Volgende →</button>
+</div></nav>
+<script>
+(function(){
+'use strict';
+/* ---------- vaste gegevens (bronnen staan in de tekst bij elke stap) ---------- */
+var KEY='project-dag-als-student-v1';
+var START=40;                       // saldo bij de start (verhaal)
+var REIS=10.90;                     // 9292: Nijmegen - 's‑Hertogenbosch, 2e klas zonder korting (ma 11-01-2027)
+var LOON=9.56, OUDLOON=7.50;        // minimumloon 18 jaar per 1-1-2027 en per 1-7-2026
+var UREN=15, WEKEN=4, DAGEN=16;     // 3 dagen x 5 uur; 4 weken per maand; 4 schooldagen x 4 weken
+var TEL=8, KOST=100;                // sim only per maand; kostgeld (afspraak in het verhaal)
+var SCOOTER=1999, TWEEDE=750;       // nieuwe snorscooter (dealer); tweedehands (verhaal)
+var EIGEN=1.54;                     // eigen lunch per dag (uitkomst van stap 4)
+var SRC={
+  r9292:'https://9292.nl/', ah:'https://www.ah.nl/producten', duo:'https://duo.nl/particulier/ov-en-reizen/index.jsp',
+  loon:'https://www.rijksoverheid.nl/onderwerpen/minimumloon/bedragen-minimumloon/bedragen-minimumloon-2026',
+  loon27:'https://www.sra.nl/nieuws/011102/2026/11/minimumuurloon-per-2027-naar-15-29', sim:'https://www.keuze.nl/sim-only/goedkoopste',
+  fontys:'https://bron.fontys.nl/gemok-over-prijsstijging-kantine-wel-marktconform/', kaart:'https://www.omring.nl/sites/default/files/2026-02/kleine%20kaart%20Nicolaas%202026.pdf',
+  scooter:'https://www.autoscout24.com/offers/kymco-agility-50-renouvo-classe-a-4t-25km-h-gasoline-blue-312acc59-4739-4635-bd03-e073fd6c1f4b',
+  mp:'https://www.marktplaats.nl/l/fietsen-en-brommers/snorfietsen-en-snorscooters/', ns:'https://www.ns.nl/'
+};
+var OCHTEND=[{id:'douche',naam:'Douchen',min:15},{id:'kleren',naam:'Aankleden',min:10},{id:'ontbijt',naam:'Ontbijten',min:15},{id:'tanden',naam:'Tanden poetsen',min:5},{id:'haar',naam:'Haar doen',min:10},{id:'lunch',naam:'Lunch maken',min:10},{id:'tas',naam:'Tas inpakken',min:5},{id:'mobiel',naam:'Telefoon checken',min:15}];
+var MENU=[{id:'fric',naam:'Zacht broodje fricandeau',p:2.10},{id:'kip',naam:'Stokbroodje hete kip',p:4.75},{id:'tosti',naam:'Tosti ham-kaas',p:3.20},{id:'kroket',naam:'Broodje kroket',p:3.70},{id:'soep',naam:'Soep van de dag',p:1.80},{id:'koek',naam:'Koek',p:3.25},{id:'koffie',naam:'Koffie',p:1.80},{id:'fris',naam:'Frisdrank',p:2.10}];
+var MAND=[{id:'pasta',naam:'Spaghetti 500 g',p:0.69},{id:'gehakt',naam:'Rundergehakt 300 g',p:4.15},{id:'saus',naam:'Pastasaus basilicum 520 g',p:1.25},{id:'courgette',naam:'Courgette, 1 stuk',p:0.89}];
+
+/* ---------- toestand ---------- */
+function fresh(){return {step:0,max:0,saldo:START,ochtend:[],ochtendKlaar:false,lunch:null,tray:[],trayKlaar:false,betaald:false,mand:[],vrij:60,budgetVast:false,inH:false,uitH:false,inT:false,uitT:false,ans:{},msg:{}};}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.step==='number'&&s.ans)return s;}catch(e){}return null;}
+var S=load()||fresh();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ---------- hulpjes ---------- */
+function r2(v){return Math.round(v*100)/100;}
+function eur(v){var neg=v<0;v=Math.abs(r2(v));var s=v.toFixed(2).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (neg?'−':'')+'€'+s[0]+','+s[1];}
+function kom(v){return r2(v).toFixed(2).replace('.',',');}
+function eurk(v){return eur(v).replace(/,00$/,'');}
+function getal(v){return String(r2(v)).replace('.',',');}
+function mod(m){return ((m%1440)+1440)%1440;}
+function hhmm(m){m=((m%1440)+1440)%1440;var h=Math.floor(m/60),mi=m%60;return (h<10?'0':'')+h+':'+(mi<10?'0':'')+mi;}
+function parseNum(t){t=String(t==null?'':t).trim().replace(/€|eur(o)?|\s/gi,'');if(!t)return NaN;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'');t=t.replace(',','.');if(!/^-?(\d+\.?\d*|\.\d+)$/.test(t))return NaN;return parseFloat(t);}
+function parseTime(t){t=String(t==null?'':t).trim().toLowerCase().replace(/\s|uur/g,'').replace(/[.u]/,':');var m=t.match(/^(\d{1,2}):?(\d{2})$/);if(!m)return NaN;var h=+m[1],mi=+m[2];if(h>23||mi>59)return NaN;return h*60+mi;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function find(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null;}
+function ochtendMin(){var s=0;S.ochtend.forEach(function(id){var o=find(OCHTEND,id);if(o)s+=o.min;});return s;}
+function trayTotaal(){var s=0;S.tray.forEach(function(id){var o=find(MENU,id);if(o)s+=o.p;});return r2(s);}
+function lunchDag(){return S.lunch==='kantine'?trayTotaal():EIGEN;}
+function inkomen(){return r2(UREN*LOON*WEKEN);}
+function uitgaven(){return r2(TEL+KOST+lunchDag()*DAGEN+S.vrij);}
+function over(){return r2(inkomen()-uitgaven());}
+function beep(ok){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var c=beep.c||(beep.c=new C());var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=ok?1046:262;g.gain.value=.05;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.14);}catch(e){}}
+function a(id){return S.ans[id]||(S.ans[id]={t:0,ok:false,shown:false,picked:[]});}
+function klaar(id){var x=S.ans[id];return !!(x&&(x.ok||x.shown));}
+function bron(html){return '<p class="bron">Bron: '+html+'</p>';}
+function link(url,txt){return '<a class="link" href="'+url+'" target="_blank" rel="noopener">'+txt+' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';}
+function blink(url,txt){return '<a href="'+url+'" target="_blank" rel="noopener">'+txt+'</a>';}
+
+/* ---------- tekeningen ---------- */
+var IC={
+  loop:'<svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2" fill="currentColor"/><path d="M13 7l-3 5 3 2 1 6M10 12l-3 2M13 9l4 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  trein:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 10h14M9 21l2-4M15 21l-2-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="9" cy="13.5" r="1.2" fill="currentColor"/><circle cx="15" cy="13.5" r="1.2" fill="currentColor"/></svg>',
+  vlag:'<svg viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  huis:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>'
+};
+var KUNST={
+  doel:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#fff"/><circle cx="50" cy="50" r="32" fill="#e5484d"/><circle cx="50" cy="50" r="20" fill="#fff"/><circle cx="50" cy="50" r="9" fill="#e5484d"/><path d="M50 50L86 14" stroke="#ffc533" stroke-width="6" stroke-linecap="round"/><path d="M80 10l10 2-4 10z" fill="#ffc533"/></svg>',
+  reis:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="18" y="12" width="64" height="60" rx="14" fill="#fff"/><rect x="26" y="22" width="48" height="22" rx="5" fill="#9cc3ff"/><circle cx="34" cy="56" r="5" fill="#1c5fd1"/><circle cx="66" cy="56" r="5" fill="#1c5fd1"/><path d="M30 86l10-14M70 86L60 72" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>',
+  ochtend:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="54" r="34" fill="#fff"/><circle cx="50" cy="54" r="27" fill="#ffe8cc"/><path d="M50 54V36M50 54l12 8" stroke="#c45500" stroke-width="6" stroke-linecap="round"/><circle cx="24" cy="20" r="11" fill="#ffc533"/><circle cx="76" cy="20" r="11" fill="#ffc533"/></svg>',
+  boodschap:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 26h12l10 40h44l8-28H32" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="80" r="7" fill="#fff"/><circle cx="74" cy="80" r="7" fill="#fff"/><rect x="40" y="30" width="14" height="22" rx="3" fill="#ffc533"/><circle cx="66" cy="42" r="9" fill="#ff8a80"/></svg>',
+  pas:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="22" width="66" height="44" rx="8" fill="#fff"/><rect x="10" y="32" width="66" height="9" fill="#6741d9"/><rect x="18" y="50" width="18" height="8" rx="2" fill="#ffc533"/><path d="M78 40q8 8 0 16M84 34q14 14 0 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>',
+  kantine:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="58" width="80" height="12" rx="6" fill="#fff"/><path d="M22 58q4-26 28-26t28 26z" fill="#ffd8a8"/><path d="M30 46q20-10 40 0" stroke="#c4410c" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="60" y="20" width="14" height="18" rx="3" fill="#fff"/></svg>',
+  thuis:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 50L50 20l36 30v36H14z" fill="#fff"/><rect x="42" y="60" width="16" height="26" rx="2" fill="#1864ab"/><rect x="22" y="56" width="14" height="12" rx="2" fill="#ffc533"/><rect x="64" y="56" width="14" height="12" rx="2" fill="#ffc533"/></svg>',
+  koken:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 48h68v14a22 22 0 0 1-22 22H38a22 22 0 0 1-22-22z" fill="#fff"/><path d="M8 52h8M84 52h8" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M36 38q4-8 0-16M50 38q4-8 0-16M64 38q4-8 0-16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="40" cy="60" r="5" fill="#e5484d"/><circle cx="58" cy="64" r="5" fill="#e5484d"/></svg>',
+  werk:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="34" width="72" height="46" rx="8" fill="#fff"/><rect x="36" y="22" width="28" height="14" rx="5" fill="none" stroke="#fff" stroke-width="6"/><text x="50" y="66" text-anchor="middle" font-family="Nunito,Arial" font-weight="800" font-size="26" fill="#0b7285">€</text></svg>',
+  budget:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="54" width="16" height="32" rx="3" fill="#fff"/><rect x="42" y="36" width="16" height="50" rx="3" fill="#ffc533"/><rect x="70" y="18" width="16" height="68" rx="3" fill="#fff"/></svg>',
+  scooter:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="24" cy="72" r="12" fill="#fff"/><circle cx="76" cy="72" r="12" fill="#fff"/><circle cx="24" cy="72" r="5" fill="#c92a2a"/><circle cx="76" cy="72" r="5" fill="#c92a2a"/><path d="M24 72h22l8-22h14l8 22" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M62 50l-4-24h-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><rect x="28" y="52" width="22" height="8" rx="4" fill="#ffc533"/></svg>',
+  eind:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 14h40v18a20 20 0 0 1-40 0z" fill="#fff"/><path d="M30 20H16q0 18 16 18M70 20h14q0 18-16 18" fill="none" stroke="#fff" stroke-width="5"/><rect x="44" y="52" width="12" height="16" fill="#fff"/><rect x="32" y="68" width="36" height="12" rx="4" fill="#fff"/><path d="M50 18l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffc533"/></svg>'
+};
+
+/* ---------- reisadvies (9292) ---------- */
+function reisKaart(heen){
+  var r=heen?[
+    ['08:51',IC.huis,'Vertrek: Mariënburg 29, Nijmegen','18 minuten lopen (1,2 km)'],
+    ['09:09',IC.trein,'Intercity richting Roosendaal','Station Nijmegen, spoor 4'],
+    ['09:37',IC.loop,"Aankomst station 's‑Hertogenbosch, spoor 7",'11 minuten lopen (763 m)'],
+    ['09:48',IC.vlag,'Aankomst: Avans Hogeschool','Onderwijsboulevard 215, \'s‑Hertogenbosch']
+  ]:[
+    ['15:43',IC.loop,'Vertrek: Avans Hogeschool','11 minuten lopen'],
+    ['15:54',IC.trein,'Intercity richting Zwolle',"Station 's‑Hertogenbosch, spoor 1"],
+    ['16:22',IC.loop,'Aankomst station Nijmegen','18 minuten lopen'],
+    ['16:40',IC.huis,'Thuis: Mariënburg 29, Nijmegen','']
+  ];
+  return '<div class="card"><h2>'+(heen?'Reisadvies: naar school':'Reisadvies: naar huis')+'</h2><p>Maandag 11 januari 2027. Prijs: <b>'+eur(REIS)+'</b> per keer (2e klas, zonder korting).</p><ul class="reis">'+r.map(function(x){return '<li><span class="tijd">'+x[0]+'</span><span class="bol" aria-hidden="true">'+x[1]+'</span><span class="wat"><b>'+x[2]+'</b>'+(x[3]?'<small>'+x[3]+'</small>':'')+'</span></li>';}).join('')+'</ul>'+bron(blink(SRC.r9292,'9292')+', reisadvies opgezocht op 4 december 2026 (nieuwe dienstregeling 2027).')+'</div>';
+}
+
+/* ---------- pinnen / inchecken ---------- */
+function pinBlok(id,klaar,tekstVoor,tekstNa,knop){
+  return '<div class="pin"><button type="button" class="pas'+(klaar?' tik':'')+'" data-act="pin" data-id="'+id+'"'+(klaar?' disabled':'')+' aria-label="'+esc(knop)+'"><svg viewBox="0 0 200 126" aria-hidden="true"><rect x="2" y="2" width="196" height="122" rx="16" fill="#6741d9"/><rect x="2" y="30" width="196" height="22" fill="#2b1a6b"/><rect x="18" y="68" width="40" height="28" rx="5" fill="#ffc533"/><text x="182" y="108" text-anchor="end" font-family="Nunito,Arial" font-weight="800" font-size="18" fill="#fff">BANKPAS</text><path d="M150 70q8 8 0 16M158 64q14 14 0 28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><div class="paal'+(klaar?' ok':'')+'" role="status"><div><span class="scherm">'+(klaar?tekstNa:tekstVoor)+'</span>'+(klaar?'':'<small>'+esc(knop)+'</small>')+'</div></div></div>';
+}
+
+/* ---------- vragen ---------- */
+function shownTekst(q){if(q.toon)return q.toon;var x=typeof q.ans==='function'?q.ans():q.ans;if(q.type==='money')return eur(x);if(q.type==='time')return hhmm(x);if(q.type==='hm')return Math.floor(x/60)+' uur en '+(x%60)+' minuten';if(q.type==='mc')return x;return getal(x)+(q.unit?' '+q.unit:'');}
+function vraagHtml(q,n){
+  var st=a(q.id),done=st.ok||st.shown,msg=S.msg[q.id],h='',ans=typeof q.ans==='function'?q.ans():q.ans;
+  h+='<div class="vraag'+(st.ok?' is-ok':st.shown?' is-shown':'')+'" id="q-'+q.id+'"><p class="qt"><span class="qn">'+n+'</span><span>'+q.text+'</span></p>';
+  if(q.type==='mc'||q.type==='kies'){
+    h+='<div class="mc">'+q.opts.map(function(o){var c='';if(done&&(q.type==='kies'?st.v===o:o===ans))c=' good';else if(st.picked.indexOf(o)>-1)c=' bad';return '<button type="button" class="opt'+c+'" data-act="mc" data-q="'+q.id+'" data-v="'+esc(o)+'"'+(done?' disabled':'')+'>'+esc(o)+'</button>';}).join('')+'</div>';
+  }else if(q.type==='hm'){
+    h+='<form class="inp" data-q="'+q.id+'"><span class="field wide"><input name="u" inputmode="numeric" autocomplete="off" aria-label="uren" value="'+esc(st.vu||'')+'"'+(done?' disabled':'')+'><span class="suf">uur</span></span><span class="field wide"><input name="m" inputmode="numeric" autocomplete="off" aria-label="minuten" value="'+esc(st.vm||'')+'"'+(done?' disabled':'')+'><span class="suf">min</span></span>'+(done?'':'<button type="submit" class="chk">Controleer</button>')+'</form>';
+  }else{
+    var pre=q.type==='money'?'<span class="pre">€</span>':'',suf=q.unit?'<span class="suf">'+q.unit+'</span>':'';
+    var ph=q.type==='time'?'00:00':q.type==='money'?'0,00':'';
+    h+='<form class="inp" data-q="'+q.id+'"><span class="field">'+pre+'<input name="v" '+(q.type==='time'?'inputmode="numeric"':'inputmode="decimal"')+' autocomplete="off" placeholder="'+ph+'" aria-label="Jouw antwoord" value="'+esc(st.v||'')+'"'+(done?' disabled':'')+'>'+suf+'</span>'+(done?'':'<button type="submit" class="chk">Controleer</button>')+'</form>';
+  }
+  var uit=q.uitleg?(typeof q.uitleg==='function'?q.uitleg():q.uitleg):'';
+  if(st.ok)h+='<p class="fb ok">'+(q.type==='kies'?'Goed gekozen.':(st.t===1?'Goed zo! Een ster erbij.':'Goed zo!'))+(uit?'<span class="uit">'+uit+'</span>':'')+'</p>';
+  else if(st.shown)h+='<p class="fb shown">Het goede antwoord is: '+shownTekst(q)+'.'+(uit?'<span class="uit">'+uit+'</span>':'')+'</p>';
+  else if(msg)h+='<p class="fb hint" role="status">'+msg+'</p>';
+  else if(st.t===1)h+='<p class="fb no" role="status">Nog niet goed. Probeer het nog een keer.</p>';
+  else if(st.t===2)h+='<p class="fb hint" role="status">Tip: '+(typeof q.hint==='function'?q.hint():q.hint)+'</p>';
+  return h+'</div>';
+}
+function controleer(q,raw,raw2){
+  var st=a(q.id);if(st.ok||st.shown)return;
+  var ans=typeof q.ans==='function'?q.ans():q.ans,ok=false;delete S.msg[q.id];
+  if(q.type==='kies'){st.v=raw;st.ok=true;st.t=1;st.vrij=true;}
+  else if(q.type==='mc'){st.t++;ok=raw===ans;if(!ok&&st.picked.indexOf(raw)<0)st.picked.push(raw);}
+  else if(q.type==='time'){var t=parseTime(raw);st.v=raw;if(isNaN(t)){S.msg[q.id]='Typ een tijd, bijvoorbeeld 07:45.';return;}st.t++;ok=t===ans;}
+  else if(q.type==='hm'){var u=parseNum(raw),m=parseNum(raw2);st.vu=raw;st.vm=raw2;if(isNaN(u)||isNaN(m)){S.msg[q.id]='Vul de uren én de minuten in.';return;}st.t++;ok=u*60+m===ans;}
+  else{var v=parseNum(raw);st.v=raw;if(isNaN(v)){S.msg[q.id]='Typ een getal, bijvoorbeeld 12,50.';return;}st.t++;ok=Math.abs(v-ans)<=(q.tol==null?0.005:q.tol)+1e-9;}
+  if(q.type!=='kies'){if(ok){st.ok=true;if(st.t===1)st.ster=true;beep(true);}else if(st.t>=3){st.shown=true;}}
+  if((st.ok||st.shown)&&q.klaar)q.klaar();
+}
+
+/* ---------- de stappen ---------- */
+var STAPPEN=[
+ {key:'doel',titel:'Jouw doelen',kleur:'#5f3dc4',tijd:'Zondag',sub:'Lees eerst wat je gaat doen.',kunst:'doel',
+  body:function(){return '<div class="card doel"><h2>Jij bent Sam</h2><p>Je bent <b>18 jaar</b>. Je woont bij je ouders in <b>Nijmegen</b>, op Mariënburg 29. Je studeert aan <b>Avans Hogeschool</b> in \'s‑Hertogenbosch, op Onderwijsboulevard 215. Dat is ruim 40 kilometer verder.</p><h2 style="margin-top:14px">Jouw doelen</h2><ol><li><b>Op tijd op school.</b> Je les begint maandag om <b>10:00</b>. Bereken hoe laat je wakker wordt en weggaat.</li><li><b>Binnen je budget blijven.</b> Je hebt <b>'+eur(START)+'</b> op je bankrekening. Daarmee betaal je vandaag de trein en je eten.</li><li><b>Een scooter kopen.</b> Je wilt binnen <b>3 maanden</b> een nieuwe scooter van <b>'+eurk(SCOOTER)+'</b>. Lukt dat met je loon?</li></ol></div>'+
+   '<div class="card"><h2>Zo werk je</h2><p>Je gaat stap voor stap door de dag en door de maand. Bij elke vraag reken je zelf. Je mag een rekenmachine gebruiken.</p><p>Je hebt 3 kansen per vraag. Na 2 keer fout krijg je een tip. Goed in één keer? Dan krijg je een ster.</p><p>Je gebruikt echte websites:</p>'+link(SRC.r9292,'9292 reisplanner')+link(SRC.ah,'Albert Heijn')+'</div>';}},
+ {key:'reis',titel:'Plan je reis',kleur:'#1c5fd1',tijd:'Zondagavond',sub:'Wanneer moet je weg om om 10:00 op school te zijn?',kunst:'reis',
+  body:function(){return reisKaart(true)+'<div class="card tip"><h2>Zelf controleren in 9292</h2><p>Open 9292. Vul in: <b>Van</b> Mariënburg 29, Nijmegen. <b>Naar</b> Onderwijsboulevard 215, \'s‑Hertogenbosch. Kies <b>Aankomst</b> 10:00 op een maandag.</p>'+link(SRC.r9292,'Open 9292')+'</div>';},
+  vragen:function(){return [
+   {id:'r1',type:'mc',text:'Hoe laat moet je van huis weggaan?',opts:['08:31','08:51','09:09','09:21'],ans:'08:51',hint:'Kijk naar de eerste regel van het reisadvies.',uitleg:'Om 08:51 loop je weg. Dan ben je om 09:09 bij de trein.'},
+   {id:'r2',type:'num',unit:'min',text:'Hoeveel minuten zit je in de trein? (van 09:09 tot 09:37)',ans:28,tol:0,hint:'Van 09:09 tot 09:10 is 1 minuut. Van 09:10 tot 09:37 is 27 minuten.',uitleg:'1 + 27 = 28 minuten.'},
+   {id:'r3',type:'num',unit:'min',text:'Hoeveel minuten duurt de hele reis, van huis tot school?',ans:57,tol:0,hint:'Van 08:51 tot 09:51 is 60 minuten. Je bent om 09:48 op school.',uitleg:'60 − 3 = 57 minuten.'},
+   {id:'r4',type:'num',unit:'min',text:'Je les begint om 10:00. Hoeveel minuten ben je te vroeg?',ans:12,tol:0,hint:'Van 09:48 tot 10:00.',uitleg:'Van 09:48 tot 10:00 is 12 minuten.'},
+   {id:'r5',type:'mc',text:'Pech: de trein van 09:09 rijdt niet. De volgende Intercity vertrekt om 09:39 en komt om 10:07 aan. Daarna loop je 11 minuten. Hoe laat ben je op school?',opts:['09:58','10:07','10:18','10:20'],ans:'10:18',hint:'Tel 11 minuten op bij 10:07.',uitleg:'10:07 + 11 minuten = 10:18. Je bent 18 minuten te laat. Kijk dus altijd vlak voor vertrek nog even in de app.'}
+  ];}},
+ {key:'ochtend',titel:'Opstaan',kleur:'#c45500',tijd:'Maandag, vroeg',sub:'Kies wat jij doet voordat je weggaat.',kunst:'ochtend',
+  body:function(){var dicht=S.ochtendKlaar;return '<div class="card"><h2>Wat doe jij in de ochtend?</h2><p>Kies minstens 3 dingen. Je moet om <b>08:51</b> weg.</p><div class="kies">'+OCHTEND.map(function(o){var aan=S.ochtend.indexOf(o.id)>-1;return '<button type="button" class="item'+(aan?' aan':'')+'" data-act="ochtend" data-id="'+o.id+'" aria-pressed="'+aan+'"'+(dicht?' disabled':'')+'><b>'+o.naam+'</b><span>'+o.min+' minuten</span></button>';}).join('')+'</div>'+(dicht?'<p style="margin-top:12px"><b>Jouw ochtend:</b> '+S.ochtend.map(function(id){return find(OCHTEND,id).naam.toLowerCase();}).join(', ')+'.</p>':'<button type="button" class="groot" data-act="ochtendklaar"'+(S.ochtend.length<3?' disabled':'')+'>Klaar met kiezen</button>')+'</div>';},
+  ready:function(){return S.ochtendKlaar;},
+  vragen:function(){var m=ochtendMin();return [
+   {id:'o1',type:'num',unit:'min',text:'Hoeveel minuten heb je nodig voor jouw ochtend? Tel alles op.',ans:m,tol:0,hint:'Tel de minuten van de dingen die je gekozen hebt bij elkaar op.',uitleg:'Samen is dat '+m+' minuten.'},
+   {id:'o2',type:'time',text:'Je moet om 08:51 weg. Hoe laat moet je wekker gaan?',ans:8*60+51-m,hint:'Reken terug: 08:51 min '+m+' minuten.',uitleg:'08:51 − '+m+' minuten = '+hhmm(8*60+51-m)+'.'},
+   {id:'o3',type:'time',text:'Je wilt 8 uur slapen. Hoe laat moet je zondagavond in bed liggen?',ans:mod(8*60+51-m-480),hint:'Reken 8 uur terug vanaf je wektijd.',uitleg:'Je wektijd min 8 uur = '+hhmm(8*60+51-m-480)+'.'}
+  ];}},
+ {key:'lunchmaken',titel:'Lunch maken',kleur:'#1e7f45',tijd:'Maandag, ochtend',sub:'Wat kost een lunch die je zelf maakt?',kunst:'boodschap',
+  body:function(){return '<div class="card"><h2>Prijzen bij de supermarkt</h2><p>Je maakt je lunch zelf. Dit heb je gekocht bij Albert Heijn:</p><dl class="feit"><dt>'+eur(1.89)+'</dt><dd>Volkorenbrood, heel (22 sneetjes)</dd><dt>'+eur(3.09)+'</dt><dd>Kaas, jong belegen plakken (190 gram)</dd><dt>'+eur(1.19)+'</dt><dd>Bananen, 1 tros (in deze opdracht: 5 bananen)</dd><dt>'+eur(1.29)+'</dt><dd>Halfvolle melk (1 liter)</dd></dl>'+bron(blink(SRC.ah,'ah.nl')+', prijzen van 4 december 2026. Prijzen veranderen: kijk zelf wat het nu kost.')+link(SRC.ah,'Bekijk de prijzen bij AH')+'</div>';},
+  vragen:function(){return [
+   {id:'b1',type:'money',text:'Wat kost 1 sneetje brood? Rond af op hele centen.',ans:0.09,tol:0.0051,hint:'Deel de prijs van het brood door het aantal sneetjes: 1,89 : 22.',uitleg:'1,89 : 22 = 0,0859… Dat is afgerond €0,09.'},
+   {id:'b2',type:'money',text:'Voor 4 dagen lunch koop je 1 brood, 1 pakje kaas en 1 tros bananen. Wat betaal je samen?',ans:6.17,hint:'Tel op: 1,89 + 3,09 + 1,19.',uitleg:'1,89 + 3,09 + 1,19 = €6,17.'},
+   {id:'b3',type:'money',text:'Wat kost je lunch dan per dag? (4 dagen) Rond af op hele centen.',ans:1.54,tol:0.0051,hint:'Deel 6,17 door 4.',uitleg:'6,17 : 4 = 1,5425. Dat is ongeveer €1,54 per dag.'},
+   {id:'b4',type:'money',text:'Aanbieding: kaas 2 voor €5,50. Eén pakje kost normaal €3,09. Hoeveel bespaar je als je 2 pakjes koopt?',ans:0.68,hint:'Wat kosten 2 pakjes normaal? Haal daar 5,50 van af.',uitleg:'2 × 3,09 = 6,18. En 6,18 − 5,50 = €0,68.'}
+  ];}},
+ {key:'station',titel:'Inchecken',kleur:'#6741d9',tijd:'Maandag 09:05',sub:'Je checkt in met je bankpas (OVpay).',kunst:'pas',
+  body:function(){var h='<div class="card"><h2>Op het station in Nijmegen</h2><p>Je hebt nog geen studentenreisproduct. Daarom check je in met je eigen bankpas. Tik op de pas.</p>'+pinBlok('inH',S.inH,'Check in','Ingecheckt','Houd je pas bij de paal')+'</div>';
+   if(S.inH)h+='<div class="card"><h2>Aankomst in \'s‑Hertogenbosch</h2><p>Je stapt uit. Vergeet niet uit te checken!</p>'+pinBlok('uitH',S.uitH,'Check uit','Uitgecheckt. Betaald: '+eur(REIS),'Houd je pas bij de paal')+'</div>';
+   if(S.uitH)h+='<div class="card tip"><h2>Goed om te weten</h2><p>Studenten met studiefinanciering krijgen een <b>studentenreisproduct</b> van DUO. Met een weekabonnement reis je van maandag tot en met vrijdag gratis.</p>'+bron(blink(SRC.duo,'DUO'))+'</div>';
+   return h;},
+  ready:function(){return S.uitH;},
+  vragen:function(){return [
+   {id:'p1',type:'money',text:'Je had '+eur(START)+'. De reis kost '+eur(REIS)+'. Hoeveel staat er nu op je rekening?',ans:r2(START-REIS),hint:'Reken 40,00 − 10,90.',uitleg:'40,00 − 10,90 = '+eur(START-REIS)+'.',klaar:function(){S.saldo=r2(START-REIS);}},
+   {id:'p2',type:'money',text:'Vanmiddag reis je terug. Wat kost de trein heen en terug samen?',ans:r2(2*REIS),hint:'Twee keer 10,90.',uitleg:'2 × 10,90 = '+eur(2*REIS)+'.'},
+   {id:'p3',type:'money',text:'Je gaat 4 dagen per week naar school. Wat kost de trein dan per week (heen en terug)?',ans:r2(8*REIS),hint:'Eén dag kost 21,80. Doe dat keer 4.',uitleg:'4 × 21,80 = '+eur(8*REIS)+'.'},
+   {id:'p4',type:'money',text:'En wat kost de trein in 4 weken? Zo veel bespaar je met een studentenreisproduct.',ans:r2(32*REIS),hint:'87,20 keer 4.',uitleg:'4 × 87,20 = '+eur(32*REIS)+'. Een studentenreisproduct scheelt dus veel geld.'}
+  ];}},
+ {key:'lunch',titel:'Lunchpauze',kleur:'#c4410c',tijd:'Maandag 12:30',sub:'Koop je iets in de kantine, of eet je je eigen lunch?',kunst:'kantine',
+  body:function(){
+   var h='<div class="card"><h2>De kantine</h2><p>Dit zijn echte prijzen uit kantines.</p><dl class="feit">'+MENU.map(function(m){return '<dt>'+eur(m.p)+'</dt><dd>'+m.naam+'</dd>';}).join('')+'</dl>'+bron(blink(SRC.fontys,'kantine Fontys (2025)')+' en '+blink(SRC.kaart,'kaart bedrijfsrestaurant (2026)'))+'</div>';
+   if(!S.lunch){h+='<div class="card"><h2>Wat kies jij?</h2><div class="mc"><button type="button" class="opt" data-act="lunchkeuze" data-v="kantine">Ik koop iets in de kantine</button><button type="button" class="opt" data-act="lunchkeuze" data-v="mee">Ik eet mijn eigen lunch</button></div></div>';return h;}
+   if(S.lunch==='mee')return h+'<div class="card"><h2>Je eigen lunch</h2><p>Je eet de boterhammen en de banaan die je vanochtend hebt meegenomen. Die kosten <b>'+eur(EIGEN)+'</b> per dag. Water drink je uit je eigen fles.</p></div>';
+   h+='<div class="card"><h2>Kies je lunch</h2><p>Je hebt nog <b>'+eur(r2(START-REIS))+'</b> op je rekening. Kies 1 tot 4 dingen.</p><div class="kies">'+MENU.map(function(m){var aan=S.tray.indexOf(m.id)>-1;return '<button type="button" class="item'+(aan?' aan':'')+'" data-act="tray" data-id="'+m.id+'" aria-pressed="'+aan+'"'+(S.trayKlaar?' disabled':'')+'><b>'+m.naam+'</b><span>'+eur(m.p)+'</span></button>';}).join('')+'</div>'+(S.trayKlaar?'':'<button type="button" class="groot" data-act="trayklaar"'+(S.tray.length<1?' disabled':'')+'>Naar de kassa</button>')+'</div>';
+   return h;},
+  ready:function(){return S.lunch==='mee'||(S.lunch==='kantine'&&S.trayKlaar);},
+  vragen:function(){
+   if(S.lunch==='mee')return [
+    {id:'m1',type:'money',text:'Je buurman koopt een broodje kroket (€3,70) en een koffie (€1,80). Wat betaalt hij samen?',ans:5.50,hint:'Tel 3,70 en 1,80 op.',uitleg:'3,70 + 1,80 = €5,50.'},
+    {id:'m2',type:'money',text:'Jouw lunch kost '+eur(EIGEN)+'. Hoeveel goedkoper is jouw lunch?',ans:r2(5.50-EIGEN),hint:'Reken 5,50 − 1,54.',uitleg:'5,50 − 1,54 = '+eur(5.50-EIGEN)+'.'},
+    {id:'m3',type:'money',text:'Hoeveel bespaar je dan in een week (4 schooldagen)?',ans:r2(4*(5.50-EIGEN)),hint:'Doe het verschil keer 4.',uitleg:'4 × '+kom(5.50-EIGEN)+' = '+eur(4*(5.50-EIGEN))+'.'}
+   ];
+   var t=trayTotaal();return [
+    {id:'k1',type:'money',text:'Wat moet je betalen voor jouw lunch?',ans:t,hint:'Tel de prijzen van wat je gekozen hebt bij elkaar op.',uitleg:'Samen kost het '+eur(t)+'.'},
+    {id:'k2',type:'money',text:'Je had '+eur(r2(START-REIS))+'. Hoeveel heb je nog na het betalen?',ans:r2(START-REIS-t),hint:'Reken '+kom(START-REIS)+' − '+kom(t)+'.',uitleg:'Je hebt nog '+eur(START-REIS-t)+'.',klaar:function(){S.saldo=r2(START-REIS-t);},wacht:function(){return S.betaald;},voor:function(){return '<div class="card"><h2>Betalen</h2><p>Betaal met je bankpas. Tik op de pas.</p>'+pinBlok('betaald',S.betaald,'Te betalen: '+eur(t),'Betaald: '+eur(t),'Houd je pas bij de betaalautomaat')+'</div>';}},
+    {id:'k3',type:'money',text:'Je eigen lunch kost '+eur(EIGEN)+' per dag. Hoeveel duurder is jouw kantinelunch?',ans:r2(t-EIGEN),tol:0.0051,hint:'Reken '+kom(t)+' − 1,54.',uitleg:kom(t)+' − 1,54 = '+eur(t-EIGEN)+'.'}
+   ];}},
+ {key:'terug',titel:'Naar huis',kleur:'#1864ab',tijd:'Maandag 15:30',sub:'Je les is klaar. Hoe laat ben je thuis?',kunst:'thuis',
+  body:function(){var h=reisKaart(false)+'<div class="card"><h2>Inchecken en uitchecken</h2><p>Tik op je pas om in te checken.</p>'+pinBlok('inT',S.inT,'Check in','Ingecheckt','Houd je pas bij de paal')+'</div>';
+   if(S.inT)h+='<div class="card"><h2>Station Nijmegen</h2><p>Check uit.</p>'+pinBlok('uitT',S.uitT,'Check uit','Uitgecheckt. Betaald: '+eur(REIS),'Houd je pas bij de paal')+'</div>';return h;},
+  ready:function(){return S.uitT;},
+  vragen:function(){var voor=S.lunch==='kantine'?r2(START-REIS-trayTotaal()):r2(START-REIS);return [
+   {id:'t1',type:'time',text:'Hoe laat ben je thuis?',ans:16*60+40,hint:'Kijk naar de laatste regel van het reisadvies.',uitleg:'Om 16:40 ben je thuis.'},
+   {id:'t2',type:'hm',text:'Hoe lang was je vandaag weg van huis? (van 08:51 tot 16:40)',ans:7*60+49,hint:'Van 08:51 tot 15:51 is 7 uur. Van 15:51 tot 16:40 is nog 49 minuten.',uitleg:'7 uur en 49 minuten.'},
+   {id:'t3',type:'money',text:'Je had '+eur(voor)+'. De terugreis kost '+eur(REIS)+'. Hoeveel staat er nu op je rekening?',ans:r2(voor-REIS),hint:'Reken '+kom(voor)+' − 10,90.',uitleg:'Je hebt nog '+eur(voor-REIS)+'.',klaar:function(){S.saldo=r2(voor-REIS);}},
+   {id:'t4',type:'mc',text:'Doel 2: ben je vandaag binnen je budget van '+eur(START)+' gebleven?',opts:['Ja','Nee'],ans:r2(voor-REIS)>=0?'Ja':'Nee',hint:'Staat er nog geld op je rekening, of minder dan 0?',uitleg:r2(voor-REIS)>=0?'Je hebt nog '+eur(voor-REIS)+' over. Doel 2 is gehaald!':'Je rekening staat onder 0. Kies de volgende keer een goedkopere lunch.'}
+  ];}},
+ {key:'koken',titel:'Avondeten',kleur:'#2b8a3e',tijd:'Maandag 17:30',sub:'Jij kookt vanavond voor het hele gezin: 4 personen.',kunst:'koken',
+  body:function(){var h='<div class="card"><h2>Pasta met gehakt en courgette</h2><p>Je ouders geven je een briefje van <b>€10</b>. Leg alles van het boodschappenlijstje in je mandje.</p><div class="kies">'+MAND.map(function(m){var aan=S.mand.indexOf(m.id)>-1;return '<button type="button" class="item'+(aan?' aan':'')+'" data-act="mand" data-id="'+m.id+'" aria-pressed="'+aan+'"'+(aan?' disabled':'')+'><b>'+m.naam+'</b><span>'+eur(m.p)+'</span></button>';}).join('')+'</div>'+bron(blink(SRC.ah,'ah.nl')+', prijzen van 4 december 2026.')+'</div>';return h;},
+  ready:function(){return S.mand.length===MAND.length;},
+  vragen:function(){return [
+   {id:'a1',type:'money',text:'Wat kosten de boodschappen samen?',ans:6.98,hint:'Tel op: 0,69 + 4,15 + 1,25 + 0,89.',uitleg:'0,69 + 4,15 + 1,25 + 0,89 = €6,98.'},
+   {id:'a2',type:'money',text:'Je betaalt met het briefje van €10. Hoeveel wisselgeld krijg je?',ans:3.02,hint:'Reken 10,00 − 6,98.',uitleg:'10,00 − 6,98 = €3,02.'},
+   {id:'a3',type:'money',text:'Wat kost de maaltijd per persoon? Rond af op hele centen.',ans:1.745,tol:0.0051,toon:'€1,75',hint:'Deel 6,98 door 4.',uitleg:'6,98 : 4 = 1,745. Dat is ongeveer €1,75 per persoon.'},
+   {id:'a4',type:'num',unit:'gram',text:'Op het pak staat: 80 gram pasta per persoon. Hoeveel gram heb je nodig voor 4 personen?',ans:320,tol:0,hint:'4 keer 80.',uitleg:'4 × 80 = 320 gram. Het pak van 500 gram is dus genoeg.'}
+  ];}},
+ {key:'werk',titel:'Werken en loon',kleur:'#0b7285',tijd:'Een hele week',sub:'Je werkt naast je studie in een supermarkt.',kunst:'werk',
+  body:function(){return '<div class="card"><h2>Jouw week</h2><dl class="feit"><dt>Studeren</dt><dd>20 uur per week</dd><dt>Werken</dt><dd>3 dagen per week, 5 uur per dag</dd><dt>Loon</dt><dd>'+eur(LOON)+' per uur (bruto)</dd></dl><p>Het minimumloon voor een 18-jarige was in 2026 '+eur(OUDLOON)+' per uur. Op 1 januari 2027 ging het omhoog naar '+eur(LOON)+' per uur.</p>'+bron(blink(SRC.loon,'Rijksoverheid')+' en '+blink(SRC.loon27,'SRA (november 2026)')+'. We rekenen in deze opdracht met het brutoloon.')+'</div>';},
+  vragen:function(){return [
+   {id:'w1',type:'num',unit:'uur',text:'Hoeveel uur werk je per week?',ans:15,tol:0,hint:'3 dagen keer 5 uur.',uitleg:'3 × 5 = 15 uur.'},
+   {id:'w2',type:'money',text:'Hoeveel verdien je per week?',ans:r2(UREN*LOON),hint:'15 keer 9,56.',uitleg:'15 × 9,56 = '+eur(UREN*LOON)+'.'},
+   {id:'w3',type:'money',text:'Hoeveel verdien je in een maand? Reken met 4 weken.',ans:inkomen(),hint:'143,40 keer 4.',uitleg:'4 × 143,40 = '+eur(inkomen())+'.'},
+   {id:'w4',type:'num',unit:'%',text:'Het loon ging van €7,50 naar €9,56. Met hoeveel procent ging het omhoog? Rond af op hele procenten.',ans:27,tol:0.5,hint:'Het verschil is 2,06. Deel dat door 7,50 en doe keer 100.',uitleg:'2,06 : 7,50 × 100 = 27,47… Dat is ongeveer 27%.'},
+   {id:'w5',type:'num',unit:'uur',text:'Hoeveel uur ben je per week bezig met studeren en werken samen?',ans:35,tol:0,hint:'20 uur studeren plus 15 uur werken.',uitleg:'20 + 15 = 35 uur. En dan reis je ook nog!'}
+  ];}},
+ {key:'budget',titel:'Budget per maand',kleur:'#c2255c',tijd:'Eind van de maand',sub:'Wat geef je uit, en wat houd je over?',kunst:'budget',
+  body:function(){var vast=S.budgetVast;return '<div class="card"><h2>Vaste lasten per maand</h2><dl class="feit"><dt>'+eur(TEL)+'</dt><dd>Telefoon: sim only met 7,5 GB</dd><dt>'+eur(KOST)+'</dt><dd>Kostgeld: jouw deel van de huur en het eten thuis. De rest betalen je ouders.</dd><dt>'+eur(0)+'</dt><dd>Trein: je hebt nu een studentenreisproduct</dd></dl>'+bron(blink(SRC.sim,'keuze.nl')+' (december 2026). Het kostgeld is een afspraak in dit verhaal.')+'</div>'+
+   '<div class="card"><h2>Lunch</h2><p>Jij kiest: '+(S.lunch==='kantine'?'<b>kantine</b>, '+eur(trayTotaal())+' per dag.':'<b>eigen lunch</b>, '+eur(EIGEN)+' per dag.')+' Je gaat <b>16 dagen</b> per maand naar school.</p></div>'+
+   '<div class="card"><h2>Vrije tijd</h2><p>Hoeveel geld geef je per maand uit aan uitgaan, kleding en sport?</p><div class="slider"><input type="range" id="vrij" min="0" max="200" step="10" value="'+S.vrij+'" aria-label="Vrije tijd per maand"'+(vast?' disabled':'')+'><output id="vrijout">'+eur(S.vrij)+'</output></div>'+(vast?'<p class="bron">Je keuze staat vast. Wil je hem veranderen? Kies hieronder "Budget opnieuw".</p>':'<button type="button" class="groot" data-act="budgetvast">Dit is mijn keuze</button>')+'</div>'+
+   '';},
+  na:function(){return klaar('v3')?staven():'';},
+  ready:function(){return S.budgetVast;},
+  vragen:function(){var ld=lunchDag();return [
+   {id:'v1',type:'money',text:'Wat kost je lunch per maand? ('+eur(ld)+' per dag, 16 dagen)',ans:r2(ld*DAGEN),hint:'Doe '+kom(ld)+' keer 16.',uitleg:'16 × '+kom(ld)+' = '+eur(ld*DAGEN)+'.'},
+   {id:'v2',type:'money',text:'Wat geef je in totaal uit per maand? (telefoon, kostgeld, lunch en vrije tijd)',ans:uitgaven(),hint:'Tel op: 8 + 100 + '+kom(ld*DAGEN)+' + '+S.vrij+'.',uitleg:'Samen is dat '+eur(uitgaven())+'.'},
+   {id:'v3',type:'money',text:'Je verdient '+eur(inkomen())+' per maand. Hoeveel houd je over?',ans:over(),hint:'Inkomen min uitgaven.',uitleg:eur(inkomen())+' − '+eur(uitgaven())+' = '+eur(over())+'.'}
+  ];}},
+ {key:'scooter',titel:'Sparen voor een scooter',kleur:'#c92a2a',tijd:'De komende maanden',sub:'Doel 3: binnen 3 maanden een nieuwe scooter.',kunst:'scooter',
+  body:function(){var o=over(),h='<div class="card"><h2>De scooter</h2><dl class="feit"><dt>'+eurk(SCOOTER)+'</dt><dd>Nieuwe snorscooter (25 km/u), bijvoorbeeld een Kymco Agility 50, bij een dealer</dd><dt>'+eurk(TWEEDE)+'</dt><dd>Tweedehands scooter (in deze opdracht)</dd></dl><p>Let op: voor een scooter heb je ook een helm, een verzekering en een rijbewijs AM nodig.</p>'+bron(blink(SRC.scooter,'prijs bij een dealer (AutoScout24)'))+link(SRC.mp,'Zoek zelf tweedehands scooters')+'</div><div class="card"><h2>Jouw spaargeld</h2><p>Je houdt elke maand <b>'+eur(o)+'</b> over. Dat zet je op je spaarrekening.</p></div>';
+   if(o<=0)h+='<div class="card tip"><h2>Je houdt niets over</h2><p>Zo kun je niet sparen. Doe je budget opnieuw en geef minder uit.</p><button type="button" class="groot" data-act="budgetopnieuw">Budget opnieuw</button></div>';
+   return h;},
+  ready:function(){return over()>0;},
+  vragen:function(){var o=over();if(o<=0)return [];var drie=r2(3*o),lukt=drie>=SCOOTER,extra=Math.ceil(r2(SCOOTER/3-o)/(LOON*WEKEN));var v=[
+   {id:'s1',type:'money',text:'Hoeveel heb je gespaard na 3 maanden?',ans:drie,hint:'3 keer '+kom(o)+'.',uitleg:'3 × '+kom(o)+' = '+eur(drie)+'.'},
+   {id:'s2',type:'mc',text:'Lukt het om de nieuwe scooter van '+eurk(SCOOTER)+' binnen 3 maanden te kopen?',opts:['Ja','Nee'],ans:lukt?'Ja':'Nee',hint:'Is je spaargeld na 3 maanden meer of minder dan 1.999?',uitleg:lukt?'Ja, je hebt genoeg gespaard. Doel 3 is gehaald!':'Nee, je komt '+eur(SCOOTER-drie)+' tekort.'},
+   {id:'s3',type:'num',unit:'maanden',text:'Hoeveel maanden moet je sparen voor de nieuwe scooter? (hele maanden)',ans:Math.ceil(SCOOTER/o),tol:0,hint:'Deel 1.999 door '+kom(o)+'. Rond naar boven af.',uitleg:'1.999 : '+kom(o)+' = '+getal(r2(SCOOTER/o)).replace('.',',')+'. Naar boven afgerond: '+Math.ceil(SCOOTER/o)+' maanden.'},
+   {id:'s4',type:'num',unit:'maanden',text:'En hoeveel maanden voor een tweedehands scooter van '+eurk(TWEEDE)+'?',ans:Math.ceil(TWEEDE/o),tol:0,hint:'Deel 750 door '+kom(o)+'. Rond naar boven af.',uitleg:'Naar boven afgerond: '+Math.ceil(TWEEDE/o)+' maanden.'}];
+   if(!lukt)v.push({id:'s5',type:'num',unit:'uur',text:'Uitdaging: hoeveel uur per week moet je extra werken om de nieuwe scooter tóch binnen 3 maanden te kopen? Rond naar boven af.',ans:extra,tol:0,hint:'Per maand heb je 1.999 : 3 = 666,33 nodig. Hoeveel komt je tekort per maand? Eén uur per week extra levert 4 × 9,56 = 38,24 per maand op.',uitleg:'Je komt '+eur(SCOOTER/3-o)+' per maand tekort. Dat is '+getal(r2((SCOOTER/3-o)/(LOON*WEKEN))).replace('.',',')+' uur per week. Naar boven afgerond: '+extra+' uur.'});
+   v.push({id:'s6',type:'kies',text:'Wat is jouw plan?',opts:['Langer sparen','Meer uren werken','Minder uitgeven','Tweedehands kopen'],uitleg:'Er is niet één goed antwoord. Leg aan je buurman of buurvrouw uit waarom jouw plan slim is.'});
+   return v;}},
+ {key:'eind',titel:'Jouw resultaat',kleur:'#b35c00',tijd:'Klaar!',sub:'Zo ging jouw dag en jouw maand.',kunst:'eind',
+  body:function(){var st=sterren(),m=ochtendMin(),o=over(),plan=S.ans.s6&&S.ans.s6.v;
+   return '<div class="card"><h2>Jouw doelen</h2><ul class="doelres"><li><b>Doel 1, op tijd:</b> wekker om '+hhmm(8*60+51-m)+', weg om 08:51, op school om 09:48. <span class="ok-tekst">Gehaald</span></li><li><b>Doel 2, budget:</b> je hebt nog '+eur(S.saldo)+' op je rekening. '+(S.saldo>=0?'<span class="ok-tekst">Gehaald</span>':'<span class="nee-tekst">Niet gehaald</span>')+'</li><li><b>Doel 3, scooter:</b> '+(o>0?'je spaart '+eur(o)+' per maand. Nieuwe scooter: na '+Math.ceil(SCOOTER/o)+' maanden. '+(3*o>=SCOOTER?'<span class="ok-tekst">Gehaald</span>':'<span class="nee-tekst">Niet binnen 3 maanden.</span>')+(plan?' Jouw plan: '+esc(plan.toLowerCase())+'.':''):'je houdt nog niets over.')+'</li></ul></div>'+
+   '<div class="card"><h2>Sterren</h2><p class="ster" aria-hidden="true">'+'★'.repeat(Math.min(5,Math.round(st.n/Math.max(1,st.tot)*5)))+'<span style="opacity:.25">'+'★'.repeat(5-Math.min(5,Math.round(st.n/Math.max(1,st.tot)*5)))+'</span></p><p><b>'+st.n+' van de '+st.tot+'</b> vragen in één keer goed.</p></div>'+
+   '<div class="card"><h2>Bespreek in de klas</h2><ul><li>Wat kost reizen zonder studentenreisproduct per maand?</li><li>Wat is slimmer: kantine of je eigen lunch?</li><li>Hoe kun jij je doel sneller halen?</li></ul><button type="button" class="groot" data-act="reset">Opnieuw beginnen</button></div>';}}
+];
+
+/* ---------- sterren en voortgang ---------- */
+function alleVragen(){var r=[];STAPPEN.forEach(function(s){if(s.vragen)s.vragen().forEach(function(q){if(q.type!=='kies')r.push(q);});});return r;}
+function sterren(){var n=0,tot=0;alleVragen().forEach(function(q){tot++;var x=S.ans[q.id];if(x&&x.ster)n++;});return {n:n,tot:tot};}
+function stapKlaar(i){var s=STAPPEN[i];if(s.ready&&!s.ready())return false;if(!s.vragen)return true;return s.vragen().every(function(q){return klaar(q.id);});}
+function staven(){var ink=inkomen(),rows=[['Inkomen',ink,1],['Kostgeld',KOST],['Telefoon',TEL],['Lunch',r2(lunchDag()*DAGEN)],['Vrije tijd',S.vrij],['Over',Math.max(0,over()),1]];return '<div class="card"><h2>Jouw maand in beeld</h2>'+rows.map(function(r){return '<div class="staaf"><span>'+r[0]+'</span><span class="spoor"><span class="b'+(r[2]?' in':'')+'" style="width:'+Math.max(2,Math.round(r[1]/ink*100))+'%"></span></span><span class="w">'+eur(r[1])+'</span></div>';}).join('')+'</div>';}
+
+/* ---------- tekenen ---------- */
+var app=document.getElementById('app');
+function render(focus){
+  var s=STAPPEN[S.step],h='',n=0;
+  document.documentElement.style.setProperty('--c',s.kleur);
+  h+='<section class="kop" aria-labelledby="kop"><div><p class="nr">Stap '+(S.step+1)+' van '+STAPPEN.length+'</p><h1 id="kop">'+s.titel+'</h1><p>'+s.sub+'</p></div>'+KUNST[s.kunst]+'</section>';
+  h+='<div class="balk" aria-hidden="true"><i style="width:'+Math.round(S.step/(STAPPEN.length-1)*100)+'%"></i></div><div style="height:12px"></div>';
+  if(S.menu){h+='<div class="card"><h2>Menu</h2><ul class="menu">'+STAPPEN.map(function(x,i){var open=i<=S.max;return '<li><button type="button" data-act="ga" data-i="'+i+'"'+(open?'':' disabled')+'><span class="dot" style="background:'+x.kleur+'">'+(i+1)+'</span>'+x.titel+(stapKlaar(i)&&i<=S.max?'<span class="klaar">✓</span>':'')+'</button></li>';}).join('')+'</ul><button type="button" class="groot" data-act="menudicht">Terug naar de opdracht</button></div>';app.innerHTML=h;zetBalk();return;}
+  h+=s.body();
+  if(s.vragen&&(!s.ready||s.ready())){var vs=s.vragen();for(var i=0;i<vs.length;i++){var q=vs[i];if(i>0&&!klaar(vs[i-1].id))break;if(q.voor)h+=q.voor();if(q.wacht&&!q.wacht())break;n++;h+=vraagHtml(q,n);}}
+  if(s.na)h+=s.na();
+  if(s.vragen&&stapKlaar(S.step)&&S.step<STAPPEN.length-1)h+='<div class="card tip"><p><b>Klaar met deze stap!</b> Tik op <b>Volgende</b>.</p></div>';
+  app.innerHTML=h;zetBalk();
+  var vrij=document.getElementById('vrij');if(vrij)vrij.addEventListener('input',function(){S.vrij=+vrij.value;document.getElementById('vrijout').textContent=eur(S.vrij);save();});
+  if(focus){var inp=app.querySelector('.vraag:not(.is-ok):not(.is-shown) input:not([disabled])');if(inp&&focus==='vraag')inp.focus({preventScroll:false});}
+}
+function zetBalk(){
+  var s=STAPPEN[S.step];
+  document.querySelector('#klok span').textContent=s.tijd;
+  var g=document.getElementById('geld');g.querySelector('span').textContent=eur(S.saldo);g.classList.toggle('min',S.saldo<0);
+  var st=sterren();document.querySelector('#sterren span').textContent=st.n;
+  document.getElementById('vorige').disabled=S.step===0&&!S.menu;
+  var v=document.getElementById('volgende');v.disabled=S.menu||S.step===STAPPEN.length-1||!stapKlaar(S.step);v.textContent=S.step===0?'Start →':'Volgende →';
+  document.getElementById('menuknop').textContent=S.menu?'Sluit menu':'Menu';
+}
+function gaNaar(i){S.step=Math.max(0,Math.min(STAPPEN.length-1,i));S.max=Math.max(S.max,S.step);S.menu=false;save();render();window.scrollTo(0,0);app.focus({preventScroll:true});}
+
+/* ---------- klikken en invullen ---------- */
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.id==='volgende'){if(stapKlaar(S.step))gaNaar(S.step+1);return;}
+  if(b.id==='vorige'){if(S.menu){S.menu=false;render();return;}gaNaar(S.step-1);return;}
+  if(b.id==='menuknop'){S.menu=!S.menu;render();window.scrollTo(0,0);return;}
+  var act=b.getAttribute('data-act');if(!act)return;
+  var id=b.getAttribute('data-id');
+  if(act==='ga'){gaNaar(+b.getAttribute('data-i'));return;}
+  if(act==='menudicht'){S.menu=false;render();return;}
+  if(act==='ochtend'&&!S.ochtendKlaar){var i=S.ochtend.indexOf(id);if(i>-1)S.ochtend.splice(i,1);else S.ochtend.push(id);}
+  else if(act==='ochtendklaar'&&S.ochtend.length>=3){S.ochtendKlaar=true;}
+  else if(act==='lunchkeuze'&&!S.lunch){S.lunch=b.getAttribute('data-v');}
+  else if(act==='tray'&&!S.trayKlaar){var j=S.tray.indexOf(id);if(j>-1)S.tray.splice(j,1);else if(S.tray.length<4)S.tray.push(id);}
+  else if(act==='trayklaar'&&S.tray.length){S.trayKlaar=true;}
+  else if(act==='mand'){if(S.mand.indexOf(id)<0)S.mand.push(id);}
+  else if(act==='budgetvast'){S.budgetVast=true;}
+  else if(act==='budgetopnieuw'){S.budgetVast=false;['v1','v2','v3','s1','s2','s3','s4','s5','s6'].forEach(function(k){delete S.ans[k];});save();gaNaar(STAPPEN.findIndex(function(x){return x.key==='budget';}));return;}
+  else if(act==='pin'){
+    if(S[id])return;b.classList.add('tik');b.disabled=true;beep(true);
+    setTimeout(function(){S[id]=true;save();render('vraag');},650);return;}
+  else if(act==='mc'){var q=zoekVraag(b.getAttribute('data-q'));if(q)controleer(q,b.getAttribute('data-v'));}
+  else if(act==='reset'){if(window.confirm('Wil je opnieuw beginnen? Je antwoorden worden gewist.')){S=fresh();save();gaNaar(0);}return;}
+  save();render('vraag');
+});
+document.addEventListener('submit',function(e){
+  var f=e.target.closest('form[data-q]');if(!f)return;e.preventDefault();
+  var q=zoekVraag(f.getAttribute('data-q'));if(!q)return;
+  if(q.type==='hm')controleer(q,f.elements.u.value,f.elements.m.value);else controleer(q,f.elements.v.value);
+  save();render('vraag');
+  var el=document.getElementById('q-'+q.id);if(el&&el.scrollIntoView){var nxt=el.nextElementSibling;(nxt&&!klaar(q.id)?el:(nxt||el)).scrollIntoView({block:'nearest'});}
+});
+function zoekVraag(id){var s=STAPPEN[S.step];if(!s.vragen)return null;var vs=s.vragen();for(var i=0;i<vs.length;i++)if(vs[i].id===id)return vs[i];return null;}
+
+S.menu=false;render();
+})();
+</script>
+</body></html>
