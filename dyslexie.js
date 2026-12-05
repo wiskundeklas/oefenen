@@ -186,7 +186,8 @@
     var cs = getComputedStyle(el);
     return cs.visibility !== 'hidden' && cs.opacity !== '0';
   }
-  var NIET = 'script,style,noscript,svg,template,#lh-root,nav,.topnav,.nav,header.top,[hidden],[aria-hidden="true"],input,textarea,select,option,dialog:not([open])';
+  var NIET = 'script,style,noscript,svg,template,#lh-root,nav,.topnav,.nav,header.top,[hidden],[aria-hidden="true"],input,textarea,select,option,dialog:not([open]),.bron,.bronnen,.fotocr,.fotolijst,figcaption,[data-niet-lezen]';
+  var BRONTEKST = /^\s*(bron|bronnen|foto|foto's|fotoverantwoording)\s*:/i;   // bronnen en namen van fotografen niet voorlezen
   function blok(el) {
     for (var e = el; e && e !== D.body; e = e.parentElement) {
       var d = getComputedStyle(e).display;
@@ -210,7 +211,7 @@
       if (laatste && laatste.el === b) laatste.tekst += ' ' + n.nodeValue;
       else { laatste = { el: b, tekst: n.nodeValue }; lijst.push(laatste); }
     }
-    return lijst.filter(function (x) { x.tekst = x.tekst.replace(/\s+/g, ' ').trim(); return x.tekst.length > 1; });
+    return lijst.filter(function (x) { x.tekst = x.tekst.replace(/\s+/g, ' ').trim(); return x.tekst.length > 1 && !BRONTEKST.test(x.tekst); });
   }
   function inBeeld(el) {
     var r = el.getBoundingClientRect();

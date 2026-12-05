@@ -282,6 +282,118 @@ button[disabled]{cursor:default;opacity:.6}
 
   /* ---------- een verhaal maken ---------- */
   function vind(id) { for (var i = 0; i < VERHALEN.length; i++) if (VERHALEN[i].id === id) return VERHALEN[i]; return null; }
+
+  /* ---------- geheugensteun: alles wat de leerling op deze stap nodig heeft ----------
+     1. keuzes uit eerdere stappen (kies/schuif) en het geld van nu;
+     2. extra regels van het verhaal (inst.onthoud);
+     3. automatisch: getallen die in de uitleg van een vraag nodig zijn maar niet op de pagina staan,
+        met de plek waar ze eerder stonden (een eerder antwoord of een zin uit een eerdere stap). */
+  var VAST = {};
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 30, 52, 60, 100, 365, 1000].forEach(function (x) { VAST['n' + x * 100] = 1; });
+  VAST.n50 = 1; VAST.n5000 = 1;
+  function getallen(t) {
+    var uit = [], re = /(=\s*(?:€\s*)?)?(\d{1,2}:\d{2}(?!\d)|\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)/g, m;
+    t = String(t == null ? '' : t);
+    while ((m = re.exec(t))) {
+      var x = m[2], tijd = x.indexOf(':') > -1;
+      var v = tijd ? (+x.split(':')[0]) * 60 + (+x.split(':')[1]) : parseFloat(x.replace(/\./g, '').replace(',', '.'));
+      if (!isNaN(v)) uit.push({ tijd: tijd, v: v, s: x, res: !!m[1], pos: m.index + (m[1] ? m[1].length : 0) });
+    }
+    return uit;
+  }
+  /* getallen in een uitleg; alles na het laatste '=' of 'is' in een zin is een uitkomst, geen gegeven */
+  function nodig(t) {
+    var uit = [];
+    String(t).replace(/([.!?;])\s+/g, '$1\n').split('\n').forEach(function (zin) {
+      var m, grens = -1, re = /=|\bis\b|\bwordt\b/g;
+      while ((m = re.exec(zin))) grens = m.index;
+      getallen(zin).forEach(function (g) { if (grens > -1 && g.pos > grens) g.res = true; uit.push(g); });
+    });
+    return uit;
+  }
+  function gsleutel(g) { return (g.tijd ? 't' : 'n') + Math.round(g.v * 100); }
+  function tekstVan(h) {
+    return String(h == null ? '' : h).replace(/<\/(p|li|tr|h\d|div|dt|dd|caption)>|<br\s*\/?>/gi, '\n').replace(/<\/t[dh]>/gi, ' · ')
+      .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&euro;/g, '€').replace(/[ \t]+/g, ' ');
+  }
+  function kort(t, n) { t = String(t).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+  function zinMet(tekst, key) {
+    var z = tekst.replace(/([.!?])\s+/g, '$1\n').split('\n');
+    for (var i = 0; i < z.length; i++) {
+      var x = z[i].replace(/\s+/g, ' ').trim();
+      if (x && getallen(x).some(function (g) { return gsleutel(g) === key; })) {
+        for (var j = i - 1; x.length < 25 && j >= 0; j--) { var y = z[j].replace(/\s+/g, ' ').trim(); if (y) { x = y.replace(/[:.]$/, '') + ': ' + x; break; } }
+        return kort(x, 160);
+      }
+    }
+    return '';
+  }
+  function schuifTekst(it, w) { return it.eenheid === '€' ? eur(w) : getal(w) + (it.eenheid ? ' ' + it.eenheid : ''); }
+  function interTekst(it, c, k) {
+    if (it.type === 'kies') return (val(it.titel, c) || '') + '\n' + (val(it.items, c) || []).map(function (x) { return x.naam + (typeof x.prijs === 'number' ? ' ' + eur(x.prijs) : '') + (x.info ? ' ' + tekstVan(x.info) : ''); }).join('\n');
+    if (it.type === 'schuif') return (val(it.label, c) || '') + ' ' + (k.schuif(it.sleutel) != null ? schuifTekst(it, k.schuif(it.sleutel)) : '');
+    if (it.type === 'knop') return tekstVan(val(it.tekst, c));
+    if (it.type === 'pin') return tekstVan(val(it.voor, c)) + ' ' + (it.bedrag != null ? eur(val(it.bedrag, c)) : '');
+    return '';
+  }
+  function zoekBron(inst, i, c, k, g, key) {
+    for (var s = i - 1; s >= 1; s--) {
+      var st = inst.stappen[s - 1], vs = [];
+      try { vs = vragenVan(st, c); } catch (e) {}
+      for (var j = vs.length - 1; j >= 0; j--) {
+        var q = vs[j];
+        if (!k.klaar(q.id) || q.type === 'mc' || q.type === 'kies' || q.type === 'hm') continue;
+        var a; try { a = val(q.ans, c); } catch (e) { continue; }
+        var ok = q.type === 'time' ? g.tijd && mod(a) === g.v : !g.tijd && Math.abs(a - g.v) < 0.006;
+        if (ok) return [kort(tekstVan(val(q.text, c)), 110), antwoordTekst(q, c)];
+      }
+      var t = '';
+      try { t = tekstVan(val(st.tekst, c)) + '\n' + tekstVan(val(st.kaart, c)); } catch (e) {}
+      var z = zinMet(t, key);
+      if (z) return ['Stap ' + (s + 1) + ' · ' + val(st.titel, c), z];
+    }
+    var zi = zinMet(tekstVan(inst.intro) + '\n' + (inst.doelen || []).map(tekstVan).join('\n'), key);
+    return zi ? ['Jouw verhaal', zi] : null;
+  }
+  function geheugen(inst, i, c, k, tot) {
+    var rijen = [], stap = inst.stappen[i - 1];
+    if (!stap) return { rijen: rijen, mist: [] };
+    for (var s = 1; s < i; s++) [].concat(inst.stappen[s - 1].interactie || []).forEach(function (it) {
+      if (it.type === 'kies' && k.keuzeKlaar(it.sleutel)) {
+        var g = k.keuze(it.sleutel) || [];
+        if (g.length) rijen.push([val(it.onthoud, c) || val(it.titel, c) || 'Jouw keuze', g.map(function (x) { var extra = [typeof x.prijs === 'number' ? eur(x.prijs) : '', x.info ? kort(tekstVan(x.info), 60) : ''].filter(Boolean).join(', '); return x.naam + (extra ? ' (' + extra + ')' : ''); }).join('; ')]);
+      }
+      if (it.type === 'schuif' && k.schuifKlaar(it.sleutel) && k.schuif(it.sleutel) != null) rijen.push([val(it.onthoud, c) || val(it.label, c) || 'Jouw keuze', schuifTekst(it, k.schuif(it.sleutel))]);
+    });
+    if (typeof inst.onthoud === 'function') { try { (inst.onthoud(c, i) || []).forEach(function (r) { if (r && r.length === 2) rijen.push(r); }); } catch (e) {} }
+    if (k.saldo != null) rijen.push([inst.geldLabel || 'Je geld', eur(k.saldo)]);
+    var zicht = {};
+    function zie(t) { getallen(t).forEach(function (g) { zicht[gsleutel(g)] = 1; }); }
+    try { [val(stap.titel, c), val(stap.tijd, c), tekstVan(val(stap.tekst, c)), tekstVan(val(stap.kaart, c))].forEach(zie); } catch (e) {}
+    [].concat(stap.interactie || []).forEach(function (it) { try { zie(interTekst(it, c, k)); } catch (e) {} });
+    rijen.forEach(function (r) { zie(tekstVan(r[0]) + ' ' + tekstVan(r[1])); });
+    var vs = [], mist = [], extra = {};
+    if (tot > 0) { try { vs = vragenVan(stap, c); } catch (e) { vs = []; } }
+    for (var j = 0; j < vs.length && j < tot; j++) { try {
+      var q = vs[j];
+      zie(tekstVan(val(q.text, c)));
+      if (q.pin) zie(tekstVan(val(q.pin.voor, c)));
+      if (q.opts) zie((val(q.opts, c) || []).join(' '));
+      var eigen = {}, ant = null;
+      try { ant = val(q.ans, c); } catch (e) {}
+      if (typeof ant === 'number') { eigen[(q.type === 'time' ? 't' : 'n') + Math.round((q.type === 'time' ? mod(ant) : ant) * 100)] = 1; if (q.type === 'hm') { eigen['n' + Math.floor(ant / 60) * 100] = 1; eigen['n' + (ant % 60) * 100] = 1; } }
+      nodig(tekstVan(val(q.uitleg, c) || val(q.hint, c) || '')).forEach(function (g) {
+        var key = gsleutel(g);
+        if (g.res) { eigen[key] = 1; return; }
+        if (zicht[key] || eigen[key] || VAST[key] || extra[key]) return;
+        var bron = zoekBron(inst, i, c, k, g, key);
+        if (bron) { extra[key] = 1; bron.auto = 1; rijen.push(bron); zie(tekstVan(bron[0]) + ' ' + tekstVan(bron[1])); }
+        else mist.push({ q: q.id, s: g.s });
+      });
+      if (k.klaar(q.id)) { zie(tekstVan(val(q.uitleg, c))); try { zie(antwoordTekst(q, c)); } catch (e) {} }
+    } catch (e) {} }
+    return { rijen: rijen, mist: mist };
+  }
   function maakVerhaal(v, seed, niveau) {
     var R = maakR((seed ^ hash(v.id)) >>> 0);
     var inst = v.maak(R, niveau, H, U);
@@ -324,7 +436,7 @@ button[disabled]{cursor:default;opacity:.6}
 
   var VK = { VERHALEN: VERHALEN, NIVEAUS: NIVEAUS, r2: r2, eur: eur, eurk: eurk, kom: kom, getal: getal, hhmm: hhmm, duur: duur, tijd: tijd, mod: mod,
     parseNum: parseNum, parseTime: parseTime, esc: esc, hash: hash, maakR: maakR, ICONEN: ICONEN, icoon: icoon, H: H, U: U,
-    vind: vind, maakVerhaal: maakVerhaal, val: val, vragenVan: vragenVan, controleer: controleer, antwoordTekst: antwoordTekst, testInvoer: testInvoer };
+    vind: vind, maakVerhaal: maakVerhaal, val: val, vragenVan: vragenVan, controleer: controleer, antwoordTekst: antwoordTekst, testInvoer: testInvoer, geheugen: geheugen, getallen: getallen };
   root.VK = VK;
   if (typeof module !== 'undefined' && module.exports) module.exports = VK;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -7280,20 +7392,12 @@ window.VK_FOTOS = {
   }
   /* "Dit weet je al": keuzes uit eerdere stappen en het geld van nu, zodat de leerling niets hoeft te onthouden */
   function geheugen(c, i) {
-    var h = D.huidig, rijen = [];
-    for (var s = 1; s < i; s++) {
-      inter(stapObj(s)).forEach(function (it) {
-        if (it.type === 'kies' && h.klaarKeuze[it.sleutel]) {
-          var g = h.keuze[it.sleutel] || [];
-          if (g.length) rijen.push([VK.val(it.onthoud, c) || VK.val(it.titel, c) || 'Jouw keuze', g.map(function (x) { return x.naam + (typeof x.prijs === 'number' ? ' (' + VK.eur(x.prijs) + ')' : ''); }).join(', ')]);
-        }
-        if (it.type === 'schuif' && h.klaarSchuif[it.sleutel] && h.schuif[it.sleutel] != null) rijen.push([VK.val(it.onthoud, c) || VK.val(it.label, c) || 'Jouw keuze', schuifTekst(it, h.schuif[it.sleutel])]);
-      });
-    }
-    if (typeof inst.onthoud === 'function') { try { (inst.onthoud(c, i) || []).forEach(function (r) { if (r && r.length === 2) rijen.push(r); }); } catch (e) {} }
-    if (h.saldo != null) rijen.push([inst.geldLabel || 'Je geld', VK.eur(h.saldo)]);
-    if (!rijen.length) return '';
-    return '<div class="weet"><p class="weetkop">' + VK.icoon('ster', 'ic') + 'Dit weet je al</p><dl>' + rijen.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl></div>';
+    var h = D.huidig, st = stapObj(i), tot = 0;
+    if (st && interKlaar(st)) { var vs = vragen(st, true); for (var j = 0; j < vs.length; j++) { tot++; if (!klaar(vs[j].id)) break; } }
+    var r = { rijen: [] };
+    try { r = VK.geheugen(inst, i, c, { klaar: klaar, keuzeKlaar: function (s) { return !!h.klaarKeuze[s]; }, keuze: function (s) { return h.keuze[s] || []; }, schuifKlaar: function (s) { return !!h.klaarSchuif[s]; }, schuif: function (s) { return h.schuif[s]; }, saldo: h.saldo }, tot); } catch (e) { console.error('geheugen: ' + e.message); }
+    if (!r.rijen.length) return '';
+    return '<div class="weet"><p class="weetkop">' + VK.icoon('ster', 'ic') + 'Dit weet je al</p><dl>' + r.rijen.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl></div>';
   }
   function schuifTekst(it, w) { return it.eenheid === '€' ? VK.eur(w) : VK.getal(w) + (it.eenheid ? ' ' + it.eenheid : ''); }
 
