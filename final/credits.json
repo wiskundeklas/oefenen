@@ -224,17 +224,17 @@
   "beperkingen": ""
  },
  "25-vakantie": {
-  "titel": "File:White caravans in Sävens camping in Skalhamn.jpg",
-  "pagina": "https://commons.wikimedia.org/wiki/File:White_caravans_in_S%C3%A4vens_camping_in_Skalhamn.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/White_caravans_in_S%C3%A4vens_camping_in_Skalhamn.jpg/1280px-White_caravans_in_S%C3%A4vens_camping_in_Skalhamn.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "breedte": 4925,
-  "hoogte": 2770,
+  "titel": "File:Tower Bridge London Dusk Feb 2006.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_London_Dusk_Feb_2006.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Tower_Bridge_London_Dusk_Feb_2006.jpg/1280px-Tower_Bridge_London_Dusk_Feb_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "breedte": 6589,
+  "hoogte": 2922,
   "mime": "image/jpeg",
-  "licentie": "CC0",
-  "licentie_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "auteur": "W.carter",
+  "licentie": "CC BY-SA 3.0",
+  "licentie_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "auteur": "Diliff",
   "credit": "Own work",
-  "beschrijving": "White caravans in Sävens camping in Skalhamn, Lysekil Municipality, Sweden.",
+  "beschrijving": "A high resolution image of Tower Bridge in London at dusk. This image is a mosaic of around twenty 12.8 megapixel segments stitched with PTGui. They were taken with a Canon 5D and 24-105mm f/4L IS.",
   "beperkingen": ""
  },
  "student-station": {
@@ -403,6 +403,20 @@
   "auteur": "I G",
   "credit": "Lumia 820 + Flexible Octopus Tripod Gorillapod Imitation + GUMP 1/4 Screwhead Smartphone Holder Mount",
   "beschrijving": "Lumia 820 + Flexible Octopus Tripod Gorillapod Imitation + GUMP 1/4 Screwhead Smartphone Holder Mount involved products: <a href=\" http://www.amazon.de/gp/product/B00AAZQAWC/ref=oh_details_o01_s00_i00?ie=UTF8&psc=1 \" rel=\"nofollow\">www.amazon.de/gp/product/B00AAZQAWC/ref=oh_details_o01_s0...</a> <a ",
+  "beperkingen": ""
+ },
+ "16-onderneming": {
+  "titel": "File:Beads (5843377458).jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Beads_(5843377458).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Beads_%285843377458%29.jpg/1280px-Beads_%285843377458%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "breedte": 3232,
+  "hoogte": 2656,
+  "mime": "image/jpeg",
+  "licentie": "CC BY 2.0",
+  "licentie_url": "https://creativecommons.org/licenses/by/2.0",
+  "auteur": "Tony Hisgett from Birmingham, UK",
+  "credit": "Beads Uploaded by tm",
+  "beschrijving": "Beads",
   "beperkingen": ""
  }
 }
