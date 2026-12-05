@@ -1,0 +1,20 @@
+name: fotos zoeken (tijdelijk)
+on:
+  push:
+    branches: [fotos-zoeken]
+    paths: ['zoek.json', 'kies.json', 'zoek.py', '.github/workflows/fotos.yml']
+permissions:
+  contents: write
+jobs:
+  zoek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 zoek.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A uit final 2>/dev/null || true
+          git commit -m "Foto's van Wikimedia Commons opgehaald" || echo "niets nieuws"
+          git push
