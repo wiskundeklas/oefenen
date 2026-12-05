@@ -36,8 +36,8 @@ def info(p):
             "auteur": schoon(g("Artist"), 120), "credit": schoon(g("Credit"), 160),
             "beschrijving": schoon(g("ImageDescription"), 300), "beperkingen": schoon(g("Restrictions"), 100)}
 
-def zoek():
-    onderwerpen = json.load(open("zoek.json", encoding="utf-8"))
+def zoek(bron="zoek.json", map_="uit"):
+    onderwerpen = json.load(open(bron, encoding="utf-8"))
     alles = {}
     for ond, termen in onderwerpen.items():
         print("==", ond, flush=True)
@@ -66,23 +66,27 @@ def zoek():
         while len(gekozen) < 9 and any(rij):
             for r in rij:
                 if r and len(gekozen) < 9: gekozen.append(r.pop(0))
-        os.makedirs("uit/" + ond, exist_ok=True)
+        os.makedirs(map_ + "/" + ond, exist_ok=True)
         for i, inf in enumerate(gekozen, 1):
             try:
-                open("uit/%s/%d.jpg" % (ond, i), "wb").write(get(inf["thumb"], binary=True))
+                open(map_ + "/%s/%d.jpg" % (ond, i), "wb").write(get(inf["thumb"], binary=True))
                 inf["bestand"] = "%d.jpg" % i
             except Exception as e:
                 print("  downloadfout", e)
             time.sleep(0.4)
         alles[ond] = gekozen
         print("  ", len(gekozen), "kandidaten", flush=True)
-    json.dump(alles, open("uit/kandidaten.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(alles, open(map_ + "/kandidaten.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 def definitief():
     keuze = json.load(open("kies.json", encoding="utf-8"))
     os.makedirs("final", exist_ok=True)
     uit = {}
+    if os.path.exists("final/credits.json"):
+        uit = json.load(open("final/credits.json", encoding="utf-8"))
     for naam, titel in keuze.items():
+        if naam in uit and uit[naam]["titel"] == titel and os.path.exists("final/%s.jpg" % naam):
+            continue
         d = api({"action": "query", "titles": titel, "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata",
                  "iiurlwidth": 1280, "iiextmetadatafilter": VELDEN})
         inf = info(d["query"]["pages"][0])
@@ -92,7 +96,9 @@ def definitief():
         time.sleep(0.5)
     json.dump(uit, open("final/credits.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
+if os.path.exists("zoek2.json") and not os.path.exists("uit2/kandidaten.json"):
+    zoek("zoek2.json", "uit2")
 if os.path.exists("kies.json"):
     definitief()
-else:
+if not os.path.exists("uit/kandidaten.json"):
     zoek()
