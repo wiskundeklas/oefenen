@@ -26,6 +26,7 @@ button[disabled]{cursor:default;opacity:.6}
 .chip svg{width:18px;height:18px;flex:none}
 .chip.min{background:#c92a2a}
 /* stapkop */
+.foto{margin:0 0 12px;border-radius:18px;overflow:hidden;background:var(--card);border:2px solid var(--line)}.foto img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.foto figcaption{font-size:13px;line-height:1.4;padding:6px 12px;color:var(--muted)}.foto a{color:inherit}
 .kop{margin:16px 0 12px;border-radius:20px;background:var(--c);color:#fff;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center}
 .kop .nr{font:800 14px var(--body);opacity:.92;text-transform:uppercase;letter-spacing:.04em}
 .kop h1{font-size:28px;margin:2px 0 4px}
@@ -393,12 +394,14 @@ function staven(){var ink=inkomen(),rows=[['Inkomen',ink,1],['Kostgeld',KOST],['
 
 /* ---------- tekenen ---------- */
 var app=document.getElementById('app');
+var FOTO={"reis": {"src": "fotos/student-station.jpg", "alt": "Perron met een trein op Utrecht Centraal", "cr": "Nanda Sluijsmans · <a href=\"https://creativecommons.org/licenses/by-sa/2.0\" target=\"_blank\" rel=\"noopener\">CC BY-SA 2.0</a> · <a href=\"https://commons.wikimedia.org/wiki/File:Perron_met_zonnepanelen,_Utrecht_Centraal_(50176987771).jpg\" target=\"_blank\" rel=\"noopener\">Wikimedia Commons</a>"}, "pas": {"src": "fotos/student-ovchip.jpg", "alt": "Paal voor de OV-chipkaart op een perron", "cr": "Smiley.toerist · <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" target=\"_blank\" rel=\"noopener\">CC BY-SA 3.0</a> · <a href=\"https://commons.wikimedia.org/wiki/File:Nieuwegein_OVC.JPG\" target=\"_blank\" rel=\"noopener\">Wikimedia Commons</a>"}, "boodschap": {"src": "fotos/student-supermarkt.jpg", "alt": "Gangpad in een supermarkt met volle schappen", "cr": "Ysbrand Swart, Erfgoed Leiden · <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" target=\"_blank\" rel=\"noopener\">CC BY-SA 4.0</a> · <a href=\"https://commons.wikimedia.org/wiki/File:Supermarkt_Gunes,_Objectnr_PV_DIG20200020_189.jpg\" target=\"_blank\" rel=\"noopener\">Wikimedia Commons</a>"}, "kantine": {"src": "fotos/student-kantine.jpg", "alt": "Kantine met tafels en oranje stoelen", "cr": "Tejeshmavinamar · <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" target=\"_blank\" rel=\"noopener\">CC BY-SA 4.0</a> · <a href=\"https://commons.wikimedia.org/wiki/File:Cafeteria_2.jpg\" target=\"_blank\" rel=\"noopener\">Wikimedia Commons</a>"}, "scooter": {"src": "fotos/student-scooter.jpg", "alt": "Grijze scooter voor een bakstenen muur", "cr": "Fons Heijnsbroek · <a href=\"http://creativecommons.org/publicdomain/zero/1.0/deed.en\" target=\"_blank\" rel=\"noopener\">CC0</a> · <a href=\"https://commons.wikimedia.org/wiki/File:2023,_Amsterdam_close-up_photo_-_outdoor_still_life_of_a_moped_parked_on_the_sidewalk_in_front_of_a_brick_house_wall_with_light_reflections_in_the_wind_screen;_free_download_street_photography_by_Fons_Heijnsbroek,_CCO.jpg\" target=\"_blank\" rel=\"noopener\">Wikimedia Commons</a>"}};
 function render(focus){
   var s=STAPPEN[S.step],h='',n=0;
   document.documentElement.style.setProperty('--c',s.kleur);
   h+='<section class="kop" aria-labelledby="kop"><div><p class="nr">Stap '+(S.step+1)+' van '+STAPPEN.length+'</p><h1 id="kop">'+s.titel+'</h1><p>'+s.sub+'</p></div>'+KUNST[s.kunst]+'</section>';
   h+='<div class="balk" aria-hidden="true"><i style="width:'+Math.round(S.step/(STAPPEN.length-1)*100)+'%"></i></div><div style="height:12px"></div>';
   if(S.menu){h+='<div class="card"><h2>Menu</h2><ul class="menu">'+STAPPEN.map(function(x,i){var open=i<=S.max;return '<li><button type="button" data-act="ga" data-i="'+i+'"'+(open?'':' disabled')+'><span class="dot" style="background:'+x.kleur+'">'+(i+1)+'</span>'+x.titel+(stapKlaar(i)&&i<=S.max?'<span class="klaar">✓</span>':'')+'</button></li>';}).join('')+'</ul><button type="button" class="groot" data-act="menudicht">Terug naar de opdracht</button></div>';app.innerHTML=h;zetBalk();return;}
+  var f=FOTO[s.kunst];if(f)h+='<figure class="foto"><img src="'+f.src+'" alt="'+f.alt+'" width="960" height="540"><figcaption>Foto: '+f.cr+'</figcaption></figure>';
   h+=s.body();
   if(s.vragen&&(!s.ready||s.ready())){var vs=s.vragen();for(var i=0;i<vs.length;i++){var q=vs[i];if(i>0&&!klaar(vs[i-1].id))break;if(q.voor)h+=q.voor();if(q.wacht&&!q.wacht())break;n++;h+=vraagHtml(q,n);}}
   if(s.na)h+=s.na();
