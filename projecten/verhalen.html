@@ -144,6 +144,13 @@ button[disabled]{cursor:default;opacity:.6}
 @media (prefers-color-scheme:dark){.nav{background:linear-gradient(to top,var(--bg) 78%,rgba(14,21,38,0))}}
 @media (max-width:520px){.hero{grid-template-columns:minmax(0,1fr) 56px}.heroic{width:56px;height:56px}.hero h1{font-size:26px}.niveaus{grid-template-columns:1fr}.kop{grid-template-columns:minmax(0,1fr) 54px}.kopic{width:54px;height:54px}.kop h1{font-size:23px}.pin{grid-template-columns:1fr}.nav button{font-size:15px;padding:8px 6px}.klein3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.pas svg,.paal{transition:none}}
+
+.weet{margin:12px 0 0;padding:10px 14px;border-radius:14px;background:var(--soft);border:2px dashed var(--line)}
+.weetkop{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-weight:800;font-size:15px;color:var(--muted)}
+.weetkop .ic{width:18px;height:18px}
+.weet dl{display:grid;grid-template-columns:fit-content(45%) minmax(0,1fr);gap:4px 12px;margin:0;font-size:15.5px}
+.weet dt{font-weight:800;overflow-wrap:break-word}.weet dd{margin:0;overflow-wrap:break-word}
+@media (max-width:420px){.weet dl{grid-template-columns:1fr;gap:0}.weet dd{margin-bottom:6px}}
 </style><script src="../dyslexie.js"></script></head><body>
 <header class="top"><div class="wrap topin">
   <a class="terug" href="./"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Projecten</a>
@@ -388,7 +395,7 @@ VERHALEN.push({
         {
           titel: 'Spullen uitzoeken', tijd: 'Een week ervoor', icoon: 'cadeau',
           tekst: 'Je zoekt op zolder wat je kunt verkopen. Bij elk ding schrijf je een prijs. Kies er ' + aantal + '.',
-          interactie: { type: 'kies', sleutel: 'spullen', titel: 'Wat ga je verkopen?', items: items, min: aantal, max: aantal },
+          interactie: { type: 'kies', sleutel: 'spullen', titel: 'Wat ga je verkopen?', onthoud: 'Je verkoopt', items: items, min: aantal, max: aantal },
           vragen: function (c) {
             var v = [
               { id: 'w1', type: 'money', text: 'Wat krijg je als je alles verkoopt voor deze prijzen?', ans: waarde(c),
@@ -433,7 +440,7 @@ VERHALEN.push({
         },
         {
           titel: 'De eerste klant', tijd: '08:10', icoon: 'winkel',
-          tekst: function (c) { return 'Een meneer wil ' + goedkoopste(c).naam.toLowerCase() + ' kopen. Hij betaalt met een briefje van €' + briefje + '.'; },
+          tekst: function (c) { var x = goedkoopste(c); return 'Een meneer wil iets van je kopen: <b>' + x.naam + '</b>. Dat kost <b>' + U.eur(x.prijs) + '</b>. Hij betaalt met een briefje van <b>€' + briefje + '</b>.'; },
           vragen: function (c) {
             var p = goedkoopste(c).prijs, terug = U.r2(briefje - p);
             return [
@@ -447,7 +454,7 @@ VERHALEN.push({
         },
         {
           titel: 'Afdingen', tijd: '10:30', icoon: 'ster',
-          tekst: function (c) { return 'Een meisje wil ' + duurste(c).naam.toLowerCase() + ' kopen. Ze vraagt: "Mag ik ' + (kortingPct === 50 ? 'het voor de halve prijs' : kortingPct + '% korting') + '?" Je zegt ja.'; },
+          tekst: function (c) { var x = duurste(c); return 'Een meisje wil iets van je kopen: <b>' + x.naam + '</b>. Dat kost <b>' + U.eur(x.prijs) + '</b>. Ze vraagt: "Mag ik ' + (kortingPct === 50 ? 'het voor de halve prijs' : kortingPct + '% korting') + '?" Je zegt ja.'; },
           vragen: function (c) {
             var p = duurste(c).prijs, np = nieuwePrijs(c);
             var v = [
@@ -481,7 +488,7 @@ VERHALEN.push({
         {
           titel: 'Pauze', tijd: '12:00', icoon: 'taart',
           tekst: 'Jullie hebben honger. Bij de kraam naast jullie kopen jullie samen iets. Jij betaalt met je pas, ' + vriend + ' betaalt jou later terug.',
-          interactie: { type: 'kies', sleutel: 'eten', titel: 'Wat kopen jullie?', items: [
+          interactie: { type: 'kies', sleutel: 'eten', titel: 'Wat kopen jullie?', onthoud: 'Jullie eten', items: [
             { id: 'pann', naam: 'Pannenkoek', prijs: 3.5 }, { id: 'poff', naam: 'Poffertjes', prijs: 4 }, { id: 'tosti', naam: 'Tosti', prijs: 3 },
             { id: 'lim', naam: 'Limonade', prijs: 1.5 }, { id: 'cola', naam: 'Blikje frisdrank', prijs: 2 }, { id: 'ijs', naam: 'IJsje', prijs: 2.5 }], min: 2, max: 4 },
           vragen: function (c) {
@@ -7271,6 +7278,23 @@ window.VK_FOTOS = {
     if (it.type === 'pin') return pinHtml(it, c, !!h.pin[it.sleutel]);
     return '';
   }
+  /* "Dit weet je al": keuzes uit eerdere stappen en het geld van nu, zodat de leerling niets hoeft te onthouden */
+  function geheugen(c, i) {
+    var h = D.huidig, rijen = [];
+    for (var s = 1; s < i; s++) {
+      inter(stapObj(s)).forEach(function (it) {
+        if (it.type === 'kies' && h.klaarKeuze[it.sleutel]) {
+          var g = h.keuze[it.sleutel] || [];
+          if (g.length) rijen.push([VK.val(it.onthoud, c) || VK.val(it.titel, c) || 'Jouw keuze', g.map(function (x) { return x.naam + (typeof x.prijs === 'number' ? ' (' + VK.eur(x.prijs) + ')' : ''); }).join(', ')]);
+        }
+        if (it.type === 'schuif' && h.klaarSchuif[it.sleutel] && h.schuif[it.sleutel] != null) rijen.push([VK.val(it.onthoud, c) || VK.val(it.label, c) || 'Jouw keuze', schuifTekst(it, h.schuif[it.sleutel])]);
+      });
+    }
+    if (typeof inst.onthoud === 'function') { try { (inst.onthoud(c, i) || []).forEach(function (r) { if (r && r.length === 2) rijen.push(r); }); } catch (e) {} }
+    if (h.saldo != null) rijen.push([inst.geldLabel || 'Je geld', VK.eur(h.saldo)]);
+    if (!rijen.length) return '';
+    return '<div class="weet"><p class="weetkop">' + VK.icoon('ster', 'ic') + 'Dit weet je al</p><dl>' + rijen.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl></div>';
+  }
   function schuifTekst(it, w) { return it.eenheid === '€' ? VK.eur(w) : VK.getal(w) + (it.eenheid ? ' ' + it.eenheid : ''); }
 
   /* ---------- galerij ---------- */
@@ -7333,8 +7357,8 @@ window.VK_FOTOS = {
       if (inst.bespreek && inst.bespreek.length) html += '<div class="card"><h2>Bespreek in de klas</h2><ul class="lijstje">' + inst.bespreek.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
       html += '<div class="card"><button type="button" class="groot" data-act="nieuw">' + VK.icoon('ster', 'ic') + ' Nieuw verhaal: zelfde thema, nieuwe getallen</button><div class="niveaus klein3">' + VK.NIVEAUS.map(function (nv) { return '<button type="button" class="niv' + (nv === h.niveau ? ' aan' : '') + '" data-act="ander" data-n="' + nv + '" style="--nk:' + NIV[nv].kleur + '"><b>' + NIV[nv].naam + '</b></button>'; }).join('') + '</div><button type="button" class="groot licht" data-act="galerij">Kies een ander verhaal</button></div>';
     } else {
-      var tekst = VK.val(st.tekst, c), kaart = VK.val(st.kaart, c);
-      if (tekst || kaart) html += '<div class="card">' + (tekst ? '<p class="verhaal">' + tekst + '</p>' : '') + (kaart || '') + '</div>';
+      var tekst = VK.val(st.tekst, c), kaart = VK.val(st.kaart, c), weet = geheugen(c, i);
+      if (tekst || kaart || weet) html += '<div class="card">' + (tekst ? '<p class="verhaal">' + tekst + '</p>' : '') + (kaart || '') + weet + '</div>';
       inter(st).forEach(function (it) { html += interHtml(it, c); });
       if (interKlaar(st)) {
         var vs = vragen(st);
