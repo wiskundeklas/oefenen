@@ -15,6 +15,6 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A uit final 2>/dev/null || true
+          git add -A
           git commit -m "Foto's van Wikimedia Commons opgehaald" || echo "niets nieuws"
           git push
