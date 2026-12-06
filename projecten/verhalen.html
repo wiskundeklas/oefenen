@@ -151,6 +151,8 @@ button[disabled]{cursor:default;opacity:.6}
 .weet dl{display:grid;grid-template-columns:fit-content(45%) minmax(0,1fr);gap:4px 12px;margin:0;font-size:15.5px}
 .weet dt{font-weight:800;overflow-wrap:break-word}.weet dd{margin:0;overflow-wrap:break-word}
 @media (max-width:420px){.weet dl{grid-template-columns:1fr;gap:0}.weet dd{margin-bottom:6px}}
+
+.vpr i{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}.vpr s{display:block;height:100%;background:#1f9d55;border-radius:99px}.vpr span{font-size:13.5px;color:var(--muted);font-weight:700}
 </style><script src="../dyslexie.js"></script></head><body>
 <header class="top"><div class="wrap topin">
   <a class="terug" href="./"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Projecten</a>
@@ -11207,7 +11209,23 @@ window.VK_FOTOS = {
   var D = load();
   function leeg() { return { niveau: 'gevorderd', huidig: null, best: {} }; }
   function load() { try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d === 'object' && d.best) return d; } catch (e) {} return leeg(); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
+  /* voortgang per verhaal (voor de balkjes in de lijsten): hoeveel procent gedaan en hoeveel procent in één keer goed */
+  function bijhouden() {
+    var h = D.huidig; if (!h || !inst || inst.verhaal.id !== h.id) return;
+    try {
+      var n = aantalStappen(), g = Math.round(100 * h.max / Math.max(1, n - 1)), s = { n: 0, tot: 0 };
+      Object.keys(h.ans).forEach(function (k) { if (klaar(k)) { s.tot++; if (h.ans[k].ster) s.n++; } });
+      D.voortgang = D.voortgang || {};
+      var oud = D.voortgang[h.id] || {};
+      D.voortgang[h.id] = { gedaan: Math.max(oud.gedaan || 0, g), goed: s.tot ? Math.round(100 * s.n / s.tot) : (oud.goed != null ? oud.goed : null) };
+    } catch (e) {}
+  }
+  function voortgang(id) {
+    var g = (D.voortgang || {})[id];
+    if (!g && D.best && D.best[id]) { var b = D.best[id], x = null; for (var l in b) if (!x || b[l].n / b[l].tot > x.n / x.tot) x = b[l]; if (x) g = { gedaan: 100, goed: x.tot ? Math.round(100 * x.n / x.tot) : null }; }
+    return g && g.gedaan ? g : null;
+  }
+  function save() { bijhouden(); try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
   var app = document.getElementById('app'), inst = null, menu = false;
 
   /* ---------- verhaal starten ---------- */
@@ -11298,6 +11316,8 @@ window.VK_FOTOS = {
     var lic = f.licentie_url ? '<a href="' + f.licentie_url + '" target="_blank" rel="noopener">' + E(f.licentie) + '</a>' : E(f.licentie);
     return E(f.auteur || 'onbekend') + ' · ' + lic + ' · <a href="' + f.bron + '" target="_blank" rel="noopener">Wikimedia Commons</a>';
   }
+  /* nummer zoals in de lijst met alle projecten: 1 = Een dag als student, daarna de verhalen */
+  function nrTitel(v) { var i = VK.VERHALEN.indexOf(v); return (i > -1 ? (i + 2) + '. ' : '') + v.titel; }
   function beeld(v) {
     var f = FOTOS[v.id];
     if (!f) return '<div class="vbeeld" style="background:' + v.kleur + '">' + VK.icoon(v.icoon, 'vic') + '</div>';
@@ -11316,7 +11336,7 @@ window.VK_FOTOS = {
     var lijst = VK.VERHALEN.filter(function (v) { return !D.filter || v.tags.indexOf(D.filter) > -1; });
     h += '<div class="grid">' + lijst.map(function (v) {
       var b = D.best[v.id] && D.best[v.id][D.niveau];
-      return '<article class="vkaart">' + beeld(v) + '<div class="vtekst"><h2>' + v.titel + '</h2><p>' + v.haak + '</p><div class="tags">' + v.tags.slice(0, 3).map(function (t) { return '<span>' + E(t) + '</span>'; }).join('') + '</div>' + (b ? '<p class="best">Jouw beste: ' + b.n + ' van ' + b.tot + ' sterren</p>' : '') + '<button type="button" class="speel" data-act="speel" data-id="' + v.id + '" style="background:' + v.kleur + '">Speel als ' + NIV[D.niveau].naam.toLowerCase() + '</button></div></article>';
+      return '<article class="vkaart">' + beeld(v) + '<div class="vtekst"><h2>' + nrTitel(v) + '</h2><p>' + v.haak + '</p><div class="tags">' + v.tags.slice(0, 3).map(function (t) { return '<span>' + E(t) + '</span>'; }).join('') + '</div>' + (b ? '<p class="best">Jouw beste: ' + b.n + ' van ' + b.tot + ' sterren</p>' : '') + (function (g) { return g ? '<div class="vpr"><i><s style="width:' + Math.min(100, g.gedaan) + '%"></s></i><span>' + Math.min(100, g.gedaan) + '% gedaan' + (g.goed != null ? ', ' + g.goed + '% goed' : '') + '</span></div>' : ''; })(voortgang(v.id)) + '<button type="button" class="speel" data-act="speel" data-id="' + v.id + '" style="background:' + v.kleur + '">Speel als ' + NIV[D.niveau].naam.toLowerCase() + '</button></div></article>';
     }).join('') + '</div>';
     var metFoto = VK.VERHALEN.filter(function (v) { return FOTOS[v.id]; });
     if (metFoto.length) h += '<details class="card fotolijst"><summary>Over de foto\'s</summary><p>De foto\'s komen van Wikimedia Commons. Iedereen mag ze gebruiken, als je de maker en de licentie noemt. Dat doen we hier.</p><ul>' + metFoto.map(function (v) { return '<li><b>' + E(v.titel) + ':</b> ' + credit(FOTOS[v.id]) + '</li>'; }).join('') + '</ul></details>';
@@ -11341,7 +11361,7 @@ window.VK_FOTOS = {
     if (i === 0) {
       var f0 = FOTOS[v.id];
       if (f0) html += '<figure class="vfoto"><img src="' + f0.src + '" alt="' + E(f0.alt) + '" width="1280" height="720"><figcaption>Foto: ' + credit(f0) + '</figcaption></figure>';
-      html += '<div class="card doel"><h2>' + v.titel + '</h2><p>' + inst.intro + '</p><h3>Jouw doelen</h3><ol>' + inst.doelen.map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ol></div>';
+      html += '<div class="card doel"><h2>' + nrTitel(v) + '</h2><p>' + inst.intro + '</p><h3>Jouw doelen</h3><ol>' + inst.doelen.map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ol></div>';
       html += '<div class="card"><h2>Zo werk je</h2><p>Je gaat stap voor stap door het verhaal. Bij elke vraag reken je zelf. Een rekenmachine mag.</p><p>Je hebt 3 kansen per vraag. Na 2 keer fout krijg je een tip. In één keer goed? Dan krijg je een ster.</p><button type="button" class="groot licht" data-act="nieuw">' + VK.icoon('ster', 'ic') + ' Nieuw verhaal: andere namen en getallen</button></div>';
       if (v.bronnen && v.bronnen.length) html += '<div class="card"><p class="bron">Bronnen: ' + v.bronnen.map(function (b) { return b.u ? '<a href="' + b.u + '" target="_blank" rel="noopener">' + b.t + '</a>' : b.t; }).join(' · ') + '</p></div>';
     } else if (i === n - 1) {
@@ -11380,7 +11400,7 @@ window.VK_FOTOS = {
     if (gal || !D.huidig || !inst) { t.textContent = 'Verhalenmaker'; document.getElementById('chips').hidden = true; document.querySelector('.nav').hidden = true; document.body.classList.add('zonder-nav'); return; }
     document.querySelector('.nav').hidden = false; document.body.classList.remove('zonder-nav');
     var h = D.huidig, c = ctx(), st = stapObj(h.stap), n = aantalStappen();
-    t.textContent = inst.verhaal.titel;
+    t.textContent = nrTitel(inst.verhaal);
     document.getElementById('chips').hidden = false;
     var tijd = h.stap === 0 ? 'Start' : h.stap === n - 1 ? 'Klaar' : (VK.val(st.tijd, c) || '');
     document.querySelector('#klok span').textContent = tijd; document.getElementById('klok').hidden = !tijd;
