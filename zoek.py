@@ -96,7 +96,7 @@ def definitief():
         time.sleep(0.5)
     json.dump(uit, open("final/credits.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
-for n in (2, 3, 4):
+for n in (2, 3, 4, 5, 6):
     if os.path.exists("zoek%d.json" % n) and not os.path.exists("uit%d/kandidaten.json" % n):
         zoek("zoek%d.json" % n, "uit%d" % n)
 if os.path.exists("kies.json"):
