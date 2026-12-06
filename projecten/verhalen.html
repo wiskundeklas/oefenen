@@ -9699,266 +9699,8 @@ VERHALEN.push({
   }
 });
 
-// FOTO: homework desk; pencils and notebook; study table
-/* Verhaal 37 – Bijles geven. Echt (Rijksoverheid, december 2026): jongeren van 13 en 14 jaar mogen alleen lichte klusjes doen.
-   In een schoolweek hooguit 12 uur per week en hooguit 2 uur op een schooldag, alleen tussen 7.00 en 19.00 uur, hooguit 5 dagen per week.
-   In de vakantie hooguit 7 uur per dag en 35 uur per week.
-   In dit verhaal: dat bijles een klusje is, het uurtarief, de lessen, de afstand, de korting, de cijfers en het spaardoel. */
-VERHALEN.push({
-  id: 'bijles',
-  titel: 'Bijles geven',
-  haak: 'Help een jonger kind met rekenen, plan je week en spaar voor iets leuks.',
-  icoon: 'puzzel',
-  kleur: '#1864ab',
-  tags: ['geld', 'tijd', 'procenten', 'gemiddelde'],
-  bronnen: [
-    { t: 'Rijksoverheid: hoeveel uur mogen 13- en 14-jarigen werken? (december 2026)', u: 'https://www.rijksoverheid.nl/onderwerpen/bijbaan-vakantiewerk-en-stage-door-jongeren/vraag-en-antwoord/hoeveel-uur-werken-13-14-jaar' },
-    { t: 'Rijksoverheid: werken als je 13 of 14 jaar bent (december 2026)', u: 'https://www.rijksoverheid.nl/onderwerpen/bijbaan-vakantiewerk-en-stage-door-jongeren/werken-als-je-13-of-14-jaar-bent' }
-  ],
-  maak: function (R, niveau, H, U) {
-    var N = function (b, g, e) { return U.N(niveau, b, g, e); };
-    var beg = niveau === 'beginner', exp = niveau === 'expert';
-    var r2 = U.r2, g = function (x) { return U.getal(x); };
-    var jij = R.naam(), kind = R.naam();
-    var BRON = 'https://www.rijksoverheid.nl/onderwerpen/bijbaan-vakantiewerk-en-stage-door-jongeren/vraag-en-antwoord/hoeveel-uur-werken-13-14-jaar';
-
-    /* de lessen: in dit verhaal */
-    var dur = N([60, 60, 60, 60, 90], [60, 45, 60, 45, 90], [45, 50, 60, 75, 90]);
-    var dagen = [
-      { id: 'ma', naam: 'Maandag', start: U.tijd('15:30') }, { id: 'di', naam: 'Dinsdag', start: U.tijd('16:00') },
-      { id: 'wo', naam: 'Woensdag', start: U.tijd('14:00') }, { id: 'do', naam: 'Donderdag', start: U.tijd('16:30') },
-      { id: 'za', naam: 'Zaterdag', start: U.tijd('10:00') }
-    ].map(function (d, i) { d.dur = dur[i]; return d; });
-    var DAG = {}; dagen.forEach(function (d) { DAG[d.id] = d; });
-    var maxLessen = N(3, 4, 4);
-
-    /* reistijd: fietssnelheid in dit verhaal */
-    var speed = N(12, 15, R.kies([12, 15, 18]));
-    var reis = N(R.kies([10, 15, 20]), R.kies([10, 12, 15, 18]), R.int(8, 18));
-    var km = r2(speed * reis / 60);
-
-    var klusUur = N(4, R.int(4, 7), R.int(5, 8));     // uren die je al aan andere klusjes doet
-    var exStart = U.tijd('17:30') + 10 * R.int(0, 6), exDur = N(60, R.kies([45, 60]), R.kies([45, 60, 75]));
-    var boek = N(12, 12.5, 12.5);
-    var pct = N(10, 10, 15);                          // korting bij 10 lessen (beginner: de 10e les gratis)
-    var doel = R.kies([{ naam: 'een koptelefoon', prijs: N(40, 44.5, 47.5) }, { naam: 'nieuwe sportschoenen', prijs: N(50, 54.5, 57.5) }, { naam: 'een kaartje voor een pretpark', prijs: N(45, 39.5, 42.5) }]);
-
-    /* cijfers van het kind */
-    var n = N(5, 6, 7), cijfers = [];
-    if (beg) {
-      var gem = R.int(5, 7), tries = 0;
-      while (tries++ < 300) {
-        cijfers = []; var s = 0;
-        for (var i = 0; i < n - 1; i++) { var x = R.int(3, 9); cijfers.push(x); s += x; }
-        var last = n * gem - s;
-        if (last >= 3 && last <= 9) { cijfers.push(last); break; }
-        cijfers = [];
-      }
-      if (!cijfers.length) cijfers = [4, 5, 6, 6, 9];
-    } else {
-      cijfers.push(R.int(8, 12) / 2);
-      for (var j = 1; j < n; j++) cijfers.push(Math.min(9, Math.max(3.5, cijfers[j - 1] + R.int(-2, 3) / 2 + (j === n - 1 ? 0.5 : 0))));
-    }
-    var sorted = cijfers.slice().sort(function (a, b) { return a - b; });
-    var cSom = U.som(cijfers), cGem = r2(cSom / n);
-    var cMed = n % 2 ? sorted[(n - 1) / 2] : r2((sorted[n / 2 - 1] + sorted[n / 2]) / 2);
-    var cMax = sorted[n - 1];
-    var cVerschil = r2(cijfers[n - 1] - cijfers[0]);
-    var cPct = Math.round(cVerschil / cijfers[0] * 100);
-
-    function tarief(c) { var s = c.schuif('tarief'); return s == null ? 7 : s; }
-    function plan(c) {
-      var k = c.keuze('plan').map(function (x) { return DAG[x.id]; });
-      if (k.length < 2) k = [dagen[0], dagen[1]];
-      return k.sort(function (a, b) { return dagen.indexOf(a) - dagen.indexOf(b); });
-    }
-    function aant(c) { return plan(c).length; }
-    function lesMin(c) { return U.som(plan(c), function (d) { return d.dur; }); }
-    function eerste(c) { return plan(c)[0]; }
-    function prijs(c, min) { return r2(tarief(c) * min / 60); }
-    function week(c) { return r2(tarief(c) * lesMin(c) / 60); }
-    function reisWeek(c) { return 2 * reis * aant(c); }
-    function maand(c) { return r2(week(c) * 4); }
-    function netto(c) { return r2(maand(c) - boek); }
-    function lijst(c) { return plan(c).map(function (d) { return d.naam.toLowerCase() + ' (' + d.dur + ' min)'; }).join(', '); }
-
-    var items = dagen.map(function (d) { return { id: d.id, naam: d.naam, info: U.hhmm(d.start) + ', ' + d.dur + ' minuten' }; });
-
-    return {
-      intro: 'Jij bent <b>' + jij + '</b>, 14 jaar. Je bent goed in rekenen. De moeder van <b>' + kind + '</b> (groep 7) vraagt of je bijles wilt geven. Je wilt sparen voor <b>' + doel.naam + '</b>. Die kost <b>' + U.eur(doel.prijs) + '</b> (in dit verhaal).',
-      doelen: ['Je spreekt een eerlijke prijs per uur af.', 'Je houdt je aan de regels voor 13- en 14-jarigen.', 'Je spaart voor ' + doel.naam + ' (' + U.eur(doel.prijs) + ').'],
-      geld: 0,
-      geldLabel: 'Je spaargeld',
-      stappen: [
-        {
-          titel: 'De prijs afspreken', tijd: 'Zondag', icoon: 'geld',
-          tekst: 'Je vraagt een prijs per uur. Dat noem je het <b>uurtarief</b>. Kies een eerlijke prijs voor jou en voor de moeder van ' + kind + '.',
-          interactie: { type: 'schuif', sleutel: 'tarief', onthoud: 'Je uurtarief', label: 'Wat vraag je per uur?', min: 5, max: 10, stap: beg ? 1 : 0.5, start: beg ? 7 : 7.5, eenheid: '€' },
-          vragen: function (c) {
-            var t = tarief(c), bod = t - 1;
-            return [
-              { id: 't1', type: 'money', text: 'Je vraagt ' + U.eur(t) + ' per uur. Wat kosten 2 lessen van 1 uur?', ans: r2(2 * t),
-                hint: 'Doe het uurtarief keer 2.', uitleg: U.kom(t) + ' × 2 = ' + U.eur(2 * t) + '.' },
-              { id: 't2', type: 'money', text: 'Een les duurt 1,5 uur (90 minuten). Je vraagt ' + U.eur(t) + ' per uur. Wat kost de les?', ans: r2(t * 1.5), tol: 0.0051,
-                hint: 'Dat is 1 uur plus een half uur. Een half uur is de helft van het tarief.', uitleg: U.kom(t) + ' × 1,5 = ' + U.eur(t * 1.5) + '.' },
-              { id: 't3', type: 'money', niveau: ['gevorderd', 'expert'], text: 'Een les van 45 minuten is 0,75 uur. Wat kost die les bij ' + U.eur(t) + ' per uur? Rond af op centen.', ans: prijs(c, 45), tol: 0.0051,
-                hint: 'Doe het uurtarief keer 0,75.', uitleg: U.kom(t) + ' × 0,75 = ' + U.eur(t * 0.75) + '.' },
-              { id: 't4', type: 'num', unit: '%', niveau: ['expert'], text: 'De moeder biedt ' + U.eur(bod) + ' per uur. Jij vroeg ' + U.eur(t) + '. Hoeveel procent lager is haar bod? Rond af op hele procenten.', ans: Math.round((t - bod) / t * 100), tol: 0.5,
-                hint: 'Het verschil is ' + U.kom(t - bod) + '. Deel dat door ' + U.kom(t) + ' en doe keer 100.', uitleg: U.kom(t) + ' − ' + U.kom(bod) + ' = ' + U.kom(t - bod) + '. ' + U.kom(t - bod) + ' : ' + U.kom(t) + ' × 100 = ' + U.getal((t - bod) / t * 100, 1) + '%.' }
-            ];
-          }
-        },
-        {
-          titel: 'De regels voor jou', tijd: 'Zondag', icoon: 'klok',
-          tekst: 'Je bent 14. Dan mag je alleen lichte klusjes doen. Je ouders vinden bijles een goed klusje. Je moet je aan de regels houden.',
-          kaart: H.feiten([['Schoolweek', 'hooguit 12 uur per week'], ['Schooldag', 'hooguit 2 uur per dag'], ['Tijd', 'tussen 7.00 en 19.00 uur'], ['Vakantie', 'hooguit 7 uur per dag en 35 uur per week']]) + H.bron('Rijksoverheid: uren voor 13- en 14-jarigen', BRON) + H.tip('Dat bijles een klusje is, is in dit verhaal.'),
-          vragen: function () {
-            var eind = exStart + exDur;
-            var v = [
-              { id: 'r1', type: 'num', unit: 'uur', text: 'Je doet al ' + klusUur + ' uur per week andere klusjes. In een schoolweek mag je hooguit 12 uur. Hoeveel uur bijles past er nog?', ans: 12 - klusUur,
-                hint: 'Reken 12 min ' + klusUur + '.', uitleg: '12 − ' + klusUur + ' = ' + (12 - klusUur) + ' uur.' },
-              { id: 'r2', type: 'time', text: 'Een les begint om ' + U.hhmm(exStart) + ' en duurt ' + exDur + ' minuten. Hoe laat is de les afgelopen?', ans: eind,
-                hint: U.hhmm(exStart) + ' + ' + exDur + ' minuten.', uitleg: U.hhmm(exStart) + ' + ' + exDur + ' minuten = ' + U.hhmm(eind) + '.' },
-              { id: 'r3', type: 'mc', text: 'Mag deze les? Op een schooldag moet je om 19.00 uur klaar zijn.', opts: ['Ja', 'Nee'], ans: eind <= U.tijd('19:00') ? 'Ja' : 'Nee',
-                hint: 'Vergelijk ' + U.hhmm(eind) + ' met 19:00.', uitleg: U.hhmm(eind) + (eind <= U.tijd('19:00') ? ' is niet later dan 19:00.' : ' is later dan 19:00.') },
-              { id: 'r4', type: 'num', unit: 'dagen', niveau: ['expert'], text: 'In de vakantie mag je 7 uur per dag en 35 uur per week. Hoeveel dagen is dat als je elke dag 7 uur werkt?', ans: 5,
-                hint: 'Deel 35 door 7.', uitleg: '35 : 7 = 5 dagen.' }
-            ];
-            return v;
-          }
-        },
-        {
-          titel: 'Je week plannen', tijd: 'Maandag', icoon: 'klok',
-          tekst: 'Je spreekt lesdagen af met ' + kind + '. Kies ' + (beg ? '2 of 3' : 'tussen 2 en 4') + ' dagen. Je andere klusjes duren samen ' + klusUur + ' uur per week. De reistijd is ' + reis + ' minuten heen en ' + reis + ' minuten terug.',
-          interactie: { type: 'kies', sleutel: 'plan', titel: 'Welke dagen geef je les?', onthoud: 'Je geeft les op', items: items, min: 2, max: maxLessen },
-          vragen: function (c) {
-            var tot = lesMin(c), totUur = tot / 60, k = aant(c), alles = r2(totUur + klusUur);
-            var v = [
-              { id: 'p1', type: 'hm', text: 'Hoe lang geef je les per week? Tel de minuten van je lessen op (' + lijst(c) + ').', ans: tot,
-                hint: 'Tel alle minuten op en maak er uren van (60 minuten is 1 uur).', uitleg: plan(c).map(function (d) { return d.dur; }).join(' + ') + ' = ' + tot + ' minuten = ' + U.duur(tot) + '.' },
-              { id: 'p2', type: 'num', unit: 'min', text: 'Je reist ' + k + ' keer heen en terug. Eén keer heen of terug duurt ' + reis + ' minuten. Hoeveel minuten reis je per week?', ans: reisWeek(c),
-                hint: 'Heen en terug is 2 × ' + reis + '. Doe dat keer ' + k + '.', uitleg: '2 × ' + reis + ' × ' + k + ' = ' + reisWeek(c) + ' minuten.' },
-              { id: 'p3', type: 'hm', niveau: ['gevorderd', 'expert'], text: 'Hoeveel tijd ben je kwijt aan lessen en reizen samen?', ans: tot + reisWeek(c),
-                hint: 'Tel de lestijd (' + tot + ' minuten) en de reistijd (' + reisWeek(c) + ' minuten) op.', uitleg: tot + ' + ' + reisWeek(c) + ' = ' + (tot + reisWeek(c)) + ' minuten = ' + U.duur(tot + reisWeek(c)) + '.' },
-              { id: 'p4', type: 'mc', text: 'Je geeft ' + g(totUur) + ' uur les en doet ' + klusUur + ' uur andere klusjes. Blijf je onder de 12 uur per week?', opts: ['Ja', 'Nee'], ans: alles <= 12 ? 'Ja' : 'Nee',
-                hint: 'Tel ' + g(totUur) + ' en ' + klusUur + ' op. Vergelijk met 12.', uitleg: g(totUur) + ' + ' + klusUur + ' = ' + g(alles) + ' uur. ' + (alles <= 12 ? 'Dat is niet meer dan 12 uur.' : 'Dat is meer dan 12 uur.') }
-            ];
-            return v;
-          }
-        },
-        {
-          titel: 'Op de fiets', tijd: 'Woensdag', icoon: 'fiets',
-          tekst: 'Je fietst naar ' + kind + '. De afstand is <b>' + g(km) + ' km</b> en je fietst <b>' + speed + ' km per uur</b> (in dit verhaal). Je wilt op tijd zijn.',
-          kaart: H.feiten([['Afstand', g(km) + ' km'], ['Snelheid', speed + ' km per uur'], ['Reistijd', 'afstand : snelheid']]),
-          vragen: function (c) {
-            var d = eerste(c), vertrek = d.start - reis, thuis = d.start + d.dur + reis;
-            var v = [
-              { id: 'f1', type: 'num', unit: 'min', text: 'Je fietst ' + g(km) + ' km met ' + speed + ' km per uur. Hoeveel minuten doe je erover?', ans: reis,
-                hint: 'Reken: afstand : snelheid = uren. Doe dat keer 60 voor minuten.', uitleg: g(km) + ' : ' + speed + ' = ' + U.getal(km / speed, 2) + ' uur. ' + U.getal(km / speed, 2) + ' × 60 = ' + reis + ' minuten.' },
-              { id: 'f2', type: 'time', text: 'Je eerste les is op ' + d.naam.toLowerCase() + ' om ' + U.hhmm(d.start) + '. De reis duurt ' + reis + ' minuten. Hoe laat vertrek je?', ans: vertrek,
-                hint: U.hhmm(d.start) + ' min ' + reis + ' minuten.', uitleg: U.hhmm(d.start) + ' − ' + reis + ' minuten = ' + U.hhmm(vertrek) + '.' },
-              { id: 'f3', type: 'time', niveau: ['gevorderd', 'expert'], text: 'Die les duurt ' + d.dur + ' minuten. Daarna fiets je ' + reis + ' minuten naar huis. Hoe laat ben je thuis?', ans: thuis,
-                hint: 'Tel op: ' + U.hhmm(d.start) + ' + ' + d.dur + ' + ' + reis + ' minuten.', uitleg: U.hhmm(d.start) + ' + ' + d.dur + ' minuten = ' + U.hhmm(d.start + d.dur) + '. ' + U.hhmm(d.start + d.dur) + ' + ' + reis + ' minuten = ' + U.hhmm(thuis) + '.' },
-              { id: 'f4', type: 'num', unit: 'km', niveau: ['expert'], text: 'Je fietst ' + aant(c) + ' keer heen en terug per week. Hoeveel km fiets je per week? De afstand heen is ' + g(km) + ' km.', ans: r2(2 * km * aant(c)), tol: 0.001,
-                hint: 'Heen en terug is 2 × ' + g(km) + ' km. Doe dat keer ' + aant(c) + '.', uitleg: '2 × ' + g(km) + ' × ' + aant(c) + ' = ' + g(2 * km * aant(c)) + ' km.' }
-            ];
-            return v;
-          }
-        },
-        {
-          titel: 'Verdienen per week', tijd: 'Vrijdag', icoon: 'geld',
-          tekst: 'Aan het eind van de week reken je uit wat je verdient. Je rekent alleen de lestijd, niet de reistijd.',
-          vragen: function (c) {
-            var t = tarief(c), d = eerste(c), tot = lesMin(c), uurloon = r2(week(c) / ((tot + reisWeek(c)) / 60));
-            var v = [
-              { id: 'v1', type: 'money', text: 'Je eerste les duurt ' + d.dur + ' minuten. Je tarief is ' + U.eur(t) + ' per uur. Wat verdien je met die les? Rond af op centen.', ans: prijs(c, d.dur), tol: 0.0051,
-                hint: 'Doe ' + U.kom(t) + ' × ' + d.dur + ' en deel door 60.', uitleg: U.kom(t) + ' × ' + d.dur + ' : 60 = ' + U.eur(t * d.dur / 60) + '.' },
-              { id: 'v2', type: 'money', text: 'Je geeft in totaal ' + tot + ' minuten les per week (' + U.duur(tot) + '). Je tarief is ' + U.eur(t) + ' per uur. Wat verdien je per week? Rond af op centen.', ans: week(c), tol: 0.0051,
-                hint: 'Doe ' + U.kom(t) + ' × ' + tot + ' en deel door 60.', uitleg: U.kom(t) + ' × ' + tot + ' : 60 = ' + U.eur(week(c)) + '.' },
-              { id: 'v3', type: 'money', niveau: ['expert'], text: 'Je reist ook ' + reisWeek(c) + ' minuten per week. Je verdient ' + U.eur(week(c)) + ' in ' + (tot + reisWeek(c)) + ' minuten (les en reis). Hoeveel verdien je dan echt per uur? Rond af op centen.', ans: uurloon, tol: 0.0151,
-                hint: 'Deel ' + U.kom(week(c)) + ' door het aantal uren: ' + (tot + reisWeek(c)) + ' : 60.', uitleg: (tot + reisWeek(c)) + ' : 60 = ' + U.getal((tot + reisWeek(c)) / 60, 2) + ' uur. ' + U.kom(week(c)) + ' : ' + U.getal((tot + reisWeek(c)) / 60, 2) + ' = ' + U.eur(uurloon) + '.' }
-            ];
-            return v;
-          }
-        },
-        {
-          titel: 'Verdienen per maand', tijd: 'Einde van de maand', icoon: 'geld',
-          tekst: 'Je geeft 4 weken les. Voor de lessen koop je een werkboek van <b>' + U.eur(boek) + '</b> (in dit verhaal).',
-          vragen: function (c) {
-            var w = week(c), m = maand(c), nt = netto(c);
-            var v = [
-              { id: 'm1', type: 'money', text: 'Je verdient ' + U.eur(w) + ' per week. Wat verdien je in 4 weken?', ans: m, tol: 0.0101,
-                hint: 'Doe ' + U.kom(w) + ' × 4.', uitleg: U.kom(w) + ' × 4 = ' + U.eur(m) + '.' },
-              { id: 'm2', type: 'money', text: 'Je betaalt het werkboek van ' + U.eur(boek) + ' uit je verdiensten van ' + U.eur(m) + '. Hoeveel houd je over?', ans: nt, tol: 0.0101,
-                hint: U.kom(m) + ' min ' + U.kom(boek) + '.', uitleg: U.kom(m) + ' − ' + U.kom(boek) + ' = ' + U.eur(nt) + '.',
-                saldo: function (c2) { return nt; } },
-              { id: 'm3', type: 'num', unit: '%', niveau: ['gevorderd', 'expert'], text: 'Hoeveel procent van je verdiensten (' + U.eur(m) + ') kostte het werkboek (' + U.eur(boek) + ')? Rond af op hele procenten.', ans: Math.round(boek / m * 100), tol: 0.5,
-                hint: 'Deel ' + U.kom(boek) + ' door ' + U.kom(m) + ' en doe keer 100.', uitleg: U.kom(boek) + ' : ' + U.kom(m) + ' × 100 = ' + U.getal(boek / m * 100, 1) + '%.' }
-            ];
-            return v;
-          }
-        },
-        {
-          titel: 'Korting bij 10 lessen', tijd: 'Volgende maand', icoon: 'ster',
-          tekst: 'De moeder van ' + kind + ' wil 10 lessen van 1 uur vooruit betalen. ' + (beg ? 'Dan is de tiende les gratis.' : 'Je geeft ' + pct + '% korting.'),
-          vragen: function (c) {
-            var t = tarief(c), vol = r2(10 * t), kor = r2(vol * pct / 100), na = r2(vol - kor), k = aant(c), weken = U.omhoog(10 / k);
-            var v = [
-              { id: 'k1', type: 'money', text: 'Je tarief is ' + U.eur(t) + ' per uur. Wat kosten 10 lessen van 1 uur zonder korting?', ans: vol,
-                hint: 'Doe het tarief keer 10.', uitleg: U.kom(t) + ' × 10 = ' + U.eur(vol) + '.' },
-              { id: 'k2', type: 'money', text: beg ? 'De tiende les is gratis. Je betaalt dus voor 9 lessen. Wat betaalt de moeder?' : 'De moeder krijgt ' + pct + '% korting op ' + U.eur(vol) + '. Wat betaalt ze? Rond af op centen.', ans: na, tol: 0.0051,
-                hint: beg ? 'Doe het tarief (' + U.kom(t) + ') keer 9.' : 'Ze betaalt ' + (100 - pct) + '%. Deel door 100 en doe keer ' + (100 - pct) + '.', uitleg: beg ? U.kom(t) + ' × 9 = ' + U.eur(na) + '.' : pct + '% van ' + U.kom(vol) + ' = ' + U.kom(kor) + '. ' + U.kom(vol) + ' − ' + U.kom(kor) + ' = ' + U.eur(na) + '.' },
-              { id: 'k3', type: 'money', niveau: ['gevorderd'], text: 'Hoeveel euro korting is dat? Volle prijs ' + U.eur(vol) + ', ze betaalt ' + U.eur(na) + '.', ans: kor, tol: 0.0051,
-                hint: 'Volle prijs min wat ze betaalt.', uitleg: U.kom(vol) + ' − ' + U.kom(na) + ' = ' + U.eur(kor) + '.' },
-              { id: 'k4', type: 'money', text: 'Ze betaalt ' + U.eur(na) + ' voor 10 lessen. Hoeveel is dat per les? Rond af op centen.', ans: r2(na / 10), tol: 0.0051,
-                hint: 'Deel ' + U.kom(na) + ' door 10.', uitleg: U.kom(na) + ' : 10 = ' + U.eur(na / 10) + '.' },
-              { id: 'k5', type: 'num', unit: 'weken', text: 'Je geeft ' + k + ' lessen per week. Hoeveel weken duurt het voor 10 lessen klaar zijn? Rond naar boven af.', ans: weken,
-                hint: 'Deel 10 door ' + k + '.', uitleg: '10 : ' + k + ' = ' + U.getal(10 / k, 1) + '. Naar boven afgerond: ' + weken + ' weken.' }
-            ];
-            return v;
-          }
-        },
-        {
-          titel: 'De cijfers van ' + kind, tijd: 'Na twee maanden', icoon: 'grafiek',
-          tekst: kind + ' maakte ' + n + ' rekentoetsen. Je kijkt of de bijles helpt.',
-          kaart: H.tabel(['Toets', 'Cijfer'], cijfers.map(function (x, i) { return ['Toets ' + (i + 1), g(x)]; })),
-          vragen: [
-            { id: 'c1', type: 'num', niveau: ['beginner', 'gevorderd'], text: 'Wat is het hoogste cijfer?', ans: cMax,
-              hint: 'Zoek het grootste getal in de tabel.', uitleg: 'Het hoogste cijfer is ' + g(cMax) + '.' },
-            { id: 'c2', type: 'num', text: 'Wat is het gemiddelde cijfer?' + (beg ? '' : ' Rond af op 1 decimaal.'), ans: beg ? cGem : Math.round(cGem * 10) / 10, tol: beg ? 0 : 0.051,
-              hint: 'Tel alle cijfers op en deel door ' + n + '.', uitleg: cijfers.map(g).join(' + ') + ' = ' + g(cSom) + '. ' + g(cSom) + ' : ' + n + ' = ' + U.getal(cSom / n, beg ? 0 : 1) + '.' },
-            { id: 'c3', type: 'num', niveau: ['gevorderd', 'expert'], text: 'Wat is de mediaan van de cijfers? De mediaan is het middelste cijfer als je de cijfers van laag naar hoog zet.', ans: cMed, tol: 0.001,
-              hint: 'Zet de cijfers op volgorde. Bij een even aantal: neem het gemiddelde van de twee middelste.', uitleg: 'Op volgorde: ' + sorted.map(g).join(', ') + '. De mediaan is ' + g(cMed) + '.' },
-            { id: 'c5', type: 'num', niveau: ['beginner', 'gevorderd'], text: 'Het eerste cijfer was ' + g(cijfers[0]) + ' en het laatste ' + g(cijfers[n - 1]) + '. Hoeveel verschilt dat? (Typ het verschil zonder min.)', ans: Math.abs(cVerschil), tol: 0.001,
-              hint: 'Grootste getal min kleinste getal.', uitleg: g(Math.max(cijfers[0], cijfers[n - 1])) + ' − ' + g(Math.min(cijfers[0], cijfers[n - 1])) + ' = ' + g(Math.abs(cVerschil)) + '.' },
-            { id: 'c4', type: 'num', unit: '%', niveau: ['expert'], text: 'Het cijfer ging van ' + g(cijfers[0]) + ' naar ' + g(cijfers[n - 1]) + '. Het verschil is ' + g(Math.abs(cVerschil)) + '. Met hoeveel procent is het veranderd? Rond af op hele procenten. Een daling typ je zonder min.', ans: Math.abs(cPct), tol: 0.5,
-              hint: 'Verschil : eerste cijfer × 100. Het verschil is ' + g(Math.abs(cVerschil)) + '.', uitleg: g(Math.abs(cVerschil)) + ' : ' + g(cijfers[0]) + ' × 100 = ' + U.getal(Math.abs(cVerschil) / cijfers[0] * 100, 1) + '%.' }
-          ]
-        },
-        {
-          titel: 'Je spaardoel', tijd: 'Einde van de maand', icoon: 'doel',
-          tekst: 'Je spaart voor ' + doel.naam + '. Die kost ' + U.eur(doel.prijs) + '. Je telt wat je hebt.',
-          vragen: function (c) {
-            var nt = netto(c), nodig = Math.max(0, r2(doel.prijs - nt)), w = week(c), weken = U.omhoog(doel.prijs / w);
-            var v = [
-              { id: 'g1', type: 'money', text: 'Na de eerste maand heb je ' + U.eur(nt) + ' over. ' + doel.naam.charAt(0).toUpperCase() + doel.naam.slice(1) + ' kost ' + U.eur(doel.prijs) + '. Hoeveel heb je nog nodig? Typ 0 als je genoeg hebt.', ans: nodig, tol: 0.0151,
-                hint: U.kom(doel.prijs) + ' min ' + U.kom(nt) + '.', uitleg: nodig > 0 ? U.kom(doel.prijs) + ' − ' + U.kom(nt) + ' = ' + U.eur(nodig) + '.' : 'Je hebt genoeg: ' + U.eur(nt) + ' is meer dan ' + U.eur(doel.prijs) + '.' },
-              { id: 'g2', type: 'num', unit: 'weken', text: 'Je verdient ' + U.eur(w) + ' per week. Hoeveel weken bijles geven heb je nodig voor ' + U.eur(doel.prijs) + '? Rond naar boven af.', ans: weken,
-                hint: 'Deel ' + U.kom(doel.prijs) + ' door ' + U.kom(w) + ' en rond naar boven af.', uitleg: U.kom(doel.prijs) + ' : ' + U.kom(w) + ' = ' + U.getal(doel.prijs / w, 2) + '. Naar boven afgerond: ' + weken + ' weken.' },
-              { id: 'g3', type: 'kies', text: 'Wat vind jij belangrijker aan je bijbaantje?', opts: ['Geld verdienen', 'Iemand helpen', 'Genoeg tijd voor school en vrienden'],
-                uitleg: 'Er is niet één goed antwoord. Vertel aan je buurman waarom.' }
-            ];
-            return v;
-          }
-        }
-      ],
-      bespreek: ['Waarom is er een maximum aan uren voor jongeren van 13 en 14 jaar?', 'Wat is een eerlijk uurtarief voor bijles? Waarom?', 'Wat doe je als je school en bijles niet meer kunt combineren?']
-    };
-  }
-});
-
 // FOTO: running track; school sports field; charity run
-/* Verhaal 38 – Sponsorloop voor een goed doel. Echt (handboek voor scholen, 2022): een ronde om de school is meestal 250 tot 500 meter;
+/* Verhaal 37 – Sponsorloop voor een goed doel. Echt (handboek voor scholen, 2022): een ronde om de school is meestal 250 tot 500 meter;
    sponsors geven een bedrag per afgelegde kilometer of per ronde, of een vast bedrag met een maximum ("niet meer dan").
    In dit verhaal: de lengte van de ronde, je tempo, de bedragen van de sponsors, het doel, de kosten en de bedragen van de klassen. */
 VERHALEN.push({
@@ -10225,7 +9967,7 @@ VERHALEN.push({
 });
 
 // FOTO: classroom students survey; bar chart; clipboard questionnaire
-/* Verhaal 39 – Een enquête in je klas. Echt (december 2026): jongeren moeten dagelijks minstens een uur bewegen (Gezondheidsraad);
+/* Verhaal 38 – Een enquête in je klas. Echt (december 2026): jongeren moeten dagelijks minstens een uur bewegen (Gezondheidsraad);
    in 2025 voldeed 41% van de 12- tot 16-jarigen aan de beweegrichtlijn (cijfers over beweging, kenniscentrum jeugd).
    In dit verhaal: de antwoorden van je klas, de normen voor schermtijd en ontbijt, de cijfers van de andere klas en de tijden. */
 VERHALEN.push({
@@ -10528,7 +10270,7 @@ VERHALEN.push({
 });
 
 // FOTO: moving boxes; delivery van; empty room
-/* Verhaal 40 – Je gezin gaat verhuizen. Echt (verhuisauto huren, 2026): een bestelbus van 10 m³ kost ongeveer €85 per dag en een verhuiswagen van 20 m³ ongeveer €135 per dag.
+/* Verhaal 39 – Je gezin gaat verhuizen. Echt (verhuisauto huren, 2026): een bestelbus van 10 m³ kost ongeveer €85 per dag en een verhuiswagen van 20 m³ ongeveer €135 per dag.
    Per kilometer ongeveer €0,28 (10 m³) en €0,38 (20 m³). Op zaterdag en aan het eind van de maand kan het tot 40% duurder zijn.
    In dit verhaal: je meubels, het aantal dozen, de afstand, het tempo van je helpers, de prijs van dozen en pizza, je nieuwe kamer en het budget. */
 VERHALEN.push({
@@ -11117,15 +10859,6 @@ window.VK_FOTOS = {
 "licentie": "CC BY-SA 4.0",
 "licentie_url": "https://creativecommons.org/licenses/by-sa/4.0",
 "bron": "https://commons.wikimedia.org/wiki/File:-2020-07-01_Vegetable_garden_with_raised_beds,_Trimingham,_Norfolk_(2).JPG"
-},
-"bijles": {
-"src": "fotos/37-bijles.jpg",
-"klein": "fotos/37-bijles-k.jpg",
-"alt": "Hand die sommen schrijft op papier",
-"auteur": "Preply.com Images",
-"licentie": "CC BY 2.0",
-"licentie_url": "https://creativecommons.org/licenses/by/2.0",
-"bron": "https://commons.wikimedia.org/wiki/File:Tutoring_Math.jpg"
 },
 "sponsorloop": {
 "src": "fotos/38-sponsorloop.jpg",
