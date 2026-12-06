@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recept Make-over</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: één smalle kolom; elke les is een 'etiket' met dikke lijnen, zoals de voedingswaardetabel op een verpakking. */
+  --paper: #f2f4ec;
+  --card: #fffffa;
+  --ink: #15211a;
+  --muted: #536257;
+  --rule: #15211a;
+  --accent: #2b7646;
+  --c1: #3a944a;
+  --c2: #2f73b0;
+  --c3: #d9790f;
+  --c4: #c8426f;
+  --good: #22804a;
+  --good-bg: #e2f2e6;
+  --warn: #a96f07;
+  --warn-bg: #faefd6;
+  --bad: #bf3a2b;
+  --bad-bg: #f8e1dc;
+  --display: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0d1410;
+    --card: #141d17;
+    --ink: #e6eee7;
+    --muted: #9fb1a4;
+    --rule: #d6e3d9;
+    --accent: #5dbd7f;
+    --c1: #63bf72;
+    --c2: #5ea8e6;
+    --c3: #f1a24a;
+    --c4: #ea7ca3;
+    --good: #63c588;
+    --good-bg: #15301f;
+    --warn: #e7b453;
+    --warn-bg: #33290f;
+    --bad: #f17c6c;
+    --bad-bg: #3a1915;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0d1410;
+  --card: #141d17;
+  --ink: #e6eee7;
+  --muted: #9fb1a4;
+  --rule: #d6e3d9;
+  --accent: #5dbd7f;
+  --c1: #63bf72;
+  --c2: #5ea8e6;
+  --c3: #f1a24a;
+  --c4: #ea7ca3;
+  --good: #63c588;
+  --good-bg: #15301f;
+  --warn: #e7b453;
+  --warn-bg: #33290f;
+  --bad: #f17c6c;
+  --bad-bg: #3a1915;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 18px 48px; }
+
+h1, h2, h3 { text-wrap: balance; }
+h1, h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.92; margin: 0; }
+
+/* Terug naar de website */
+.terug { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; padding: 8px 14px; min-height: 44px; border: 2px solid var(--rule); background: var(--card); color: var(--ink); font-weight: 700; font-size: 16px; text-decoration: none; }
+.terug:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Kop */
+.hero { padding: 28px 0 8px; display: grid; gap: 18px; }
+.kicker { margin: 0; font-weight: 700; font-size: 15px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.hero h1 { font-size: clamp(64px, 17vw, 128px); font-weight: 900; }
+.hero h1 .amp { color: var(--accent); }
+.lead { margin: 0; font-size: 20px; max-width: 36ch; }
+
+.ticket {
+  background: var(--card);
+  border: 2px solid var(--rule);
+  border-top-width: 10px;
+  padding: 14px 16px 12px;
+  display: grid;
+  gap: 8px;
+}
+.ticket-head { font-family: var(--display); font-weight: 800; font-size: 22px; text-transform: uppercase; border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
+.swapline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-size: 19px; }
+.swapline .old { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+.swapline .arrow { font-weight: 700; color: var(--accent); }
+.swapline .new { font-weight: 700; }
+.why { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 16px; }
+.why b { color: var(--accent); }
+
+.lesnav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 640px) { .lesnav { grid-template-columns: repeat(4, auto); justify-content: start; } }
+.lesnav a {
+  display: inline-flex; align-items: center; gap: 8px;
+  text-decoration: none; color: var(--ink);
+  border: 2px solid var(--rule); background: var(--card);
+  padding: 6px 12px 6px 6px; font-weight: 700; font-size: 16px;
+}
+.lesnav a span {
+  display: inline-grid; place-items: center; width: 28px; height: 28px;
+  color: #fff; font-family: var(--display); font-weight: 900; font-size: 20px;
+}
+.lesnav a:hover { background: var(--paper); }
+.n1 span, .num.n1 { background: var(--c1); }
+.n2 span, .num.n2 { background: var(--c2); }
+.n3 span, .num.n3 { background: var(--c3); }
+.n4 span, .num.n4 { background: var(--c4); }
+
+/* Etiket per les */
+.label {
+  margin-top: 28px;
+  background: var(--card);
+  border: 2px solid var(--rule);
+  border-top-width: 12px;
+  scroll-margin-top: 12px;
+}
+.label-head { padding: 14px 16px 10px; border-bottom: 6px solid var(--rule); display: grid; gap: 4px; }
+.label-head .row { display: flex; align-items: center; gap: 10px; }
+.num { color: #fff; font-family: var(--display); font-weight: 900; font-size: 18px; padding: 2px 8px; text-transform: uppercase; }
+.label-head h2 { font-size: clamp(40px, 10vw, 60px); font-weight: 900; }
+.label-head p { margin: 0; color: var(--muted); font-size: 16px; }
+.l1 { border-top-color: var(--c1); }
+.l2 { border-top-color: var(--c2); }
+.l3 { border-top-color: var(--c3); }
+.l4 { border-top-color: var(--c4); }
+.body { padding: 14px 16px 18px; display: grid; gap: 14px; }
+
+/* Knoppen */
+button {
+  font: inherit; color: var(--ink); background: var(--card);
+  border: 2px solid var(--rule); padding: 10px 14px; cursor: pointer;
+  text-align: left; min-height: 48px;
+}
+button:hover { background: var(--paper); }
+button:focus-visible, a:focus-visible, input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+button[disabled] { cursor: default; }
+.btn-main { background: var(--ink); color: var(--paper); font-weight: 700; text-align: center; }
+.btn-main:hover { background: var(--accent); color: #fff; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Quiz */
+.q-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; color: var(--muted); font-weight: 700; }
+.dots { display: flex; gap: 4px; }
+.dots i { width: 14px; height: 14px; border: 2px solid var(--rule); display: block; }
+.dots i.ok { background: var(--good); border-color: var(--good); }
+.dots i.no { background: var(--bad); border-color: var(--bad); }
+.dots i.now { background: var(--ink); }
+.q-text { font-size: 22px; font-weight: 700; margin: 0; line-height: 1.3; }
+.options { display: grid; gap: 8px; }
+.opt { display: flex; gap: 12px; align-items: center; }
+.opt .key { font-family: var(--display); font-weight: 900; font-size: 22px; width: 22px; flex: none; }
+.opt.correct { background: var(--good-bg); border-color: var(--good); }
+.opt.wrong { background: var(--bad-bg); border-color: var(--bad); }
+.feedback { border-left: 6px solid var(--muted); padding: 8px 12px; background: var(--paper); }
+.feedback.good { border-color: var(--good); }
+.feedback.bad { border-color: var(--bad); }
+.feedback p { margin: 0 0 8px; }
+.score-big { font-family: var(--display); font-weight: 900; font-size: 64px; line-height: 1; margin: 0; }
+
+/* Impact */
+.impact { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.impact li { border-bottom: 1px solid var(--rule); padding: 12px 0; display: grid; gap: 8px; }
+.impact .name { font-weight: 700; font-size: 19px; }
+.scale { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.scale button { text-align: center; font-weight: 700; padding: 8px 6px; }
+.scale button.correct { background: var(--good-bg); border-color: var(--good); }
+.scale button.wrong { background: var(--bad-bg); border-color: var(--bad); }
+.expl { margin: 0; font-size: 16px; }
+.expl b.ok { color: var(--good); }
+.expl b.no { color: var(--bad); }
+.tally { font-weight: 700; }
+.facts { border: 2px solid var(--rule); padding: 12px 14px; display: grid; gap: 8px; }
+.facts h3 { margin: 0; font-family: var(--display); text-transform: uppercase; font-size: 26px; font-weight: 800; }
+.facts ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 16px; }
+.src { color: var(--muted); }
+
+/* Planner */
+.dish-pick { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+.dish-pick legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+.dish-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.dish-pick label {
+  border: 2px solid var(--rule); padding: 8px 14px; cursor: pointer; font-weight: 700; background: var(--card);
+}
+.dish-pick input:checked + label { background: var(--c3); border-color: var(--c3); color: #fff; }
+.ingr { list-style: none; margin: 0; padding: 0; border-top: 6px solid var(--rule); }
+.ingr li { border-bottom: 1px solid var(--rule); padding: 10px 0; display: grid; gap: 8px; }
+.ingr .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ingr .what { font-weight: 700; font-size: 19px; perspective: 600px; }
+.ingr .what span { display: inline-block; }
+.ingr li.flip .what span { animation: flip 0.45s ease-out; }
+@keyframes flip { from { transform: rotateX(90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ingr li.flip .what span { animation: none; } }
+.ingr .toggle { font-size: 16px; font-weight: 700; padding: 6px 12px; min-height: 40px; }
+.ingr li.on .toggle { background: var(--ink); color: var(--paper); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 14px; font-weight: 700; padding: 2px 8px; border: 2px solid currentColor; }
+.tag.h { color: var(--good); }
+.tag.s { color: var(--c2); }
+.ingr .reasons { margin: 0; font-size: 16px; display: grid; gap: 2px; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.checks li { display: flex; gap: 10px; align-items: center; font-weight: 700; }
+.checks .box { width: 26px; height: 26px; border: 2px solid var(--rule); display: inline-grid; place-items: center; flex: none; font-size: 18px; }
+.checks li.done .box { background: var(--good); border-color: var(--good); color: #fff; }
+.card-out { border: 2px dashed var(--rule); padding: 12px 14px; white-space: pre-wrap; font-size: 16px; background: var(--paper); margin: 0; font-family: var(--body); }
+.status { font-size: 15px; color: var(--muted); min-height: 1.5em; margin: 0; }
+
+/* Waar of niet waar */
+.myths { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.myths li { border-bottom: 1px solid var(--rule); padding: 12px 0; display: grid; gap: 8px; }
+.myths .stmt { font-weight: 700; font-size: 19px; }
+.myths .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.myths .pair button { text-align: center; font-weight: 700; }
+.myths .pair button.correct { background: var(--good-bg); border-color: var(--good); }
+.myths .pair button.wrong { background: var(--bad-bg); border-color: var(--bad); }
+
+footer { margin-top: 32px; font-size: 15px; color: var(--muted); display: grid; gap: 8px; }
+footer a { color: var(--ink); }
+footer ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+@media (min-width: 640px) {
+  .options { grid-template-columns: 1fr 1fr; }
+  .impact li { grid-template-columns: 1fr 300px; align-items: center; }
+  .impact .expl { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a class="terug" href="../#groen"><span aria-hidden="true">←</span> Terug naar WiskundeKlas</a>
+
+<header class="hero">
+  <p class="kicker">Kookles VMBO 3 Kader Groen</p>
+  <h1>Recept<br>make<span class="amp">-</span>over</h1>
+  <p class="lead">Maak je lievelingsgerecht gezonder én duurzamer. Oefen hier bij elke les.</p>
+  <div class="ticket" aria-label="Voorbeeld van een make-over">
+    <div class="ticket-head">Voorbeeld: pasta bolognese</div>
+    <div class="swapline"><span class="old">rundergehakt</span><span class="arrow" aria-hidden="true">→</span><span class="new">half gehakt, half linzen</span></div>
+    <ul class="why">
+      <li><b>Gezonder:</b> minder rood vlees en meer vezels</li>
+      <li><b>Duurzamer:</b> linzen zijn veel beter voor het klimaat dan vlees</li>
+    </ul>
+  </div>
+  <nav class="lesnav" aria-label="Kies een les">
+    <a href="#gezond" class="n1"><span>1</span>Gezond?</a>
+    <a href="#duurzaam" class="n2"><span>2</span>Duurzaam?</a>
+    <a href="#make-over" class="n3"><span>3</span>Make-over</a>
+    <a href="#waar-of-niet" class="n4"><span>4</span>Waar of niet waar?</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="gezond" class="label l1" aria-labelledby="h-gezond">
+  <div class="label-head">
+    <div class="row"><span class="num n1">Les 1</span></div>
+    <h2 id="h-gezond">Gezond?</h2>
+    <p>Schijf van Vijf-check: 8 vragen. Klik op het antwoord dat jij goed vindt.</p>
+  </div>
+  <div class="body" id="quiz" aria-live="polite"></div>
+</section>
+
+<section id="duurzaam" class="label l2" aria-labelledby="h-duurzaam">
+  <div class="label-head">
+    <div class="row"><span class="num n2">Les 2</span></div>
+    <h2 id="h-duurzaam">Duurzaam?</h2>
+    <p>Grote of kleine impact op het klimaat? Kies bij elk product: klein, middel of groot.</p>
+  </div>
+  <div class="body">
+    <p class="tally" id="impact-tally" aria-live="polite">0 van 9 gekozen</p>
+    <ul class="impact" id="impact"></ul>
+    <div class="btn-row"><button type="button" id="impact-reset">Opnieuw beginnen</button></div>
+    <div class="facts">
+      <h3>Wist je dat?</h3>
+      <ul>
+        <li>Transport is gemiddeld maar ongeveer 6% van de klimaatimpact van eten. Wát je eet, telt veel meer dan waar het vandaan komt. <span class="src">(Our World in Data, 2020)</span></li>
+        <li>Vlees zorgt gemiddeld voor 14,8 kilo CO2-uitstoot per kilo. Bij noten en zaden is dat 2,9 kilo. <span class="src">(RIVM, 2026)</span></li>
+        <li>In 2025 gooide iedere Nederlander gemiddeld zo’n 25,5 kilo eten weg. Brood staat op nummer 1. <span class="src">(Voedingscentrum, 2026)</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="make-over" class="label l3" aria-labelledby="h-makeover">
+  <div class="label-head">
+    <div class="row"><span class="num n3">Les 3</span></div>
+    <h2 id="h-makeover">Make-over&shy;planner</h2>
+    <p>Kies jullie gerecht. Klik op ‘Vervang’ bij de ingrediënten die beter kunnen.</p>
+  </div>
+  <div class="body">
+    <fieldset class="dish-pick" id="dish-pick">
+      <legend>Ons gerecht</legend>
+    </fieldset>
+    <ul class="ingr" id="ingr"></ul>
+    <ul class="checks" id="checks">
+      <li id="chk-h"><span class="box" aria-hidden="true"></span><span>Minimaal één vervanging is gezonder</span></li>
+      <li id="chk-s"><span class="box" aria-hidden="true"></span><span>Minimaal één vervanging is duurzamer</span></li>
+    </ul>
+    <div>
+      <p style="margin:0 0 6px;font-weight:700">Mijn make-overkaart</p>
+      <pre class="card-out" id="card-out"></pre>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-main" id="copy">Kopieer mijn make-overkaart</button>
+      <button type="button" id="plan-reset">Begin opnieuw</button>
+    </div>
+    <p class="status" id="copy-status" aria-live="polite"></p>
+    <p class="status">Schrijf jouw vervanging en de argumenten ook in je werkboekje (stap 3).</p>
+  </div>
+</section>
+
+<section id="waar-of-niet" class="label l4" aria-labelledby="h-waar">
+  <div class="label-head">
+    <div class="row"><span class="num n4">Les 4</span></div>
+    <h2 id="h-waar">Waar of niet waar?</h2>
+    <p>Test wat je weet na vier lessen. Klik op waar of niet waar.</p>
+  </div>
+  <div class="body">
+    <p class="tally" id="myth-tally" aria-live="polite">0 van 7 beantwoord</p>
+    <ul class="myths" id="myths"></ul>
+    <div class="btn-row"><button type="button" id="myth-reset">Opnieuw beginnen</button></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Gemaakt bij het leertraject <i>Gezonde en duurzame receptaanpassing</i> voor VMBO 3 Kader Groen, De Meerwaarde. Deze website slaat niets op en verstuurt niets.</p>
+  <p>Bronnen:</p>
+  <ul>
+    <li>Voedingscentrum (2026). Aanbevolen hoeveelheden Schijf van Vijf voor meiden en jongens. <a href="https://webshop.voedingscentrum.nl/wp-content/uploads/2026/04/Meiden.pdf">Bekijk</a></li>
+    <li>Voedingscentrum (2026). Vegetarisch eten: aandachtspunten. <a href="https://webshop.voedingscentrum.nl/wp-content/uploads/2019/08/Vegetarisch-eten-2026.pdf">Bekijk</a></li>
+    <li>Voedingscentrum (2026). Voedselverspilling bij consumenten. <a href="https://mobiel.voedingscentrum.nl/Assets/Uploads/voedingscentrum/Documents/Professionals/Pers/Factsheets/Voedselverpilling%20bij%20consumenten-factsheet-2026.pdf">Bekijk</a></li>
+    <li>RIVM (2026). Inzicht in de milieubelasting van de voedselketen. <a href="https://www.rivm.nl/sites/default/files/2026-04/Inzicht-in-de-milieubelasting-van-de-voedselketen.pdf">Bekijk</a></li>
+    <li>Ritchie, H. (2020). Our World in Data: focus on what you eat, not whether your food is local. <a href="https://ourworldindata.org/food-choice-vs-eating-local">Bekijk</a></li>
+    <li>NOS (2026). Voedingscentrum vernieuwt Schijf van Vijf: 100 gram rood vlees per week. <a href="https://nos.nl/l/2609676">Bekijk</a></li>
+  </ul>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Les 1: quiz ---------- */
+  var QUIZ = [
+    { q: "Hoeveel groente per dag is het advies voor jongeren van 13 tot en met 17 jaar?",
+      o: ["50 gram", "150 gram", "250 gram", "500 gram"], a: 2,
+      e: "Het advies is 250 gram groente per dag. De meeste mensen eten minder dan dat." },
+    { q: "Welk product staat níet in de Schijf van Vijf?",
+      o: ["Volkorenbrood", "Appel", "Salami", "Linzen"], a: 2,
+      e: "Salami bevat veel zout en verzadigd vet. Producten met te veel zout, suiker of verzadigd vet staan niet in de Schijf van Vijf. Je kunt ze wel af en toe eten." },
+    { q: "Hoeveel rood vlees per week is het advies in de nieuwe Schijf van Vijf (2026)?",
+      o: ["Maximaal 100 gram", "Maximaal 300 gram", "Maximaal 500 gram", "Zoveel als je wilt"], a: 0,
+      e: "Het advies is maximaal 300 gram vlees per week, en daarvan maximaal 100 gram rood vlees, zoals rund- of varkensvlees." },
+    { q: "Waar zie je hoeveel zout er in een product zit?",
+      o: ["Bij de prijs", "In de tabel met voedingswaarden", "Bij de houdbaarheidsdatum", "Op de voorkant van de verpakking"], a: 1,
+      e: "In de tabel met voedingswaarden op het etiket. Vergelijk producten altijd per 100 gram." },
+    { q: "Welke keuze heeft de meeste vezels?",
+      o: ["Witte pasta", "Volkoren pasta", "Witte rijst", "Wit brood"], a: 1,
+      e: "Volkoren producten hebben meer vezels dan witte producten. Daarom staat volkoren in de Schijf van Vijf." },
+    { q: "Wat is volgens de Schijf van Vijf de beste dorstlesser?",
+      o: ["Cola", "Sportdrank", "Water", "Vruchtensap"], a: 2,
+      e: "Water, en thee of koffie zonder suiker, staan in de Schijf van Vijf. Frisdrank en sap bevatten veel suiker." },
+    { q: "Hoeveel peulvruchten, zoals linzen en bonen, is het advies per week?",
+      o: ["Geen", "50 gram", "250 gram", "1 kilo"], a: 2,
+      e: "Het advies is 250 gram per week. Dat is bijna twee keer zoveel als in de oude Schijf van Vijf." },
+    { q: "Je pizza heeft salami en extra kaas. Welke aanpassing maakt hem gezonder?",
+      o: ["Nog meer kaas", "Salami vervangen door groente", "Extra zout", "Een dikkere bodem van witte bloem"], a: 1,
+      e: "Groente in plaats van salami betekent minder zout en verzadigd vet. En groente van het seizoen is ook beter voor het klimaat." }
+  ];
+  var quizEl = document.getElementById("quiz");
+  var qs = { i: 0, answers: [] };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; });
+  }
+  function dotsHtml() {
+    var out = "";
+    for (var k = 0; k < QUIZ.length; k++) {
+      var cls = "";
+      if (k < qs.answers.length) { cls = qs.answers[k] ? "ok" : "no"; }
+      else if (k === qs.i) { cls = "now"; }
+      out += "<i class=\"" + cls + "\"></i>";
+    }
+    return "<div class=\"dots\" aria-hidden=\"true\">" + out + "</div>";
+  }
+  function renderQuiz() {
+    if (qs.i >= QUIZ.length) {
+      var good = qs.answers.filter(Boolean).length;
+      var msg = good === QUIZ.length ? "Alles goed! Jij kent de Schijf van Vijf." :
+        good >= 6 ? "Goed gedaan. Kijk nog even naar de vragen die fout gingen." :
+        "Lees de uitleg nog eens en probeer het opnieuw.";
+      quizEl.innerHTML =
+        "<div class=\"q-meta\"><span>Klaar</span>" + dotsHtml() + "</div>" +
+        "<p class=\"score-big\">" + good + " van " + QUIZ.length + "</p>" +
+        "<p style=\"margin:0\">" + msg + "</p>" +
+        "<div class=\"btn-row\"><button type=\"button\" class=\"btn-main\" id=\"quiz-again\">Opnieuw</button></div>";
+      return;
+    }
+    var it = QUIZ[qs.i];
+    var opts = "";
+    for (var k = 0; k < it.o.length; k++) {
+      opts += "<button type=\"button\" class=\"opt\" data-k=\"" + k + "\"><span class=\"key\">" + "ABCD".charAt(k) + "</span><span>" + esc(it.o[k]) + "</span></button>";
+    }
+    quizEl.innerHTML =
+      "<div class=\"q-meta\"><span>Vraag " + (qs.i + 1) + " van " + QUIZ.length + "</span>" + dotsHtml() + "</div>" +
+      "<p class=\"q-text\">" + esc(it.q) + "</p>" +
+      "<div class=\"options\">" + opts + "</div>";
+  }
+  quizEl.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button");
+    if (!b) { return; }
+    if (b.id === "quiz-again") { qs = { i: 0, answers: [] }; renderQuiz(); return; }
+    if (b.id === "quiz-next") { qs.i += 1; renderQuiz(); return; }
+    if (!b.classList.contains("opt") || qs.answers.length > qs.i) { return; }
+    var it = QUIZ[qs.i];
+    var k = Number(b.getAttribute("data-k"));
+    var ok = k === it.a;
+    qs.answers.push(ok);
+    var all = quizEl.querySelectorAll(".opt");
+    for (var n = 0; n < all.length; n++) {
+      all[n].disabled = true;
+      if (n === it.a) { all[n].classList.add("correct"); }
+    }
+    if (!ok) { b.classList.add("wrong"); }
+    var fb = document.createElement("div");
+    fb.className = "feedback " + (ok ? "good" : "bad");
+    fb.innerHTML = "<p><b>" + (ok ? "Goed!" : "Niet goed.") + "</b> " + esc(it.e) + "</p>" +
+      "<button type=\"button\" class=\"btn-main\" id=\"quiz-next\">" + (qs.i + 1 < QUIZ.length ? "Volgende vraag" : "Bekijk je score") + "</button>";
+    quizEl.appendChild(fb);
+    var dots = quizEl.querySelector(".dots");
+    if (dots) { dots.outerHTML = dotsHtml(); }
+    document.getElementById("quiz-next").focus();
+  });
+
+  /* ---------- Les 2: grote of kleine impact ---------- */
+  var IMPACT = [
+    { n: "Rundergehakt", v: "groot", e: "Vlees, en vooral rundvlees, heeft per kilo een grote impact op het klimaat." },
+    { n: "Linzen uit blik", v: "klein", e: "Peulvruchten hebben per kilo een veel kleinere impact dan vlees." },
+    { n: "Kaas", v: "groot", e: "Kaas is een dierlijk product. Per kilo is de impact groot." },
+    { n: "Prei uit Nederland in de winter", v: "klein", e: "Groente van het seizoen uit de volle grond heeft een kleine impact." },
+    { n: "Tomaat uit een verwarmde kas in januari", v: "middel", e: "Een kas verwarmen kost veel energie. Daardoor is de impact groter dan bij groente van het seizoen, maar meestal kleiner dan bij vlees." },
+    { n: "Salami", v: "groot", e: "Salami is vlees. Vlees heeft per kilo een grote impact." },
+    { n: "Aardappelen", v: "klein", e: "Aardappelen hebben een kleine impact." },
+    { n: "Volkorenbrood", v: "klein", e: "Brood heeft een kleine impact. Gooi het niet weg: brood wordt in Nederland het meest weggegooid." },
+    { n: "Appels uit Nederland in de herfst", v: "klein", e: "Fruit van het seizoen heeft een kleine impact." }
+  ];
+  var impactEl = document.getElementById("impact");
+  var impactTally = document.getElementById("impact-tally");
+  var impactState = {};
+  function renderImpact() {
+    var html = "";
+    IMPACT.forEach(function (it, idx) {
+      var chosen = impactState[idx];
+      var btns = ["klein", "middel", "groot"].map(function (v) {
+        var cls = "";
+        if (chosen) {
+          if (v === it.v) { cls = "correct"; } else if (v === chosen) { cls = "wrong"; }
+        }
+        return "<button type=\"button\" data-i=\"" + idx + "\" data-v=\"" + v + "\" class=\"" + cls + "\"" + (chosen ? " disabled" : "") + ">" + v.charAt(0).toUpperCase() + v.slice(1) + "</button>";
+      }).join("");
+      var expl = "";
+      if (chosen) {
+        var ok = chosen === it.v;
+        expl = "<p class=\"expl\"><b class=\"" + (ok ? "ok" : "no") + "\">" + (ok ? "Goed." : "Het is " + it.v + ".") + "</b> " + esc(it.e) + "</p>";
+      }
+      html += "<li><span class=\"name\">" + esc(it.n) + "</span><div class=\"scale\" role=\"group\" aria-label=\"Impact van " + esc(it.n) + "\">" + btns + "</div>" + expl + "</li>";
+    });
+    impactEl.innerHTML = html;
+    var done = Object.keys(impactState).length;
+    var good = Object.keys(impactState).filter(function (k) { return impactState[k] === IMPACT[k].v; }).length;
+    impactTally.textContent = done < IMPACT.length ? (done + " van " + IMPACT.length + " gekozen · " + good + " goed") : ("Klaar: " + good + " van " + IMPACT.length + " goed");
+  }
+  impactEl.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-v]");
+    if (!b) { return; }
+    var idx = Number(b.getAttribute("data-i"));
+    if (impactState[idx]) { return; }
+    impactState[idx] = b.getAttribute("data-v");
+    renderImpact();
+    var again = impactEl.querySelector("button[data-i=\"" + idx + "\"]");
+    if (again) { again.focus(); }
+  });
+  document.getElementById("impact-reset").addEventListener("click", function () { impactState = {}; renderImpact(); });
+
+  /* ---------- Les 3: make-overplanner ---------- */
+  var DISHES = {
+    pasta: { name: "Pasta bolognese", items: [
+      { f: "Rundergehakt", t: "Half gehakt, half linzen", h: "minder rood vlees en meer vezels", s: "linzen hebben een veel kleinere impact dan vlees" },
+      { f: "Witte pasta", t: "Volkoren pasta", h: "meer vezels", s: "" },
+      { f: "Saus uit een pot", t: "Zelfgemaakte saus met tomaten uit blik en seizoensgroente, zoals wortel en ui", h: "meer groente, en je bepaalt zelf hoeveel zout erin gaat", s: "groente van het seizoen heeft een kleine impact" },
+      { f: "Veel geraspte kaas", t: "De helft van de kaas", h: "minder zout en verzadigd vet", s: "kaas heeft per kilo een grote impact" }
+    ] },
+    pizza: { name: "Pizza", items: [
+      { f: "Pizzadeeg van witte bloem", t: "Pizzadeeg met half volkorenmeel", h: "meer vezels", s: "" },
+      { f: "Salami", t: "Groente van het seizoen, zoals courgette in de zomer of prei in de winter", h: "minder zout en vet", s: "groente van het seizoen heeft een kleine impact" },
+      { f: "Veel geraspte kaas", t: "De helft van de kaas", h: "minder zout en verzadigd vet", s: "kaas heeft per kilo een grote impact" },
+      { f: "Cola erbij", t: "Kraanwater erbij", h: "geen suiker", s: "er is geen fles of blik nodig" }
+    ] },
+    burger: { name: "Hamburger", items: [
+      { f: "Runderburger", t: "Zelfgemaakte burger van bonen of linzen", h: "minder rood vlees", s: "plantaardig heeft een veel kleinere impact dan rundvlees" },
+      { f: "Wit hamburgerbroodje", t: "Volkoren broodje", h: "meer vezels", s: "" },
+      { f: "Plak kaas", t: "Extra sla en tomaat", h: "minder zout en verzadigd vet, en meer groente", s: "kaas heeft per kilo een grote impact" },
+      { f: "Friet uit de frituur", t: "Aardappelpartjes uit de oven", h: "minder vet", s: "" }
+    ] },
+    pannenkoek: { name: "Pannenkoeken", items: [
+      { f: "Witte bloem", t: "Half volkorenmeel", h: "meer vezels", s: "" },
+      { f: "Stroop of poedersuiker", t: "Fruit van het seizoen, zoals appel in de herfst", h: "minder toegevoegde suiker", s: "fruit van het seizoen heeft een kleine impact" },
+      { f: "Spek", t: "Prei of courgette van het seizoen", h: "minder zout en vet", s: "geen vlees, en groente van het seizoen heeft een kleine impact" },
+      { f: "Roomboter om te bakken", t: "Vloeibare margarine of olie", h: "minder verzadigd vet", s: "plantaardig is meestal beter voor het klimaat dan dierlijk" }
+    ] }
+  };
+  var ORDER = ["pasta", "pizza", "burger", "pannenkoek"];
+  var plan = { dish: "pasta", on: {} };
+  var pick = document.getElementById("dish-pick");
+  ORDER.forEach(function (key) {
+    var id = "dish-" + key;
+    var inp = document.createElement("input");
+    inp.type = "radio"; inp.name = "dish"; inp.id = id; inp.value = key;
+    if (key === plan.dish) { inp.checked = true; }
+    var lab = document.createElement("label");
+    lab.setAttribute("for", id); lab.textContent = DISHES[key].name;
+    pick.appendChild(inp); pick.appendChild(lab);
+  });
+  pick.addEventListener("change", function (ev) {
+    if (ev.target.name === "dish") { plan = { dish: ev.target.value, on: {} }; renderPlan(); }
+  });
+  var ingrEl = document.getElementById("ingr");
+  function lowerFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+  function renderPlan(flipIdx) {
+    var d = DISHES[plan.dish];
+    var html = "";
+    d.items.forEach(function (it, idx) {
+      var on = !!plan.on[idx];
+      var tags = "";
+      if (it.h) { tags += "<span class=\"tag h\">Gezonder</span>"; }
+      if (it.s) { tags += "<span class=\"tag s\">Duurzamer</span>"; }
+      var reasons = on ? ("<p class=\"reasons\">" +
+        (it.h ? "<span><b>Gezonder, want</b> " + esc(it.h) + ".</span>" : "") +
+        (it.s ? "<span><b>Duurzamer, want</b> " + esc(it.s) + ".</span>" : "<span><b>Duurzamer?</b> Hier vooral gezondheidswinst.</span>") +
+        "</p>") : "";
+      html += "<li class=\"" + (on ? "on" : "") + (on && flipIdx === idx ? " flip" : "") + "\">" +
+        "<div class=\"top\"><span class=\"what\"><span>" + esc(on ? it.t : it.f) + "</span></span>" +
+        "<button type=\"button\" class=\"toggle\" data-i=\"" + idx + "\" aria-pressed=\"" + on + "\">" + (on ? "Terug" : "Vervang") + "</button></div>" +
+        (on ? "" : "<div class=\"tags\">" + tags + "</div>") + reasons + "</li>";
+    });
+    ingrEl.innerHTML = html;
+    var keys = Object.keys(plan.on);
+    var anyH = keys.some(function (k) { return !!d.items[k].h; });
+    var anyS = keys.some(function (k) { return !!d.items[k].s; });
+    setCheck("chk-h", anyH);
+    setCheck("chk-s", anyS);
+    var lines = ["Mijn make-over: " + d.name];
+    if (!keys.length) {
+      lines.push("Nog geen vervanging gekozen. Klik op ‘Vervang’ bij een ingrediënt.");
+    } else {
+      keys.sort().forEach(function (k) {
+        var it = d.items[k];
+        lines.push("");
+        lines.push("Ik vervang " + lowerFirst(it.f) + " door " + lowerFirst(it.t) + ".");
+        if (it.h) { lines.push("Gezonder, want " + it.h + "."); }
+        if (it.s) { lines.push("Duurzamer, want " + it.s + "."); }
+      });
+    }
+    document.getElementById("card-out").textContent = lines.join("\n");
+  }
+  function setCheck(id, done) {
+    var li = document.getElementById(id);
+    li.classList.toggle("done", done);
+    li.querySelector(".box").textContent = done ? "✓" : "";
+  }
+  ingrEl.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button.toggle");
+    if (!b) { return; }
+    var idx = Number(b.getAttribute("data-i"));
+    if (plan.on[idx]) { delete plan.on[idx]; } else { plan.on[idx] = true; }
+    renderPlan(idx);
+    var again = ingrEl.querySelector("button.toggle[data-i=\"" + idx + "\"]");
+    if (again) { again.focus(); }
+  });
+  document.getElementById("plan-reset").addEventListener("click", function () { plan.on = {}; renderPlan(); });
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = document.getElementById("card-out").textContent;
+    var status = document.getElementById("copy-status");
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(document.getElementById("card-out"));
+      var sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(range);
+      status.textContent = "Kopiëren lukte niet automatisch. De tekst is geselecteerd: kopieer hem zelf.";
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          status.textContent = "Gekopieerd. Plak de tekst waar je wilt.";
+        }, fallback);
+      } else { fallback(); }
+    } catch (e) { fallback(); }
+  });
+
+  /* ---------- Les 4: waar of niet waar ---------- */
+  var MYTHS = [
+    { s: "Eten uit Nederland is altijd beter voor het klimaat.", w: false,
+      e: "Wat je eet, telt meer dan waar het vandaan komt. Transport is gemiddeld maar ongeveer 6% van de klimaatimpact. Let wel op het seizoen: een verwarmde kas kost veel energie." },
+    { s: "Een vegaburger is altijd gezond.", w: false,
+      e: "Veel vleesvervangers bevatten veel zout. Kies er een met minder dan 1,1 gram zout per 100 gram, met toegevoegd ijzer en vitamine B12." },
+    { s: "Half gehakt en half linzen halveert het vlees in je bolognese.", w: true,
+      e: "Klopt. Zo maak je het gerecht gezonder en beter voor het klimaat, zonder alles in één keer te veranderen." },
+    { s: "Brood is het product dat Nederlanders het meest weggooien.", w: true,
+      e: "Klopt. In 2025 ging het om gemiddeld 4,3 kilo brood per persoon per jaar." },
+    { s: "Producten met veel zout, suiker of verzadigd vet staan in de Schijf van Vijf.", w: false,
+      e: "Ze staan er juist niet in. Je kunt ze wel af en toe eten." },
+    { s: "Groente van het seizoen uit de volle grond is goed voor het klimaat.", w: true,
+      e: "Klopt. Er is geen verwarmde kas nodig, dus het kost weinig energie." },
+    { s: "De verpakking is meestal het grootste deel van de milieu-impact van eten.", w: false,
+      e: "Meestal is de verpakking maar een klein deel. Wat er ín de verpakking zit, telt het zwaarst." }
+  ];
+  var mythEl = document.getElementById("myths");
+  var mythTally = document.getElementById("myth-tally");
+  var mythState = {};
+  function renderMyths() {
+    var html = "";
+    MYTHS.forEach(function (m, idx) {
+      var ch = mythState[idx];
+      var btn = function (val, label) {
+        var cls = "";
+        if (ch !== undefined) {
+          if (val === m.w) { cls = "correct"; } else if (val === ch) { cls = "wrong"; }
+        }
+        return "<button type=\"button\" data-i=\"" + idx + "\" data-w=\"" + val + "\" class=\"" + cls + "\"" + (ch !== undefined ? " disabled" : "") + ">" + label + "</button>";
+      };
+      var expl = "";
+      if (ch !== undefined) {
+        var ok = ch === m.w;
+        expl = "<p class=\"expl\"><b class=\"" + (ok ? "ok" : "no") + "\">" + (ok ? "Goed." : (m.w ? "Het is waar." : "Het is niet waar.")) + "</b> " + esc(m.e) + "</p>";
+      }
+      html += "<li><span class=\"stmt\">" + esc(m.s) + "</span><div class=\"pair\" role=\"group\" aria-label=\"Waar of niet waar\">" + btn(true, "Waar") + btn(false, "Niet waar") + "</div>" + expl + "</li>";
+    });
+    mythEl.innerHTML = html;
+    var done = Object.keys(mythState).length;
+    var good = Object.keys(mythState).filter(function (k) { return mythState[k] === MYTHS[k].w; }).length;
+    mythTally.textContent = done < MYTHS.length ? (done + " van " + MYTHS.length + " beantwoord · " + good + " goed") : ("Klaar: " + good + " van " + MYTHS.length + " goed");
+  }
+  mythEl.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-w]");
+    if (!b) { return; }
+    var idx = Number(b.getAttribute("data-i"));
+    if (mythState[idx] !== undefined) { return; }
+    mythState[idx] = b.getAttribute("data-w") === "true";
+    renderMyths();
+    var again = mythEl.querySelector("button[data-i=\"" + idx + "\"]");
+    if (again) { again.focus(); }
+  });
+  document.getElementById("myth-reset").addEventListener("click", function () { mythState = {}; renderMyths(); });
+
+  renderQuiz();
+  renderImpact();
+  renderPlan();
+  renderMyths();
+})();
+</script>
+</body>
+</html>
