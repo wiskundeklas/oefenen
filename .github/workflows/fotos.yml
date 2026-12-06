@@ -2,7 +2,7 @@ name: fotos zoeken (tijdelijk)
 on:
   push:
     branches: [fotos-zoeken]
-    paths: ['zoek.json', 'kies.json', 'zoek.py', '.github/workflows/fotos.yml']
+    paths: ['zoek*.json', 'kies.json', 'zoek.py', '.github/workflows/fotos.yml']
 permissions:
   contents: write
 jobs:
