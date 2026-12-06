@@ -7565,7 +7565,17 @@ window.VK_FOTOS = {
     start: function (id, niveau, seed) { start(id, niveau, seed); }
   };
 
-  if (D.huidig && VK.vind(D.huidig.id)) { inst = null; galerij(); } else { D.huidig = null; galerij(); }
+  /* directe link naar een verhaal: verhalen.html#pretpark */
+  function opLink() {
+    var m = (location.hash || '').match(/^#([a-z0-9-]+)$/i);
+    if (!m || !VK.vind(m[1])) return false;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (D.huidig && D.huidig.id === m[1]) { maak(); menu = false; render(); window.scrollTo(0, 0); }
+    else start(m[1], D.niveau || 'gevorderd');
+    return true;
+  }
+  window.addEventListener('hashchange', opLink);
+  if (!opLink()) { if (D.huidig && VK.vind(D.huidig.id)) { inst = null; galerij(); } else { D.huidig = null; galerij(); } }
 })();
 </script>
 </body></html>
