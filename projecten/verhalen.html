@@ -1,10 +1,10 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Verhalenmaker – WiskundeKlas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>/* Verhalenmaker – opmaak. Zelfde stijl als "Een dag als student". */
 :root{--bg:#f3f7fd;--card:#ffffff;--ink:#14213d;--muted:#56637f;--line:#dde6f2;--soft:#eef3fb;
   --good:#1d8a4a;--goodbg:#dff3e6;--bad:#c0392b;--badbg:#fde7e3;--warn:#8a5a00;--warnbg:#fff4d6;--focus:#ffb703;
-  --head:'Fredoka','Nunito',system-ui,sans-serif;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;--c:#0b336d;color-scheme:light}
+  --head:'Poppins',Arial,system-ui,sans-serif;--body:'Inter',Arial,system-ui,-apple-system,'Segoe UI',sans-serif;--c:#0b336d;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1526;--card:#17223b;--ink:#eaf0ff;--muted:#a6b4cf;--line:#2a3a5c;--soft:#1d2a47;
   --good:#58d8a0;--goodbg:rgba(88,216,160,.16);--bad:#ff8a80;--badbg:rgba(255,138,128,.14);--warn:#ffd27a;--warnbg:rgba(255,197,51,.14);color-scheme:dark}}
 *{box-sizing:border-box}
@@ -269,7 +269,7 @@ button[disabled]{cursor:default;opacity:.6}
     prijzen: function (items) { return '<dl class="feit">' + items.map(function (x) { return '<dt>' + (typeof x.prijs === 'number' ? eur(x.prijs) : x.prijs) + '</dt><dd>' + x.naam + (x.info ? ' <small>' + x.info + '</small>' : '') + '</dd>'; }).join('') + '</dl>'; },
     feiten: function (paren) { return '<dl class="feit">' + paren.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl>'; },
     reis: function (rijen) { return '<ul class="reis">' + rijen.map(function (x) { return '<li><span class="tijd">' + x[0] + '</span><span class="bol" aria-hidden="true"></span><span class="wat"><b>' + x[1] + '</b>' + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</span></li>'; }).join('') + '</ul>'; },
-    bron: function (tekst, url) { return '<p class="bron">Bron: ' + (url ? '<a href="' + url + '" target="_blank" rel="noopener">' + tekst + '</a>' : tekst) + '</p>'; },
+    bron: function () { return ''; },
     link: function (url, tekst) { return '<a class="link" href="' + url + '" target="_blank" rel="noopener">' + tekst + ' ↗</a>'; },
     tip: function (t) { return '<p class="tipje">' + t + '</p>'; },
     eur: eur, eurk: eurk, kom: kom, getal: getal, hhmm: hhmm, duur: duur
@@ -11014,7 +11014,7 @@ window.VK_FOTOS = {
   }
   function pinHtml(p, c, klaarP) {
     var voor = VK.val(p.voor, c), na = VK.val(p.na, c) || 'Betaald', knop = VK.val(p.knop, c) || 'Houd je pas bij de automaat';
-    return '<div class="card"><div class="pin"><button type="button" class="pas' + (klaarP ? ' tik' : '') + '" data-act="pin" data-id="' + E(p.sleutel) + '"' + (klaarP ? ' disabled' : '') + ' aria-label="' + E(knop) + '"><svg viewBox="0 0 200 126" aria-hidden="true"><rect x="2" y="2" width="196" height="122" rx="16" fill="#6741d9"/><rect x="2" y="30" width="196" height="22" fill="#2b1a6b"/><rect x="18" y="68" width="40" height="28" rx="5" fill="#ffc533"/><text x="182" y="108" text-anchor="end" font-family="Nunito,Arial" font-weight="800" font-size="18" fill="#fff">BANKPAS</text><path d="M150 70q8 8 0 16M158 64q14 14 0 28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><div class="paal' + (klaarP ? ' ok' : '') + '" role="status"><div><span class="scherm">' + (klaarP ? na : voor) + '</span>' + (klaarP ? '' : '<small>' + E(knop) + '</small>') + '</div></div></div></div>';
+    return '<div class="card"><div class="pin"><button type="button" class="pas' + (klaarP ? ' tik' : '') + '" data-act="pin" data-id="' + E(p.sleutel) + '"' + (klaarP ? ' disabled' : '') + ' aria-label="' + E(knop) + '"><svg viewBox="0 0 200 126" aria-hidden="true"><rect x="2" y="2" width="196" height="122" rx="16" fill="#6741d9"/><rect x="2" y="30" width="196" height="22" fill="#2b1a6b"/><rect x="18" y="68" width="40" height="28" rx="5" fill="#ffc533"/><text x="182" y="108" text-anchor="end" font-family="Inter,Arial" font-weight="800" font-size="18" fill="#fff">BANKPAS</text><path d="M150 70q8 8 0 16M158 64q14 14 0 28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><div class="paal' + (klaarP ? ' ok' : '') + '" role="status"><div><span class="scherm">' + (klaarP ? na : voor) + '</span>' + (klaarP ? '' : '<small>' + E(knop) + '</small>') + '</div></div></div></div>';
   }
   function interHtml(it, c) {
     var h = D.huidig;
@@ -11072,7 +11072,6 @@ window.VK_FOTOS = {
       return '<article class="vkaart">' + beeld(v) + '<div class="vtekst"><h2>' + nrTitel(v) + '</h2><p>' + v.haak + '</p><div class="tags">' + v.tags.slice(0, 3).map(function (t) { return '<span>' + E(t) + '</span>'; }).join('') + '</div>' + (b ? '<p class="best">Jouw beste: ' + b.n + ' van ' + b.tot + ' sterren</p>' : '') + (function (g) { return g ? '<div class="vpr"><i><s style="width:' + Math.min(100, g.gedaan) + '%"></s></i><span>' + Math.min(100, g.gedaan) + '% gedaan' + (g.goed != null ? ', ' + g.goed + '% goed' : '') + '</span></div>' : ''; })(voortgang(v.id)) + '<button type="button" class="speel" data-act="speel" data-id="' + v.id + '" style="background:' + v.kleur + '">Speel als ' + NIV[D.niveau].naam.toLowerCase() + '</button></div></article>';
     }).join('') + '</div>';
     var metFoto = VK.VERHALEN.filter(function (v) { return FOTOS[v.id]; });
-    if (metFoto.length) h += '<details class="card fotolijst"><summary>Over de foto\'s</summary><p>De foto\'s komen van Wikimedia Commons. Iedereen mag ze gebruiken, als je de maker en de licentie noemt. Dat doen we hier.</p><ul>' + metFoto.map(function (v) { return '<li><b>' + E(v.titel) + ':</b> ' + credit(FOTOS[v.id]) + '</li>'; }).join('') + '</ul></details>';
     app.innerHTML = h;
   }
 
@@ -11093,10 +11092,9 @@ window.VK_FOTOS = {
     }
     if (i === 0) {
       var f0 = FOTOS[v.id];
-      if (f0) html += '<figure class="vfoto"><img src="' + f0.src + '" alt="' + E(f0.alt) + '" width="1280" height="720"><figcaption>Foto: ' + credit(f0) + '</figcaption></figure>';
+      if (f0) html += '<figure class="vfoto"><img src="' + f0.src + '" alt="' + E(f0.alt) + '" width="1280" height="720"></figure>';
       html += '<div class="card doel"><h2>' + nrTitel(v) + '</h2><p>' + inst.intro + '</p><h3>Jouw doelen</h3><ol>' + inst.doelen.map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ol></div>';
       html += '<div class="card"><h2>Zo werk je</h2><p>Je gaat stap voor stap door het verhaal. Bij elke vraag reken je zelf. Een rekenmachine mag.</p><p>Je hebt 3 kansen per vraag. Na 2 keer fout krijg je een tip. In één keer goed? Dan krijg je een ster.</p><button type="button" class="groot licht" data-act="nieuw">' + VK.icoon('ster', 'ic') + ' Nieuw verhaal: andere namen en getallen</button></div>';
-      if (v.bronnen && v.bronnen.length) html += '<div class="card"><p class="bron">Bronnen: ' + v.bronnen.map(function (b) { return b.u ? '<a href="' + b.u + '" target="_blank" rel="noopener">' + b.t + '</a>' : b.t; }).join(' · ') + '</p></div>';
     } else if (i === n - 1) {
       var s = sterren(), vijf = Math.min(5, Math.round(s.n / Math.max(1, s.tot) * 5));
       var b = D.best[v.id] || (D.best[v.id] = {}); if (!b[h.niveau] || s.n > b[h.niveau].n) { b[h.niveau] = { n: s.n, tot: s.tot }; save(); }

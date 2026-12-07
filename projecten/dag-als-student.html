@@ -1,11 +1,11 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Project: Een dag als student – WiskundeKlas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 /* Projectopdracht "Een dag als student". Eén bestand: opmaak, tekst en rekenwerk. Voortgang in localStorage (project-dag-als-student-v1). */
 :root{--bg:#f3f7fd;--card:#ffffff;--ink:#14213d;--muted:#56637f;--line:#dde6f2;--soft:#eef3fb;
   --good:#1d8a4a;--goodbg:#dff3e6;--bad:#c0392b;--badbg:#fde7e3;--warn:#8a5a00;--warnbg:#fff4d6;--focus:#ffb703;
-  --head:'Fredoka','Nunito',system-ui,sans-serif;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;--c:#5f3dc4;color-scheme:light}
+  --head:'Poppins',Arial,system-ui,sans-serif;--body:'Inter',Arial,system-ui,-apple-system,'Segoe UI',sans-serif;--c:#5f3dc4;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1526;--card:#17223b;--ink:#eaf0ff;--muted:#a6b4cf;--line:#2a3a5c;--soft:#1d2a47;
   --good:#58d8a0;--goodbg:rgba(88,216,160,.16);--bad:#ff8a80;--badbg:rgba(255,138,128,.14);--warn:#ffd27a;--warnbg:rgba(255,197,51,.14);color-scheme:dark}}
 *{box-sizing:border-box}
@@ -184,7 +184,7 @@ function over(){return r2(inkomen()-uitgaven());}
 function beep(ok){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var c=beep.c||(beep.c=new C());var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=ok?1046:262;g.gain.value=.05;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.14);}catch(e){}}
 function a(id){return S.ans[id]||(S.ans[id]={t:0,ok:false,shown:false,picked:[]});}
 function klaar(id){var x=S.ans[id];return !!(x&&(x.ok||x.shown));}
-function bron(html){return '<p class="bron">Bron: '+html+'</p>';}
+function bron(){return '';}
 function link(url,txt){return '<a class="link" href="'+url+'" target="_blank" rel="noopener">'+txt+' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';}
 function blink(url,txt){return '<a href="'+url+'" target="_blank" rel="noopener">'+txt+'</a>';}
 
@@ -204,7 +204,7 @@ var KUNST={
   kantine:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="58" width="80" height="12" rx="6" fill="#fff"/><path d="M22 58q4-26 28-26t28 26z" fill="#ffd8a8"/><path d="M30 46q20-10 40 0" stroke="#c4410c" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="60" y="20" width="14" height="18" rx="3" fill="#fff"/></svg>',
   thuis:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 50L50 20l36 30v36H14z" fill="#fff"/><rect x="42" y="60" width="16" height="26" rx="2" fill="#1864ab"/><rect x="22" y="56" width="14" height="12" rx="2" fill="#ffc533"/><rect x="64" y="56" width="14" height="12" rx="2" fill="#ffc533"/></svg>',
   koken:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 48h68v14a22 22 0 0 1-22 22H38a22 22 0 0 1-22-22z" fill="#fff"/><path d="M8 52h8M84 52h8" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M36 38q4-8 0-16M50 38q4-8 0-16M64 38q4-8 0-16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="40" cy="60" r="5" fill="#e5484d"/><circle cx="58" cy="64" r="5" fill="#e5484d"/></svg>',
-  werk:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="34" width="72" height="46" rx="8" fill="#fff"/><rect x="36" y="22" width="28" height="14" rx="5" fill="none" stroke="#fff" stroke-width="6"/><text x="50" y="66" text-anchor="middle" font-family="Nunito,Arial" font-weight="800" font-size="26" fill="#0b7285">€</text></svg>',
+  werk:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="34" width="72" height="46" rx="8" fill="#fff"/><rect x="36" y="22" width="28" height="14" rx="5" fill="none" stroke="#fff" stroke-width="6"/><text x="50" y="66" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="26" fill="#0b7285">€</text></svg>',
   budget:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="54" width="16" height="32" rx="3" fill="#fff"/><rect x="42" y="36" width="16" height="50" rx="3" fill="#ffc533"/><rect x="70" y="18" width="16" height="68" rx="3" fill="#fff"/></svg>',
   scooter:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="24" cy="72" r="12" fill="#fff"/><circle cx="76" cy="72" r="12" fill="#fff"/><circle cx="24" cy="72" r="5" fill="#c92a2a"/><circle cx="76" cy="72" r="5" fill="#c92a2a"/><path d="M24 72h22l8-22h14l8 22" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M62 50l-4-24h-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><rect x="28" y="52" width="22" height="8" rx="4" fill="#ffc533"/></svg>',
   eind:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 14h40v18a20 20 0 0 1-40 0z" fill="#fff"/><path d="M30 20H16q0 18 16 18M70 20h14q0 18-16 18" fill="none" stroke="#fff" stroke-width="5"/><rect x="44" y="52" width="12" height="16" fill="#fff"/><rect x="32" y="68" width="36" height="12" rx="4" fill="#fff"/><path d="M50 18l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffc533"/></svg>'
@@ -228,7 +228,7 @@ function reisKaart(heen){
 
 /* ---------- pinnen / inchecken ---------- */
 function pinBlok(id,klaar,tekstVoor,tekstNa,knop){
-  return '<div class="pin"><button type="button" class="pas'+(klaar?' tik':'')+'" data-act="pin" data-id="'+id+'"'+(klaar?' disabled':'')+' aria-label="'+esc(knop)+'"><svg viewBox="0 0 200 126" aria-hidden="true"><rect x="2" y="2" width="196" height="122" rx="16" fill="#6741d9"/><rect x="2" y="30" width="196" height="22" fill="#2b1a6b"/><rect x="18" y="68" width="40" height="28" rx="5" fill="#ffc533"/><text x="182" y="108" text-anchor="end" font-family="Nunito,Arial" font-weight="800" font-size="18" fill="#fff">BANKPAS</text><path d="M150 70q8 8 0 16M158 64q14 14 0 28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><div class="paal'+(klaar?' ok':'')+'" role="status"><div><span class="scherm">'+(klaar?tekstNa:tekstVoor)+'</span>'+(klaar?'':'<small>'+esc(knop)+'</small>')+'</div></div></div>';
+  return '<div class="pin"><button type="button" class="pas'+(klaar?' tik':'')+'" data-act="pin" data-id="'+id+'"'+(klaar?' disabled':'')+' aria-label="'+esc(knop)+'"><svg viewBox="0 0 200 126" aria-hidden="true"><rect x="2" y="2" width="196" height="122" rx="16" fill="#6741d9"/><rect x="2" y="30" width="196" height="22" fill="#2b1a6b"/><rect x="18" y="68" width="40" height="28" rx="5" fill="#ffc533"/><text x="182" y="108" text-anchor="end" font-family="Inter,Arial" font-weight="800" font-size="18" fill="#fff">BANKPAS</text><path d="M150 70q8 8 0 16M158 64q14 14 0 28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><div class="paal'+(klaar?' ok':'')+'" role="status"><div><span class="scherm">'+(klaar?tekstNa:tekstVoor)+'</span>'+(klaar?'':'<small>'+esc(knop)+'</small>')+'</div></div></div>';
 }
 
 /* ---------- vragen ---------- */
@@ -401,7 +401,7 @@ function render(focus){
   h+='<section class="kop" aria-labelledby="kop"><div><p class="nr">Stap '+(S.step+1)+' van '+STAPPEN.length+'</p><h1 id="kop">'+s.titel+'</h1><p>'+s.sub+'</p></div>'+KUNST[s.kunst]+'</section>';
   h+='<div class="balk" aria-hidden="true"><i style="width:'+Math.round(S.step/(STAPPEN.length-1)*100)+'%"></i></div><div style="height:12px"></div>';
   if(S.menu){h+='<div class="card"><h2>Menu</h2><ul class="menu">'+STAPPEN.map(function(x,i){var open=i<=S.max;return '<li><button type="button" data-act="ga" data-i="'+i+'"'+(open?'':' disabled')+'><span class="dot" style="background:'+x.kleur+'">'+(i+1)+'</span>'+x.titel+(stapKlaar(i)&&i<=S.max?'<span class="klaar">✓</span>':'')+'</button></li>';}).join('')+'</ul><button type="button" class="groot" data-act="menudicht">Terug naar de opdracht</button></div>';app.innerHTML=h;zetBalk();return;}
-  var f=FOTO[s.kunst];if(f)h+='<figure class="foto"><img src="'+f.src+'" alt="'+f.alt+'" width="960" height="540"><figcaption>Foto: '+f.cr+'</figcaption></figure>';
+  var f=FOTO[s.kunst];if(f)h+='<figure class="foto"><img src="'+f.src+'" alt="'+f.alt+'" width="960" height="540"></figure>';
   h+=s.body();
   if(s.vragen&&(!s.ready||s.ready())){var vs=s.vragen();for(var i=0;i<vs.length;i++){var q=vs[i];if(i>0&&!klaar(vs[i-1].id))break;if(q.voor)h+=q.voor();if(q.wacht&&!q.wacht())break;n++;h+=vraagHtml(q,n);}}
   if(s.na)h+=s.na();
