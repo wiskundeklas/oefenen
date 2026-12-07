@@ -153,6 +153,20 @@ button[disabled]{cursor:default;opacity:.6}
 @media (max-width:420px){.weet dl{grid-template-columns:1fr;gap:0}.weet dd{margin-bottom:6px}}
 
 .vpr i{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}.vpr s{display:block;height:100%;background:#1f9d55;border-radius:99px}.vpr span{font-size:13.5px;color:var(--muted);font-weight:700}
+
+.kop.metfoto{position:relative;overflow:hidden;background:linear-gradient(90deg,var(--c) 0%,var(--c) 42%,color-mix(in srgb,var(--c) 55%,transparent) 70%,color-mix(in srgb,var(--c) 15%,transparent) 100%),var(--kf) right center/62% auto no-repeat,var(--c);min-height:118px}
+.kop.metfoto .kopic{opacity:0}
+.kop.metfoto>div{text-shadow:0 1px 3px rgba(0,0,0,.35);max-width:70%}
+@media (max-width:520px){.kop.metfoto{background-size:auto,cover,auto;background-position:0 0,center,0 0;background:linear-gradient(90deg,var(--c) 0%,color-mix(in srgb,var(--c) 80%,transparent) 55%,color-mix(in srgb,var(--c) 35%,transparent) 100%),var(--kf) center/cover no-repeat,var(--c)}.kop.metfoto>div{max-width:none}}
+/* vaste knoppen onderaan: hoofdmenu, vorige, menu, volgende */
+.navin{grid-template-columns:auto 1fr 1fr 1fr!important}
+.huis{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:54px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font:800 17px var(--body);box-shadow:0 3px 0 rgba(20,40,90,.12)}
+.huis svg{width:22px;height:22px;flex:none}
+.nav.alleen-huis .navin{grid-template-columns:auto!important;justify-content:center}
+.nav button{white-space:nowrap}
+@media (max-width:430px){.navin{gap:7px}.nav button{font-size:14.5px;padding:8px 4px}}
+.nav.alleen-huis .huis span{position:static;width:auto;height:auto;clip:auto}
+@media (max-width:620px){.huis span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.huis{padding:8px 12px}}
 </style><script src="../dyslexie.js"></script></head><body>
 <header class="top"><div class="wrap topin">
   <a class="terug" href="./"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Projecten</a>
@@ -165,6 +179,7 @@ button[disabled]{cursor:default;opacity:.6}
 </div></header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <nav class="nav" aria-label="Stappen" hidden><div class="wrap navin">
+  <a class="huis" id="huis" href="../#projecten" title="Hoofdmenu: alle projecten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hoofdmenu</span></a>
   <button type="button" id="vorige">← Vorige</button><button type="button" id="menuknop">Menu</button><button type="button" id="volgende" class="volg">Volgende →</button>
 </div></nav>
 <script>window.VERHALEN=window.VERHALEN||[];
@@ -261,6 +276,11 @@ button[disabled]{cursor:default;opacity:.6}
   function icoon(naam, klas) { var b = ICONEN[naam] || ICONEN.ster; return '<svg class="' + (klas || 'ic') + '" viewBox="0 0 100 100" aria-hidden="true">' + b + '</svg>'; }
 
   /* ---------- bouwstenen voor kaarten (HTML) ---------- */
+  /* opmerkingen als "De prijzen zijn in dit verhaal." weglaten: leerlingen hebben er niets aan */
+  function opm(t) {
+    t = String(t == null ? '' : t).replace(/\s*\((?:in|van) dit verhaal\)/g, '');
+    return t.replace(/([.!?])\s+/g, '$1\n').split('\n').filter(function (z) { return !/(in|van) dit verhaal|in het echt\b|niet de echte/i.test(z); }).join(' ').trim();
+  }
   var H = {
     p: function (t) { return '<p>' + t + '</p>'; },
     kop: function (t) { return '<h3>' + t + '</h3>'; },
@@ -271,7 +291,7 @@ button[disabled]{cursor:default;opacity:.6}
     reis: function (rijen) { return '<ul class="reis">' + rijen.map(function (x) { return '<li><span class="tijd">' + x[0] + '</span><span class="bol" aria-hidden="true"></span><span class="wat"><b>' + x[1] + '</b>' + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</span></li>'; }).join('') + '</ul>'; },
     bron: function () { return ''; },
     link: function (url, tekst) { return '<a class="link" href="' + url + '" target="_blank" rel="noopener">' + tekst + ' ↗</a>'; },
-    tip: function (t) { return '<p class="tipje">' + t + '</p>'; },
+    tip: function (t) { t = opm(t); return t ? '<p class="tipje">' + t + '</p>' : ''; },
     eur: eur, eurk: eurk, kom: kom, getal: getal, hhmm: hhmm, duur: duur
   };
 
@@ -6250,7 +6270,7 @@ VERHALEN.push({
               hint: 'Vergelijk ' + so + ' en ' + sb + '.', uitleg: winst ? 'Jouw team wint met ' + so + '-' + sb + '. De beker is voor jullie!' : finaleTegen.naam + ' wint met ' + sb + '-' + so + '. Tweede worden is ook knap!' },
             { id: 'f3', type: 'num', unit: 'm per seconde', tol: 0.051, niveau: ['gevorderd'], text: 'Bij jouw shoot-out ren je 23 meter in ' + tRen + ' seconden. Hoeveel meter per seconde is dat? Rond af op 1 decimaal.', ans: Math.round(23 / tRen * 10) / 10,
               hint: 'Deel 23 door ' + tRen + '.', uitleg: '23 : ' + tRen + ' ≈ ' + U.getal(23 / tRen, 1) + ' meter per seconde.' },
-            { id: 'f4', type: 'num', unit: 'km per uur', tol: 0.5, niveau: ['expert'], text: 'Bij jouw shoot-out ren je 23 meter in ' + tRen + ' seconden. Hoeveel km per uur is dat? Rond af op hele km per uur.', ans: Math.round(23 / tRen * 3.6),
+            { id: 'f4', type: 'num', unit: 'km per uur', tol: 0.5, niveau: ['expert'], text: 'Bij jouw shoot-out ren je 23 meter in ' + tRen + ' seconden. Hoeveel km per uur is dat? Tip: 1 meter per seconde = 3,6 km per uur. Rond af op hele km per uur.', ans: Math.round(23 / tRen * 3.6),
               hint: 'Reken eerst uit hoeveel meter per seconde. Doe dat keer 3,6.', uitleg: '23 : ' + tRen + ' = ' + U.getal(23 / tRen, 2) + ' m per seconde. Keer 3,6 = ' + U.getal(23 / tRen * 3.6, 1) + ' km per uur.' }
           ]
         },
@@ -11084,7 +11104,8 @@ window.VK_FOTOS = {
     document.documentElement.style.setProperty('--c', v.kleur);
     var titel = i === 0 ? 'Jouw verhaal' : i === n - 1 ? 'Jouw resultaat' : st.titel;
     var tijd = i === 0 ? '' : i === n - 1 ? 'Klaar!' : VK.val(st.tijd, c) || '';
-    html += '<section class="kop"><div><p class="nr">Stap ' + (i + 1) + ' van ' + n + ' · ' + NIV[h.niveau].naam + '</p><h1 id="kop">' + titel + '</h1>' + (tijd ? '<p>' + tijd + '</p>' : '') + '</div>' + VK.icoon(i === 0 ? v.icoon : i === n - 1 ? 'beker' : (st.icoon || v.icoon), 'kopic') + '</section>';
+    var kf = FOTOS[v.id];
+    html += '<section class="kop' + (kf ? ' metfoto' : '') + '"' + (kf ? ' style="--kf:url(' + kf.klein + ')"' : '') + '><div><p class="nr">Stap ' + (i + 1) + ' van ' + n + ' · ' + NIV[h.niveau].naam + '</p><h1 id="kop">' + titel + '</h1>' + (tijd ? '<p>' + tijd + '</p>' : '') + '</div>' + VK.icoon(i === 0 ? v.icoon : i === n - 1 ? 'beker' : (st.icoon || v.icoon), 'kopic') + '</section>';
     html += '<div class="balk" aria-hidden="true"><i style="width:' + Math.round(i / (n - 1) * 100) + '%"></i></div>';
     if (menu) {
       html += '<div class="card"><h2>Menu</h2><ul class="menu">' + Array.apply(null, { length: n }).map(function (_, k) { var t = k === 0 ? 'Jouw verhaal' : k === n - 1 ? 'Jouw resultaat' : inst.stappen[k - 1].titel; var open = k <= h.max; return '<li><button type="button" data-act="ga" data-i="' + k + '"' + (open ? '' : ' disabled') + '><span class="dot">' + (k + 1) + '</span>' + t + (open && stapKlaar(k) && k > 0 && k < n - 1 ? '<span class="klaar">✓</span>' : '') + '</button></li>'; }).join('') + '</ul><button type="button" class="groot" data-act="menudicht">Terug naar het verhaal</button><button type="button" class="groot licht" data-act="galerij">Kies een ander verhaal</button></div>';
@@ -11117,6 +11138,8 @@ window.VK_FOTOS = {
         if (stapKlaar(i)) html += '<div class="card tip"><p><b>Klaar met deze stap!</b> Tik op <b>Volgende</b>.</p></div>';
       }
     }
+    html = html.replace(/\s*\((?:in|van) dit verhaal\)/gi, '').replace(/,\s*in dit verhaal\)/gi, ')').replace(/<(small|p|dd|td|span)([^>]*)>\s*[^<]*(?:in|van) dit verhaal\.?\s*<\/\1>/gi, '')
+      .replace(/\s*(?:Alleen [^.<]* is een echte prijs\. De rest is in dit verhaal|(?:De )?[Pp]rijzen (?:zijn )?in dit verhaal|Seriesabonnementen en prijzen: in dit verhaal)\./g, '');
     app.innerHTML = html; zetBalk();
     app.querySelectorAll('input[data-schuif]').forEach(function (r) {
       var it = inter(st).filter(function (x) { return x.sleutel === r.getAttribute('data-schuif'); })[0];
@@ -11128,8 +11151,9 @@ window.VK_FOTOS = {
     var top = document.querySelector('.top');
     top.classList.toggle('gal', !!gal || !D.huidig);
     var t = document.getElementById('titel');
-    if (gal || !D.huidig || !inst) { t.textContent = 'Verhalenmaker'; document.getElementById('chips').hidden = true; document.querySelector('.nav').hidden = true; document.body.classList.add('zonder-nav'); return; }
-    document.querySelector('.nav').hidden = false; document.body.classList.remove('zonder-nav');
+    var nv = document.querySelector('.nav'), los = gal || !D.huidig || !inst;
+    nv.hidden = false; nv.classList.toggle('alleen-huis', los); ['vorige', 'menuknop', 'volgende'].forEach(function (id) { document.getElementById(id).hidden = los; });
+    if (los) { t.textContent = 'Verhalenmaker'; document.getElementById('chips').hidden = true; return; }
     var h = D.huidig, c = ctx(), st = stapObj(h.stap), n = aantalStappen();
     t.textContent = nrTitel(inst.verhaal);
     document.getElementById('chips').hidden = false;
