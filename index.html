@@ -323,9 +323,45 @@ footer.voet button:hover,footer.voet button[aria-expanded="true"]{background:var
 @media (max-width:900px){.les-layout{grid-template-columns:1fr}.les-zij{position:static;flex-direction:row;flex-wrap:wrap;padding:10px;gap:6px}.les-mi{padding:12px;font-size:15px;gap:8px}.les-mic{width:auto;font-size:20px}.lescard{grid-template-columns:130px minmax(0,1fr)}.lesstart{grid-column:2;justify-self:start}}
 @media (max-width:550px){.les-kop{min-height:85px;padding:15px}.les-merk h2{font-size:24px!important}.les-merkic{font-size:40px}.les-streep{height:44px}.lescard{grid-template-columns:1fr;padding:15px}.lesbeeld{height:130px}.lesstart{grid-column:1;text-align:center}.lesinfo b{font-size:21px}.lesinfo .nt{font-size:15px}}
 
-/* hoofdpagina: middendeel in het ontwerp van de docent (8 december); bovenkant blijft zoals hij was */
+/* hoofdpagina als dashboard (ontwerp van de docent, 8 december) */
+body{background:#edf2fa!important}
+.topnav{display:none!important}
+.dashboard{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh;padding:8px 18px;max-width:1500px;margin:0 auto}
+.dsb{background:linear-gradient(180deg,#07346f,#07508a);color:#fff;border-radius:25px 0 0 25px;padding:18px 12px;display:flex;flex-direction:column;position:sticky;top:8px;height:calc(100vh - 16px);overflow:auto}
+.dlogo{display:block;text-align:center;font:850 20px var(--body);color:#fff;text-decoration:none;padding:8px 0 30px}
+.dlogo>span:last-child{color:#ffd34e}
+.dlogo-ic{display:block;font-size:37px;margin-bottom:5px}
+.dnav{display:flex;flex-direction:column;gap:7px}
+.dnav a{text-decoration:none;color:#fff;padding:11px 10px;border-radius:14px;font:650 15px var(--body);display:flex;align-items:center;gap:12px;transition:.2s}
+.dnav a:hover{background:rgba(255,255,255,.13)}
+.dnav a.active{background:#ffd34e;color:#123568}
+.dnav a:focus-visible{outline:3px solid #ffd34e;outline-offset:2px}
+.dnav-ic{font-size:19px;width:24px;text-align:center}
+.dnav-div{height:1px;background:rgba(255,255,255,.3);margin:14px 10px}
+.dsb-boog{margin-top:auto;border-top:3px solid #f4c33b;height:75px;border-radius:50% 50% 0 0;opacity:.8;flex:none}
+.dmain{background:linear-gradient(135deg,#f5f8fd,#e8effa);border-radius:0 25px 25px 0;padding:0 18px 18px;min-width:0}
+.dmain>.wrap{max-width:none!important;padding:0!important;margin:0!important}
+.dhead{min-height:92px;background:linear-gradient(100deg,#e7f2ff,#d6e8fa 55%,#073875);border-radius:0 22px 0 0;padding:12px 25px;display:flex;justify-content:space-between;align-items:center;gap:16px;overflow:hidden;margin:0 -18px 0}
+.dhead .hi{font:850 28px/1.15 var(--body);color:#102b5b;margin:0}
+.dhead .hi .naam{color:#e9a323}
+.dhead .welkom{font-size:15px;margin:3px 0 0;color:#526987;font-weight:600}
+.dhead-art{display:flex;align-items:center;gap:20px;font-size:27px;color:#e7f0ff}
+.dhead-art .formule{font-size:17px;font-weight:700}
+.dprofiel{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);padding:6px 14px 6px 6px;border-radius:30px;font-size:14px;font-weight:700;color:#102b5b}
+.dprofielrij{display:flex;align-items:center;gap:8px}.dzoek{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center;text-decoration:none;font-size:17px}
+.dprofiel i{width:28px;height:28px;border-radius:50%;background:#ffd34e;display:grid;place-items:center;font-style:normal;font-weight:800}
+.dmain .stats{display:grid!important;grid-template-columns:repeat(4,1fr)!important;background:#fff!important;border-radius:17px!important;margin:10px 0 14px!important;padding:12px 5px!important;box-shadow:0 4px 12px rgba(20,50,100,.10)!important;border:none!important;gap:0!important;position:static!important;transform:none!important}
+.dmain .stat{display:flex!important;align-items:center;justify-content:center;gap:10px;border-right:1px solid #dce4ef!important;min-width:0;background:none!important;box-shadow:none!important;padding:4px 6px!important;border-radius:0!important}
+.dmain .stat:last-child{border-right:none!important}
+.dmain .stat svg{width:28px;height:28px;flex:none}
+.dmain .stat small{display:block;font-size:12px;color:#52647e;font-weight:600}
+.dmain .stat b{display:block;font-size:20px;font-weight:850;color:#102b5b}
+.dmain .stat b.pct{color:#199d5c}.dmain .stat b.lvl{color:#7942d0}
+.dcirkel{--p:0;width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:850;color:#102b5b;background:radial-gradient(closest-side,#fff 74%,transparent 76%),conic-gradient(#1ca96a calc(var(--p)*1%),#dce8ed 0)}
 .dsec{font:800 20px var(--body)!important;color:#102b5b;margin:14px 0 11px!important;padding:0!important;border:none!important}
 .dsec::before{display:none!important}
+.sr-kop{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dsubjects{margin-top:4px}
 .dsubjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .dsub{min-height:104px;border-radius:18px;padding:12px 17px;display:grid;grid-template-columns:105px 1fr 36px;align-items:center;gap:10px;border:1px solid transparent;box-shadow:0 4px 12px rgba(20,50,100,.10);text-decoration:none;color:#102b5b;transition:.2s}
 .dsub:hover,.dscan:hover{transform:translateY(-2px);box-shadow:0 7px 17px rgba(20,50,100,.14)}
@@ -358,44 +394,95 @@ footer.voet button:hover,footer.voet button[aria-expanded="true"]{background:var
 .dresume{justify-content:space-between}
 .dresume-btn{background:#0c477f;color:#fff!important;border-radius:25px;padding:10px 14px;font-size:14px;font-weight:750;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .dresume-btn svg{width:16px;height:16px}
-@media (prefers-color-scheme:dark){.dpanel{background:#17223b!important}.dpanel-t b,.dpanel-t strong,.dsec{color:#eaf0ff!important}.dpanel-t small{color:#a6b4cf}}
-@media (max-width:850px){.dsub{grid-template-columns:65px 1fr 30px;padding:10px}.dsub-ill{font-size:30px}.dsub-info b{font-size:19px}.dscan{grid-template-columns:45px 1fr 35px}.dscan small{display:none}.dbottom{grid-template-columns:1fr}}
-@media (max-width:600px){.dsubjects{grid-template-columns:1fr}.dsub{min-height:90px;grid-template-columns:70px 1fr 35px}}
+.dmain .dash{margin-top:18px}
+.dmain .raambalk{margin-top:12px}
+.lesapp .les-zij{display:none!important}
+.lesapp .les-layout{grid-template-columns:1fr!important}
+@media (prefers-color-scheme:dark){.dmain{background:linear-gradient(135deg,#121b30,#0f1729)}.dhead{background:linear-gradient(100deg,#1b2a4a,#16305a 55%,#073875)}.dhead .hi{color:#eaf0ff}.dhead .welkom{color:#b9c4dd}.dmain .stats,.dpanel{background:#17223b!important}.dmain .stat b,.dpanel-t b,.dpanel-t strong,.dsec{color:#eaf0ff!important}.dmain .stat small,.dpanel-t small{color:#a6b4cf}}
+@media (max-width:1000px){.dhead-art{display:none}}
+@media (max-width:850px){.dashboard{grid-template-columns:150px minmax(0,1fr);padding:5px}.dlogo{font-size:15px}.dsub-ill{font-size:30px}.dmain{padding:0 10px 15px}.dhead{margin:0 -10px}.dsub{grid-template-columns:65px 1fr 30px;padding:10px}.dsub-ill{font-size:34px}.dsub-info b{font-size:19px}.dscan{grid-template-columns:45px 1fr 35px}.dscan small{display:none}.dbottom{grid-template-columns:1fr}.dnav a{font-size:13px;gap:8px;padding:10px 8px}}
+@media (max-width:600px){.dashboard{display:block;padding:0}.dsb{position:sticky;top:0;z-index:40;height:auto;border-radius:0;padding:8px 10px;flex-direction:row;align-items:center;gap:10px}.dlogo{padding:0;font-size:17px;flex:none}.dlogo-ic{display:none}.dnav{flex-direction:row;overflow-x:auto;gap:4px;scrollbar-width:none}.dnav a{white-space:nowrap;font-size:13px;padding:9px 10px}.dnav-div,.dsb-boog{display:none}.dmain{border-radius:0;padding:0 10px 20px}.dhead{border-radius:0;padding:14px 12px;min-height:84px}.dhead .hi{font-size:22px}.dprofiel span{display:none}.dprofiel{padding:6px}.dmain .stats{grid-template-columns:repeat(2,1fr)!important;row-gap:8px!important}.dmain .stat{border:none!important;justify-content:flex-start;padding-left:12px!important}.dsubjects{grid-template-columns:1fr}.dsub{min-height:90px;grid-template-columns:70px 1fr 35px}}
+
+/* dashboard verfijnd naar het plaatje van de docent (8 december 11:00) */
+.dashboard{grid-template-columns:170px minmax(0,1fr)!important}
+.dlogo-ic svg{width:40px;height:40px;margin:0 auto}
+.dnav a svg{width:22px;height:22px;flex:none}
+.dnav a{font-size:15px}
+.dhead{background:linear-gradient(90deg,#e4f0fd calc(100% - 372px),rgba(228,240,253,0) calc(100% - 200px)),url(afbeeldingen/kop-dashboard.jpg) right center/auto 100% no-repeat,#dcebfb!important;min-height:96px!important}
+.dzoek{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);border:none;display:grid;place-items:center;text-decoration:none;color:#102b5b;cursor:pointer;position:relative;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.dzoek svg{width:20px;height:20px}
+.dbel i{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#e5484d;border:2px solid #fff}
+.dbel i[hidden]{display:none}
+.dsub{grid-template-columns:120px 1fr 36px!important;min-height:112px!important;height:100%;overflow:hidden;position:relative}
+.dsubjects{grid-auto-rows:1fr}
+.dsub-ill{display:block;width:120px;height:90px}
+.dsub-ill img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);mask-image:radial-gradient(closest-side,#000 55%,transparent 100%)}
+.dsub-info b{font-size:28px!important}
+.dsub-info small{font-size:15px!important}
+.dsub::after{content:"";position:absolute;left:0;right:0;bottom:-22px;height:44px;border-radius:50%;opacity:.35;pointer-events:none}
+.dsub.blue::after{background:#a7d2fa}.dsub.orange::after{background:#ffc979}.dsub.purple::after{background:#c9a8ff}.dsub.green::after{background:#a6dca9}
+.dscan-ic img{width:62px;height:50px;object-fit:contain;mix-blend-mode:multiply;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);mask-image:radial-gradient(closest-side,#000 55%,transparent 100%)}
+.dscan .darrow{width:56px;height:36px;border-radius:20px}
+.dpanel-ic svg{width:30px;height:30px;display:block}
+.dpanel-ic.groen{color:#16a86a}.dpanel-ic.paars{color:#7942d0}
+.dbarrij{display:flex;align-items:center;gap:10px}
+.dbarrij .dbar{flex:1;margin-top:0}
+.dbarrij em{font-style:normal;font-weight:800;font-size:15px;color:#102b5b}
+.dresume-btn{background:#0c3f7a!important}
+@media (max-width:850px){.dashboard{grid-template-columns:150px minmax(0,1fr)!important}.dsub{grid-template-columns:80px 1fr 30px!important}.dsub-ill{width:80px;height:64px}.dsub-info b{font-size:21px!important}.dsub-info small{font-size:13px!important}}
+@media (max-width:600px){.dhead{background:linear-gradient(100deg,#e7f2ff,#d6e8fa)!important}.dsub{grid-template-columns:84px 1fr 34px!important}.dsub-ill{width:84px;height:66px}.dprofielrij .dzoek:first-child{display:none}}
+@media (prefers-color-scheme:dark){.dsub-ill img,.dscan-ic img{mix-blend-mode:normal;border-radius:12px}}
+.les-tabs{display:flex;gap:6px}.les-tabs a{color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:8px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.5)}.les-tabs a.active{background:#ffd34e;color:#123568;border-color:#ffd34e}
+@media (max-width:550px){.les-merk{flex-wrap:wrap}.les-streep{display:none}}
 </style><script src="dyslexie.js"></script></head><body>
-<nav class="topnav" id="top" aria-label="Menu"><div class="wrap navin">
+<nav class="topnav" aria-label="Menu"><div class="wrap navin">
   <a class="logo" href="#top"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 31V5l26 26z" fill="#ffc533" stroke="#d99e00" stroke-width="2" stroke-linejoin="round"/><path d="M11 25v-7.5l7.5 7.5z" fill="#0f2463"/><path d="M5 12h3M5 18h3M5 24h3M12 31v-3M18 31v-3M24 31v-3" stroke="#0f2463" stroke-width="1.6"/></svg><span>Wiskunde<b>Klas</b></span></a>
   <div class="links"><a class="on" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5l9-7 9 7V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#ramen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c4-1.5 6-1 9 1.5V20c-3-2.5-5-3-9-1.5zM21 5.5c-4-1.5-6-1-9 1.5V20c3-2.5 5-3 9-1.5z"/></svg>Lessen</a><a href="#voortgang"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg>Voortgang</a><a href="#bek"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Prestaties</a></div>
   <div class="tip"><button type="button" class="mas" id="mas" aria-label="Tik op mij voor een tip"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffc533" stroke="#c98f00" stroke-width="4"/><path d="M26 74 L26 28 L76 74 Z" fill="#fff" stroke="#17324d" stroke-width="4" stroke-linejoin="round"/><path d="M26 62 L38 62 L38 74" fill="none" stroke="#d6336c" stroke-width="3.5"/><circle cx="40" cy="52" r="3" fill="#17324d"/><circle cx="52" cy="60" r="3" fill="#17324d"/><path d="M42 64 Q47 69 53 66" fill="none" stroke="#17324d" stroke-width="2.5" stroke-linecap="round"/></svg></button><p class="bub" id="bub" role="status">Tik op mij voor een tip!</p></div>
   <span class="wie" id="wie" hidden><i id="wieletter"></i><span id="wienaam"></span></span>
   <button type="button" class="menuknop" id="menuknop" aria-expanded="false" aria-controls="menupaneel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Menu</span></button>
 </div><div class="menupaneel" id="menupaneel" hidden><div class="wrap"><ul><li><a href="#top"><i style="background:#ffc533"></i>Home</a></li><li><a href="#wiskunde"><i style="background:#7ea8ff"></i>Wiskunde</a></li><li><a href="#rekenen"><i style="background:#ffa45c"></i>Rekenen</a></li><li><a href="#projecten"><i style="background:#b99cff"></i>Projectopdrachten</a></li><li><a href="#dyscalculie"><i style="background:#5fd3c0"></i>Dyscalculie-scan</a></li><li><a href="#groen"><i style="background:#8fd16a"></i>Groen</a></li><li><a href="#voortgang"><i style="background:#8fe3a8"></i>Jouw voortgang</a></li><li><a href="#bek"><i style="background:#ffd666"></i>Jouw prestaties</a></li><li><a href="projecten/verhalen.html"><i style="background:#ff9ec4"></i>Verhalenmaker</a></li><li><a href="bronnen.html"><i style="background:#c9d4e8"></i>Bronnen</a></li></ul></div></div></nav>
-<header class="hero">
-  <div class="wrap heroin">
-    <div class="hl">
-      <h1 class="hi" id="hi">Goedemorgen! 👋</h1>
-      <p class="welkom" id="hh">Welkom bij WiskundeKlas!</p>
-    </div>
+<div class="dashboard" id="top">
+<aside class="dsb" aria-label="Hoofdmenu">
+  <a class="dlogo" href="#top"><span class="dlogo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/></svg></span>Wiskunde<span>Klas</span></a>
+  <nav class="dnav">
+    <a href="#top" data-r="home"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</a>
+    <a href="#wiskunde" data-r="wiskunde"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.4-5-2-9-2v14c4 0 7 .6 9 2 2-1.4 5-2 9-2V4c-4 0-7 .6-9 2z"/><path d="M12 6v14"/></svg>Lessen</a>
+    <a href="#projecten" data-r="projecten"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Oefenen</a>
+    <a href="#dyscalculie" data-r="dyscalculie"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Toetsen</a>
+    <a href="#voortgang" data-r="voortgang"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V14M9 20V10M14 20V6M19 20V3"/><path d="M3 20h18"/></svg>Mijn voortgang</a>
+    <span class="dnav-div" aria-hidden="true"></span>
+    <a href="#settings" id="dbeheer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Beheer</a>
+    <a href="bronnen.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Bronnen</a>
+  </nav>
+  <div class="dsb-boog" aria-hidden="true"></div>
+</aside>
+<div class="dmain">
+<header class="dhead">
+  <div class="dhead-t">
+    <h1 class="hi" id="hi">Goedemorgen! 👋</h1>
+    <p class="welkom" id="hh">Welkom bij WiskundeKlas!</p>
   </div>
-  <img class="kopfoto" src="afbeeldingen/kop-ruimte.jpg" alt="" width="1300" height="198">
+    <div class="dprofielrij"><a class="dzoek" href="#wiskunde" id="dzoek" aria-label="Zoek een les"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a><button type="button" class="dzoek dbel" id="dbel" aria-label="Vraag van de dag"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><i id="dbelstip" hidden></i></button><div class="dprofiel" id="dprofiel" hidden><i id="dpletter"></i><span id="dpnaam"></span></div></div>
 </header>
 <div class="wrap">
   <div class="stats" id="hst"></div>
-  <section class="ramen dramen" id="ramen" aria-labelledby="rm-kop"><h2 class="rk" id="rm-kop">Waar wil je mee oefenen?</h2>
+  <section class="ramen dramen" id="ramen" aria-labelledby="rm-kop"><h2 class="dsec sr-kop" id="rm-kop">Waar wil je mee oefenen?</h2>
   <div class="dsubjects">
-    <a class="dsub blue" href="#wiskunde"><span class="dsub-ill" aria-hidden="true">📐🧊</span><span class="dsub-info"><b>Wiskunde</b><small>Oefenen, uitleg en opdrachten</small></span><span class="darrow" aria-hidden="true">→</span></a>
-    <a class="dsub orange" href="#rekenen"><span class="dsub-ill" aria-hidden="true">🧮</span><span class="dsub-info"><b>Rekenen</b><small>Rekenvaardigheden oefenen</small></span><span class="darrow" aria-hidden="true">→</span></a>
-    <a class="dsub purple" href="#projecten"><span class="dsub-ill" aria-hidden="true">📚📋</span><span class="dsub-info"><b>Projectopdrachten</b><small>Projecten, opdrachten en toepassingen</small></span><span class="darrow" aria-hidden="true">→</span></a>
-    <a class="dsub green" href="#groen"><span class="dsub-ill" aria-hidden="true">🌱</span><span class="dsub-info"><b>Groen</b><small>Wiskunde in de groene sector</small></span><span class="darrow" aria-hidden="true">→</span></a>
+    <a class="dsub blue" href="#wiskunde"><span class="dsub-ill"><img src="afbeeldingen/vak-wiskunde.jpg" alt="" width="300" height="240"></span><span class="dsub-info"><b>Wiskunde</b><small>Oefenen, uitleg en opdrachten</small></span><span class="darrow" aria-hidden="true">→</span></a>
+    <a class="dsub orange" href="#rekenen"><span class="dsub-ill"><img src="afbeeldingen/vak-rekenen.jpg" alt="" width="300" height="240"></span><span class="dsub-info"><b>Rekenen</b><small>Rekenvaardigheden oefenen</small></span><span class="darrow" aria-hidden="true">→</span></a>
+    <a class="dsub purple" href="#projecten"><span class="dsub-ill"><img src="afbeeldingen/vak-projecten.jpg" alt="" width="300" height="240"></span><span class="dsub-info"><b>Project-week</b><small>Projecten, opdrachten en toepassingen</small></span><span class="darrow" aria-hidden="true">→</span></a>
+    <a class="dsub green" href="#groen"><span class="dsub-ill"><img src="afbeeldingen/vak-groen.jpg" alt="" width="300" height="240"></span><span class="dsub-info"><b>Groen</b><small>Wiskunde in de groene sector</small></span><span class="darrow" aria-hidden="true">→</span></a>
   </div>
-  <a class="dscan" href="#dyscalculie"><span class="dscan-ic" aria-hidden="true">🔎</span><b>Dyscalculiescan</b><small>Bekijk je rekenvaardigheden en krijg persoonlijke oefeningen.</small><span class="darrow" aria-hidden="true">→</span></a>
+  <a class="dscan" href="#dyscalculie"><span class="dscan-ic"><img src="afbeeldingen/vak-scan.jpg" alt="" width="186" height="150"></span><b>Dyscalculiescan</b><small>Bekijk je rekenvaardigheden en krijg persoonlijke oefeningen.</small><span class="darrow" aria-hidden="true">→</span></a>
   <div class="dbottom">
-    <div class="dpanel"><span class="dpanel-ic" aria-hidden="true">📊</span><div class="dpanel-t"><b>Voortgang</b><small id="dbvg">Nog geen les gemaakt</small><span class="dbar"><s id="dbvgbar"></s></span></div></div>
-    <div class="dpanel dresume"><span class="dpanel-ic" aria-hidden="true">📋</span><div class="dpanel-t"><b id="vd-kop">Ga verder met je laatste les</b><small id="laatst"></small></div><a class="dresume-btn" id="go" href="#ramen">Kies een les</a></div>
+    <div class="dpanel"><span class="dpanel-ic groen" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V14M9 20V10M14 20V6M19 20V3"/><path d="M3 20h18"/></svg></span><div class="dpanel-t"><b>Voortgang</b><span class="dbarrij"><span class="dbar"><s id="dbvgbar"></s></span><em id="dbvgpct">0%</em></span><small id="dbvg">Nog geen les gemaakt</small></div></div>
+    <div class="dpanel dresume"><span class="dpanel-ic paars" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg></span><div class="dpanel-t"><b id="vd-kop">Ga verder met je laatste les</b><small id="laatst"></small></div><a class="dresume-btn" id="go" href="#ramen">Kies een les</a></div>
     <div class="dpanel"><span class="dpanel-ic" aria-hidden="true">🏅</span><div class="dpanel-t"><b>Prestaties</b><strong id="dbpr">0 van 6</strong><span class="dbar"><s class="paars" id="dbprbar"></s></span></div></div>
   </div>
 </section>
   <div class="raambalk" id="raambalk" hidden><a class="terugr" href="#ramen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Terug naar het overzicht</a></div>
-  <section class="lessen lesapp" id="lessen" hidden aria-labelledby="ls-kop"><div class="les-kop"><div class="les-merk"><span class="les-merkic" aria-hidden="true">⬡</span><h2 id="ls-kop">Wiskunde</h2><span class="les-streep" aria-hidden="true"></span></div><input id="zoek" type="search" placeholder="Zoek een les" aria-label="Zoek een les" autocomplete="off"></div>
+  <section class="lessen lesapp" id="lessen" hidden aria-labelledby="ls-kop"><div class="les-kop"><div class="les-merk"><span class="les-merkic" aria-hidden="true">⬡</span><h2 id="ls-kop">Wiskunde</h2><span class="les-streep" aria-hidden="true"></span><nav class="les-tabs" aria-label="Kies vak"><a href="#wiskunde" data-r="wiskunde">Wiskunde</a><a href="#rekenen" data-r="rekenen">Rekenen</a></nav></div><input id="zoek" type="search" placeholder="Zoek een les" aria-label="Zoek een les" autocomplete="off"></div>
   <div class="les-layout"><nav class="les-zij" aria-label="Lessen"><a class="les-mi" href="#ramen" data-r="home"><span class="les-mic" aria-hidden="true">⌂</span>Start</a><a class="les-mi" href="#wiskunde" data-r="wiskunde"><span class="les-mic" aria-hidden="true">▤</span>Wiskunde</a><a class="les-mi" href="#rekenen" data-r="rekenen"><span class="les-mic" aria-hidden="true">✎</span>Rekenen</a><a class="les-mi" href="#projecten" data-r="projecten"><span class="les-mic" aria-hidden="true">☑</span>Projectopdrachten</a><a class="les-mi" href="#voortgang" data-r="voortgang"><span class="les-mic" aria-hidden="true">▥</span>Mijn voortgang</a></nav>
   <main class="cols only">
     <section class="col wiskunde"><h2>Wiskunde <small id="n-wiskunde"></small></h2><ul id="list-wiskunde"></ul></section>
@@ -435,6 +522,7 @@ footer.voet button:hover,footer.voet button[aria-expanded="true"]{background:var
   <footer class="voet"><button id="gear" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Instellingen voor de docent</button>
   <p class="credit">Ontwikkeld door <b>Ani Davtyan</b></p></footer>
 </div>
+</div></div>
 <script>
 (function(){
   var COLS=['wiskunde','rekenen'],LABEL={wiskunde:'Wiskunde',rekenen:'Rekenen'},KEY='lessen-indeling-v1',KEY2='lessen-titels-v1';
@@ -475,11 +563,11 @@ footer.voet button:hover,footer.voet button[aria-expanded="true"]{background:var
     var nb=renderBadges();$('#mas').innerHTML=mascotSvg(nb);var lv=nb>=5?'Meester':nb>=3?'Hoek-held':nb>=1?'Slimme leerling':'Beginner';
     var st=$('#hst');st.textContent='';
     function stat(ic,lab,val,cls){var d=el('div','stat');d.innerHTML=ic;var t=el('div');t.appendChild(el('small',null,lab));t.appendChild(el('b',cls||null,val));d.appendChild(t);st.appendChild(d)}
-    stat(SI.boek,'Lessen',String(ids.length));stat(SI.play,'Gespeeld',done+(done===1?' les':' lessen'));stat(SI.bars,'Gemiddelde score',done?avg+'%':'–','pct');stat(SI.medal,'Niveau',lv,'lvl');
+    stat(SI.boek,'Lessen',String(ids.length));stat(SI.play,'Gespeeld',done+(done===1?' les':' lessen'));stat('<span class="dcirkel" style="--p:'+(done?avg:0)+'">'+(done?avg+'%':'–')+'</span>','Gemiddelde score',done?avg+'%':'–','pct');stat(SI.medal,'Niveau',lv,'lvl');
     var last=null;try{last=localStorage.getItem('laatste-les')}catch(e){}var go=$('#go'),la=$('#laatst');la.textContent='';
     if(last&&state.lessons[last]){go.href=state.lessons[last].url;go.innerHTML='Verdergaan '+SI.pijl;la.appendChild(document.createTextNode('Je laatste les: '));la.appendChild(el('b',null,state.lessons[last].title))}
     else{go.href='#ramen';go.innerHTML='Kies een les '+SI.pijl;la.textContent='Je hebt nog geen les gespeeld. Kies een les.'}
-    try{$('#dbvg').textContent=done?avg+'% · '+done+(done===1?' les gemaakt':' lessen gemaakt'):'Nog geen les gemaakt';$('#dbvgbar').style.width=(done?avg:0)+'%';var nbt=earned().length;$('#dbpr').textContent=nb+' van '+nbt;$('#dbprbar').style.width=Math.round(nb/Math.max(1,nbt)*100)+'%'}catch(e){}
+    try{$('#dbvg').textContent=done?avg+'% · '+done+(done===1?' les gemaakt':' lessen gemaakt'):'Nog geen les gemaakt';$('#dbvgbar').style.width=(done?avg:0)+'%';$('#dbvgpct').textContent=(done?avg:0)+'%';try{$('#dbelstip').hidden=!!dagDB()[dkey(new Date())]}catch(e){}var nbt=earned().length;$('#dbpr').textContent=nb+' van '+nbt;$('#dbprbar').style.width=Math.round(nb/Math.max(1,nbt)*100)+'%'}catch(e){}
     renderVoortgang(done,avg)}
   function renderVoortgang(done,avg){var C=2*Math.PI*40,box=$('#vg');
     box.innerHTML='<svg class="donut" viewBox="0 0 100 100" role="img" aria-label="'+(done?'Gemiddeld '+avg+' procent goed':'Nog geen score')+'"><circle class="ring" cx="50" cy="50" r="40" fill="none" stroke-width="12"/>'+(done&&avg>0?'<circle class="vol" cx="50" cy="50" r="40" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*avg/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 50 50)"/>':'')+'<text x="50" y="58" text-anchor="middle">'+(done?avg+'%':'–')+'</text></svg>';
@@ -653,7 +741,7 @@ footer.voet button:hover,footer.voet button[aria-expanded="true"]{background:var
     var h=decodeURIComponent((location.hash||'').slice(1)),r=RAMEN.hasOwnProperty(h)?h:'',les=r==='wiskunde'||r==='rekenen';
     document.body.setAttribute('data-raam',r||'home');
     $('#ramen').hidden=!!r;$('#raambalk').hidden=!r;$('#lessen').hidden=!les;$('#projecten').hidden=r!=='projecten';$('#dyscalculie').hidden=r!=='dyscalculie';$('#groen').hidden=r!=='groen';
-    if(les){COLS.forEach(function(c){document.querySelector('.col.'+c).hidden=c!==r});$('#ls-kop').textContent=RAMEN[r];[].forEach.call(document.querySelectorAll('.les-mi'),function(a){var on=a.getAttribute('data-r')===r;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('#zoek').value='';filterLists()}
+    if(les){COLS.forEach(function(c){document.querySelector('.col.'+c).hidden=c!==r});$('#ls-kop').textContent=RAMEN[r];[].forEach.call(document.querySelectorAll('.les-mi,.les-tabs a'),function(a){var on=a.getAttribute('data-r')===r;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('#zoek').value='';filterLists()}
     [].forEach.call(document.querySelectorAll('.links a'),function(a){var x=a.getAttribute('href');a.classList.toggle('on',r?x==='#ramen':x==='#top')});
     [].forEach.call(document.querySelectorAll('.dnav a[data-r]'),function(a){var on=a.getAttribute('data-r')===(r||(h==='voortgang'?'voortgang':'home'));a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     menuDicht();
@@ -661,6 +749,8 @@ footer.voet button:hover,footer.voet button[aria-expanded="true"]{background:var
     if(doel&&!(eerste&&!r&&!h))setTimeout(function(){doel.scrollIntoView({block:'start'})},0);
   }
   window.addEventListener('hashchange',function(){route()});
+  (function(){var bl=document.getElementById('dbel');if(bl)bl.addEventListener('click',function(){dagOpen()})})();
+  (function(){var z=document.getElementById('dzoek');if(z)z.addEventListener('click',function(){setTimeout(function(){var q=document.getElementById('zoek');if(q)q.focus()},400)})})();
   (function(){var b=document.getElementById('dbeheer');if(b)b.addEventListener('click',function(e){e.preventDefault();var g=document.getElementById('gear'),st=document.getElementById('settings');if(st&&st.hidden&&g)g.click();setTimeout(function(){(st&&!st.hidden?st:g).scrollIntoView({block:'start'})},50)})})();
   function start(cfg){
     base=norm(copy(cfg));state=copy(base);
