@@ -1,5 +1,5 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lessenoverzicht</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}
 /* Ontwerp naar het voorbeeld van de docent (gemaakt met ChatGPT): donkerblauwe menubalk, blauwe kop met gele boog
    en een tekening, witte balk met cijfers, "ga verder", voortgang en prestaties naast elkaar. Daaronder de lestegels. */
@@ -8,7 +8,7 @@
   --navy:#0b336d; --yel:#ffc533; --yel2:#d99e00; --purple:#6b2bd1; --green:#18a058;
   --wis:#2f6be0; --wis2:#1d4fb3; --wis-bg:#e7f0ff; --rek:#e06a10; --rek2:#b0500a; --rek-bg:#ffeedd; --lav:#f0eaff;
   --good:#1d8a4a; --goodbg:#dff3e6; --bad:#c0392b; --badbg:#fde7e3; --focus:#ffb703; --on:#ffffff;
-  --head:'Poppins',Arial,system-ui,sans-serif; --body:'Inter',Arial,system-ui,-apple-system,'Segoe UI',sans-serif; --disp:var(--head); --font:var(--body);
+  --head:'Plus Jakarta Sans',Arial,system-ui,sans-serif; --body:'Plus Jakarta Sans',Arial,system-ui,-apple-system,'Segoe UI',sans-serif; --disp:var(--head); --font:var(--body);
   --shadow:0 2px 12px rgba(20,40,90,.08);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -324,7 +324,7 @@ footer.voet button:hover,footer.voet button[aria-expanded="true"]{background:var
 @media (max-width:550px){.les-kop{min-height:85px;padding:15px}.les-merk h2{font-size:24px!important}.les-merkic{font-size:40px}.les-streep{height:44px}.lescard{grid-template-columns:1fr;padding:15px}.lesbeeld{height:130px}.lesstart{grid-column:1;text-align:center}.lesinfo b{font-size:21px}.lesinfo .nt{font-size:15px}}
 
 /* hoofdpagina: middendeel in het ontwerp van de docent (8 december); bovenkant blijft zoals hij was */
-.dsec{font:800 20px "Segoe UI",Arial,sans-serif!important;color:#102b5b;margin:14px 0 11px!important;padding:0!important;border:none!important}
+.dsec{font:800 20px var(--body)!important;color:#102b5b;margin:14px 0 11px!important;padding:0!important;border:none!important}
 .dsec::before{display:none!important}
 .dsubjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .dsub{min-height:104px;border-radius:18px;padding:12px 17px;display:grid;grid-template-columns:105px 1fr 36px;align-items:center;gap:10px;border:1px solid transparent;box-shadow:0 4px 12px rgba(20,50,100,.10);text-decoration:none;color:#102b5b;transition:.2s}
