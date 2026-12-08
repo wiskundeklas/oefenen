@@ -7,7 +7,7 @@
    Knop rechtsonder: "Lees voor" (leest de pagina voor vanaf waar je bent) en "Aa" (instellingen).
    Als voorlezen aan staat: tik op een tekst om hem te horen.
    Alles wordt alleen op dit apparaat bewaard (localStorage 'leeshulp-v1'). Er gaat niets naar internet,
-   behalve de letter "Extra duidelijk" (Google Fonts), alleen als je die kiest. */
+   ook niet voor de letter "Extra duidelijk" (dat is Arial). */
 (function () {
   if (window.__leeshulp) return;
   window.__leeshulp = 1;
@@ -26,7 +26,7 @@
   var css = ''
     + 'html.lh-g1 body>*:not(#lh-root):not(#lh-lin){zoom:1.12}'
     + 'html.lh-g2 body>*:not(#lh-root):not(#lh-lin){zoom:1.25}'
-    + 'html.lh-ruimte body{letter-spacing:.05em;word-spacing:.18em}'
+    + 'html.lh-ruimte body{letter-spacing:.02em;word-spacing:.08em}'
     + 'html.lh-ruimte body :is(' + TEKST + '){line-height:1.7!important}'
     + 'html.lh-ruimte body :is(h1,h2,h3){line-height:1.3!important}'
     + 'html.lh-ruimte svg,html.lh-ruimte svg *,html.lh-ruimte input,html.lh-ruimte textarea{letter-spacing:normal;word-spacing:normal}'
@@ -35,7 +35,7 @@
     + 'html.lh-creme body{background:#f7f0dc!important;color:#1d2433}'
     + 'html:root.lh-blauw{color-scheme:light;--bg:#e6eff9;--card:#f7fbff;--soft:#dce8f6;--line:#c6d7ec;--ink:#1d2433;--muted:#47546b}'
     + 'html.lh-blauw body{background:#e6eff9!important;color:#1d2433}'
-    + 'html.lh-letter body :not(svg):not(svg *){font-family:"Atkinson Hyperlegible",Verdana,Arial,sans-serif!important}'
+    + 'html.lh-letter body :not(svg):not(svg *){font-family:Arial,"Helvetica Neue",Helvetica,sans-serif!important}'
     + '.lh-lees{outline:3px solid #f2b705!important;outline-offset:3px;background-color:rgba(255,215,64,.3)!important;border-radius:6px}'
     + 'html.lh-voor body :is(p,li,h1,h2,h3,h4,dd,dt,td,figcaption,.q,.say,.fb):hover{cursor:pointer;background-color:rgba(255,215,64,.16)}'
     + '#lh-lin{position:fixed;left:0;right:0;top:40%;height:2.8em;z-index:2147482000;pointer-events:none;display:none;background:rgba(255,221,87,.25);border-top:2px solid rgba(204,150,0,.75);border-bottom:2px solid rgba(204,150,0,.75)}'
@@ -86,7 +86,6 @@
     H.classList.toggle('lh-blauw', S.achter === 'blauw');
     H.classList.toggle('lh-letter', !!S.letter);
     H.classList.toggle('lh-lin', !!S.liniaal);
-    if (S.letter) laadLetter();
   }
   pasToe();
 

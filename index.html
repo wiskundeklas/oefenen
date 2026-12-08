@@ -1,5 +1,5 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lessenoverzicht</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}
 /* Ontwerp naar het voorbeeld van de docent (gemaakt met ChatGPT): donkerblauwe menubalk, blauwe kop met gele boog
    en een tekening, witte balk met cijfers, "ga verder", voortgang en prestaties naast elkaar. Daaronder de lestegels. */
@@ -8,7 +8,7 @@
   --navy:#0b336d; --yel:#ffc533; --yel2:#d99e00; --purple:#6b2bd1; --green:#18a058;
   --wis:#2f6be0; --wis2:#1d4fb3; --wis-bg:#e7f0ff; --rek:#e06a10; --rek2:#b0500a; --rek-bg:#ffeedd; --lav:#f0eaff;
   --good:#1d8a4a; --goodbg:#dff3e6; --bad:#c0392b; --badbg:#fde7e3; --focus:#ffb703; --on:#ffffff;
-  --head:'Fredoka','Nunito',system-ui,sans-serif; --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif; --disp:var(--head); --font:var(--body);
+  --head:'Poppins',Arial,system-ui,sans-serif; --body:'Inter',Arial,system-ui,-apple-system,'Segoe UI',sans-serif; --disp:var(--head); --font:var(--body);
   --shadow:0 2px 12px rgba(20,40,90,.08);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -268,6 +268,24 @@ footer.voet button:hover,footer.voet button[aria-expanded="true"]{background:var
 @media(max-width:600px){.raamgrid{gap:12px}.raam{padding:10px 11px;border-radius:16px}.raam b{font-size:15.5px}.raam .rpijl{width:30px;height:30px}.raam .rpijl svg{width:16px;height:16px}}
 @media(max-width:360px){.raam .rpijl{display:none}}
 @media(max-width:430px){.menuknop span{display:none}.menuknop{padding:8px 10px}.menupaneel ul{grid-template-columns:1fr}}
+
+/* lessenlijst: kaarten (8 december) */
+.lessen{margin-bottom:24px!important}
+.lessen .col>h2{font:600 22px/1.2 var(--head);display:flex;align-items:center;gap:10px}
+.lessen .col>h2::before{content:"";width:10px;height:26px;border-radius:6px;background:var(--c)}
+.lessen .col>ul{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))!important;gap:14px!important}
+.lessen .col>ul>li{display:flex}
+.lesson{position:relative;flex:1;align-items:start;overflow:hidden;padding:16px 16px 16px 22px;border:2px solid var(--line);border-radius:18px;transition:transform .15s,box-shadow .15s,border-color .15s}
+.lesson::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.lesson:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,40,90,.12)}
+.lesson .ic{width:52px;height:52px;border-radius:14px}
+.lesson .ic svg{width:28px;height:28px}
+.lesson b{font:600 18px/1.3 var(--head);letter-spacing:0}
+.lesson .nt{font-size:14.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lesson .gaan{align-self:center;width:34px;height:34px;color:#fff;background:var(--c)}
+.lesson.klaar .gaan{color:#fff;background:var(--good)}
+.lesson .pr small{font-size:13px}
+@media (max-width:520px){.lesson{grid-template-columns:44px minmax(0,1fr) 30px;padding:14px 12px 14px 18px}.lesson .ic{width:44px;height:44px}.lesson .ic svg{width:24px;height:24px}.lesson b{font-size:17px}.lesson .gaan{width:30px;height:30px}}
 </style><script src="dyslexie.js"></script></head><body>
 <nav class="topnav" id="top" aria-label="Menu"><div class="wrap navin">
   <a class="logo" href="#top"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 31V5l26 26z" fill="#ffc533" stroke="#d99e00" stroke-width="2" stroke-linejoin="round"/><path d="M11 25v-7.5l7.5 7.5z" fill="#0f2463"/><path d="M5 12h3M5 18h3M5 24h3M12 31v-3M18 31v-3M24 31v-3" stroke="#0f2463" stroke-width="1.6"/></svg><span>Wiskunde<b>Klas</b></span></a>
