@@ -323,41 +323,7 @@ footer.voet button:hover,footer.voet button[aria-expanded="true"]{background:var
 @media (max-width:900px){.les-layout{grid-template-columns:1fr}.les-zij{position:static;flex-direction:row;flex-wrap:wrap;padding:10px;gap:6px}.les-mi{padding:12px;font-size:15px;gap:8px}.les-mic{width:auto;font-size:20px}.lescard{grid-template-columns:130px minmax(0,1fr)}.lesstart{grid-column:2;justify-self:start}}
 @media (max-width:550px){.les-kop{min-height:85px;padding:15px}.les-merk h2{font-size:24px!important}.les-merkic{font-size:40px}.les-streep{height:44px}.lescard{grid-template-columns:1fr;padding:15px}.lesbeeld{height:130px}.lesstart{grid-column:1;text-align:center}.lesinfo b{font-size:21px}.lesinfo .nt{font-size:15px}}
 
-/* hoofdpagina als dashboard (ontwerp van de docent, 8 december) */
-:root{--head:"Segoe UI",Arial,system-ui,sans-serif!important;--body:"Segoe UI",Arial,system-ui,sans-serif!important}
-body{background:#edf2fa!important}
-.topnav{display:none!important}
-.dashboard{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh;padding:8px 18px;max-width:1500px;margin:0 auto}
-.dsb{background:linear-gradient(180deg,#07346f,#07508a);color:#fff;border-radius:25px 0 0 25px;padding:18px 12px;display:flex;flex-direction:column;position:sticky;top:8px;height:calc(100vh - 16px);overflow:auto}
-.dlogo{display:block;text-align:center;font:850 20px "Segoe UI",Arial,sans-serif;color:#fff;text-decoration:none;padding:8px 0 30px}
-.dlogo>span:last-child{color:#ffd34e}
-.dlogo-ic{display:block;font-size:37px;margin-bottom:5px}
-.dnav{display:flex;flex-direction:column;gap:7px}
-.dnav a{text-decoration:none;color:#fff;padding:11px 10px;border-radius:14px;font:650 15px "Segoe UI",Arial,sans-serif;display:flex;align-items:center;gap:12px;transition:.2s}
-.dnav a:hover{background:rgba(255,255,255,.13)}
-.dnav a.active{background:#ffd34e;color:#123568}
-.dnav a:focus-visible{outline:3px solid #ffd34e;outline-offset:2px}
-.dnav-ic{font-size:19px;width:24px;text-align:center}
-.dnav-div{height:1px;background:rgba(255,255,255,.3);margin:14px 10px}
-.dsb-boog{margin-top:auto;border-top:3px solid #f4c33b;height:75px;border-radius:50% 50% 0 0;opacity:.8;flex:none}
-.dmain{background:linear-gradient(135deg,#f5f8fd,#e8effa);border-radius:0 25px 25px 0;padding:0 18px 18px;min-width:0}
-.dmain>.wrap{max-width:none!important;padding:0!important;margin:0!important}
-.dhead{min-height:92px;background:linear-gradient(100deg,#e7f2ff,#d6e8fa 55%,#073875);border-radius:0 22px 0 0;padding:12px 25px;display:flex;justify-content:space-between;align-items:center;gap:16px;overflow:hidden;margin:0 -18px 0}
-.dhead .hi{font:850 28px/1.15 "Segoe UI",Arial,sans-serif;color:#102b5b;margin:0}
-.dhead .hi .naam{color:#e9a323}
-.dhead .welkom{font-size:15px;margin:3px 0 0;color:#526987;font-weight:600}
-.dhead-art{display:flex;align-items:center;gap:20px;font-size:27px;color:#e7f0ff}
-.dhead-art .formule{font-size:17px;font-weight:700}
-.dprofiel{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);padding:6px 14px 6px 6px;border-radius:30px;font-size:14px;font-weight:700;color:#102b5b}
-.dprofiel i{width:28px;height:28px;border-radius:50%;background:#ffd34e;display:grid;place-items:center;font-style:normal;font-weight:800}
-.dmain .stats{display:grid!important;grid-template-columns:repeat(4,1fr)!important;background:#fff!important;border-radius:17px!important;margin:10px 0 14px!important;padding:12px 5px!important;box-shadow:0 4px 12px rgba(20,50,100,.10)!important;border:none!important;gap:0!important;position:static!important;transform:none!important}
-.dmain .stat{display:flex!important;align-items:center;justify-content:center;gap:10px;border-right:1px solid #dce4ef!important;min-width:0;background:none!important;box-shadow:none!important;padding:4px 6px!important;border-radius:0!important}
-.dmain .stat:last-child{border-right:none!important}
-.dmain .stat svg{width:28px;height:28px;flex:none}
-.dmain .stat small{display:block;font-size:12px;color:#52647e;font-weight:600}
-.dmain .stat b{display:block;font-size:20px;font-weight:850;color:#102b5b}
-.dmain .stat b.pct{color:#199d5c}.dmain .stat b.lvl{color:#7942d0}
-.dcirkel{--p:0;width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:850;color:#102b5b;background:radial-gradient(closest-side,#fff 74%,transparent 76%),conic-gradient(#1ca96a calc(var(--p)*1%),#dce8ed 0)}
+/* hoofdpagina: middendeel in het ontwerp van de docent (8 december); bovenkant blijft zoals hij was */
 .dsec{font:800 20px "Segoe UI",Arial,sans-serif!important;color:#102b5b;margin:14px 0 11px!important;padding:0!important;border:none!important}
 .dsec::before{display:none!important}
 .dsubjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
@@ -392,51 +358,29 @@ body{background:#edf2fa!important}
 .dresume{justify-content:space-between}
 .dresume-btn{background:#0c477f;color:#fff!important;border-radius:25px;padding:10px 14px;font-size:14px;font-weight:750;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .dresume-btn svg{width:16px;height:16px}
-.dmain .dash{margin-top:18px}
-.dmain .raambalk{margin-top:12px}
-.lesapp .les-zij{display:none!important}
-.lesapp .les-layout{grid-template-columns:1fr!important}
-@media (prefers-color-scheme:dark){.dmain{background:linear-gradient(135deg,#121b30,#0f1729)}.dhead{background:linear-gradient(100deg,#1b2a4a,#16305a 55%,#073875)}.dhead .hi{color:#eaf0ff}.dhead .welkom{color:#b9c4dd}.dmain .stats,.dpanel{background:#17223b!important}.dmain .stat b,.dpanel-t b,.dpanel-t strong,.dsec{color:#eaf0ff!important}.dmain .stat small,.dpanel-t small{color:#a6b4cf}}
-@media (max-width:1000px){.dhead-art{display:none}}
-@media (max-width:850px){.dashboard{grid-template-columns:150px minmax(0,1fr);padding:5px}.dlogo{font-size:15px}.dsub-ill{font-size:30px}.dmain{padding:0 10px 15px}.dhead{margin:0 -10px}.dsub{grid-template-columns:65px 1fr 30px;padding:10px}.dsub-ill{font-size:34px}.dsub-info b{font-size:19px}.dscan{grid-template-columns:45px 1fr 35px}.dscan small{display:none}.dbottom{grid-template-columns:1fr}.dnav a{font-size:13px;gap:8px;padding:10px 8px}}
-@media (max-width:600px){.dashboard{display:block;padding:0}.dsb{position:sticky;top:0;z-index:40;height:auto;border-radius:0;padding:8px 10px;flex-direction:row;align-items:center;gap:10px}.dlogo{padding:0;font-size:17px;flex:none}.dlogo-ic{display:none}.dnav{flex-direction:row;overflow-x:auto;gap:4px;scrollbar-width:none}.dnav a{white-space:nowrap;font-size:13px;padding:9px 10px}.dnav-div,.dsb-boog{display:none}.dmain{border-radius:0;padding:0 10px 20px}.dhead{border-radius:0;padding:14px 12px;min-height:84px}.dhead .hi{font-size:22px}.dprofiel span{display:none}.dprofiel{padding:6px}.dmain .stats{grid-template-columns:repeat(2,1fr)!important;row-gap:8px!important}.dmain .stat{border:none!important;justify-content:flex-start;padding-left:12px!important}.dsubjects{grid-template-columns:1fr}.dsub{min-height:90px;grid-template-columns:70px 1fr 35px}}
+@media (prefers-color-scheme:dark){.dpanel{background:#17223b!important}.dpanel-t b,.dpanel-t strong,.dsec{color:#eaf0ff!important}.dpanel-t small{color:#a6b4cf}}
+@media (max-width:850px){.dsub{grid-template-columns:65px 1fr 30px;padding:10px}.dsub-ill{font-size:30px}.dsub-info b{font-size:19px}.dscan{grid-template-columns:45px 1fr 35px}.dscan small{display:none}.dbottom{grid-template-columns:1fr}}
+@media (max-width:600px){.dsubjects{grid-template-columns:1fr}.dsub{min-height:90px;grid-template-columns:70px 1fr 35px}}
 </style><script src="dyslexie.js"></script></head><body>
-<nav class="topnav" aria-label="Menu"><div class="wrap navin">
+<nav class="topnav" id="top" aria-label="Menu"><div class="wrap navin">
   <a class="logo" href="#top"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 31V5l26 26z" fill="#ffc533" stroke="#d99e00" stroke-width="2" stroke-linejoin="round"/><path d="M11 25v-7.5l7.5 7.5z" fill="#0f2463"/><path d="M5 12h3M5 18h3M5 24h3M12 31v-3M18 31v-3M24 31v-3" stroke="#0f2463" stroke-width="1.6"/></svg><span>Wiskunde<b>Klas</b></span></a>
   <div class="links"><a class="on" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5l9-7 9 7V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#ramen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c4-1.5 6-1 9 1.5V20c-3-2.5-5-3-9-1.5zM21 5.5c-4-1.5-6-1-9 1.5V20c3-2.5 5-3 9-1.5z"/></svg>Lessen</a><a href="#voortgang"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg>Voortgang</a><a href="#bek"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Prestaties</a></div>
   <div class="tip"><button type="button" class="mas" id="mas" aria-label="Tik op mij voor een tip"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffc533" stroke="#c98f00" stroke-width="4"/><path d="M26 74 L26 28 L76 74 Z" fill="#fff" stroke="#17324d" stroke-width="4" stroke-linejoin="round"/><path d="M26 62 L38 62 L38 74" fill="none" stroke="#d6336c" stroke-width="3.5"/><circle cx="40" cy="52" r="3" fill="#17324d"/><circle cx="52" cy="60" r="3" fill="#17324d"/><path d="M42 64 Q47 69 53 66" fill="none" stroke="#17324d" stroke-width="2.5" stroke-linecap="round"/></svg></button><p class="bub" id="bub" role="status">Tik op mij voor een tip!</p></div>
   <span class="wie" id="wie" hidden><i id="wieletter"></i><span id="wienaam"></span></span>
   <button type="button" class="menuknop" id="menuknop" aria-expanded="false" aria-controls="menupaneel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Menu</span></button>
 </div><div class="menupaneel" id="menupaneel" hidden><div class="wrap"><ul><li><a href="#top"><i style="background:#ffc533"></i>Home</a></li><li><a href="#wiskunde"><i style="background:#7ea8ff"></i>Wiskunde</a></li><li><a href="#rekenen"><i style="background:#ffa45c"></i>Rekenen</a></li><li><a href="#projecten"><i style="background:#b99cff"></i>Projectopdrachten</a></li><li><a href="#dyscalculie"><i style="background:#5fd3c0"></i>Dyscalculie-scan</a></li><li><a href="#groen"><i style="background:#8fd16a"></i>Groen</a></li><li><a href="#voortgang"><i style="background:#8fe3a8"></i>Jouw voortgang</a></li><li><a href="#bek"><i style="background:#ffd666"></i>Jouw prestaties</a></li><li><a href="projecten/verhalen.html"><i style="background:#ff9ec4"></i>Verhalenmaker</a></li><li><a href="bronnen.html"><i style="background:#c9d4e8"></i>Bronnen</a></li></ul></div></div></nav>
-<div class="dashboard" id="top">
-<aside class="dsb" aria-label="Hoofdmenu">
-  <a class="dlogo" href="#top"><span class="dlogo-ic" aria-hidden="true">🎓</span>Wiskunde<span>Klas</span></a>
-  <nav class="dnav">
-    <a href="#top" data-r="home"><span class="dnav-ic" aria-hidden="true">⌂</span>Home</a>
-    <a href="#wiskunde" data-r="wiskunde"><span class="dnav-ic" aria-hidden="true">📐</span>Wiskunde</a>
-    <a href="#rekenen" data-r="rekenen"><span class="dnav-ic" aria-hidden="true">🧮</span>Rekenen</a>
-    <a href="#projecten" data-r="projecten"><span class="dnav-ic" aria-hidden="true">📚</span>Projecten</a>
-    <a href="#dyscalculie" data-r="dyscalculie"><span class="dnav-ic" aria-hidden="true">🔎</span>Dyscalculie-scan</a>
-    <a href="#groen" data-r="groen"><span class="dnav-ic" aria-hidden="true">🌱</span>Groen</a>
-    <a href="#voortgang" data-r="voortgang"><span class="dnav-ic" aria-hidden="true">▥</span>Mijn voortgang</a>
-    <span class="dnav-div" aria-hidden="true"></span>
-    <a href="bronnen.html"><span class="dnav-ic" aria-hidden="true">📄</span>Bronnen</a>
-    <a href="#settings" id="dbeheer"><span class="dnav-ic" aria-hidden="true">⚙</span>Beheer</a>
-  </nav>
-  <div class="dsb-boog" aria-hidden="true"></div>
-</aside>
-<div class="dmain">
-<header class="dhead">
-  <div class="dhead-t">
-    <h1 class="hi" id="hi">Goedemorgen! 👋</h1>
-    <p class="welkom" id="hh">Welkom bij WiskundeKlas!</p>
+<header class="hero">
+  <div class="wrap heroin">
+    <div class="hl">
+      <h1 class="hi" id="hi">Goedemorgen! 👋</h1>
+      <p class="welkom" id="hh">Welkom bij WiskundeKlas!</p>
+    </div>
   </div>
-  <div class="dhead-art" aria-hidden="true"><span>📐</span><span>△</span><span class="formule">a² + b² = c²</span><span>π</span></div>
-  <div class="dprofiel" id="dprofiel" hidden><i id="dpletter"></i><span id="dpnaam"></span></div>
+  <img class="kopfoto" src="afbeeldingen/kop-ruimte.jpg" alt="" width="1300" height="198">
 </header>
 <div class="wrap">
   <div class="stats" id="hst"></div>
-  <section class="ramen dramen" id="ramen" aria-labelledby="rm-kop"><h2 class="dsec" id="rm-kop">Waar wil je mee oefenen?</h2>
+  <section class="ramen dramen" id="ramen" aria-labelledby="rm-kop"><h2 class="rk" id="rm-kop">Waar wil je mee oefenen?</h2>
   <div class="dsubjects">
     <a class="dsub blue" href="#wiskunde"><span class="dsub-ill" aria-hidden="true">📐🧊</span><span class="dsub-info"><b>Wiskunde</b><small>Oefenen, uitleg en opdrachten</small></span><span class="darrow" aria-hidden="true">→</span></a>
     <a class="dsub orange" href="#rekenen"><span class="dsub-ill" aria-hidden="true">🧮</span><span class="dsub-info"><b>Rekenen</b><small>Rekenvaardigheden oefenen</small></span><span class="darrow" aria-hidden="true">→</span></a>
@@ -491,7 +435,6 @@ body{background:#edf2fa!important}
   <footer class="voet"><button id="gear" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Instellingen voor de docent</button>
   <p class="credit">Ontwikkeld door <b>Ani Davtyan</b></p></footer>
 </div>
-</div></div>
 <script>
 (function(){
   var COLS=['wiskunde','rekenen'],LABEL={wiskunde:'Wiskunde',rekenen:'Rekenen'},KEY='lessen-indeling-v1',KEY2='lessen-titels-v1';
@@ -532,7 +475,7 @@ body{background:#edf2fa!important}
     var nb=renderBadges();$('#mas').innerHTML=mascotSvg(nb);var lv=nb>=5?'Meester':nb>=3?'Hoek-held':nb>=1?'Slimme leerling':'Beginner';
     var st=$('#hst');st.textContent='';
     function stat(ic,lab,val,cls){var d=el('div','stat');d.innerHTML=ic;var t=el('div');t.appendChild(el('small',null,lab));t.appendChild(el('b',cls||null,val));d.appendChild(t);st.appendChild(d)}
-    stat(SI.boek,'Lessen',String(ids.length));stat(SI.play,'Gespeeld',done+(done===1?' les':' lessen'));stat('<span class="dcirkel" style="--p:'+(done?avg:0)+'">'+(done?avg+'%':'–')+'</span>','Gemiddelde score',done?avg+'%':'–','pct');stat(SI.medal,'Niveau',lv,'lvl');
+    stat(SI.boek,'Lessen',String(ids.length));stat(SI.play,'Gespeeld',done+(done===1?' les':' lessen'));stat(SI.bars,'Gemiddelde score',done?avg+'%':'–','pct');stat(SI.medal,'Niveau',lv,'lvl');
     var last=null;try{last=localStorage.getItem('laatste-les')}catch(e){}var go=$('#go'),la=$('#laatst');la.textContent='';
     if(last&&state.lessons[last]){go.href=state.lessons[last].url;go.innerHTML='Verdergaan '+SI.pijl;la.appendChild(document.createTextNode('Je laatste les: '));la.appendChild(el('b',null,state.lessons[last].title))}
     else{go.href='#ramen';go.innerHTML='Kies een les '+SI.pijl;la.textContent='Je hebt nog geen les gespeeld. Kies een les.'}
