@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gezond en duurzaam koken – WiskundeKlas Groen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5ee;--card:#ffffff;--ink:#14301f;--muted:#4f6657;--line:#d5e5d8;--groen:#2f8a4c;--groen2:#e3f3e6;--blauw:#2a6fd1;--oranje:#e07b12;--paars:#7a4fd0;--goed:#1f8a4c;--goedbg:#e1f4e7;--fout:#c0392b;--foutbg:#fbe5e1;--geel:#ffd34e;--font:'Plus Jakarta Sans',Arial,system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a13;--card:#16241b;--ink:#e6f1e9;--muted:#a3b8aa;--line:#2b4234;--groen2:#183224;--goedbg:#173322;--foutbg:#3a1b17;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--font)}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--geel);outline-offset:2px}
+.top{background:linear-gradient(120deg,#16502c,#2f8a4c 60%,#58ad5a);color:#fff}
+.topin{max-width:1100px;margin:0 auto;padding:14px 18px 26px}
+.terug{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.15);min-height:44px}
+.top h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:16px 0 6px;font-weight:800}
+.top p{margin:0;max-width:62ch;font-weight:500;color:#e5f5e8}
+.tabs{max-width:1100px;margin:-18px auto 0;padding:8px 18px;display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,rgba(238,245,238,0))}
+.tabs button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:48px;box-shadow:0 4px 12px rgba(20,60,30,.08)}
+.tabs button[aria-selected=true]{background:var(--groen);border-color:var(--groen);color:#fff}
+.tabs .docent{margin-left:auto}
+.tabs button small{display:block;font-weight:600;font-size:12px;opacity:.8}
+main{max-width:1100px;margin:0 auto;padding:22px 18px 120px}
+.paneel[hidden]{display:none}
+.kopkaart{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px 22px;margin-bottom:18px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start}
+.kopkaart h2{margin:0 0 4px;font-size:26px;font-weight:800}
+.kopkaart .sub{margin:0;color:var(--muted)}
+.duur{background:var(--groen2);color:var(--groen);font-weight:800;border-radius:999px;padding:6px 12px;white-space:nowrap;font-size:14px}
+.doelen{grid-column:1/-1;margin:6px 0 0;padding:14px 16px;border-radius:14px;background:var(--groen2)}
+.doelen b{display:block;margin-bottom:4px}
+.doelen ul{margin:0;padding-left:20px}
+.stap{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 20px;margin-bottom:16px}
+.stapkop{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.nr{flex:none;width:38px;height:38px;border-radius:50%;background:var(--groen);color:#fff;display:grid;place-items:center;font-weight:800}
+.stapkop h3{margin:0;font-size:20px;font-weight:800;flex:1}
+.stapkop .t{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.waar{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:#fff3d6;color:#7a5300;margin:0 0 8px}
+.uitleg{margin:0 0 12px;color:var(--muted)}
+.info{background:var(--groen2);border-radius:14px;padding:12px 16px;margin:0 0 12px}
+.info ul{margin:4px 0 0;padding-left:20px}
+textarea,input[type=text],input[type=number],select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);min-height:46px}
+textarea{min-height:84px;resize:vertical}
+label.veld{display:block;font-weight:700;margin:10px 0 4px}
+.rij2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.knop{border:none;background:var(--groen);color:#fff;font-weight:800;border-radius:12px;padding:11px 18px;cursor:pointer;min-height:46px}
+.knop.licht{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.knoppen{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+/* sorteren */
+.sorteer{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sorteer li{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.jn{display:flex;gap:6px}
+.jn button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;min-height:42px}
+.jn button.goed{background:var(--goedbg);border-color:var(--goed);color:var(--goed)}
+.jn button.fout{background:var(--foutbg);border-color:var(--fout);color:var(--fout)}
+.expl{grid-column:1/-1;margin:0;font-size:15px;color:var(--muted)}
+.expl b.ok{color:var(--goed)}.expl b.no{color:var(--fout)}
+.teller{font-weight:700;color:var(--muted);margin:0 0 8px}
+/* quiz */
+.qtekst{font-weight:700;font-size:19px;margin:6px 0 10px}
+.opties{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;cursor:pointer;min-height:48px}
+.opt .k{width:30px;height:30px;border-radius:8px;background:var(--groen2);display:grid;place-items:center;font-weight:800;flex:none}
+.opt.goed{border-color:var(--goed);background:var(--goedbg)}.opt.fout{border-color:var(--fout);background:var(--foutbg)}
+.fb{margin-top:10px;border-radius:14px;padding:12px 14px}.fb.goed{background:var(--goedbg)}.fb.fout{background:var(--foutbg)}
+.fb p{margin:0 0 8px}
+.groot{font-size:40px;font-weight:800;margin:4px 0}
+/* tabellen */
+.tabelwrap{overflow-x:auto}
+table.invul{width:100%;border-collapse:collapse;min-width:560px}
+table.invul th{text-align:left;font-size:14px;color:var(--muted);padding:6px 6px;border-bottom:2px solid var(--line)}
+table.invul td{padding:6px;vertical-align:top;border-bottom:1px solid var(--line)}
+table.invul td.uit{font-weight:800;white-space:nowrap}
+.beter{color:var(--goed)}
+/* planner */
+.gerechten{display:flex;flex-wrap:wrap;gap:8px;border:none;padding:0;margin:0 0 12px}
+.gerechten legend{font-weight:700;margin-bottom:6px}
+.gerechten input{position:absolute;opacity:0}
+.gerechten label{border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;background:var(--card)}
+.gerechten input:checked+label{background:var(--groen);border-color:var(--groen);color:#fff}
+.gerechten input:focus-visible+label{outline:3px solid var(--geel)}
+.ingr{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ingr li{border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.ingr li.aan{border-color:var(--goed);background:var(--goedbg)}
+.ingr .rij{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.ingr .wat{font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin:6px 6px 0 0}
+.tag.h{background:#e3eefc;color:#1d4f96}.tag.s{background:#e2f4e6;color:#1f6b3a}
+.redenen{margin:6px 0 0;font-size:15px}
+.checks{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.checks li{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--muted)}
+.checks li .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center}
+.checks li.ok{color:var(--goed)}.checks li.ok .box{background:var(--goed);border-color:var(--goed);color:#fff}
+/* scores */
+.score{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sterren{display:flex;gap:4px}
+.sterren button{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}
+.sterren button.aan{background:var(--geel);border-color:#e5b92a;color:#3d2c00}
+/* rubric */
+table.rubric{width:100%;border-collapse:collapse;min-width:640px}
+table.rubric th,table.rubric td{border:1px solid var(--line);padding:8px;vertical-align:top;font-size:15px}
+table.rubric th{background:var(--groen2);text-align:left}
+table.rubric td.k{cursor:pointer}
+table.rubric td.k.aan{background:var(--goedbg);outline:2px solid var(--goed);outline-offset:-2px;font-weight:700}
+/* overzicht */
+.lessen4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lesk{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.lesk h3{margin:0;font-size:20px}
+.lesk p{margin:0;color:var(--muted)}
+.lesk .knop{align-self:flex-start;margin-top:8px}
+.voortg{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.voortg s{display:block;height:100%;background:var(--groen);width:0}
+.klein{font-size:14px;color:var(--muted)}
+.status{font-weight:700;color:var(--goed);min-height:1.5em;margin:8px 0 0}
+/* docent */
+.dtabel{width:100%;border-collapse:collapse;margin:8px 0 14px}
+.dtabel th,.dtabel td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-size:15px}
+.dtabel th{background:var(--groen2)}
+.dtabel td:first-child{white-space:nowrap;font-weight:700}
+details.dl{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:6px 18px;margin-bottom:12px}
+details.dl summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
+/* werkboek print */
+#werkboek{display:none}
+@media print{
+  body{background:#fff;color:#000;font-size:12pt}
+  .top,.tabs,main,#lh-root{display:none!important}
+  #werkboek{display:block;padding:0 6mm}
+  #werkboek h1{font-size:18pt;margin:0 0 4mm}
+  #werkboek h2{font-size:14pt;margin:6mm 0 2mm;border-bottom:1px solid #000}
+  #werkboek dl{margin:0}#werkboek dt{font-weight:700;margin-top:2mm}#werkboek dd{margin:0 0 1mm;white-space:pre-wrap}
+}
+@media (max-width:560px){.sorteer li{grid-template-columns:1fr}.jn{flex-wrap:wrap}}
+@media (max-width:720px){.tabs{position:static}.rij2,.lessen4{grid-template-columns:1fr}.kopkaart{grid-template-columns:1fr}.tabs .docent{margin-left:0}.tabs button{padding:8px 12px;font-size:15px}.tabs button small{display:none}}
+</style>
+<script src="../dyslexie.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <a class="terug" href="../#groen"><span aria-hidden="true">←</span> Terug naar WiskundeKlas</a>
+    <h1>Gezond en duurzaam koken</h1>
+    <p>Vier kooklessen voor VMBO 3 Kader Groen. Je maakt een recept dat je kent gezonder én duurzamer, je kookt het en je legt uit waarom jouw keuzes beter zijn.</p>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Lessen">
+  <button role="tab" id="t-start" aria-controls="p-start" aria-selected="true">Overzicht</button>
+  <button role="tab" id="t-les1" aria-controls="p-les1" aria-selected="false">Les 1<small>Gezonde voeding</small></button>
+  <button role="tab" id="t-les2" aria-controls="p-les2" aria-selected="false">Les 2<small>Duurzame voeding</small></button>
+  <button role="tab" id="t-les3" aria-controls="p-les3" aria-selected="false">Les 3<small>Recept aanpassen</small></button>
+  <button role="tab" id="t-les4" aria-controls="p-les4" aria-selected="false">Les 4<small>Koken en resultaat</small></button>
+  <button role="tab" id="t-docent" class="docent" aria-controls="p-docent" aria-selected="false">Voor de docent</button>
+</nav>
+<main>
+  <section class="paneel" id="p-start" role="tabpanel" aria-labelledby="t-start"></section>
+  <section class="paneel" id="p-les1" role="tabpanel" aria-labelledby="t-les1" hidden></section>
+  <section class="paneel" id="p-les2" role="tabpanel" aria-labelledby="t-les2" hidden></section>
+  <section class="paneel" id="p-les3" role="tabpanel" aria-labelledby="t-les3" hidden></section>
+  <section class="paneel" id="p-les4" role="tabpanel" aria-labelledby="t-les4" hidden></section>
+  <section class="paneel" id="p-docent" role="tabpanel" aria-labelledby="t-docent" hidden></section>
+</main>
+<div id="werkboek" aria-hidden="true"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY='groen-leertraject-v1';
+var W={};try{W=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){W={}}
+function bewaar(){try{localStorage.setItem(KEY,JSON.stringify(W))}catch(e){}tellerOverzicht()}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function $(s,r){return (r||document).querySelector(s)}
+
+/* ---------------- inhoud ---------------- */
+var SCHIJF=['Groente en fruit','Smeer- en bereidingsvetten','Zuivel, noten, vis, peulvruchten, vlees en ei','Brood, graanproducten en aardappelen','Dranken','Niet in de Schijf van Vijf'];
+
+var KENMERK_GEZOND=[
+ {s:'Veel groente en fruit',j:true,e:'Groente en fruit geven vitamines, mineralen en vezels.'},
+ {s:'Volkoren in plaats van wit',j:true,e:'Volkoren producten hebben meer vezels. Je zit langer vol.'},
+ {s:'Weinig zout',j:true,e:'Te veel zout is slecht voor je bloeddruk.'},
+ {s:'Veel toegevoegde suiker, want dat geeft energie',j:false,e:'Veel toegevoegde suiker is juist ongezond, bijvoorbeeld voor je tanden en je gewicht.'},
+ {s:'Weinig verzadigd vet (zoals in roomboter, vette kaas en worst)',j:true,e:'Verzadigd vet is slecht voor je hart en bloedvaten.'},
+ {s:'Water drinken in plaats van frisdrank',j:true,e:'Water heeft geen suiker. Frisdrank en sap hebben veel suiker.'},
+ {s:'Elke dag veel vlees',j:false,e:'Het advies is juist minder vlees: maximaal 300 gram per week, waarvan maximaal 100 gram rood vlees.'},
+ {s:'Peulvruchten en ongezouten noten',j:true,e:'Peulvruchten en noten geven eiwit en vezels. Ze staan in de Schijf van Vijf.'},
+ {s:'Gevarieerd eten: van alles een beetje',j:true,e:'Als je gevarieerd eet, krijg je alle voedingsstoffen binnen.'},
+ {s:'Frituren in veel vet',j:false,e:'Frituren maakt eten vet. Bakken in een beetje olie of in de oven is gezonder.'}
+];
+var KENMERK_DUURZAAM=[
+ {s:'Meer plantaardig eten (groente, peulvruchten, noten)',j:true,e:'Plantaardig eten heeft meestal een veel kleinere impact op het klimaat dan vlees en kaas.'},
+ {s:'Groente en fruit van het seizoen',j:true,e:'Dan is er geen verwarmde kas of vliegtuig nodig.'},
+ {s:'Geen eten weggooien',j:true,e:'Weggegooid eten is verspilde grond, water en energie.'},
+ {s:'Letten op een betrouwbaar keurmerk',j:true,e:'Een keurmerk laat zien dat er regels zijn voor milieu, dieren of mensen.'},
+ {s:'Eten uit Nederland is altijd het beste voor het klimaat',j:false,e:'Niet altijd. Wát je eet, telt meer dan waar het vandaan komt. Een tomaat uit een verwarmde kas in de winter kost veel energie.'},
+ {s:'De verpakking is het grootste deel van de milieu-impact',j:false,e:'Meestal niet. Wat er ín de verpakking zit, telt het zwaarst. Minder verpakking is wel een goede extra stap.'},
+ {s:'Minder vlees, vooral minder rundvlees',j:true,e:'Rundvlees heeft per kilo een grote impact op het klimaat.'},
+ {s:'Kraanwater drinken',j:true,e:'Kraanwater heeft geen fles en geen vrachtwagen nodig.'}
+];
+var QUIZ=[
+ {q:'Hoeveel groente per dag is het advies voor jongeren van 13 tot en met 17 jaar?',o:['50 gram','150 gram','250 gram','500 gram'],a:2,e:'Het advies is 250 gram groente per dag. De meeste mensen eten minder dan dat.'},
+ {q:'Welk product staat níet in de Schijf van Vijf?',o:['Volkorenbrood','Appel','Salami','Linzen'],a:2,e:'Salami bevat veel zout en verzadigd vet. Producten met te veel zout, suiker of verzadigd vet staan niet in de Schijf van Vijf.'},
+ {q:'Hoeveel rood vlees per week is het advies in de nieuwe Schijf van Vijf (2026)?',o:['Maximaal 100 gram','Maximaal 300 gram','Maximaal 500 gram','Zoveel als je wilt'],a:0,e:'Maximaal 300 gram vlees per week, en daarvan maximaal 100 gram rood vlees, zoals rund- of varkensvlees.'},
+ {q:'Waar zie je hoeveel zout er in een product zit?',o:['Bij de prijs','In de tabel met voedingswaarden','Bij de houdbaarheidsdatum','Op de voorkant van de verpakking'],a:1,e:'In de tabel met voedingswaarden op het etiket. Vergelijk producten altijd per 100 gram.'},
+ {q:'Welke keuze heeft de meeste vezels?',o:['Witte pasta','Volkoren pasta','Witte rijst','Wit brood'],a:1,e:'Volkoren producten hebben meer vezels dan witte producten.'},
+ {q:'Wat is volgens de Schijf van Vijf de beste dorstlesser?',o:['Cola','Sportdrank','Water','Vruchtensap'],a:2,e:'Water, en thee of koffie zonder suiker. Frisdrank en sap bevatten veel suiker.'},
+ {q:'Hoeveel peulvruchten, zoals linzen en bonen, is het advies per week?',o:['Geen','50 gram','250 gram','1 kilo'],a:2,e:'Het advies is 250 gram per week.'},
+ {q:'Je pizza heeft salami en extra kaas. Welke aanpassing maakt hem gezonder?',o:['Nog meer kaas','Salami vervangen door groente','Extra zout','Een dikkere bodem van witte bloem'],a:1,e:'Groente in plaats van salami betekent minder zout en verzadigd vet.'}
+];
+var IMPACT=[
+ {n:'Rundergehakt',v:'groot',e:'Vlees, en vooral rundvlees, heeft per kilo een grote impact op het klimaat.'},
+ {n:'Linzen uit blik',v:'klein',e:'Peulvruchten hebben per kilo een veel kleinere impact dan vlees.'},
+ {n:'Kaas',v:'groot',e:'Kaas is een dierlijk product. Per kilo is de impact groot.'},
+ {n:'Prei uit Nederland in de winter',v:'klein',e:'Groente van het seizoen uit de volle grond heeft een kleine impact.'},
+ {n:'Tomaat uit een verwarmde kas in januari',v:'middel',e:'Een kas verwarmen kost veel energie. De impact is groter dan bij groente van het seizoen, maar meestal kleiner dan bij vlees.'},
+ {n:'Salami',v:'groot',e:'Salami is vlees. Vlees heeft per kilo een grote impact.'},
+ {n:'Aardappelen',v:'klein',e:'Aardappelen hebben een kleine impact.'},
+ {n:'Volkorenbrood',v:'klein',e:'Brood heeft een kleine impact. Gooi het niet weg: brood wordt in Nederland het meest weggegooid.'},
+ {n:'Appels uit Nederland in de herfst',v:'klein',e:'Fruit van het seizoen heeft een kleine impact.'}
+];
+var PAREN=[
+ {a:'Rundergehakt',b:'Linzen',g:'b',d:'b',h:'linzen hebben meer vezels en geen verzadigd vet',s:'linzen hebben een veel kleinere impact op het klimaat dan rundvlees'},
+ {a:'Witte pasta',b:'Volkoren pasta',g:'b',d:'',h:'volkoren pasta heeft meer vezels',s:''},
+ {a:'Tomaat uit een verwarmde kas in januari',b:'Tomaten uit blik',g:'',d:'b',h:'',s:'voor tomaten uit blik is geen verwarmde kas nodig: ze zijn in de zomer geoogst'},
+ {a:'Salami op de pizza',b:'Courgette op de pizza (zomer)',g:'b',d:'b',h:'courgette heeft weinig zout en vet en geeft vezels',s:'groente van het seizoen heeft een veel kleinere impact dan vlees'},
+ {a:'Roomboter om te bakken',b:'Vloeibare margarine of olie',g:'b',d:'b',h:'olie heeft minder verzadigd vet',s:'plantaardig is meestal beter voor het klimaat dan dierlijk'},
+ {a:'Cola',b:'Kraanwater',g:'b',d:'b',h:'kraanwater heeft geen suiker',s:'er is geen fles of blik nodig'}
+];
+var GERECHTEN={
+ pasta:{n:'Pasta bolognese',i:[
+  {f:'Rundergehakt',t:'Half gehakt, half linzen',h:'minder rood vlees en meer vezels',s:'linzen hebben een veel kleinere impact dan vlees',smaak:'Linzen smaken milder. Gebruik extra ui, knoflook en Italiaanse kruiden.'},
+  {f:'Witte pasta',t:'Volkoren pasta',h:'meer vezels',s:'',smaak:'Volkoren pasta smaakt iets voller en nootachtig.'},
+  {f:'Saus uit een pot',t:'Zelfgemaakte saus met tomaten uit blik en wortel en ui',h:'meer groente, en je bepaalt zelf hoeveel zout erin gaat',s:'groente van het seizoen heeft een kleine impact',smaak:'Laat de saus lang zachtjes koken, dan wordt hij zoeter.'},
+  {f:'Veel geraspte kaas',t:'De helft van de kaas',h:'minder zout en verzadigd vet',s:'kaas heeft per kilo een grote impact',smaak:'Kies een kaas met veel smaak, dan heb je minder nodig.'}]},
+ pizza:{n:'Pizza',i:[
+  {f:'Pizzadeeg van witte bloem',t:'Pizzadeeg met half volkorenmeel',h:'meer vezels',s:'',smaak:'De bodem wordt iets steviger. Laat het deeg goed rijzen.'},
+  {f:'Salami',t:'Groente van het seizoen, zoals courgette in de zomer of prei in de winter',h:'minder zout en vet',s:'groente van het seizoen heeft een kleine impact',smaak:'Bak de groente eerst kort, dan wordt de pizza niet nat.'},
+  {f:'Veel geraspte kaas',t:'De helft van de kaas',h:'minder zout en verzadigd vet',s:'kaas heeft per kilo een grote impact',smaak:'Strooi verse kruiden, zoals basilicum, over de pizza.'},
+  {f:'Cola erbij',t:'Kraanwater erbij',h:'geen suiker',s:'er is geen fles of blik nodig',smaak:'Doe er een schijfje citroen of munt in.'}]},
+ burger:{n:'Hamburger',i:[
+  {f:'Runderburger',t:'Zelfgemaakte burger van bonen of linzen',h:'minder rood vlees',s:'plantaardig heeft een veel kleinere impact dan rundvlees',smaak:'Voeg paprikapoeder en een beetje ui toe. Bak hem goed bruin.'},
+  {f:'Wit hamburgerbroodje',t:'Volkoren broodje',h:'meer vezels',s:'',smaak:'Rooster het broodje even, dan blijft het knapperig.'},
+  {f:'Plak kaas',t:'Extra sla en tomaat',h:'minder zout en verzadigd vet, en meer groente',s:'kaas heeft per kilo een grote impact',smaak:'Een frisse saus van yoghurt met kruiden geeft smaak.'},
+  {f:'Friet uit de frituur',t:'Aardappelpartjes uit de oven',h:'minder vet',s:'',smaak:'Gebruik een beetje olie en paprikapoeder voor een krokant korstje.'}]},
+ pannenkoek:{n:'Pannenkoeken',i:[
+  {f:'Witte bloem',t:'Half volkorenmeel',h:'meer vezels',s:'',smaak:'Het beslag wordt iets dikker: doe er een scheutje extra melk bij.'},
+  {f:'Stroop of poedersuiker',t:'Fruit van het seizoen, zoals appel in de herfst',h:'minder toegevoegde suiker',s:'fruit van het seizoen heeft een kleine impact',smaak:'Kaneel bij appel maakt het lekker zoet zonder suiker.'},
+  {f:'Spek',t:'Prei of courgette van het seizoen',h:'minder zout en vet',s:'geen vlees, en groente van het seizoen heeft een kleine impact',smaak:'Bak de groente met een beetje peper en kruiden.'},
+  {f:'Roomboter om te bakken',t:'Vloeibare margarine of olie',h:'minder verzadigd vet',s:'plantaardig is meestal beter voor het klimaat dan dierlijk',smaak:'Je proeft weinig verschil.'}]}
+};
+var MYTHS=[
+ {s:'Eten uit Nederland is altijd beter voor het klimaat.',w:false,e:'Wat je eet, telt meer dan waar het vandaan komt. Let wel op het seizoen: een verwarmde kas kost veel energie.'},
+ {s:'Een vegaburger is altijd gezond.',w:false,e:'Veel vleesvervangers bevatten veel zout. Kijk op het etiket.'},
+ {s:'Half gehakt en half linzen halveert het vlees in je bolognese.',w:true,e:'Klopt. Zo maak je het gerecht gezonder en beter voor het klimaat.'},
+ {s:'Producten met veel zout, suiker of verzadigd vet staan in de Schijf van Vijf.',w:false,e:'Ze staan er juist niet in. Je kunt ze wel af en toe eten.'},
+ {s:'Groente van het seizoen uit de volle grond is goed voor het klimaat.',w:true,e:'Klopt. Er is geen verwarmde kas nodig, dus het kost weinig energie.'},
+ {s:'De verpakking is meestal het grootste deel van de milieu-impact van eten.',w:false,e:'Meestal is de verpakking maar een klein deel. Wat er ín de verpakking zit, telt het zwaarst.'}
+];
+var RUBRIC=[
+ {c:'Recept analyseren',n:['Ik weet niet welke ingrediënten beter kunnen.','Ik noem welke ingrediënten ongezond of niet duurzaam zijn.','Ik leg bij elk ingrediënt uit of het gezond en duurzaam is.']},
+ {c:'Gezonder alternatief',n:['Ik heb geen ingrediënt vervangen.','Ik heb minimaal één ingrediënt vervangen door een gezonder alternatief.','Ik heb meerdere ingrediënten vervangen en het gerecht blijft lekker.']},
+ {c:'Duurzamer alternatief',n:['Ik heb geen duurzamer ingrediënt gekozen.','Ik heb minimaal één ingrediënt vervangen door een duurzamer alternatief.','Ik heb meerdere duurzame keuzes gemaakt (seizoen, plantaardig, minder verspilling).']},
+ {c:'Bereiden',n:['Het gerecht is niet af of niet volgens plan.','Ik heb het aangepaste recept bereid volgens mijn plan.','Ik heb zelfstandig en netjes gewerkt en het gerecht ziet er goed uit.']},
+ {c:'Argument gezondheid',n:['Ik heb geen argument.','Ik geef één juist argument voor gezondheid.','Ik geef meerdere argumenten en gebruik woorden zoals vezels, zout of verzadigd vet.']},
+ {c:'Argument duurzaamheid',n:['Ik heb geen argument.','Ik geef één juist argument voor duurzaamheid.','Ik geef meerdere argumenten, bijvoorbeeld over seizoen, plantaardig of verspilling.']},
+ {c:'Reflectie',n:['Ik noem geen sterk punt of verbeterpunt.','Ik noem een sterk punt en een verbeterpunt.','Ik noem een sterk punt en een verbeterpunt, met een voorbeeld uit de les.']}
+];
+
+/* ---------------- lessen ---------------- */
+var LESSEN={
+les1:{titel:'Les 1 · Gezonde voeding',sub:'Wat is gezond eten? Je leert de kenmerken en zoekt ze op in de keuken.',duur:'100 minuten',
+ doelen:['Ik noem minimaal drie kenmerken van gezonde voeding.','Ik leg uit waarom die kenmerken goed zijn voor mijn gezondheid.','Ik herken die kenmerken in ingrediënten van een recept.','Ik vergelijk twee producten op gezondheid.'],
+ stappen:[
+  {type:'velden',titel:'Start: wat at jij gisteren?',t:'10 min',uitleg:'Schrijf op wat je gisteren hebt gegeten en gedronken. Bespreek daarna met je buur: wat was gezond?',velden:[{id:'l1_gisteren',l:'Gisteren at en dronk ik…',ta:1},{id:'l1_gezondgisteren',l:'Dit was gezond, omdat…',ta:1}]},
+  {type:'sorteer',titel:'Kenmerken van gezonde voeding',t:'15 min',uitleg:'Is dit een kenmerk van gezonde voeding? Kies ja of nee.',data:KENMERK_GEZOND,id:'l1_sort'},
+  {type:'velden',titel:'In je eigen woorden',t:'10 min',uitleg:'Schrijf drie kenmerken van gezonde voeding op en leg uit waarom ze gezond zijn.',velden:[{id:'l1_k1',l:'Kenmerk 1 en waarom'},{id:'l1_k2',l:'Kenmerk 2 en waarom'},{id:'l1_k3',l:'Kenmerk 3 en waarom'}]},
+  {type:'quiz',titel:'De Schijf van Vijf',t:'15 min',uitleg:'Acht vragen over de nieuwe Schijf van Vijf (2026). Lees na elke vraag de uitleg.',id:'l1_quiz'},
+  {type:'tabel',titel:'Onderzoek de voorraad',t:'20 min',waar:'In het praktijklokaal',uitleg:'Pak vier producten uit de voorraadkast of koelkast. In welk vak van de Schijf van Vijf horen ze? Of staan ze er niet in?',id:'l1_voorraad',rijen:4,kol:[{k:'p',l:'Product'},{k:'v',l:'Vak in de Schijf van Vijf',sel:SCHIJF},{k:'w',l:'Waarom?'}]},
+  {type:'vergelijk',titel:'Vergelijk twee producten',t:'20 min',waar:'Met het etiket',uitleg:'Kies twee producten die op elkaar lijken, bijvoorbeeld twee soorten brood of ontbijtgranen. Neem de getallen per 100 gram over uit de tabel met voedingswaarden.',id:'l1_verg'},
+  {type:'reflectie',titel:'Terugkijken',t:'10 min',id:'l1_refl'}
+ ]},
+les2:{titel:'Les 2 · Duurzame voeding',sub:'Welk eten is beter voor de aarde? Je onderzoekt etiketten, herkomst en verpakking.',duur:'100 minuten',
+ doelen:['Ik noem minimaal drie kenmerken van duurzame voeding.','Ik geef voorbeelden van duurzame voedingskeuzes.','Ik vergelijk twee ingrediënten op gezondheid en duurzaamheid.','Ik leg mijn keuze uit aan een klasgenoot.'],
+ stappen:[
+  {type:'velden',titel:'Start: wat is duurzaam eten?',t:'10 min',uitleg:'Wat denk jij: wat is duurzaam eten? Schrijf het op en bespreek het met je buur.',velden:[{id:'l2_start',l:'Duurzaam eten is volgens mij…',ta:1}]},
+  {type:'sorteer',titel:'Kenmerken van duurzame voeding',t:'15 min',uitleg:'Is dit een kenmerk van duurzame voeding? Kies ja of nee.',data:KENMERK_DUURZAAM,id:'l2_sort'},
+  {type:'impact',titel:'Grote of kleine impact?',t:'15 min',uitleg:'Hoe groot is de impact van dit product op het klimaat? Kies klein, middel of groot.',id:'l2_impact'},
+  {type:'info',titel:'Keurmerken: waar let je op?',t:'5 min',html:'<p>Een keurmerk op de verpakking betekent dat het product aan regels voldoet. Een paar voorbeelden:</p><ul><li><b>Beter Leven</b> (vlees, eieren, zuivel): regels voor dierenwelzijn, met 1, 2 of 3 sterren.</li><li><b>Europees biologisch</b> (het groene blad met sterren): geen kunstmest en geen chemische bestrijdingsmiddelen.</li><li><b>MSC</b> (wilde vis) en <b>ASC</b> (kweekvis): regels voor duurzame visserij en kweek.</li><li><b>Fairtrade</b> en <b>Rainforest Alliance</b> (koffie, thee, cacao, bananen): regels voor boeren, werkers en natuur.</li></ul><p>Twijfel je? Zoek het keurmerk op in de Keurmerkenwijzer van Milieu Centraal: <a href="https://www.keurmerkenwijzer.nl/" target="_blank" rel="noopener">keurmerkenwijzer.nl</a>.</p>'},
+  {type:'tabel',titel:'Onderzoek etiketten: herkomst, verpakking en keurmerk',t:'20 min',waar:'In het praktijklokaal',uitleg:'Pak drie producten. Waar komen ze vandaan? Hoe zijn ze verpakt? Staat er een keurmerk op?',id:'l2_etiket',rijen:3,kol:[{k:'p',l:'Product'},{k:'h',l:'Herkomst (land)'},{k:'s',l:'Van het seizoen?',sel:['Weet ik niet','Ja','Nee']},{k:'v',l:'Verpakking',sel:['Geen','Papier of karton','Plastic','Blik','Glas']},{k:'k',l:'Keurmerk'}]},
+  {type:'paren',titel:'Vergelijk en leg uit',t:'20 min',uitleg:'Kies bij elk paar wat gezonder is en wat duurzamer is. Leg daarna één paar uit aan je buur.',id:'l2_paren'},
+  {type:'velden',titel:'Mijn uitleg',t:'5 min',uitleg:'Maak de zinnen af over één paar dat je hierboven hebt vergeleken.',velden:[{id:'l2_zin1',l:'… is gezonder dan …, omdat …'},{id:'l2_zin2',l:'… is duurzamer dan …, omdat …'}]},
+  {type:'reflectie',titel:'Terugkijken',t:'10 min',id:'l2_refl'}
+ ]},
+les3:{titel:'Les 3 · Recept aanpassen',sut:'',sub:'Je kiest een gerecht en maakt het gezonder én duurzamer. Een klasgenoot geeft feedback.',duur:'100 minuten',
+ doelen:['Ik analyseer een bestaand recept.','Ik vervang minimaal één ingrediënt door een gezonder alternatief.','Ik vervang minimaal één ingrediënt door een duurzamer alternatief.','Ik leg mijn keuzes uit met minimaal één argument voor gezondheid en één voor duurzaamheid.','Ik gebruik feedback om mijn recept te verbeteren.'],
+ stappen:[
+  {type:'velden',titel:'Start: terug naar les 1 en 2',t:'5 min',uitleg:'Wat weet je nog? Noem één kenmerk van gezond eten en één van duurzaam eten.',velden:[{id:'l3_herh_g',l:'Gezond is bijvoorbeeld…'},{id:'l3_herh_d',l:'Duurzaam is bijvoorbeeld…'}]},
+  {type:'planner',titel:'Make-overplanner',t:'30 min',uitleg:'Kies jullie gerecht. Klik op ‘Vervang’ bij de ingrediënten die beter kunnen. Kies minimaal één gezondere en één duurzamere vervanging.',id:'l3_plan'},
+  {type:'velden',titel:'Smaak',t:'15 min',uitleg:'Je gerecht moet ook lekker blijven. Wat verandert er aan de smaak? Hoe los je dat op?',velden:[{id:'l3_smaak',l:'Dit verandert aan de smaak',ta:1},{id:'l3_oplossing',l:'Zo zorg ik dat het lekker blijft (kruiden, bereiding…)',ta:1}]},
+  {type:'velden',titel:'Mijn argumenten',t:'15 min',uitleg:'Schrijf je argumenten op. Gebruik de make-overkaart als hulp.',velden:[{id:'l3_arg_g',l:'Argument voor gezondheid',ta:1},{id:'l3_arg_d',l:'Argument voor duurzaamheid',ta:1}]},
+  {type:'velden',titel:'Feedback van een klasgenoot',t:'20 min',uitleg:'Laat je make-over zien aan een klasgenoot. Die vult tip en top in. Daarna schrijf jij wat je aanpast.',velden:[{id:'l3_fb_naam',l:'Naam klasgenoot'},{id:'l3_fb_top',l:'Top: dit is goed aan je plan',ta:1},{id:'l3_fb_tip',l:'Tip: dit kan beter',ta:1},{id:'l3_fb_actie',l:'Dit pas ik aan na de feedback',ta:1}]},
+  {type:'reflectie',titel:'Terugkijken',t:'15 min',id:'l3_refl'}
+ ]},
+les4:{titel:'Les 4 · Koken en eindresultaat',sub:'Je kookt je aangepaste recept, laat proeven en beoordeelt het resultaat.',duur:'100 minuten',
+ doelen:['Ik bereid zelfstandig mijn aangepaste recept.','Ik beoordeel mijn gerecht op gezondheid, duurzaamheid en smaak.','Ik leg uit waarom mijn gerecht gezonder en duurzamer is.','Ik noem een sterk punt en een verbeterpunt van mijn aanpak.'],
+ stappen:[
+  {type:'kookplan',titel:'Mijn kookplan',t:'10 min',uitleg:'Controleer je aangepaste recept uit les 3 en verdeel de taken.',id:'l4_plan'},
+  {type:'check',titel:'Tijdens het koken',t:'45 min',waar:'In het praktijklokaal',uitleg:'Vink af wat je hebt gedaan.',id:'l4_check',items:['Handen gewassen en schort aan','Ingrediënten klaargezet volgens mijn plan','Gezondere vervanging gebruikt','Duurzamere vervanging gebruikt','Restjes bewaard of hergebruikt, niets weggegooid','Werkplek schoon opgeruimd']},
+  {type:'proef',titel:'Proefronde',t:'15 min',uitleg:'Laat twee klasgenoten proeven. Geef samen punten van 1 tot 5.',id:'l4_proef'},
+  {type:'rubric',titel:'Eindbeoordeling',t:'10 min',uitleg:'Klik per regel aan wat bij jou past. Je docent kijkt mee en geeft het eindoordeel.',id:'l4_rubric'},
+  {type:'myths',titel:'Waar of niet waar?',t:'5 min',uitleg:'Test wat je weet na vier lessen.',id:'l4_myths'},
+  {type:'reflectie',titel:'Eindreflectie',t:'15 min',id:'l4_refl',extra:[{id:'l4_thuis',l:'Wat ga ik thuis of later anders doen?',ta:1}]}
+ ]}
+};
+
+/* ---------------- renderers ---------------- */
+function veldHtml(v){var val=W[v.id]||'';return '<label class="veld" for="f_'+v.id+'">'+esc(v.l)+'</label>'+(v.ta?'<textarea id="f_'+v.id+'" data-w="'+v.id+'">'+esc(val)+'</textarea>':'<input type="text" id="f_'+v.id+'" data-w="'+v.id+'" value="'+esc(val)+'">')}
+function stapHtml(st,i){
+  var h='<article class="stap" id="s_'+(st.id||st.titel.replace(/\W/g,''))+'"><div class="stapkop"><span class="nr">'+(i+1)+'</span><h3>'+esc(st.titel)+'</h3><span class="t">'+esc(st.t||'')+'</span></div>';
+  if(st.waar)h+='<span class="waar">'+esc(st.waar)+'</span>';
+  if(st.uitleg)h+='<p class="uitleg">'+esc(st.uitleg)+'</p>';
+  h+='<div class="inh" data-type="'+st.type+'" data-id="'+(st.id||'')+'"></div></article>';return h}
+function renderLes(key){
+  var L=LESSEN[key],p=$('#p-'+key);
+  var h='<div class="kopkaart"><div><h2>'+esc(L.titel)+'</h2><p class="sub">'+esc(L.sub)+'</p></div><span class="duur">'+esc(L.duur)+'</span><div class="doelen"><b>Na deze les:</b><ul>'+L.doelen.map(function(d){return '<li>'+esc(d)+'</li>'}).join('')+'</ul></div></div>';
+  L.stappen.forEach(function(st,i){h+=stapHtml(st,i)});
+  h+='<div class="knoppen"><button class="knop" data-print>Bewaar mijn werk als pdf</button>'+(key!=='les4'?'<button class="knop licht" data-naar="'+({les1:'les2',les2:'les3',les3:'les4'})[key]+'">Naar de volgende les →</button>':'')+'</div>';
+  p.innerHTML=h;
+  L.stappen.forEach(function(st,i){var box=p.querySelectorAll('.inh')[i];vul(box,st)});
+}
+function vul(box,st){
+  var f={velden:velden,sorteer:sorteer,quiz:quiz,tabel:tabel,vergelijk:vergelijk,reflectie:reflectie,impact:impact,info:info,paren:paren,planner:planner,kookplan:kookplan,check:check,proef:proef,rubric:rubric,myths:myths}[st.type];
+  if(f)f(box,st)}
+function velden(box,st){box.innerHTML=st.velden.map(veldHtml).join('')}
+function info(box,st){box.innerHTML='<div class="info">'+st.html+'</div>'}
+function reflectie(box,st){var v=[{id:st.id+'_sterk',l:'Dit ging goed (sterk punt):',ta:1},{id:st.id+'_beter',l:'Dit kan beter (verbeterpunt):',ta:1},{id:st.id+'_vb',l:'Een voorbeeld uit de les:',ta:1}].concat(st.extra||[]);box.innerHTML='<p class="uitleg">Kijk terug op je werk van vandaag.</p>'+v.map(veldHtml).join('')}
+function sorteer(box,st){
+  var S=W[st.id]||{};
+  function r(){var goed=0,n=0;box.innerHTML='<p class="teller"></p><ul class="sorteer">'+st.data.map(function(d,i){var c=S[i];if(c!=null){n++;if(c===d.j)goed++}
+    var b=function(val,l){var cls='';if(c!=null){if(val===d.j)cls='goed';else if(val===c)cls='fout'}return '<button type="button" data-i="'+i+'" data-v="'+val+'" class="'+cls+'"'+(c!=null?' disabled':'')+'>'+l+'</button>'};
+    return '<li><span>'+esc(d.s)+'</span><span class="jn">'+b(true,'Ja')+b(false,'Nee')+'</span>'+(c!=null?'<p class="expl"><b class="'+(c===d.j?'ok':'no')+'">'+(c===d.j?'Goed.':(d.j?'Wel een kenmerk.':'Geen kenmerk.'))+'</b> '+esc(d.e)+'</p>':'')+'</li>'}).join('')+'</ul><div class="knoppen"><button type="button" class="knop licht" data-opnieuw>Opnieuw</button></div>';
+    $('.teller',box).textContent=n+' van '+st.data.length+' gekozen · '+goed+' goed'}
+  r();box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-opnieuw')){S={};W[st.id]=S;bewaar();r();return}if(b.dataset.i==null)return;S[b.dataset.i]=b.dataset.v==='true';W[st.id]=S;bewaar();r();var x=box.querySelector('button[data-i="'+b.dataset.i+'"]');if(x)x.focus()})}
+function quiz(box,st){
+  var Q=W[st.id]||{i:0,a:[]};
+  function r(){if(Q.i>=QUIZ.length){var g=Q.a.filter(Boolean).length;box.innerHTML='<p class="groot">'+g+' van '+QUIZ.length+'</p><p>'+(g===QUIZ.length?'Alles goed! Jij kent de Schijf van Vijf.':g>=6?'Goed gedaan. Kijk nog even naar de vragen die fout gingen.':'Lees de uitleg nog eens en probeer het opnieuw.')+'</p><div class="knoppen"><button type="button" class="knop licht" data-opnieuw>Opnieuw</button></div>';return}
+    var it=QUIZ[Q.i],klaar=Q.a.length>Q.i;
+    box.innerHTML='<p class="teller">Vraag '+(Q.i+1)+' van '+QUIZ.length+'</p><p class="qtekst">'+esc(it.q)+'</p><div class="opties">'+it.o.map(function(o,k){var cls='';if(klaar){if(k===it.a)cls=' goed';else if(k===Q.k)cls=' fout'}return '<button type="button" class="opt'+cls+'" data-k="'+k+'"'+(klaar?' disabled':'')+'><span class="k">'+'ABCD'.charAt(k)+'</span><span>'+esc(o)+'</span></button>'}).join('')+'</div>'+(klaar?'<div class="fb '+(Q.a[Q.i]?'goed':'fout')+'"><p><b>'+(Q.a[Q.i]?'Goed!':'Niet goed.')+'</b> '+esc(it.e)+'</p><button type="button" class="knop" data-volgende>'+(Q.i+1<QUIZ.length?'Volgende vraag':'Bekijk je score')+'</button></div>':'')}
+  r();box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-opnieuw')){Q={i:0,a:[]}}else if(b.hasAttribute('data-volgende')){Q.i++;delete Q.k}else if(b.dataset.k!=null&&Q.a.length<=Q.i){Q.k=+b.dataset.k;Q.a.push(Q.k===QUIZ[Q.i].a)}else return;W[st.id]=Q;bewaar();r();var f=box.querySelector('[data-volgende],.opt:not([disabled]),[data-opnieuw]');if(f)f.focus()})}
+function impact(box,st){
+  var S=W[st.id]||{};
+  function r(){var n=0,g=0;var h='<p class="teller"></p><ul class="sorteer">'+IMPACT.map(function(it,i){var c=S[i];if(c){n++;if(c===it.v)g++}
+    return '<li><span>'+esc(it.n)+'</span><span class="jn">'+['klein','middel','groot'].map(function(v){var cls='';if(c){if(v===it.v)cls='goed';else if(v===c)cls='fout'}return '<button type="button" data-i="'+i+'" data-v="'+v+'" class="'+cls+'"'+(c?' disabled':'')+'>'+v.charAt(0).toUpperCase()+v.slice(1)+'</button>'}).join('')+'</span>'+(c?'<p class="expl"><b class="'+(c===it.v?'ok':'no')+'">'+(c===it.v?'Goed.':'Het is '+it.v+'.')+'</b> '+esc(it.e)+'</p>':'')+'</li>'}).join('')+'</ul><div class="knoppen"><button type="button" class="knop licht" data-opnieuw>Opnieuw</button></div>';
+    box.innerHTML=h;$('.teller',box).textContent=n+' van '+IMPACT.length+' gekozen · '+g+' goed'}
+  r();box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-opnieuw')){S={}}else if(b.dataset.i!=null){S[b.dataset.i]=b.dataset.v}else return;W[st.id]=S;bewaar();r()})}
+function tabel(box,st){
+  var T=W[st.id]||[];
+  var h='<div class="tabelwrap"><table class="invul"><thead><tr>'+st.kol.map(function(k){return '<th scope="col">'+esc(k.l)+'</th>'}).join('')+'</tr></thead><tbody>';
+  for(var r=0;r<st.rijen;r++){var rij=T[r]||{};h+='<tr>'+st.kol.map(function(k){var v=rij[k.k]||'',lab=esc(k.l)+' '+(r+1);return '<td>'+(k.sel?'<select data-r="'+r+'" data-k="'+k.k+'" aria-label="'+lab+'"><option value="">Kies…</option>'+k.sel.map(function(o){return '<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>':'<input type="text" data-r="'+r+'" data-k="'+k.k+'" value="'+esc(v)+'" aria-label="'+lab+'">')+'</td>'}).join('')+'</tr>'}
+  box.innerHTML=h+'</tbody></table></div>';
+  box.addEventListener('input',function(e){var t=e.target;if(t.dataset.r==null)return;T[t.dataset.r]=T[t.dataset.r]||{};T[t.dataset.r][t.dataset.k]=t.value;W[st.id]=T;bewaar()});
+  box.addEventListener('change',function(e){var t=e.target;if(t.dataset.r==null)return;T[t.dataset.r]=T[t.dataset.r]||{};T[t.dataset.r][t.dataset.k]=t.value;W[st.id]=T;bewaar()})}
+var STOF=[{k:'suiker',l:'Suikers (g)',laag:true},{k:'zout',l:'Zout (g)',laag:true},{k:'vet',l:'Verzadigd vet (g)',laag:true},{k:'vezel',l:'Vezels (g)',laag:false}];
+function vergelijk(box,st){
+  var V=W[st.id]||{a:{},b:{}};
+  function uit(s){var a=parseFloat(String(V.a[s.k]||'').replace(',','.')),b=parseFloat(String(V.b[s.k]||'').replace(',','.'));if(isNaN(a)||isNaN(b))return '';if(a===b)return 'Gelijk';var aw=s.laag?a<b:a>b;return '<span class="beter">'+esc((aw?V.a.n:V.b.n)||(aw?'Product A':'Product B'))+'</span>'}
+  function r(){var h='<div class="tabelwrap"><table class="invul"><thead><tr><th scope="col">Per 100 gram</th><th scope="col">Product A</th><th scope="col">Product B</th><th scope="col">Gezonder</th></tr></thead><tbody><tr><td>Naam</td><td><input type="text" data-p="a" data-k="n" value="'+esc(V.a.n||'')+'" aria-label="Naam product A"></td><td><input type="text" data-p="b" data-k="n" value="'+esc(V.b.n||'')+'" aria-label="Naam product B"></td><td></td></tr>';
+    STOF.forEach(function(s){h+='<tr><td>'+esc(s.l)+(s.laag?' · minder is beter':' · meer is beter')+'</td><td><input type="text" inputmode="decimal" data-p="a" data-k="'+s.k+'" value="'+esc(V.a[s.k]||'')+'" aria-label="'+esc(s.l)+' product A"></td><td><input type="text" inputmode="decimal" data-p="b" data-k="'+s.k+'" value="'+esc(V.b[s.k]||'')+'" aria-label="'+esc(s.l)+' product B"></td><td class="uit" data-uit="'+s.k+'">'+uit(s)+'</td></tr>'});
+    box.innerHTML=h+'</tbody></table></div>'+veldHtml({id:st.id+'_concl',l:'Mijn conclusie: welk product is gezonder en waarom?',ta:1})}
+  r();box.addEventListener('input',function(e){var t=e.target;if(!t.dataset.p)return;V[t.dataset.p][t.dataset.k]=t.value;W[st.id]=V;bewaar();STOF.forEach(function(s){var c=box.querySelector('[data-uit="'+s.k+'"]');if(c)c.innerHTML=uit(s)})})}
+function paren(box,st){
+  var S=W[st.id]||{};
+  function r(){box.innerHTML='<div class="tabelwrap"><table class="invul"><thead><tr><th scope="col">Ingrediënt A</th><th scope="col">Ingrediënt B</th><th scope="col">Gezonder?</th><th scope="col">Duurzamer?</th></tr></thead><tbody>'+PAREN.map(function(p,i){var s=S[i]||{};
+    function kies(soort){var c=s[soort],juist=p[soort==='g'?'g':'d'];return ['a','b','='].map(function(v){var l=v==='a'?'A':v==='b'?'B':'Geen verschil';var cls='';if(c){var ok=(v===(juist||'='));if(ok)cls='goed';else if(v===c)cls='fout'}return '<button type="button" data-i="'+i+'" data-s="'+soort+'" data-v="'+v+'" class="'+cls+'"'+(c?' disabled':'')+'>'+l+'</button>'}).join('')}
+    var ex='';if(s.g&&s.d){ex='<tr><td colspan="4" class="klein">'+(p.h?'<b>Gezonder:</b> '+esc(p.h)+'. ':'')+(p.s?'<b>Duurzamer:</b> '+esc(p.s)+'.':'')+(!p.h&&!p.s?'':'')+'</td></tr>'}
+    return '<tr><td>'+esc(p.a)+'</td><td>'+esc(p.b)+'</td><td><span class="jn">'+kies('g')+'</span></td><td><span class="jn">'+kies('d')+'</span></td></tr>'+ex}).join('')+'</tbody></table></div><div class="knoppen"><button type="button" class="knop licht" data-opnieuw>Opnieuw</button></div>'}
+  r();box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-opnieuw')){S={}}else if(b.dataset.i!=null){S[b.dataset.i]=S[b.dataset.i]||{};S[b.dataset.i][b.dataset.s]=b.dataset.v}else return;W[st.id]=S;bewaar();r()})}
+function lf(s){return s.charAt(0).toLowerCase()+s.slice(1)}
+function kaartTekst(){var P=W.l3_plan||{g:'pasta',aan:{}},d=GERECHTEN[P.g];var keys=Object.keys(P.aan||{}).filter(function(k){return P.aan[k]}).sort();var l=['Mijn make-over: '+d.n];if(!keys.length)l.push('Nog geen vervanging gekozen.');keys.forEach(function(k){var it=d.i[k];l.push('');l.push('Ik vervang '+lf(it.f)+' door '+lf(it.t)+'.');if(it.h)l.push('Gezonder, want '+it.h+'.');if(it.s)l.push('Duurzamer, want '+it.s+'.')});if(P.eigen)l.push('','Eigen aanpassing: '+P.eigen);return l.join('\n')}
+function planner(box,st){
+  var P=W[st.id]||{g:'pasta',aan:{}};
+  function r(){var d=GERECHTEN[P.g];var h='<fieldset class="gerechten"><legend>Ons gerecht</legend>'+Object.keys(GERECHTEN).map(function(k){return '<input type="radio" name="gerecht" id="g_'+k+'" value="'+k+'"'+(k===P.g?' checked':'')+'><label for="g_'+k+'">'+esc(GERECHTEN[k].n)+'</label>'}).join('')+'</fieldset><ul class="ingr">'+d.i.map(function(it,i){var on=!!P.aan[i];return '<li class="'+(on?'aan':'')+'"><div class="rij"><span class="wat">'+esc(on?it.t:it.f)+'</span><button type="button" class="knop '+(on?'licht':'')+'" data-i="'+i+'" aria-pressed="'+on+'">'+(on?'Terug':'Vervang')+'</button></div>'+(on?'<p class="redenen">'+(it.h?'<b>Gezonder, want</b> '+esc(it.h)+'. ':'')+(it.s?'<b>Duurzamer, want</b> '+esc(it.s)+'.':'<b>Duurzamer?</b> Hier vooral gezondheidswinst.')+'<br><span class="klein">Smaaktip: '+esc(it.smaak)+'</span></p>':'<div>'+(it.h?'<span class="tag h">Gezonder</span>':'')+(it.s?'<span class="tag s">Duurzamer</span>':'')+'</div>')+'</li>'}).join('')+'</ul>';
+    var keys=Object.keys(P.aan).filter(function(k){return P.aan[k]});var aH=keys.some(function(k){return d.i[k].h}),aS=keys.some(function(k){return d.i[k].s});
+    h+='<ul class="checks"><li class="'+(aH?'ok':'')+'"><span class="box">'+(aH?'✓':'')+'</span>Minimaal één vervanging is gezonder</li><li class="'+(aS?'ok':'')+'"><span class="box">'+(aS?'✓':'')+'</span>Minimaal één vervanging is duurzamer</li></ul>';
+    h+='<label class="veld" for="f_eigen">Eigen aanpassing (mag ook)</label><input type="text" id="f_eigen" data-eigen value="'+esc(P.eigen||'')+'" placeholder="Bijvoorbeeld: extra paprika in de saus">';
+    h+='<label class="veld">Mijn make-overkaart</label><pre class="info" style="white-space:pre-wrap;font:inherit" id="kaart">'+esc(kaartTekst())+'</pre>';
+    box.innerHTML=h}
+  W[st.id]=P;r();
+  box.addEventListener('change',function(e){if(e.target.name==='gerecht'){P={g:e.target.value,aan:{},eigen:P.eigen};W[st.id]=P;bewaar();r()}});
+  box.addEventListener('input',function(e){if(e.target.hasAttribute('data-eigen')){P.eigen=e.target.value;W[st.id]=P;bewaar();$('#kaart',box).textContent=kaartTekst()}});
+  box.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;var i=b.dataset.i;P.aan[i]=!P.aan[i];W[st.id]=P;bewaar();r();var x=box.querySelector('button[data-i="'+i+'"]');if(x)x.focus()})}
+function kookplan(box,st){
+  box.innerHTML='<label class="veld">Mijn aangepaste recept (uit les 3)</label><pre class="info" style="white-space:pre-wrap;font:inherit">'+esc(kaartTekst())+'</pre>'+[{id:'l4_ingr',l:'Ingrediënten en hoeveelheden',ta:1},{id:'l4_taken',l:'Wie doet wat?',ta:1},{id:'l4_tijd',l:'Tijdsplanning (wat doe je eerst?)',ta:1}].map(veldHtml).join('')}
+function check(box,st){var S=W[st.id]||{};box.innerHTML='<ul class="checks">'+st.items.map(function(t,i){return '<li class="'+(S[i]?'ok':'')+'"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-i="'+i+'"'+(S[i]?' checked':'')+' style="width:22px;height:22px">'+esc(t)+'</label></li>'}).join('')+'</ul>';
+  box.addEventListener('change',function(e){var c=e.target;if(c.dataset.i==null)return;S[c.dataset.i]=c.checked;c.closest('li').classList.toggle('ok',c.checked);W[st.id]=S;bewaar()})}
+function proef(box,st){
+  var S=W[st.id]||{};var crit=['Gezondheid','Duurzaamheid','Smaak'],wie=['Ikzelf','Proever 1','Proever 2'];
+  function r(){var h='';crit.forEach(function(c){h+='<h4 style="margin:12px 0 4px">'+c+'</h4>';wie.forEach(function(w){var v=(S[c]||{})[w]||0;h+='<div class="score"><span>'+w+'</span><span class="sterren" role="group" aria-label="'+c+' '+w+'">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-c="'+c+'" data-w="'+w+'" data-n="'+n+'" class="'+(n<=v?'aan':'')+'" aria-pressed="'+(n===v)+'">'+n+'</button>'}).join('')+'</span></div>'});
+    var vs=wie.map(function(w){return (S[c]||{})[w]}).filter(Boolean);if(vs.length)h+='<p class="klein">Gemiddeld: '+(vs.reduce(function(a,b){return a+b},0)/vs.length).toFixed(1).replace('.',',')+' van 5</p>'});
+    box.innerHTML=h+veldHtml({id:st.id+'_opm',l:'Wat zeiden de proevers?',ta:1})}
+  r();box.addEventListener('click',function(e){var b=e.target.closest('button[data-n]');if(!b)return;S[b.dataset.c]=S[b.dataset.c]||{};S[b.dataset.c][b.dataset.w]=+b.dataset.n;W[st.id]=S;bewaar();r()})}
+function rubric(box,st){
+  var S=W[st.id]||{};
+  function r(){box.innerHTML='<div class="tabelwrap"><table class="rubric"><thead><tr><th scope="col">Criterium</th><th scope="col">Nog niet</th><th scope="col">Voldoende</th><th scope="col">Goed</th></tr></thead><tbody>'+RUBRIC.map(function(x,i){return '<tr><th scope="row">'+esc(x.c)+'</th>'+x.n.map(function(t,k){return '<td class="k'+(S[i]===k?' aan':'')+'" tabindex="0" role="button" aria-pressed="'+(S[i]===k)+'" data-i="'+i+'" data-k="'+k+'">'+esc(t)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div><p class="klein">Voldoende = bij alle criteria minimaal ‘Voldoende’. Dat past bij het hoofddoel: minimaal één ingrediënt vervangen en één argument voor gezondheid én één voor duurzaamheid.</p>'}
+  function kies(t){S[t.dataset.i]=+t.dataset.k;W[st.id]=S;bewaar();r();var x=box.querySelector('td[data-i="'+t.dataset.i+'"][data-k="'+t.dataset.k+'"]');if(x)x.focus()}
+  r();box.addEventListener('click',function(e){var t=e.target.closest('td.k');if(t)kies(t)});box.addEventListener('keydown',function(e){var t=e.target.closest('td.k');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();kies(t)}})}
+function myths(box,st){
+  var S=W[st.id]||{};
+  function r(){var n=0,g=0;box.innerHTML='<p class="teller"></p><ul class="sorteer">'+MYTHS.map(function(m,i){var c=S[i];if(c!=null){n++;if(c===m.w)g++}var b=function(v,l){var cls='';if(c!=null){if(v===m.w)cls='goed';else if(v===c)cls='fout'}return '<button type="button" data-i="'+i+'" data-v="'+v+'" class="'+cls+'"'+(c!=null?' disabled':'')+'>'+l+'</button>'};return '<li><span>'+esc(m.s)+'</span><span class="jn">'+b(true,'Waar')+b(false,'Niet waar')+'</span>'+(c!=null?'<p class="expl"><b class="'+(c===m.w?'ok':'no')+'">'+(c===m.w?'Goed.':(m.w?'Het is waar.':'Het is niet waar.'))+'</b> '+esc(m.e)+'</p>':'')+'</li>'}).join('')+'</ul>';$('.teller',box).textContent=n+' van '+MYTHS.length+' beantwoord · '+g+' goed'}
+  r();box.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;S[b.dataset.i]=b.dataset.v==='true';W[st.id]=S;bewaar();r()})}
+
+/* tekstvelden bewaren */
+document.addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.w){W[t.dataset.w]=t.value;bewaar()}});
+
+/* ---------------- overzicht ---------------- */
+function lesVoortgang(key){var L=LESSEN[key],ids=[];L.stappen.forEach(function(st){if(st.velden)st.velden.forEach(function(v){ids.push(v.id)});else if(st.type==='reflectie')ids.push(st.id+'_sterk');else if(st.type==='kookplan')ids.push('l4_ingr');else if(st.id&&st.type!=='info')ids.push(st.id)});var n=ids.filter(function(id){var v=W[id];return v&&(typeof v==='string'?v.trim():Object.keys(v).length)}).length;return Math.round(n/ids.length*100)}
+function renderStart(){
+  var info={les1:['Gezonde voeding','Kenmerken van gezond eten, de Schijf van Vijf en producten uit de voorraad vergelijken.'],les2:['Duurzame voeding','Kenmerken van duurzaam eten, etiketten, herkomst, verpakking en keurmerken.'],les3:['Recept aanpassen','Een gerecht gezonder en duurzamer maken, smaak, argumenten en feedback.'],les4:['Koken en eindresultaat','Je aangepaste recept koken, laten proeven, beoordelen en terugkijken.']};
+  $('#p-start').innerHTML='<div class="kopkaart"><div><h2>Jouw opdracht</h2><p class="sub">Aan het eind van les 4 heb je een recept dat je kent aangepast: minimaal één ingrediënt is vervangen door een gezonder en duurzamer alternatief. Je legt uit waarom, met minimaal één argument voor gezondheid en één voor duurzaamheid.</p></div><span class="duur">4 lessen · 100 min</span><div class="doelen"><b>Kies uit deze gerechten:</b>pizza · hamburger · pasta bolognese · pannenkoeken</div></div><div class="lessen4">'+['les1','les2','les3','les4'].map(function(k,i){return '<div class="lesk"><span class="klein">Les '+(i+1)+'</span><h3>'+info[k][0]+'</h3><p>'+info[k][1]+'</p><div class="voortg" aria-hidden="true"><s data-vg="'+k+'"></s></div><span class="klein" data-vgt="'+k+'"></span><button class="knop" data-naar="'+k+'">Open les '+(i+1)+'</button></div>'}).join('')+'</div><div class="knoppen"><button class="knop licht" data-print>Bewaar al mijn werk als pdf</button><button class="knop licht" data-wis>Begin opnieuw (alles wissen)</button></div><p class="klein">Je werk wordt alleen op dit apparaat bewaard, in deze browser. Lever je werk in als pdf als je docent daarom vraagt.</p>';
+  tellerOverzicht()}
+function tellerOverzicht(){['les1','les2','les3','les4'].forEach(function(k){var p=lesVoortgang(k),s=document.querySelector('[data-vg="'+k+'"]'),t=document.querySelector('[data-vgt="'+k+'"]');if(s)s.style.width=p+'%';if(t)t.textContent=p+'% ingevuld'})}
+
+/* ---------------- docent ---------------- */
+function renderDocent(){
+  function lp(rijen){return '<table class="dtabel"><thead><tr><th>Tijd</th><th>Activiteit</th><th>Leerdoel</th></tr></thead><tbody>'+rijen.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'}).join('')+'</tbody></table>'}
+  $('#p-docent').innerHTML='<div class="kopkaart"><div><h2>Voor de docent</h2><p class="sub">Leertraject <i>Gezonde en duurzame receptaanpassing</i>, VMBO 3 Kader Groen, De Meerwaarde. Vier lessen van 100 minuten. Opbouw: van eenvoudig naar complex en van kennis naar praktijk (Hoobroeckx &amp; Haak, 2002), met ervaren en reflecteren (Kolb, 1984) en Leren voor Duurzame Ontwikkeling (Frijters, 2016).</p></div><span class="duur">LD 1 t/m 7</span></div>'+
+  '<details class="dl" open><summary>Les 1 · Gezonde voeding (LD 1, 3, 6)</summary><p><b>Voorbereiden:</b> voorraadkast en koelkast met producten uit en buiten de Schijf van Vijf; twee vergelijkbare producten per duo (bijvoorbeeld twee soorten brood of ontbijtgranen); laptops of telefoons.</p>'+lp([['0–10','Start: wat at je gisteren? Kort klassengesprek.','LD 1'],['10–25','Uitleg kenmerken gezonde voeding + sorteeropdracht.','LD 1'],['25–35','Drie kenmerken in eigen woorden.','LD 1'],['35–50','Schijf van Vijf-quiz, bespreken.','LD 1'],['50–70','Voorraad onderzoeken in het praktijklokaal (duo’s).','LD 1'],['70–90','Twee producten vergelijken met het etiket.','LD 1, 3'],['90–100','Reflectie + afsluiting.','LD 6']])+'<p><b>Observeren:</b> kan de leerling drie kenmerken noemen en uitleggen? Leest de leerling het etiket per 100 gram?</p></details>'+
+  '<details class="dl"><summary>Les 2 · Duurzame voeding (LD 2, 3, 5, 6)</summary><p><b>Voorbereiden:</b> producten met verschillende herkomst, verpakking en keurmerken (bijvoorbeeld Beter Leven, biologisch, MSC/ASC, Fairtrade); een product van het seizoen en een product uit een verwarmde kas.</p>'+lp([['0–10','Start: wat is duurzaam eten?','LD 2'],['10–25','Kenmerken duurzame voeding sorteren, bespreken.','LD 2'],['25–40','Grote of kleine impact + uitleg keurmerken.','LD 2'],['40–60','Etiketten onderzoeken: herkomst, seizoen, verpakking, keurmerk.','LD 2'],['60–85','Paren vergelijken en mondeling uitleggen aan een klasgenoot.','LD 3, 5'],['85–100','Zinnen afmaken + reflectie.','LD 5, 6']])+'<p><b>Observeren:</b> geeft de leerling voorbeelden van duurzame keuzes? Kan de leerling een keuze mondeling toelichten?</p></details>'+
+  '<details class="dl"><summary>Les 3 · Recept aanpassen (LD 3, 4, 5, 6)</summary><p><b>Voorbereiden:</b> de vier recepten op papier of in de planner; laat duo’s vooraf een gerecht kiezen; zorg dat de ingrediënten voor les 4 besteld kunnen worden.</p>'+lp([['0–5','Herhaling les 1 en 2.','LD 1, 2'],['5–35','Make-overplanner: minimaal één gezondere en één duurzamere vervanging.','LD 3, 4'],['35–50','Smaak: wat verandert er en hoe los je dat op?','LD 4'],['50–65','Argumenten voor gezondheid en duurzaamheid opschrijven.','LD 5'],['65–85','Feedback: tip en top van een klasgenoot, plan aanpassen.','LD 5, 6'],['85–100','Reflectie + boodschappenlijst voor les 4.','LD 6']])+'<p><b>Observeren:</b> kiest de leerling passende alternatieven? Gebruikt de leerling de feedback?</p></details>'+
+  '<details class="dl"><summary>Les 4 · Koken en eindresultaat (LD 7, en 1 t/m 6)</summary><p><b>Voorbereiden:</b> ingrediënten volgens de kookplannen, keuken en hygiëneregels, beoordelingsrubric.</p>'+lp([['0–10','Kookplan controleren, taken verdelen.','LD 4'],['10–55','Koken volgens het aangepaste recept.','LD 4, 7'],['55–70','Proefronde: gezondheid, duurzaamheid, smaak.','LD 5, 7'],['70–80','Rubric invullen, docent geeft eindoordeel.','LD 7'],['80–85','Waar of niet waar (afsluiting kennis).','LD 1, 2'],['85–100','Eindreflectie en opruimen.','LD 6, 7']])+'<p><b>Beoordeling:</b> de rubric in les 4 hoort bij het hoofddoel. Voldoende = alle criteria minimaal ‘Voldoende’.</p></details>'+
+  '<details class="dl"><summary>Werk van leerlingen verzamelen</summary><p>Leerlingen klikken op <b>Bewaar mijn werk als pdf</b> (in elke les en op het overzicht). Ze leveren die pdf in. De website bewaart het werk alleen op het eigen apparaat; er wordt niets verstuurd.</p></details>'+
+  '<details class="dl"><summary>Bronnen</summary><ul><li>Voedingscentrum (2026). Vernieuwde Schijf van Vijf.</li><li>Milieu Centraal. Keurmerkenwijzer, <a href="https://www.keurmerkenwijzer.nl/" target="_blank" rel="noopener">keurmerkenwijzer.nl</a>.</li><li>RIVM (2026). Inzicht in de milieubelasting van de voedselketen.</li><li>Ritchie, H. (2020). Our World in Data: focus on what you eat, not whether your food is local.</li><li>Frijters, S. (2016). Leren voor duurzame ontwikkeling: Gewoon doen!</li><li>Hoobroeckx, F., &amp; Haak, E. (2002). Onderwijskundig ontwerpen.</li><li>Kolb, D. A. (1984). Experiential learning.</li><li>Miller, G. E. (1990). The assessment of clinical skills/competence/performance.</li></ul></details>'}
+
+/* ---------------- werkboek (pdf) ---------------- */
+function maakWerkboek(){
+  var h='<h1>Mijn werk · Gezond en duurzaam koken</h1>';
+  ['les1','les2','les3','les4'].forEach(function(k){var L=LESSEN[k];h+='<h2>'+esc(L.titel)+'</h2><dl>';
+    L.stappen.forEach(function(st){
+      if(st.velden)st.velden.forEach(function(v){if(W[v.id])h+='<dt>'+esc(v.l)+'</dt><dd>'+esc(W[v.id])+'</dd>'});
+      if(st.type==='reflectie'){[['_sterk','Sterk punt'],['_beter','Verbeterpunt'],['_vb','Voorbeeld']].forEach(function(x){if(W[st.id+x[0]])h+='<dt>'+x[1]+'</dt><dd>'+esc(W[st.id+x[0]])+'</dd>'});(st.extra||[]).forEach(function(v){if(W[v.id])h+='<dt>'+esc(v.l)+'</dt><dd>'+esc(W[v.id])+'</dd>'})}
+      if(st.type==='quiz'&&W[st.id]&&W[st.id].a)h+='<dt>Schijf van Vijf-quiz</dt><dd>'+W[st.id].a.filter(Boolean).length+' van '+W[st.id].a.length+' goed</dd>';
+      if(st.type==='tabel'&&W[st.id]){h+='<dt>'+esc(st.titel)+'</dt>';W[st.id].forEach(function(r){if(r)h+='<dd>'+st.kol.map(function(k){return esc(r[k.k]||'–')}).join(' · ')+'</dd>'})}
+      if(st.type==='vergelijk'&&W[st.id]){var V=W[st.id];h+='<dt>Vergelijking per 100 gram</dt><dd>'+esc(V.a.n||'A')+': '+STOF.map(function(s){return s.l+' '+(V.a[s.k]||'–')}).join(', ')+'</dd><dd>'+esc(V.b.n||'B')+': '+STOF.map(function(s){return s.l+' '+(V.b[s.k]||'–')}).join(', ')+'</dd>';if(W[st.id+'_concl'])h+='<dt>Conclusie</dt><dd>'+esc(W[st.id+'_concl'])+'</dd>'}
+      if(st.type==='planner')h+='<dt>Make-overkaart</dt><dd>'+esc(kaartTekst())+'</dd>';
+      if(st.type==='kookplan')[{id:'l4_ingr',l:'Ingrediënten'},{id:'l4_taken',l:'Taken'},{id:'l4_tijd',l:'Tijdsplanning'}].forEach(function(v){if(W[v.id])h+='<dt>'+v.l+'</dt><dd>'+esc(W[v.id])+'</dd>'});
+      if(st.type==='check'&&W[st.id])h+='<dt>Tijdens het koken</dt><dd>'+st.items.map(function(t,i){return (W[st.id][i]?'[x] ':'[ ] ')+t}).join('\n')+'</dd>';
+      if(st.type==='proef'&&W[st.id]){h+='<dt>Proefronde</dt>';Object.keys(W[st.id]).forEach(function(c){h+='<dd>'+esc(c)+': '+Object.keys(W[st.id][c]).map(function(w){return w+' '+W[st.id][c][w]}).join(', ')+'</dd>'});if(W[st.id+'_opm'])h+='<dd>'+esc(W[st.id+'_opm'])+'</dd>'}
+      if(st.type==='rubric'&&W[st.id]){h+='<dt>Eindbeoordeling (zelf)</dt>';RUBRIC.forEach(function(x,i){var k=W[st.id][i];h+='<dd>'+esc(x.c)+': '+(k==null?'–':['Nog niet','Voldoende','Goed'][k])+'</dd>'})}
+    });h+='</dl>'});
+  h+='<p style="margin-top:8mm">Naam: ______________________ &nbsp; Klas: ________ &nbsp; Datum: ____________</p><p>Eindoordeel docent: ____________________________</p>';
+  $('#werkboek').innerHTML=h}
+
+/* ---------------- tabs ---------------- */
+var TABS=['start','les1','les2','les3','les4','docent'];
+function toon(k,focus){if(TABS.indexOf(k)<0)k='start';TABS.forEach(function(t){var b=$('#t-'+t),p=$('#p-'+t),on=t===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;p.hidden=!on});
+  if(k==='start')renderStart();if(k==='docent')renderDocent();if(/^les/.test(k))renderLes(k);
+  try{history.replaceState(null,'','#'+k)}catch(e){}if(focus)$('#t-'+k).focus();window.scrollTo(0,0)}
+document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('[role=tab]');if(b)toon(b.id.slice(2))});
+document.querySelector('.tabs').addEventListener('keydown',function(e){if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;var i=TABS.indexOf(document.activeElement.id.slice(2));if(i<0)return;i=(i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length;toon(TABS[i],true)});
+document.addEventListener('click',function(e){var n=e.target.closest('[data-naar]');if(n){toon(n.dataset.naar);return}if(e.target.closest('[data-print]')){maakWerkboek();window.print();return}if(e.target.closest('[data-wis]')){if(confirm('Weet je het zeker? Al je antwoorden worden gewist.')){W={};bewaar();renderStart()}}});
+toon((location.hash||'').slice(1)||'start');
+})();
+</script>
+</body>
+</html>
