@@ -2035,7 +2035,6 @@
         <section class="card card-final"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">5</span>Eindbeoordeling</h2>
           <p>Na de nameting. U vult de leerlingcode in en kiest de 12 PDF's van de leerling. Het programma geeft dan zijn beoordeling.</p>
           <div class="btn-row"><button class="btn btn-primary" data-action="open-final">Maak de eindbeoordeling</button></div></section>
-        ${S.session.role === "beheer" ? '<section class="card"><h2>Beheer</h2><p>Bekijk de docentcodes en geef elke docent een eigen code.</p><div class="btn-row"><button class="btn btn-secondary" data-action="go" data-view="beheer">Docentcodes</button></div></section>' : ""}
       </div>
       <p class="keep-note"><strong>Let op:</strong> de website bewaart niets over leerlingen. Na elk onderdeel downloadt u een PDF. Bewaar alle PDF's goed: u heeft ze nodig voor de eindbeoordeling.</p>`;
     },

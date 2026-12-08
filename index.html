@@ -200,6 +200,9 @@ ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10p
 
 /* instellingen (alleen voor de docent) */
 #settings{display:flex;flex-direction:column;gap:12px;margin:0 0 30px;padding:20px;background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+#settings .dcform{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#settings .dcform label{font-weight:600;width:100%}
+#settings .dcform input{font:inherit;padding:10px 12px;border:2px solid #c4dcf2;border-radius:12px;min-height:46px;flex:1 1 220px}
+#dcodes table{border-collapse:collapse;width:100%;font-size:.95rem}#dcodes th,#dcodes td{text-align:left;padding:6px 8px;border-bottom:1px solid #c4dcf2}#dcodes{overflow-x:auto}#dcodes code{font-size:1rem;font-weight:700;letter-spacing:.05em;white-space:nowrap}#dcodes th{white-space:nowrap}
 #settings h2{font:600 24px var(--head)}
 #settings h3{margin:10px 0 0;font:600 19px var(--head)}
 #settings p{margin:0;color:var(--muted)}
@@ -510,6 +513,11 @@ body{background:#edf2fa!important}
     <h2>Instellingen</h2>
     <p>Verander de titel en de uitleg van elke les. Kies of het wiskunde of rekenen is. Gebruik de pijltjes om de volgorde te veranderen. Wat je hier verandert, bewaart deze browser. Wil je dat alle leerlingen het zien? Download dan lessen.json en zet dat bestand in GitHub.</p>
     <div id="srows"></div>
+    <h3>Docentcodes RekenScan</h3>
+    <p>Hier zie je de codes waarmee docenten inloggen bij de RekenScan. De codes staan versleuteld op de website. Typ daarom je beheercode van de RekenScan. Je ziet de codes alleen op dit scherm; ze worden nergens bewaard.</p>
+    <form id="dcform" class="dcform" autocomplete="off"><label for="dcode">Beheercode</label><input id="dcode" type="password" autocomplete="off" spellcheck="false"><button class="main" type="submit">Toon de docentcodes</button></form>
+    <p id="dcstatus" class="hint2" role="status"></p>
+    <div id="dcodes"></div>
     <h3>Gespeeld op dit apparaat</h3>
     <p class="hint2">Alleen wat in deze browser is gemaakt. Wat leerlingen op hun eigen apparaat doen, zie je hier niet.</p>
     <div id="usage"></div>
@@ -729,6 +737,29 @@ body{background:#edf2fa!important}
     })
   };
 
+
+  (function(){
+    var f=document.getElementById('dcform');if(!f)return;
+    function unb(x){var b=atob(x),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+    function laad(){return window.RS_CODES?Promise.resolve(window.RS_CODES):new Promise(function(ok,nee){var sc=document.createElement('script');sc.src='dyscalculie/data/codes.js?v=1';sc.onload=function(){ok(window.RS_CODES)};sc.onerror=nee;document.head.appendChild(sc)})}
+    f.addEventListener('submit',function(e){
+      e.preventDefault();var st=document.getElementById('dcstatus'),box=document.getElementById('dcodes'),inp=document.getElementById('dcode');
+      var code=String(inp.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');box.textContent='';
+      if(code.length<8){st.textContent='Typ de hele beheercode.';return}
+      if(!(window.crypto&&crypto.subtle)){st.textContent='Dit kan niet in deze browser.';return}
+      st.textContent='Even wachten…';
+      laad().then(function(c){
+        return crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']).then(function(b){
+          return crypto.subtle.deriveKey({name:'PBKDF2',salt:unb(c.salt),iterations:c.iterations,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt'])
+        }).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:unb(c.admin.iv)},k,unb(c.admin.data))})
+      }).then(function(raw){
+        var a=JSON.parse(new TextDecoder().decode(raw)),t=document.createElement('table'),h=t.insertRow();
+        ['Nr.','Code','Status','Gemaakt op'].forEach(function(x){var th=document.createElement('th');th.textContent=x;h.appendChild(th)});
+        (a.codes||[]).forEach(function(r){var tr=t.insertRow();tr.insertCell().textContent=r.slot;var cd=document.createElement('code');cd.textContent=r.code;tr.insertCell().appendChild(cd);tr.insertCell().textContent=r.actief?'actief':'uitgezet';tr.insertCell().textContent=r.aangemaakt||''});
+        box.appendChild(t);inp.value='';st.textContent='Geef elke docent één eigen code. Sluit de instellingen als je klaar bent.'
+      }).catch(function(){st.textContent='Deze beheercode klopt niet. Probeer het nog eens.'})
+    });
+  })();
   var RAMEN={wiskunde:'Wiskunde',rekenen:'Rekenen',projecten:'Projectopdrachten',dyscalculie:'Dyscalculie-scan',groen:'Groen'};
   function raamInfo(){try{COLS.forEach(function(c){var ids=state.columns[c],n=ids.length,t=ids.slice(0,2).map(function(id){return state.lessons[id].title}).join(', ');$('#rn-'+c).textContent=n+(n===1?' les':' lessen');if(t)$('#rd-'+c).textContent=t+(n>2?' …':'')})}catch(e){}}
   var mk=$('#menuknop'),mp=$('#menupaneel');
