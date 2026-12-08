@@ -2035,10 +2035,6 @@
         <section class="card card-final"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">5</span>Eindbeoordeling</h2>
           <p>Na de nameting. U vult de leerlingcode in en kiest de 12 PDF's van de leerling. Het programma geeft dan zijn beoordeling.</p>
           <div class="btn-row"><button class="btn btn-primary" data-action="open-final">Maak de eindbeoordeling</button></div></section>
-        <section class="card"><h2>Verder na een pauze</h2>
-          <p>Heeft u een <strong>tussenstand</strong> (PDF) gedownload? Kies die hier om verder te gaan.</p>
-          <label for="f-continue" class="sr-only">Tussenstand (PDF)</label><input id="f-continue" class="file" type="file" accept="application/pdf,.pdf" data-file="continue">
-          <p class="form-error" id="continue-error" aria-live="polite"></p></section>
         ${S.session.role === "beheer" ? '<section class="card"><h2>Beheer</h2><p>Bekijk de docentcodes en geef elke docent een eigen code.</p><div class="btn-row"><button class="btn btn-secondary" data-action="go" data-view="beheer">Docentcodes</button></div></section>' : ""}
       </div>
       <p class="keep-note"><strong>Let op:</strong> de website bewaart niets over leerlingen. Na elk onderdeel downloadt u een PDF. Bewaar alle PDF's goed: u heeft ze nodig voor de eindbeoordeling.</p>`;
@@ -2060,7 +2056,7 @@
     },
     "test-q"() {
       let run = S.dossier.current, it = S.item, p = Math.round(run.index / run.ids.length * 100);
-      return `<div class="runbar"><span>${run.type === "voormeting" ? "Voormeting" : "Nameting"} \xB7 vraag ${run.index + 1} van ${run.ids.length}</span><button class="btn btn-ghost btn-sm" data-action="pause">Pauze</button></div>
+      return `<div class="runbar"><span>${run.type === "voormeting" ? "Voormeting" : "Nameting"} \xB7 vraag ${run.index + 1} van ${run.ids.length}</span></div>
       <div class="progress" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><span style="width:${p}%"></span></div>
       <section class="card student"><form data-form="answer" class="question" autocomplete="off">${questionHtml(it)}
         <p class="form-error" id="q-error" aria-live="assertive"></p>
@@ -2086,7 +2082,7 @@
         let model = modelVisual(it);
         return `<div class="example">${head}${model ? "" : renderVisual(it.content.visual)}${model || `<p class="explain">${esc(it.alt.model)}</p>`}${it.alt.concreet ? `<p class="real"><strong>In het echt:</strong> ${esc(it.alt.concreet)}</p>` : ""}<p><strong>Antwoord:</strong> ${esc(it.answerText)}</p></div>`;
       }).join("");
-      return `<div class="runbar"><span>Week ${run.week} \xB7 lesdeel ${run.partIndex + 1} van ${ch.parts.length} \xB7 manier ${two ? 2 : 1} van 2</span><button class="btn btn-ghost btn-sm" data-action="pause">Pauze</button></div>
+      return `<div class="runbar"><span>Week ${run.week} \xB7 lesdeel ${run.partIndex + 1} van ${ch.parts.length} \xB7 manier ${two ? 2 : 1} van 2</span></div>
       <section class="card student${two ? " way2" : ""}"><p class="way way-${two ? 2 : 1}">Manier ${two ? 2 : 1}: ${esc(way.name)}</p><h1>${esc(part.id)} ${esc(part.title)}</h1>
         ${two ? '<div class="way2-intro"><span class="icon" aria-hidden="true">✏️</span><span>We leggen het nog een keer uit, nu met een plaatje. Kijk eerst goed naar het plaatje. Lees dan wat eronder staat.</span></div>' : `<p class="lead">${esc(part.intro)}</p>`}${exHtml}
         ${two ? notice(`<strong>Tip voor de docent:</strong> doe het samen met echt materiaal, bijvoorbeeld ${esc(ch.materiaal)}. Laat de leerling hardop vertellen wat hij of zij doet.`, "tip") : ""}
@@ -2102,7 +2098,7 @@
         <div class="btn-row"><button class="btn btn-primary btn-lg" type="button" data-action="week-next" id="next-btn">${run.qIndex >= run.roundItems.length ? "Klaar" : "Volgende vraag"}</button></div>`;
       } else
         actions = '<p class="form-error" id="q-error" aria-live="assertive"></p><div class="btn-row"><button class="btn btn-primary btn-lg" type="submit">Controleer</button><button class="btn btn-secondary" type="button" data-action="skip">Ik weet het niet</button></div>';
-      return `<div class="runbar"><span>${esc(part.id)} ${esc(part.title)} \xB7 manier ${two ? 2 : 1} \xB7 vraag ${Math.min(run.qIndex + (fb ? 0 : 1), run.roundItems.length)} van ${run.roundItems.length}</span><button class="btn btn-ghost btn-sm" data-action="pause">Pauze</button></div>
+      return `<div class="runbar"><span>${esc(part.id)} ${esc(part.title)} \xB7 manier ${two ? 2 : 1} \xB7 vraag ${Math.min(run.qIndex + (fb ? 0 : 1), run.roundItems.length)} van ${run.roundItems.length}</span></div>
       <div class="progress" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><span style="width:${p}%"></span></div>
       <section class="card student${two ? " way2" : ""}"><form data-form="answer" class="question${fb ? " answered" : ""}" autocomplete="off">${questionHtml(it, !!fb)}${actions}</form></section>
       ${sourcesFooter(chapterSource(ch))}`;
