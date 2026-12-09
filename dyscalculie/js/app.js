@@ -900,7 +900,7 @@
   }, chapterSource = (ch) => `${src("slo").short}, ${ch.slo}; Referentiekader rekenen, domein ${ch.domain}. Uitleg op twee manieren volgens het handelingsmodel (${src("erwd").short}); manier 2 met een model (${src("advieskaart").short}).`;
 
   // src/dossier.js
-  var APP = "RekenScan Basis", APP_VERSION = "2.1.0";
+  var APP = "RekenScan Basis", APP_VERSION = "2.2.0";
   var DEFAULT_SETTINGS = {
     passPct: 55,
     // vanaf dit percentage goed is een lesdeel of hoofdstuk "voldoende"
@@ -1928,14 +1928,33 @@
       S.busy = !1, el.hidden = !0;
     }
   }
+  /* Startpagina 2.2: pictogrammen en tekeningen (SVG). Alleen opmaak, geen functies. */
+  var RS_ICON = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.6V20h4.5v-5.6h3V20H18V9.6"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>',
+    bars: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7.5" width="4" height="12.5" rx="1"/><rect x="16" y="3.5" width="4" height="16.5" rx="1"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.5-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg>',
+    help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.6" r=".7" fill="currentColor"/></svg>',
+    logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H14"/><path d="M10 12h10M16.5 8l4 4-4 4"/></svg>',
+    info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#c98a00"/><rect x="10.8" y="10" width="2.4" height="8" rx="1.2" fill="#fff"/><circle cx="12" cy="6.8" r="1.5" fill="#fff"/></svg>'
+  };
+  var RS_ART = {
+    hero: '<svg viewBox="0 0 320 170" aria-hidden="true"><ellipse cx="185" cy="161" rx="132" ry="7" fill="#c3d6ee" opacity=".75"/><path d="M86 112C76 92 58 84 40 87c7 17 24 26 46 25z" fill="#4fae44"/><path d="M86 112c10-21 28-31 47-29-7 18-25 29-47 29z" fill="#3f9d3a"/><path d="M86 112C82 87 69 67 52 59c-2 21 11 42 34 53z" fill="#5fc24d"/><path d="M86 112c4-26 17-46 34-54 2 21-11 42-34 54z" fill="#4fae44"/><path d="M86 112c-3-30 4-57 17-75 8 23 4 51-17 75z" fill="#2f8a30"/><path d="M64 112h44l-6 48H70z" fill="#f6f9fc" stroke="#c4d1e2" stroke-width="2" stroke-linejoin="round"/><rect x="60" y="104" width="52" height="11" rx="4" fill="#fff" stroke="#c4d1e2" stroke-width="2"/><rect x="110" y="138" width="152" height="22" rx="3" fill="#2f9e5b"/><rect x="110" y="138" width="9" height="22" rx="2" fill="#23804a"/><rect x="247" y="141" width="12" height="16" rx="1.5" fill="#f4f7fb"/><rect x="118" y="118" width="138" height="20" rx="3" fill="#2f6fd6"/><rect x="118" y="118" width="9" height="20" rx="2" fill="#2559b0"/><rect x="241" y="121" width="12" height="14" rx="1.5" fill="#f4f7fb"/><rect x="126" y="102" width="122" height="16" rx="3" fill="#f2b31b"/><rect x="126" y="102" width="9" height="16" rx="2" fill="#d99a0b"/><rect x="233" y="105" width="12" height="10" rx="1.5" fill="#fffaf0"/><rect x="160" y="36" width="58" height="66" rx="8" fill="#e8eef6" stroke="#9db1ca" stroke-width="2"/><rect x="168" y="44" width="42" height="14" rx="3" fill="#cfe9d6" stroke="#9db1ca" stroke-width="1.5"/><g fill="#fff" stroke="#b5c5d9" stroke-width="1.2"><rect x="168" y="64" width="9" height="8" rx="2"/><rect x="179" y="64" width="9" height="8" rx="2"/><rect x="190" y="64" width="9" height="8" rx="2"/><rect x="168" y="75" width="9" height="8" rx="2"/><rect x="179" y="75" width="9" height="8" rx="2"/><rect x="190" y="75" width="9" height="8" rx="2"/><rect x="168" y="86" width="9" height="8" rx="2"/><rect x="179" y="86" width="9" height="8" rx="2"/><rect x="190" y="86" width="9" height="8" rx="2"/></g><rect x="201" y="64" width="9" height="19" rx="2" fill="#2f6fd6"/><rect x="201" y="86" width="9" height="8" rx="2" fill="#f08a24"/><rect x="272" y="74" width="7" height="44" rx="1" fill="#f5b915"/><path d="M272 74l3.5-10 3.5 10z" fill="#f3d9a8"/><path d="M274.4 67.3l1.1-3.3 1.1 3.3z" fill="#4a4a4a"/><rect x="282" y="64" width="7" height="54" rx="1" fill="#2f7de1"/><path d="M282 64l3.5-10 3.5 10z" fill="#f3d9a8"/><path d="M284.4 57.3l1.1-3.3 1.1 3.3z" fill="#2a4a7a"/><rect x="292" y="80" width="7" height="38" rx="1" fill="#e0533d"/><path d="M292 80l3.5-10 3.5 10z" fill="#f3d9a8"/><path d="M294.4 73.3l1.1-3.3 1.1 3.3z" fill="#7a2a20"/><rect x="268" y="108" width="36" height="52" rx="5" fill="#fff" stroke="#c4d1e2" stroke-width="2"/><rect x="269" y="115" width="34" height="5" fill="#e3ecf7"/></svg>',
+    newStudent: '<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M95 14l5-8M101 24l9-3M88 9l1-8" stroke="#16467f" stroke-width="3" stroke-linecap="round"/><rect x="16" y="20" width="74" height="50" rx="6" fill="#16467f"/><rect x="21" y="25" width="64" height="40" rx="3" fill="#e7f1fd"/><circle cx="53" cy="39" r="7.5" fill="#2f7de1"/><path d="M39 60c2-8 8-12 14-12s12 4 14 12z" fill="#2f7de1"/><path d="M6 72h94l-7 8H13z" fill="#a9bdd6"/><rect x="44" y="72" width="18" height="3" rx="1.5" fill="#8aa3c2"/><circle cx="94" cy="68" r="15" fill="#35ad19" stroke="#fff" stroke-width="3"/><path d="M94 61v14M87 68h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>',
+    pretest: '<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="18" y="12" width="58" height="80" rx="7" fill="#16467f"/><rect x="23" y="18" width="48" height="69" rx="3" fill="#fff"/><rect x="35" y="6" width="24" height="13" rx="4" fill="#5b8fd4" stroke="#16467f" stroke-width="2.5"/><g fill="none" stroke="#35ad19" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M29 33l3.5 3.5 6-7"/><path d="M29 49l3.5 3.5 6-7"/><path d="M29 65l3.5 3.5 6-7"/></g><g fill="#c9d6e6"><rect x="43" y="31" width="22" height="4.5" rx="2.2"/><rect x="43" y="47" width="22" height="4.5" rx="2.2"/><rect x="43" y="63" width="16" height="4.5" rx="2.2"/></g><rect x="82" y="44" width="10" height="7" rx="2" fill="#16467f"/><path d="M104 50l5-5" stroke="#16467f" stroke-width="4" stroke-linecap="round"/><circle cx="87" cy="72" r="19" fill="#fff" stroke="#16467f" stroke-width="4"/><path d="M87 72V60M87 72l8 5" stroke="#2f7de1" stroke-width="3.5" stroke-linecap="round"/><circle cx="87" cy="72" r="2.5" fill="#16467f"/></svg>',
+    practice: '<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M6 82c18-6 36-5 54 5 18-10 36-11 54-5v8c-18-6-36-5-54 5-18-10-36-11-54-5z" fill="#0f8b80"/><path d="M10 22c17-7 34-6 50 5v58c-16-10-33-11-50-5z" fill="#fff" stroke="#16467f" stroke-width="3.5" stroke-linejoin="round"/><path d="M110 22c-17-7-34-6-50 5v58c16-10 33-11 50-5z" fill="#fff" stroke="#16467f" stroke-width="3.5" stroke-linejoin="round"/><g stroke-width="4" stroke-linecap="round" fill="none"><path d="M33 37v14M26 44h14" stroke="#2f7de1"/><path d="M26 66h14" stroke="#35ad19"/><path d="M80 38l10 10M90 38L80 48" stroke="#f08a24"/><path d="M78 66h14" stroke="#16467f"/></g><circle cx="85" cy="59.5" r="2.4" fill="#16467f"/><circle cx="85" cy="72.5" r="2.4" fill="#16467f"/></svg>',
+    posttest: '<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="14" y="18" width="78" height="52" rx="6" fill="#16467f"/><rect x="19" y="23" width="68" height="42" rx="3" fill="#fff"/><g fill="none" stroke="#35ad19" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M25 31l3 3 5-6"/><path d="M25 43l3 3 5-6"/><path d="M25 55l3 3 5-6"/></g><g fill="#c9d6e6"><rect x="38" y="29.5" width="38" height="4" rx="2"/><rect x="38" y="41.5" width="38" height="4" rx="2"/><rect x="38" y="53.5" width="26" height="4" rx="2"/></g><path d="M4 72h98l-7 8H11z" fill="#a9bdd6"/><rect x="44" y="72" width="18" height="3" rx="1.5" fill="#8aa3c2"/><circle cx="96" cy="70" r="15" fill="#35ad19" stroke="#fff" stroke-width="3"/><path d="M89 70l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    evaluation: '<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M22 6h46l16 16v68a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z" fill="#fff" stroke="#16467f" stroke-width="3.5" stroke-linejoin="round"/><path d="M68 6v16h16" fill="#dbe9fb" stroke="#16467f" stroke-width="3.5" stroke-linejoin="round"/><g fill="#c9d6e6"><rect x="27" y="17" width="30" height="4" rx="2"/><rect x="27" y="26" width="22" height="4" rx="2"/></g><rect x="29" y="60" width="8" height="16" rx="1.5" fill="#35ad19"/><rect x="41" y="50" width="8" height="26" rx="1.5" fill="#35ad19"/><rect x="53" y="40" width="8" height="36" rx="1.5" fill="#2f7de1"/><path d="M26 78h44" stroke="#16467f" stroke-width="2.5" stroke-linecap="round"/><path d="M85 78l-6 18 8-4 5 6 4-16z" fill="#2f7de1"/><path d="M101 78l6 18-8-4-5 6-4-16z" fill="#e0533d"/><circle cx="93" cy="69" r="14" fill="#f5b915" stroke="#c98a00" stroke-width="3"/><path d="M93 61.5L94.9 66.3 100.1 66.7 96.1 70 97.4 75.1 93 72.3 88.6 75.1 89.9 70 85.9 66.7 91.1 66.3z" fill="#fff"/></svg>'
+  };
   function renderHeader() {
-    let right = document.getElementById("header-right");
+    let right = document.getElementById("header-right"), help = `<a href="#" class="rs-help" data-action="go" data-view="bronnen">${RS_ICON.help}<span>Hulp &amp; bronnen</span></a>`;
     if (!S.session) {
-      right.innerHTML = '<a href="#" data-action="go" data-view="bronnen">Hulp &amp; bronnen</a>';
+      right.innerHTML = help;
       return;
     }
-    let who = S.session.role === "beheer" ? "Beheerder" : `Docentcode nr. ${S.session.slot}`;
-    right.innerHTML = `<span class="who">${esc(who)}</span><a href="#" data-action="go" data-view="bronnen">Hulp &amp; bronnen</a><button class="btn btn-ghost btn-sm" data-action="logout">Uitloggen</button>`;
+    right.innerHTML = `${help}<button class="btn btn-ghost btn-sm rs-logout" data-action="logout"><span>Uitloggen</span>${RS_ICON.logout}</button>`;
   }
   var VIEWS = {
     home() {
@@ -2011,32 +2030,42 @@
       let d = S.dossier, top = "";
       if (d?.current) {
         let cur = d.current, what = cur.type === "week" ? `week ${cur.week}: ${chapter(cur.week).title}` : cur.type;
-        top = `<section class="card card-accent"><h2>Bezig: leerling ${esc(d.studentCode)}</h2><p>De leerling is bezig met ${esc(what)}.</p>
+        top = `<section class="card card-accent rs-top"><h2>Bezig: leerling ${esc(d.studentCode)}</h2><p>De leerling is bezig met ${esc(what)}.</p>
         <div class="btn-row"><button class="btn btn-primary" data-action="resume">Verder</button><button class="btn btn-ghost" data-action="close-dossier">Stoppen</button></div></section>`;
       } else if (d && S.unsaved && S.pending)
-        top = `<section class="card card-accent"><h2>De PDF is nog niet gedownload</h2><p>Leerling ${esc(d.studentCode)} is klaar met ${esc(S.pending.kind === "week" ? `week ${S.pending.week}` : S.pending.kind)}, maar de PDF is nog niet gedownload.</p>
+        top = `<section class="card card-accent rs-top"><h2>De PDF is nog niet gedownload</h2><p>Leerling ${esc(d.studentCode)} is klaar met ${esc(S.pending.kind === "week" ? `week ${S.pending.week}` : S.pending.kind)}, maar de PDF is nog niet gedownload.</p>
         <div class="btn-row"><button class="btn btn-primary" data-action="teacher-summary">Naar de PDF</button></div></section>`;
-      let code = S.newCode;
-      return `<h1>Start</h1>${top}
-      <div class="steps-grid">
-        <section class="card"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">1</span>Nieuwe leerling</h2>
-          <p>De laptop maakt een nieuwe leerlingcode. Gebruik geen naam. Alleen codes die RekenScan maakt, werken: de 2 letters aan het eind zijn een controle.</p>
-          ${code ? `<p class="newcode" aria-live="polite">${esc(code)}</p><p class="small">Schrijf deze code op, met de naam van de leerling, op een lijst die u veilig bewaart (niet in RekenScan). U gebruikt de code bij alle onderdelen, ook op een andere laptop.</p>` : ""}
-          <div class="btn-row"><button class="btn ${code ? "btn-secondary" : "btn-primary"}" data-action="new-code">${code ? "Nog een code maken" : "Maak een leerlingcode"}</button>${code ? `<button class="btn btn-primary" data-action="start-part" data-kind="voormeting" data-code="${esc(code)}">Start de voormeting</button>` : ""}</div></section>
-        <section class="card"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">2</span>Voormeting</h2>
-          <p>60 vragen, ongeveer 50 minuten. Doe dit v\xF3\xF3r week 1.</p>
-          <div class="btn-row"><button class="btn btn-primary" data-action="start-part" data-kind="voormeting">Start de voormeting</button></div></section>
-        <section class="card"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">3</span>Tien weken oefenen</h2>
-          <p>Elke week \xE9\xE9n hoofdstuk in 4 lesdelen. U kiest de leerlingcode en de week.</p>
-          <div class="btn-row"><button class="btn btn-primary" data-action="start-part" data-kind="week">Start een week</button></div></section>
-        <section class="card"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">4</span>Nameting</h2>
-          <p>60 vragen, net als de voormeting, met andere getallen. Doe dit na week 10.</p>
-          <div class="btn-row"><button class="btn btn-primary" data-action="start-part" data-kind="nameting">Start de nameting</button></div></section>
-        <section class="card card-final"><h2 class="with-nr"><span class="stepnr" aria-hidden="true">5</span>Eindbeoordeling</h2>
-          <p>Na de nameting. U vult de leerlingcode in en kiest de 12 PDF's van de leerling. Het programma geeft dan zijn beoordeling.</p>
-          <div class="btn-row"><button class="btn btn-primary" data-action="open-final">Maak de eindbeoordeling</button></div></section>
+      let code = S.newCode, I = RS_ICON, A = RS_ART;
+      let card = (nr, tone, cls, title, text, art, extra, buttons) => `<section class="rs-card ${cls}" aria-labelledby="rs-kaart-${nr}">
+          <div class="rs-card-head"><span class="rs-num rs-num-${tone}" aria-hidden="true">${nr}</span><h2 id="rs-kaart-${nr}">${title}</h2></div>
+          <div class="rs-card-body"><p>${text}</p><span class="rs-art">${art}</span></div>${extra}
+          <div class="rs-actions">${buttons}</div></section>`;
+      return `<div class="rs-start">
+      <section class="rs-welcome">
+        <div class="rs-welcome-text"><span class="rs-home" aria-hidden="true">${I.home}</span><div><h1>Start</h1><p>Het complete rekenprogramma: van voormeting tot eindbeoordeling.</p></div></div>
+        <div class="rs-welcome-art">${A.hero}</div>
+      </section>${top}
+      <ol class="rs-flow" aria-label="Zo verloopt het">
+        <li><span class="rs-pill"><span class="rs-flow-ic rs-blue" aria-hidden="true">1</span><strong>Voormeting</strong></span></li>
+        <li><span class="rs-pill"><span class="rs-flow-ic rs-green" aria-hidden="true">${I.cal}</span><strong>Oefenen</strong></span></li>
+        <li><span class="rs-pill"><span class="rs-flow-ic rs-purple" aria-hidden="true">${I.bars}</span><strong>Nameting</strong></span></li>
+        <li><span class="rs-pill"><span class="rs-flow-ic rs-green" aria-hidden="true">${I.check}</span><strong>Eindbeoordeling</strong></span></li>
+      </ol>
+      <div class="rs-cards${code ? " rs-hascode" : ""}">
+        ${card(1, "blue", "rs-c1", "Nieuwe leerling", "De laptop maakt een nieuwe leerlingcode. Gebruik geen naam. Alleen codes die RekenScan maakt, werken: de 2 letters aan het eind zijn een controle.", A.newStudent,
+        code ? `<p class="newcode" aria-live="polite">${esc(code)}</p><p class="small rs-code-note">Schrijf deze code op, met de naam van de leerling, op een lijst die u veilig bewaart (niet in RekenScan). U gebruikt de code bij alle onderdelen, ook op een andere laptop.</p>` : "",
+        `<button class="btn ${code ? "btn-secondary" : "btn-primary"} rs-btn" data-action="new-code">${I.plus}<span>${code ? "Nog een code maken" : "Maak een leerlingcode"}</span></button>${code ? `<button class="btn btn-primary rs-btn" data-action="start-part" data-kind="voormeting" data-code="${esc(code)}">${I.play}<span>Start de voormeting</span></button>` : ""}`)}
+        ${card(2, "blue", "rs-c2", "Voormeting", "60 vragen, ongeveer 50 minuten. Doe dit v\xF3\xF3r week 1.", A.pretest, "",
+        `<button class="btn btn-primary rs-btn" data-action="start-part" data-kind="voormeting">${I.play}<span>Start de voormeting</span></button>`)}
+        ${card(3, "teal", "rs-c3", "Tien weken oefenen", "Elke week \xE9\xE9n hoofdstuk in 4 lesdelen. U kiest de leerlingcode en de week.", A.practice, "",
+        `<button class="btn btn-primary rs-btn" data-action="start-part" data-kind="week">${I.cal}<span>Start een week</span></button>`)}
+        ${card(4, "blue", "rs-c4", "Nameting", "60 vragen, net als de voormeting, met andere getallen. Doe dit na week 10.", A.posttest, "",
+        `<button class="btn btn-primary rs-btn" data-action="start-part" data-kind="nameting">${I.play}<span>Start de nameting</span></button>`)}
+        ${card(5, "green", "rs-c5", "Eindbeoordeling", "Na de nameting. U vult de leerlingcode in en kiest de 12 PDF's van de leerling. Het programma geeft dan zijn beoordeling.", A.evaluation, "",
+        `<button class="btn btn-primary rs-btn" data-action="open-final">${I.bars}<span>Maak de eindbeoordeling</span></button>`)}
       </div>
-      <p class="keep-note"><strong>Let op:</strong> de website bewaart niets over leerlingen. Na elk onderdeel downloadt u een PDF. Bewaar alle PDF's goed: u heeft ze nodig voor de eindbeoordeling.</p>`;
+      <aside class="rs-note" aria-label="Let op"><span class="rs-note-ic" aria-hidden="true">${I.info}</span><p><strong>Let op:</strong> de website bewaart niets over leerlingen. Na elk onderdeel downloadt u een PDF. Bewaar alle PDF's goed: u heeft ze nodig voor de eindbeoordeling.</p></aside>
+      </div>`;
     },
     dossier() {
       let d = S.dossier, rows = [["Voormeting", d.voormeting?.finishedAt], ...Array.from({ length: 10 }, (_, i) => [`Week ${i + 1}: ${chapter(i + 1).title}`, d.weeks.find((w) => w.week === i + 1)?.finishedAt]), ["Nameting", d.nameting?.finishedAt]];

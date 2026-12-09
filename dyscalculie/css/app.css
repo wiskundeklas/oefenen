@@ -1,7 +1,7 @@
 /* RekenScan Basis – rustige, goed leesbare opmaak. Grote letters en knoppen voor leerlingen. */
 :root {
   --bg: #f6f6f3; --surface: #fff; --text: #16161a; --text2: #4b4a46; --muted: #6f6e68; --line: #dcdbd5;
-  --brand: #0f2240; --primary: #1c5cab; --primary-dark: #154a8a; --rs-soft: #e9f1fb;
+  --brand: #062b59; --primary: #1c5cab; --primary-dark: #154a8a; --rs-soft: #e9f1fb;
   --good: #0ca30c; --good-bg: #e8f5e8; --warn: #b07800; --warn-bg: #fff5de; --bad: #c22f2f; --bad-bg: #fbeaea;
   --radius: 12px; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.04);
 }
@@ -210,3 +210,122 @@ figure.model figcaption { font-size: 1.08rem; background: #fff; border-left: 4px
 .fb-more h3 { margin: 12px 0 4px; }
 .fb-more ul { margin: 0; padding-left: 1.2em; }
 .fb-more li { margin: 4px 0; }
+
+/* ---- Startpagina 2.2: nieuw ontwerp (alleen opmaak) ---- */
+@font-face { font-family: "Inter"; src: url("../fonts/Inter-Regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/Inter-SemiBold.woff") format("woff"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/Inter-Bold.woff") format("woff"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/Inter-ExtraBold.woff") format("woff"); font-weight: 800; font-style: normal; font-display: swap; }
+.topbar, .rs-start { font-family: Inter, "Segoe UI", system-ui, Arial, sans-serif; }
+/* Kopbalk (op alle pagina's dezelfde) */
+.topbar { position: relative; z-index: 2; }
+.topbar .wrap { max-width: 1120px; }
+.topbar-inner { min-height: 64px; }
+.brand { font-size: 1.15rem; font-weight: 800; letter-spacing: -.005em; }
+.logo { width: 34px; height: 34px; border-radius: 9px; background: #1769d1; font-weight: 800; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
+#header-right { gap: 14px 18px; flex-wrap: wrap; }
+#header-right .rs-help { display: inline-flex; align-items: center; gap: 8px; color: #e6eefa; text-decoration: none; font-weight: 600; font-size: .95rem; min-height: 40px; }
+#header-right .rs-help:hover { text-decoration: underline; }
+#header-right .rs-help svg { width: 21px; height: 21px; flex: none; }
+.topbar .rs-logout { gap: 8px; color: #fff; background: transparent; border: 1.5px solid rgba(255,255,255,.75); border-radius: 12px; padding: 7px 14px; font-weight: 600; font-size: .95rem; min-height: 40px; }
+.topbar .rs-logout:hover { background: rgba(255,255,255,.12); }
+.topbar .rs-logout svg { width: 18px; height: 18px; flex: none; }
+/* Pagina */
+body:has(.rs-start) { background: #eaf3ff; }
+body:has(.rs-start) main.wrap, body:has(.rs-start) .sitefooter .wrap { max-width: 1120px; }
+body:has(.rs-start) .sitefooter { border-top-color: #cfdff2; color: #4b5d73; }
+.rs-start { color: #13253d; }
+.rs-start h1, .rs-start h2 { color: #062b59; }
+/* Welkom */
+.rs-welcome { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: -6px 0 14px; padding: 6px 0; }
+.rs-welcome-text { display: flex; align-items: flex-start; gap: 16px; }
+.rs-home { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 15px; background: linear-gradient(160deg, #1a73d9, #0755a5); color: #fff; box-shadow: 0 6px 14px rgba(7,85,165,.28); margin-top: 2px; }
+.rs-home svg { width: 30px; height: 30px; }
+.rs-welcome h1 { font-size: 2.7rem; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; margin: 0; }
+.rs-welcome p { margin: 8px 0 0; font-size: 1.06rem; color: #2a3b52; max-width: 36em; }
+.rs-welcome-art { flex: 0 1 330px; min-width: 0; position: relative; isolation: isolate; pointer-events: none; }
+.rs-welcome-art::before { content: ""; position: absolute; inset: -8% 0; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,0)); }
+.rs-welcome-art svg { display: block; width: 100%; height: auto; }
+/* Melding "bezig" of "PDF nog niet gedownload" */
+.rs-start .rs-top { border-radius: 20px; border-color: #d6e4f5; border-left: 6px solid #0755a5; box-shadow: 0 1px 2px rgba(6,43,89,.06), 0 10px 28px rgba(6,43,89,.08); margin-bottom: 20px; }
+/* Verloop */
+.rs-flow { list-style: none; margin: 0 0 22px; padding: 0; display: flex; align-items: center; }
+.rs-flow li { position: relative; display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
+.rs-flow li:first-child { flex: none; }
+.rs-flow li + li::before { content: ""; flex: none; width: 10px; height: 10px; margin: 0 auto; border-top: 2.5px solid #7d93b0; border-right: 2.5px solid #7d93b0; transform: rotate(45deg); }
+.rs-pill { display: flex; align-items: center; gap: 10px; min-width: 0; background: #fff; border: 1px solid #d6e4f5; border-radius: 999px; padding: 6px 18px 6px 6px; box-shadow: 0 1px 2px rgba(6,43,89,.05), 0 4px 12px rgba(6,43,89,.05); }
+.rs-pill strong { color: #062b59; font-size: .95rem; font-weight: 700; white-space: nowrap; }
+.rs-flow-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #fff; font-weight: 800; font-size: .95rem; }
+.rs-flow-ic svg { width: 18px; height: 18px; }
+.rs-blue { background: #0755a5; } .rs-green { background: #35ad19; } .rs-purple { background: #5146dc; }
+/* Kaarten: 3 boven, 2 onder, even hoog */
+.rs-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 20px; }
+.rs-cards.rs-hascode { grid-auto-rows: auto; }
+.rs-card { grid-column: span 2; display: flex; flex-direction: column; gap: 14px; min-width: 0; background: #fff; border: 1px solid #d9e6f5; border-radius: 20px; padding: 20px 20px 22px; box-shadow: 0 1px 2px rgba(6,43,89,.06), 0 10px 28px rgba(6,43,89,.08); }
+.rs-c4, .rs-c5 { grid-column: span 3; }
+.rs-c1 { background: linear-gradient(180deg, #f2f7ff 0, #fff 55%); }
+.rs-c2 { background: linear-gradient(180deg, #eef1ff 0, #fbfcff 60%); }
+.rs-c3 { background: linear-gradient(180deg, #eaf8f3 0, #fbfefd 60%); }
+.rs-c5 { background: linear-gradient(180deg, #eef9e9 0, #fbfef9 60%); border: 2px solid #9ad888; }
+.rs-card-head { display: flex; align-items: center; gap: 12px; }
+.rs-card-head h2 { margin: 0; font-size: 1.32rem; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.rs-num { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: #fff; font-weight: 800; font-size: 1.15rem; }
+.rs-num-blue { background: #0755a5; } .rs-num-teal { background: #0f8b80; } .rs-num-green { background: #26860f; }
+.rs-card-body { flex: 1; display: flex; align-items: flex-start; gap: 14px; }
+.rs-card-body p { flex: 1; min-width: 0; margin: 0; font-size: .94rem; line-height: 1.55; color: #24364f; text-wrap: pretty; }
+.rs-art { flex: 0 0 96px; margin-top: 2px; }
+.rs-art svg { display: block; width: 100%; height: auto; }
+.rs-c4 .rs-art, .rs-c5 .rs-art { flex-basis: 150px; align-self: center; margin: 0 6px 0 0; }
+.rs-c4 .rs-card-body p, .rs-c5 .rs-card-body p { font-size: 1rem; }
+.rs-start .newcode { font-size: 1.6rem; letter-spacing: .08em; padding: 8px 10px; margin: 0; background: #e7f1fd; border-color: #0755a5; color: #062b59; overflow-wrap: anywhere; }
+.rs-code-note { margin: 0; color: #24364f; }
+.rs-actions { display: grid; gap: 10px; margin-top: auto; }
+.rs-start .rs-btn { width: 100%; min-height: 50px; border-radius: 12px; gap: 10px; font-weight: 700; font-size: 1rem; padding: 10px 16px; }
+.rs-start .btn-primary { background: #0755a5; color: #fff; box-shadow: 0 2px 0 #053e78, 0 6px 14px rgba(7,85,165,.2); }
+.rs-start .btn-primary:hover { background: #06468a; }
+.rs-start .btn-secondary { background: #fff; color: #0755a5; border-color: #0755a5; }
+.rs-start .btn-secondary:hover { background: #eef5fe; }
+.rs-btn svg { width: 19px; height: 19px; flex: none; }
+/* Let op */
+.rs-note { display: flex; align-items: flex-start; gap: 14px; margin: 24px 0 0; padding: 14px 18px; background: #fff7dc; border: 1px solid #f0d78c; border-radius: 16px; }
+.rs-note p { margin: 0; color: #3f3307; font-size: .98rem; }
+.rs-note strong { color: #6b4a00; }
+.rs-note-ic { flex: none; line-height: 0; }
+.rs-note-ic svg { width: 28px; height: 28px; }
+/* Tablet */
+@media (max-width: 920px) {
+  .rs-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rs-card, .rs-c4 { grid-column: span 1; }
+  .rs-c5 { grid-column: 1 / -1; }
+  .rs-welcome-art { flex-basis: 260px; }
+}
+@media (max-width: 760px) {
+  .rs-flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 34px; }
+  .rs-flow li, .rs-flow li:first-child { display: block; }
+  .rs-pill { width: 100%; }
+  .rs-flow li + li::before { position: absolute; left: -23px; top: 50%; margin: -5px 0 0; }
+  .rs-flow li:nth-child(3)::before { display: none; }
+}
+/* Telefoon */
+@media (max-width: 600px) {
+  .rs-welcome { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 10px; background: none; }
+  .rs-welcome h1 { font-size: 2.2rem; }
+  .rs-home { width: 46px; height: 46px; border-radius: 13px; }
+  .rs-home svg { width: 26px; height: 26px; }
+  .rs-welcome-art { flex: none; width: min(260px, 80%); align-self: center; }
+  .rs-cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 16px; }
+  .rs-card, .rs-c4, .rs-c5 { grid-column: auto; }
+  .rs-card { padding: 18px 16px 18px; }
+  .rs-art, .rs-c4 .rs-art, .rs-c5 .rs-art { flex-basis: 92px; align-self: flex-start; margin: 2px 0 0; }
+  .rs-c4 .rs-card-body p, .rs-c5 .rs-card-body p { font-size: .94rem; }
+  .topbar .wrap { padding: 0 14px; }
+}
+@media (max-width: 480px) {
+  .rs-flow { gap: 10px 26px; }
+  .rs-pill { flex-direction: column; gap: 6px; border-radius: 16px; padding: 10px 6px; text-align: center; justify-content: center; }
+  .rs-flow li + li::before { left: -19px; }
+  .rs-pill strong { font-size: .9rem; }
+  #header-right .rs-help span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #header-right .rs-help svg { width: 26px; height: 26px; }
+}
+@media print { .rs-welcome-art, .rs-art, .rs-flow { display: none !important; } }
