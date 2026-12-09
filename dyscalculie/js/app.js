@@ -1949,7 +1949,7 @@
     evaluation: '<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M22 6h46l16 16v68a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z" fill="#fff" stroke="#16467f" stroke-width="3.5" stroke-linejoin="round"/><path d="M68 6v16h16" fill="#dbe9fb" stroke="#16467f" stroke-width="3.5" stroke-linejoin="round"/><g fill="#c9d6e6"><rect x="27" y="17" width="30" height="4" rx="2"/><rect x="27" y="26" width="22" height="4" rx="2"/></g><rect x="29" y="60" width="8" height="16" rx="1.5" fill="#35ad19"/><rect x="41" y="50" width="8" height="26" rx="1.5" fill="#35ad19"/><rect x="53" y="40" width="8" height="36" rx="1.5" fill="#2f7de1"/><path d="M26 78h44" stroke="#16467f" stroke-width="2.5" stroke-linecap="round"/><path d="M85 78l-6 18 8-4 5 6 4-16z" fill="#2f7de1"/><path d="M101 78l6 18-8-4-5 6-4-16z" fill="#e0533d"/><circle cx="93" cy="69" r="14" fill="#f5b915" stroke="#c98a00" stroke-width="3"/><path d="M93 61.5L94.9 66.3 100.1 66.7 96.1 70 97.4 75.1 93 72.3 88.6 75.1 89.9 70 85.9 66.7 91.1 66.3z" fill="#fff"/></svg>'
   };
   function renderHeader() {
-    let right = document.getElementById("header-right"), help = `<a href="#" class="rs-help" data-action="go" data-view="bronnen">${RS_ICON.help}<span>Hulp &amp; bronnen</span></a>`;
+    let right = document.getElementById("header-right"), help = `<a href="../" class="rs-help rs-menu">${RS_ICON.home}<span>Hoofdmenu</span></a><a href="#" class="rs-help" data-action="go" data-view="bronnen">${RS_ICON.help}<span>Hulp &amp; bronnen</span></a>`;
     if (!S.session) {
       right.innerHTML = help;
       return;

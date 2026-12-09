@@ -37,7 +37,7 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* navigatie */
 .topnav{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 2px 0 var(--line)}
-.topnav ul{list-style:none;margin:0 auto;padding:10px 16px;max-width:760px;display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:6px}
+.topnav ul{list-style:none;margin:0 auto;padding:10px 16px;max-width:760px;display:grid;grid-template-columns:1fr 1.3fr repeat(4,1fr);gap:6px}
 .topnav a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;text-decoration:none;font-weight:600;font-size:1rem;border-radius:999px;background:#fff;border:2px solid var(--line);color:var(--ink)}
 .topnav a b{font-size:1.2rem}.topnav a .lw{display:none}@media(min-width:560px){.topnav a .lw{display:inline}}
 .topnav a:hover{border-color:var(--blue)}
@@ -141,6 +141,7 @@ footer a{overflow-wrap:anywhere}footer ul{margin:0;padding-left:18px;display:gri
 <body>
 <nav class="topnav" aria-label="Lessen">
   <ul>
+    <li><a href="../#groen" class="t0 tm" aria-label="Hoofdmenu WiskundeKlas"><span aria-hidden="true">⌂</span><span class="lw">Menu</span></a></li>
     <li><a href="#start" class="t0">Start</a></li>
     <li><a href="#les-1" class="t1"><span class="lw">Les</span> <b>1</b></a></li>
     <li><a href="#les-2" class="t2"><span class="lw">Les</span> <b>2</b></a></li>
