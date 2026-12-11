@@ -1,0 +1,49 @@
+/* ---------- vragen: korting en prijsverhoging ---------- */
+const DEEL={10:'een tiende',20:'een vijfde',25:'een kwart',30:'3 tienden',50:'de helft'};
+const ding=o=>o<=60?pick(['een spel','een trui','een tas']):o<=150?pick(['een jas','schoenen','een koptelefoon']):pick(['een fiets','een telefoon','een spelcomputer']);
+const TK=[[80,20],[60,25],[50,10],[120,25],[40,20],[200,30],[150,20],[90,10],[70,50],[300,15]];
+const TV=[[100,20],[50,10],[80,25],[200,5],[40,50],[60,20],[120,10],[250,20]];
+const bord=p=>'<svg class="fig" viewBox="0 0 170 80" style="max-width:170px" role="img" aria-label="Bordje: min '+p+' procent"><path d="M8 10 H128 L160 40 L128 70 H8 Z" fill="#e03131" stroke="#3a2412" stroke-width="2"/><circle cx="134" cy="40" r="6" fill="#fff"/><text x="66" y="50" class="stv" style="fill:#fff;font-size:28px">−'+p+'%</text></svg>';
+const M={
+ kort:()=>{const [n,a]=pick(SPUL),p=pick([10,20,25,50,30]),k=r2(a*p/100);return numE({key:'ko'+n+p,text:n+' '+kost(n)+' '+e0(a)+'. Je krijgt '+p+'% korting. Hoeveel euro korting krijg je?',ans:k,ex:'20',tip:'De oude prijs is 100%. '+HANDIG[p]+' '+p+'% van '+e0(a)+' = '+e0(k)+'.'})},
+ kortT:()=>{const n=pick([60,80,120,45,250]),p=pick([15,35,12,8]),o=r6(n/100),k=r2(n*p/100);
+   return numE({key:'kt'+n+'_'+p,text:'Iets kost '+e0(n)+'. Je krijgt '+p+'% korting. Maak de tabel af. Hoeveel euro korting is het?',fig:vt([['100%',e0(n)],['1%',e0(o)],[p+'%','?']],[null,': 100','× '+p],LB,[1,2]),ans:k,ex:'12',tip:'1% is '+e0(o)+'. Keer '+p+': '+e0(o)+' × '+p+' = '+e0(k)+'.'})},
+ kortBord:()=>{const I=pick([['De broek',50],['De trui',40],['De sneakers',90],['De jas',70]]),p=pick([30,40,20,10]),k=r2(I[1]*p/100);
+   return numE({key:'kb'+I[0]+p,text:'Op het bordje staat −'+p+'%. '+I[0]+' kostte '+e0(I[1])+'. Hoeveel euro gaat eraf?',say:'Op het bordje staat min '+p+' procent. '+I[0]+' kostte '+I[1]+' euro. Hoeveel euro gaat eraf?',fig:bord(p),ans:k,ex:'15',tip:'−'+p+'% betekent '+p+'% korting. '+p+'% van '+e0(I[1])+': '+e0(I[1])+' : 10 = '+e0(I[1]/10)+'. Keer '+p/10+' = '+e0(k)+'.'})},
+ kortVgl:()=>{const a=pick([40,60,80,120]),p=pick([10,20,25]),k=r2(a*p/100),x=k+pick([-3,-2,2,3,5]);if(x<=0)return null;
+   return {key:'kv'+a+p+x,type:'mc',two:true,text:'Je koopt iets van '+e0(a)+'. Wat is meer korting?',opts:[O('a',p+'% korting'),O('b',e0(x)+' korting')],ans:k>x?'a':'b',tip:p+'% van '+e0(a)+' = '+e0(k)+'. Vergelijk met '+e0(x)+'.',show:k>x?p+'% korting':e0(x)+' korting'}},
+ kortP:()=>{const [a,b]=pick([[80,60],[50,40],[200,150],[40,30],[120,90],[60,45],[250,200],[30,27],[100,70],[60,30]]),k=a-b,p=k*100/a;
+   return numQ({key:'kp'+a+'_'+b,text:'Een tas kostte '+e0(a)+'. Nu kost hij '+e0(b)+'. Hoeveel procent korting is dat?',unit:'%',ans:p,ex:'25',tip:'De korting is '+e0(a)+' − '+e0(b)+' = '+e0(k)+'. '+e0(a)+' is 100%. '+e0(k)+' is '+DEEL[p]+' van '+e0(a)+'. Dat is '+p+'%.'})},
+ betaal:()=>{const [n,a]=pick(SPUL),p=pick([10,20,25,50]),k=r2(a*p/100),b=r2(a-k);return numE({key:'be'+n+p,text:n+' '+kost(n)+' '+e0(a)+'. Je krijgt '+p+'% korting. Hoeveel moet je betalen?',ans:b,ex:'60',
+   tip:'Manier 1: korting = '+e0(k)+'. '+e0(a)+' − '+e0(k)+' = '+e0(b)+'. Manier 2: je betaalt '+(100-p)+'% van '+e0(a)+' = '+e0(b)+'.',msg:v=>Math.abs(v-k)<1e-9?'Dat is de korting. Haal die nog van de prijs af.':null})},
+ nogp:()=>{const p=pick([10,20,25,30,40,15,35]);return numQ({key:'n'+p,text:'Je krijgt '+p+'% korting. Hoeveel procent van de prijs betaal je nog?',unit:'%',ans:100-p,ex:'80',tip:'De hele prijs is 100%. 100% − '+p+'% = '+(100-p)+'%.'})},
+ betaalT:()=>{const n=pick([60,80,120,40,250]),p=pick([20,25,15,30,10]),q=100-p,o=r6(n/100),b=r2(n*q/100);
+   return numE({key:'bt'+n+'_'+p,text:'Iets kost '+e0(n)+'. Je krijgt '+p+'% korting. Je betaalt dus '+q+'%. Maak de tabel af. Wat betaal je?',fig:vt([['100%',e0(n)],['1%',e0(o)],[q+'%','?']],[null,': 100','× '+q],LB,[1,2]),ans:b,ex:'48',tip:'1% is '+e0(o)+'. Keer '+q+': '+e0(o)+' × '+q+' = '+e0(b)+'.'})},
+ goedkoopst:()=>{const a=pick([40,60,80,120]),p=pick([25,50,10]),na=r2(a*(100-p)/100),b=r2(na+pick([-5,-4,5,6,10])),w=na<b?'A':'B';
+   return {key:'gk'+a+p+b,type:'mc',two:true,text:'Winkel A: '+e0(a)+', nu '+p+'% korting. Winkel B: '+e0(b)+', geen korting. Waar is het het goedkoopst?',opts:[O('A','Winkel A'),O('B','Winkel B')],ans:w,tip:'Winkel A: '+p+'% van '+e0(a)+' = '+e0(r2(a-na))+' korting. Je betaalt '+e0(na)+'. Winkel B: '+e0(b)+'.',show:'Winkel '+w}},
+ sale:()=>{const a=pick([24,36,48,30,50,70]),p=pick([50,50,25]),v=r2(a*(100-p)/100);return mcN({key:'sa'+a+p,min:1,text:'Een T-shirt kost '+e0(a)+'. Er hangt een bordje bij: −'+p+'%. Wat kost het T-shirt nu?',say:'Een T-shirt kost '+a+' euro. Er hangt een bordje bij: min '+p+' procent. Wat kost het T-shirt nu?',fig:bord(p),ans:v,f:e0,cand:[a-p,r2(a*p/100),a-5,r2(v+5),a],tip:p===50?'De helft gaat eraf. '+e0(a)+' : 2 = '+e0(v)+'.':'Een kwart gaat eraf: '+e0(a)+' : 4 = '+e0(r2(a/4))+'. '+e0(a)+' − '+e0(r2(a/4))+' = '+e0(v)+'.'})},
+ erbij:()=>{const [n,a]=pick(ERB),p=pick([10,20,25,5,50]),v=r2(a*p/100),nw=r2(a+v);return numE({key:'eb'+n+p,text:n+' '+kost(n)+' '+e0(a)+'. De prijs gaat '+p+'% omhoog. Wat kost het nu?',ans:nw,ex:'24',
+   tip:'Erbij: '+p+'% van '+e0(a)+' = '+e0(v)+'. Nieuwe prijs: '+e0(a)+' + '+e0(v)+' = '+e0(nw)+'.',msg:x=>Math.abs(x-v)<1e-9?'Dat is alleen wat erbij komt. Tel het nog bij de oude prijs op.':Math.abs(x-r2(a-v))<1e-9?'Pas op: de prijs gaat omhoog. Dan komt er iets bij.':null})},
+ erbijP:()=>{const p=pick([10,20,25,5,15,30]);return numQ({key:'ep'+p,text:'De prijs gaat '+p+'% omhoog. Hoeveel procent van de oude prijs betaal je nu?',unit:'%',ans:100+p,ex:'120',tip:'De oude prijs is 100%. Er komt '+p+'% bij. 100% + '+p+'% = '+(100+p)+'%.'})},
+ erbijT:()=>{const n=pick([50,40,80,200,30]),p=pick([20,10,15,25,5]),q=100+p,o=r6(n/100),v=r2(n*q/100);
+   return numE({key:'et'+n+'_'+p,text:'Iets kost '+e0(n)+'. De prijs gaat '+p+'% omhoog. Je betaalt dus '+q+'%. Maak de tabel af.',fig:vt([['100%',e0(n)],['1%',e0(o)],[q+'%','?']],[null,': 100','× '+q],LB,[1,2]),ans:v,ex:'60',tip:'1% is '+e0(o)+'. Keer '+q+': '+e0(o)+' × '+q+' = '+e0(v)+'.'})},
+ zakgeld:()=>{const C=pick([['Je zakgeld is € 25 per week. Het gaat 20% omhoog. Hoeveel zakgeld krijg je nu per week?',25,20],['Je verdient € 8 per uur. Je krijgt 5% meer. Hoeveel verdien je nu per uur?',8,5],
+     ['Een sportschool kost € 30 per maand. De prijs gaat 10% omhoog. Wat kost het nu per maand?',30,10],['Een abonnement kost € 15 per maand. Het wordt 20% duurder. Wat kost het nu per maand?',15,20],['Een buskaartje kost € 4. Het wordt 25% duurder. Wat kost het kaartje nu?',4,25]]),v=r2(C[1]*C[2]/100);
+   return numE({key:'zg'+C[1]+'_'+C[2],text:C[0],ans:r2(C[1]+v),ex:'30',tip:C[2]+'% van '+e0(C[1])+' = '+e0(v)+'. '+e0(C[1])+' + '+e0(v)+' = '+e0(r2(C[1]+v))+'.'})},
+ hoeveelP:()=>{const p=pick([15,20,25,30,5,40]),up=Math.random()<.5;return numQ({key:'hv'+p+up,text:up?'Een prijs gaat '+p+'% omhoog. Hoeveel procent van de oude prijs is de nieuwe prijs?':'Je krijgt '+p+'% korting. Hoeveel procent van de oude prijs is de nieuwe prijs?',unit:'%',ans:up?100+p:100-p,ex:'80',tip:'De oude prijs is 100%. '+(up?'Omhoog: 100% + '+p+'% = '+(100+p)+'%.':'Korting: 100% − '+p+'% = '+(100-p)+'%.')})},
+ terugK:()=>{const [o,p]=pick(TK),q=100-p,nw=r2(o*q/100),one=r2(o/100),d=ding(o);
+   return numE({key:'tk'+o+'_'+p,text:'Na '+p+'% korting kost '+d+' '+e0(nw)+'. Wat was de oude prijs?',ans:o,ex:'80',tip:e0(nw)+' is '+q+'%. Naar 1%: '+e0(nw)+' : '+q+' = '+e0(one)+'. Naar 100%: '+e0(one)+' × 100 = '+e0(o)+'.',
+     msg:v=>Math.abs(v-r2(nw*(100+p)/100))<1e-9?'Pas op: je mag er niet zomaar '+p+'% bij doen. '+e0(nw)+' is '+q+'%. Reken terug via 1%.':null})},
+ terugV:()=>{const [o,p]=pick(TV),q=100+p,nw=r2(o*q/100),one=r2(o/100);
+   return numE({key:'tv'+o+'_'+p,text:'De prijs is '+p+'% omhoog gegaan. Nu kost het '+e0(nw)+'. Wat was de oude prijs?',ans:o,ex:'100',tip:e0(nw)+' is '+q+'%. Naar 1%: '+e0(nw)+' : '+q+' = '+e0(one)+'. Naar 100%: '+e0(one)+' × 100 = '+e0(o)+'.',
+     msg:v=>Math.abs(v-r2(nw*(100-p)/100))<1e-9?'Pas op: je mag er niet zomaar '+p+'% af halen. '+e0(nw)+' is '+q+'%. Reken terug via 1%.':null})},
+ welkP:()=>{const p=pick([10,15,20,25,30,40]),up=Math.random()<.4,nw=pick([48,60,72,90,120]),ans=up?100+p:100-p;
+   return mcN({key:'wp'+p+up,text:(up?'De prijs ging '+p+'% omhoog. Nu kost het '+e0(nw)+'.':'Na '+p+'% korting kost iets '+e0(nw)+'.')+' Welk procent hoort bij '+e0(nw)+'?',ans,f:PF,cand:[p,up?100-p:100+p,100,ans+10,ans-10],tip:'De oude prijs is altijd 100%. '+(up?'Er kwam '+p+'% bij: 100% + '+p+'% = '+ans+'%.':'Er ging '+p+'% af: 100% − '+p+'% = '+ans+'%.')})},
+ terugT:()=>{const up=Math.random()<.5,[o,p]=pick(up?TV:TK),q=up?100+p:100-p,nw=r2(o*q/100),one=r2(o/100);
+   return numE({key:'tt'+o+'_'+p+up,text:(up?'Na '+p+'% prijsverhoging':'Na '+p+'% korting')+' kost iets '+e0(nw)+'. Maak de tabel af. Wat was de oude prijs?',fig:vt([[q+'%',e0(nw)],['1%',e0(one)],['100%','?']],[null,': '+q,'× 100'],LB,[1,2]),ans:o,ex:'80',tip:'1% is '+e0(one)+'. Keer 100: '+e0(one)+' × 100 = '+e0(o)+'.'})},
+ valk:()=>{const [o,p]=pick(TK.filter(x=>x[1]!==50)),q=100-p,nw=r2(o*q/100),fout=r2(nw*(100+p)/100),goed=Math.random()<.4,wie=pick(['Sanne','Daan','Noor','Milan']);
+   const txt=goed?wie+' koopt iets met '+p+'% korting voor '+e0(nw)+'. '+wie+' rekent: '+e0(nw)+' is '+q+'%. 1% is '+e0(r2(o/100))+'. Dus de oude prijs is '+e0(o)+'. Klopt dat?'
+     :wie+' koopt iets met '+p+'% korting voor '+e0(nw)+'. '+wie+' rekent de oude prijs zo uit: '+e0(nw)+' + '+p+'% van '+e0(nw)+' = '+e0(fout)+'. Klopt dat?';
+   return {key:'vk'+o+p+goed,type:'mc',two:true,text:txt,opts:[O('ja','Ja, dat klopt'),O('nee','Nee, dat klopt niet')],ans:goed?'ja':'nee',tip:e0(nw)+' is '+q+'% van de oude prijs. 1% is '+e0(r2(o/100))+'. 100% is '+e0(o)+'. Je mag er niet zomaar '+p+'% bij doen.',show:goed?'Ja, dat klopt':'Nee, dat klopt niet'}}
+};
+const mk=plan=>()=>build(plan,t=>M[t]());

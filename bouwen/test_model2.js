@@ -10,7 +10,7 @@ for(let run=0;run<RUNS;run++){
  if(process.env.RSET)await p.addInitScript(s=>localStorage.setItem('dyslexie-liniaal',s),process.env.RSET);
  await p.goto('file://'+FILE);
  await p.fill('#nmi','Test');await p.click('#go');
- const ov=async(tag)=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>W+1)bad.push(tag+' overflow '+w)};
+ const ov=async(tag)=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>W+1){const who=await p.evaluate(W=>{const o=[];document.querySelectorAll('body *').forEach(e=>{const R=e.getBoundingClientRect();if(R.right>W+1&&R.width>0&&!e.closest('svg'))o.push(e.tagName+'.'+e.className+'@'+Math.round(R.right)+':'+(e.textContent||'').trim().slice(0,30))});return o.slice(-4).join(' | ')},W);bad.push(tag+' overflow '+w+' ['+who+']')}};
  const raw=async(tag)=>{const t=await p.evaluate(()=>document.body.innerText);if(/undefined|NaN|\{\/|\[object|@@/.test(t))bad.push(tag+' RAW: '+(t.match(/.{0,30}(undefined|NaN|\{\/|\[object|@@).{0,30}/)||[''])[0])};
  const navok=async(tag)=>{const n=await p.evaluate(()=>['bMenu','bPrev','bMain'].map(i=>!!document.getElementById(i)));if(n.some(x=>!x))bad.push(tag+' nav mist '+n);
   await p.evaluate(()=>window.dispatchEvent(new Event('scroll')));await p.waitForTimeout(70);
@@ -45,6 +45,9 @@ for(let run=0;run<RUNS;run++){
        const ans=await p.evaluate(()=>BR.S().qs[BR.S().i].ans);for(let i=0;i<ans.length;i++)await p.click('.mrow[data-r="'+i+'"] button[data-k="'+ans[i]+'"]');await p.click('#chk2')}
      else if(kind==='draw'){if(q%3===0)await p.click('#chk2');await p.evaluate(()=>{const q=BR.S().qs[BR.S().i];q.set(q.goal==='recht'?90:q.goal==='scherp'?45:135)});await p.click('#chk2')}
      else if(kind==='comp'){if(q%3===0)await p.click('#chk2');await p.evaluate(()=>{const q=BR.S().qs[BR.S().i];q.set(q.t)});await p.click('#chk2')}
+   }else if(info.type==='num'){
+     if(q%3===0){await p.fill('#numin','9999');await p.click('#chk2')}
+     await p.fill('#numin',String(info.ans).replace('.',','));await p.click('#chk2');
    }else if(info.type==='order'){
      if(q%2===0){const bad1=info.cards.map((r,i)=>i).sort((a,b)=>info.cards[b]-info.cards[a]);for(const v of bad1)await p.click('#ord > button[data-v="'+v+'"]');await p.waitForTimeout(50)}
      const st=await p.evaluate(()=>BR.S().locked);
@@ -93,6 +96,7 @@ const solveC=async(goed)=>{const kind=await p.evaluate(()=>document.querySelecto
   const goed=q%3!==1;
   if(info.type==='mc'){const sel=goed?'.opt[data-v="'+info.ans.replace(/"/g,'\\"')+'"]':'.opt:not([data-v="'+info.ans.replace(/"/g,'\\"')+'"])';await p.click(sel)}
   else if(info.type==='custom'){await solveC(goed)}
+  else if(info.type==='num'){await p.fill('#numin',goed?String(info.ans).replace('.',','):'9999');await p.click('#chk2')}
   else{const order=info.cards.map((r,i)=>i).sort((a,b)=>goed?info.cards[a]-info.cards[b]:info.cards[b]-info.cards[a]);for(const v of order)await p.click('#ord > button[data-v="'+v+'"]')}
   const tip=await p.evaluate(()=>!!document.querySelector('#fbk .tip'));if(tip)bad.push('toets toont tip');
   if(q===2){await p.click('#bPrev');await p.click('#bMain')}

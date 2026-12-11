@@ -79,6 +79,51 @@
    "title": "Breuken vereenvoudigen",
    "note": "Boven (teller) en beneden (noemer) delen door hetzelfde getal. Plaatjes en 30 vragen.",
    "url": "rekenles-breuken-vereenvoudigen.html"
+  },
+  "kommagetallen": {
+   "title": "Kommagetallen",
+   "note": "Tienden en honderdsten, vergelijken, de getallenlijn en rekenen met kommagetallen. Uitleg en 30 vragen.",
+   "url": "rekenles-kommagetallen.html"
+  },
+  "verhoudingen": {
+   "title": "Verhoudingen",
+   "note": "De verhoudingstabel, recepten, prijs per stuk en prijs per 100 gram. Uitleg en 30 vragen.",
+   "url": "rekenles-verhoudingen.html"
+  },
+  "procentenhandig": {
+   "title": "Procenten 1: handige procenten",
+   "note": "Wat is procent? 1%, 10%, 25%, 50% en 75% snel uitrekenen. Uitleg en 30 vragen.",
+   "url": "rekenles-procenten-handig.html"
+  },
+  "procententabel": {
+   "title": "Procenten 2: de verhoudingstabel",
+   "note": "De verhoudingstabel stap voor stap. Eerst naar 1%, dan naar elk procent. Uitleg en 30 vragen.",
+   "url": "rekenles-procenten-tabel.html"
+  },
+  "korting": {
+   "title": "Procenten 3: korting en prijsverhoging",
+   "note": "Korting, prijsverhoging en terugrekenen naar de oude prijs. Uitleg en 30 vragen.",
+   "url": "rekenles-procenten-korting.html"
+  },
+  "geld": {
+   "title": "Geld",
+   "note": "Geld tellen, betalen, afronden op 5 cent, wisselgeld en sparen. Uitleg en 30 vragen.",
+   "url": "rekenles-geld.html"
+  },
+  "tijd": {
+   "title": "Tijd: klokkijken en hoe lang duurt het?",
+   "note": "Klokkijken met een leerklok, de digitale klok, hoe lang iets duurt en rekenen met tijd. Uitleg en 30 vragen.",
+   "url": "rekenles-tijd.html"
+  },
+  "temperatuur": {
+   "title": "Temperatuur",
+   "note": "Thermometer aflezen, onder nul, verschil in graden en het weer van de week. Uitleg en 30 vragen.",
+   "url": "rekenles-temperatuur.html"
+  },
+  "meten": {
+   "title": "Meten",
+   "note": "Het metertrapje, gewicht en inhoud, omtrek en oppervlakte. Uitleg en 30 vragen.",
+   "url": "rekenles-meten.html"
   }
  },
  "columns": {
@@ -96,11 +141,20 @@
    "getallen",
    "plusmin",
    "keerdelen",
+   "kommagetallen",
    "decimalen",
    "breuken",
    "vereenvoudigen",
    "breukenkeer2",
-   "breukendelen"
+   "breukendelen",
+   "verhoudingen",
+   "procentenhandig",
+   "procententabel",
+   "korting",
+   "geld",
+   "tijd",
+   "temperatuur",
+   "meten"
   ]
  }
 }
