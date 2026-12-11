@@ -124,6 +124,11 @@
    "title": "Meten",
    "note": "Het metertrapje, gewicht en inhoud, omtrek en oppervlakte. Uitleg en 30 vragen.",
    "url": "rekenles-meten.html"
+  },
+  "grafieken": {
+   "title": "Tabellen en grafieken",
+   "note": "Tabellen lezen, staafgrafieken, cirkeldiagrammen en lijngrafieken. Uitleg en 30 vragen.",
+   "url": "rekenles-tabellen-grafieken.html"
   }
  },
  "columns": {
@@ -154,7 +159,8 @@
    "geld",
    "tijd",
    "temperatuur",
-   "meten"
+   "meten",
+   "grafieken"
   ]
  }
 }
