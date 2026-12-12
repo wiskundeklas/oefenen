@@ -7,7 +7,7 @@ const LV=[
  {t:'Onder elkaar',sub:'Zonder lenen',n:10,gen:mk(['ozl','ozl','ogroot','ozl','ozl','ozl3','ozl3','ozl','ozl3','ozctx']),steps:[
   {h:'Min onder elkaar',txt:'Zet het grootste getal bovenaan. Eenheden onder eenheden, tientallen onder tientallen.\nBegin rechts: boven min onder.\nTik op Volgende stap.',w:'onder'}]},
  {t:'Lenen bij de buurman',sub:'1 − 9 kan niet. Wat nu?',n:10,gen:mk(['ol','ol','olkan','ol','ol','ol','ol3','ol3','ol3','olctx']),steps:[
-  {h:'Lenen bij de buurman',txt:'Is het bovenste cijfer te klein? Leen dan 1 tiental van de buurman links.\nDe buurman wordt 1 minder. Jouw cijfer krijgt er 10 bij.\nTik op Volgende stap.',w:'lenen'}]}
+  {h:'Lenen bij de buurman',txt:'Is het bovenste cijfer te klein? Leen dan 1 tiental van de buurman links. Dit heet ook inwisselen.\nDe buurman wordt 1 minder. Jouw cijfer krijgt er 10 bij.\nTik op Volgende stap.',w:'lenen'}]}
 ];
 const NQ=LV.reduce((a,l)=>a+(l.n||5),0);
 /* snelle toets: 10 vragen door elkaar uit alle onderdelen */

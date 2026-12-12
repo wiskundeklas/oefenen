@@ -37,3 +37,14 @@ function schuifSvg(s,k,o){o=o||{};const after=!!o.after&&k!==0,I=shiftInfo(s,aft
       h+='<path d="M'+x1+' 46 Q'+xm+' 10 '+x2+' 46" fill="none" stroke="'+col+'" stroke-width="3"/><path d="M'+x2+' 46 l'+(-8*st)+' -5 m'+(8*st)+' 5 l'+(-1*st)+' -10" stroke="'+col+'" stroke-width="3" fill="none" stroke-linecap="round"/>'}}
   else h+=cm(I.c0,I.whole?'ghost':'cur');
   return '<svg class="fig schuif" viewBox="0 0 '+W+' 98" style="max-width:'+Math.round(W*1.15)+'px" role="img" aria-label="'+(o.aria||'De komma verschuift')+'">'+h+'</svg>'}
+/* ---------- widget: komma onder komma (fout – goed – nullen aanvullen). op = '+' of '−' ---------- */
+function wKomma(box,EX,op){let i=0,k=0;op=op||'+';
+  const dec=x=>(String(x).split(',')[1]||'').length;
+  const paint=()=>{const xs=EX[i],dm=Math.max(...xs.map(dec)),pads=xs.filter(x=>dec(x)<dm);
+    const fig=k===0?kgrid(xs,'rechts',{op,bad:true}):k===1?kgrid(xs,'komma',{op,hlc:true}):kgrid(xs,'komma',{op,hlc:true,pad:true});
+    const say=k===0?'Zo is het <b>fout</b>. De getallen staan rechts tegen elkaar. De komma\'s staan niet onder elkaar.'
+      :k===1?'Zo is het <b>goed</b>: komma onder komma.'+(op==='−'?' Het grootste getal staat boven.':'')+' Nu staan de eenheden onder de eenheden. En de tienden onder de tienden.'
+      :'Vul aan met nullen. Dan hebben de getallen evenveel cijfers achter de komma. '+pads.map(x=>dec(x)===0&&String(x).indexOf(',')<0?x+' = '+x+','+'0'.repeat(dm)+'. Een heel getal heeft de komma achteraan.':x+' = '+x+'0'.repeat(dm-dec(x))+'.').join(' ');
+    box.innerHTML='<div class="bigv">'+xs[0]+' '+op+' '+xs[1]+'</div>'+fig+'<div class="say">'+say+'</div><div class="row" style="justify-content:center"><button class="btn" id="kb" type="button">'+(k<2?'Volgende':'Andere getallen')+'</button></div>';
+    $('#kb',box).onclick=()=>{sfx('tap');if(k<2)k++;else{k=0;i=(i+1)%EX.length}paint()}};
+  paint()}

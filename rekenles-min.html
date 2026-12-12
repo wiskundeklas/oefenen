@@ -200,6 +200,35 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .kg td{width:.9em;height:1.3em;text-align:center;padding:0}.kg td.op{width:.8em;color:var(--soft)}
 .kg td.hc{background:#fff3bf;border-radius:6px}.kg td.pd{color:#b08d6e;font-style:italic}.kg td.bad{color:#e03131}
 .kg .ln td{border-top:3px solid var(--ink);height:.15em}.kg.sm{font-size:1.15rem;margin:2px auto}
+/* komma verschuiven */
+.fig.schuif{max-width:300px}
+.ksd{font:800 30px Lexend,sans-serif;text-anchor:middle;fill:var(--ink)}.ksd.pd{fill:#b08d6e;font-style:italic}
+.ksc{font:800 38px Lexend,sans-serif;text-anchor:middle}.ksc.cur{fill:#e8590c}.ksc.old,.ksc.ghost{fill:#d8c8b8}
+/* kommagetallen keer */
+.kx{color:#e03131;text-decoration-thickness:3px}.khl{background:#fff3bf;border-radius:6px;padding:0 2px;color:inherit;font:inherit}
+.bigv.sm2{font-size:1.5rem;color:var(--soft)}
+.kcand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.kcand span{font:800 1.25rem Lexend,sans-serif;padding:.3rem .7rem;border-radius:10px;border:2px solid var(--line);background:#fff}
+.kcand span.ok{background:#e6f6ee;border-color:#1a9a62}.kcand span.no{color:#b08d6e;text-decoration:line-through}
+/* kommagetallen delen: allebei keer 10 */
+.lad{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;align-items:center;gap:2px 10px;margin:8px 0;font:800 1.6rem Lexend,sans-serif;color:var(--ink)}
+.lad span{text-align:center}.lad .ar{font:700 .95rem Lexend,sans-serif;color:#1f5fc9}.lad .q{color:#b08d6e}.lad .t2{color:#1f5fc9}
+.glist{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0;font:800 1.35rem Lexend,sans-serif}
+.glist div{padding:.15rem .7rem;border-radius:10px;background:#fff;border:2px solid var(--line)}.glist div.nw{background:#fff3bf;border-color:#f2c94c}
+/* breuken plus en min */
+.frin{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
+.frin .fst{display:inline-flex;flex-direction:column;align-items:center;gap:6px}
+.frin input{font:700 1.5rem Lexend,sans-serif;width:110px;max-width:34vw;padding:8px;border:3px solid var(--line);border-radius:14px;text-align:center;color:var(--ink);background:#fff}
+.frin input.fw{width:80px}.frin input::placeholder{font-size:.8rem;font-weight:400}.frin input:disabled{background:#fffaf4}
+.frin hr{width:100%;border:0;border-top:3px solid var(--ink);margin:0}
+.whl{font-weight:800;font-size:1.25em;vertical-align:middle;margin-right:.08em}
+.frow{display:flex;align-items:center;gap:8px;margin:4px 0}.frow .frl{min-width:3.4rem;text-align:center;font-size:1.25rem;font-weight:700}
+.frow .fig.bar{margin:2px 0;flex:1;min-width:0;max-width:280px}
+.bigv.frs{font-size:1.7rem}
+/* filmpje */
+.film{text-align:center;margin:6px 0}.filmb{display:inline-flex;align-items:center;gap:8px}
+.filmv{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin:4px 0}
+.filmv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style><script src="dyslexie.js"></script></head><body><a href="index.html" id="back" style="display:inline-block;margin:10px 14px 0;color:#d9620b;font:700 15px/1.2 system-ui,sans-serif;text-decoration:none">← Alle lessen</a>
 <div class="wrap">
 <header class="bar" id="bar" hidden>
@@ -507,6 +536,10 @@ function jumpSvg(lab,arc,o){o=o||{};const n=lab.length,x0=34,x1=306,X=i=>x0+i*(x
   lab.forEach((t,i)=>{const x=X(i).toFixed(1);s+='<line x1="'+x+'" y1="61" x2="'+x+'" y2="79" class="nlt"/><text x="'+x+'" y="98" class="nll">'+t+'</text>'});
   arc.forEach((t,i)=>{if(t==null)return;const a=X(i),b=X(i+1),m=(a+b)/2;s+='<path d="M'+(a+3).toFixed(1)+' 60 Q'+m.toFixed(1)+' 14 '+(b-3).toFixed(1)+' 60" fill="none" stroke="'+(o.back?'#e03131':'#2a6fdb')+'" stroke-width="3"/>'+(o.back?'<path d="M'+(a+3).toFixed(1)+' 60 l9 -5 m-9 5 l1 -10" stroke="#e03131" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M'+(b-3).toFixed(1)+' 60 l-9 -5 m9 5 l-1 -10" stroke="#2a6fdb" stroke-width="3" fill="none" stroke-linecap="round"/>')+'<text x="'+m.toFixed(1)+'" y="30" class="ct" fill="'+(o.back?'#e03131':'#2a6fdb')+'">'+t+'</text>'});
   return '<svg class="fig nl" viewBox="0 0 340 106" role="img" aria-label="'+(o.aria||'Sprongen op een lijn')+'">'+s+'</svg>'}
+/* filmpje: laadt pas na tikken (youtube-nocookie), met de naam van de maker */
+function filmW(box,o){const cr='<p class="note">'+o.credit+' <a href="https://www.youtube.com/watch?v='+o.id+'" target="_blank" rel="noopener">Bekijk op YouTube</a></p>';
+  box.innerHTML='<div class="film"><button class="btn filmb" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M10 7.5l6.5 4.5-6.5 4.5z" fill="#d9620b"/></svg>Bekijk het filmpje</button>'+cr+'</div>';
+  $('.filmb',box).onclick=()=>{sfx('tap');$('.film',box).innerHTML='<div class="filmv"><iframe src="https://www.youtube-nocookie.com/embed/'+o.id+'?autoplay=1&amp;rel=0" title="'+o.title+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'+cr}}
 
 /* ---------- cijferen: onder elkaar rekenen (plus, min, keer), ook met een komma ---------- */
 const CC={D:'#6741d9',H:'#2a6fdb',T:'#1a9a62',E:'#e8870a',t:'#9c36b5',h:'#c2255c'};
@@ -677,7 +710,7 @@ const LV=[
  {t:'Onder elkaar',sub:'Zonder lenen',n:10,gen:mk(['ozl','ozl','ogroot','ozl','ozl','ozl3','ozl3','ozl','ozl3','ozctx']),steps:[
   {h:'Min onder elkaar',txt:'Zet het grootste getal bovenaan. Eenheden onder eenheden, tientallen onder tientallen.\nBegin rechts: boven min onder.\nTik op Volgende stap.',w:'onder'}]},
  {t:'Lenen bij de buurman',sub:'1 − 9 kan niet. Wat nu?',n:10,gen:mk(['ol','ol','olkan','ol','ol','ol','ol3','ol3','ol3','olctx']),steps:[
-  {h:'Lenen bij de buurman',txt:'Is het bovenste cijfer te klein? Leen dan 1 tiental van de buurman links.\nDe buurman wordt 1 minder. Jouw cijfer krijgt er 10 bij.\nTik op Volgende stap.',w:'lenen'}]}
+  {h:'Lenen bij de buurman',txt:'Is het bovenste cijfer te klein? Leen dan 1 tiental van de buurman links. Dit heet ook inwisselen.\nDe buurman wordt 1 minder. Jouw cijfer krijgt er 10 bij.\nTik op Volgende stap.',w:'lenen'}]}
 ];
 const NQ=LV.reduce((a,l)=>a+(l.n||5),0);
 /* snelle toets: 10 vragen door elkaar uit alle onderdelen */

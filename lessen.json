@@ -105,10 +105,15 @@
    "note": "Tienden en honderdsten, vergelijken, de getallenlijn en rekenen met kommagetallen. Uitleg en 30 vragen.",
    "url": "rekenles-kommagetallen.html"
   },
-  "kommaplusmin": {
-   "title": "Kommagetallen plus en min",
-   "note": "Komma onder komma, aanvullen met een 0, plus en min onder elkaar. Uitleg en 30 vragen.",
-   "url": "rekenles-komma-plus-min.html"
+  "kommaplus": {
+   "title": "Kommagetallen plus",
+   "note": "Komma onder komma, aanvullen met een 0, plus onder elkaar. Geld, meters, kilo en liter. Uitleg en 30 vragen.",
+   "url": "rekenles-komma-plus.html"
+  },
+  "kommamin": {
+   "title": "Kommagetallen min",
+   "note": "Komma onder komma, het grootste getal boven, lenen (inwisselen) en wisselgeld. Uitleg en 30 vragen.",
+   "url": "rekenles-komma-min.html"
   },
   "kommaschuif": {
    "title": "Komma verschuiven",
@@ -124,11 +129,6 @@
    "title": "Kommagetallen delen",
    "note": "Een kommagetal delen door een heel getal, en delen door een kommagetal: doe allebei × 10 of × 100. Uitleg en 30 vragen.",
    "url": "rekenles-komma-delen.html"
-  },
-  "verhoudingen": {
-   "title": "Verhoudingen",
-   "note": "De verhoudingstabel, recepten, prijs per stuk en prijs per 100 gram. Uitleg en 30 vragen.",
-   "url": "rekenles-verhoudingen.html"
   },
   "procentenhandig": {
    "title": "Procenten 1: handige procenten",
@@ -189,7 +189,8 @@
    "keer",
    "delen",
    "kommagetallen",
-   "kommaplusmin",
+   "kommaplus",
+   "kommamin",
    "kommaschuif",
    "kommakeer",
    "kommadelen",
@@ -200,7 +201,6 @@
    "breukenmin",
    "breukenkeer2",
    "breukendelen",
-   "verhoudingen",
    "procentenhandig",
    "procententabel",
    "korting",
