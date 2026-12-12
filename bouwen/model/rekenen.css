@@ -81,3 +81,9 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .fam{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
 .fam div{text-align:center;font:800 1.2rem Lexend,sans-serif;padding:.35rem;border-radius:10px;border:2px solid var(--line);background:#fff}
 .fam div.k{background:#e6f6ee;border-color:#1a9a62}.fam div.d{background:#fff1e0;border-color:#e8870a}
+.cij td.pd{color:#b08d6e;font-style:italic}
+/* kommagetallen als hokjes */
+.kg{border-collapse:separate;border-spacing:0;margin:6px auto;font:800 1.6rem/1 Lexend,sans-serif;color:var(--ink)}
+.kg td{width:.9em;height:1.3em;text-align:center;padding:0}.kg td.op{width:.8em;color:var(--soft)}
+.kg td.hc{background:#fff3bf;border-radius:6px}.kg td.pd{color:#b08d6e;font-style:italic}.kg td.bad{color:#e03131}
+.kg .ln td{border-top:3px solid var(--ink);height:.15em}.kg.sm{font-size:1.15rem;margin:2px auto}

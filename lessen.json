@@ -95,6 +95,11 @@
    "note": "Tienden en honderdsten, vergelijken, de getallenlijn en rekenen met kommagetallen. Uitleg en 30 vragen.",
    "url": "rekenles-kommagetallen.html"
   },
+  "kommaplusmin": {
+   "title": "Kommagetallen plus en min",
+   "note": "Komma onder komma, aanvullen met een 0, plus en min onder elkaar. Uitleg en 30 vragen.",
+   "url": "rekenles-komma-plus-min.html"
+  },
   "verhoudingen": {
    "title": "Verhoudingen",
    "note": "De verhoudingstabel, recepten, prijs per stuk en prijs per 100 gram. Uitleg en 30 vragen.",
@@ -159,6 +164,7 @@
    "keer",
    "delen",
    "kommagetallen",
+   "kommaplusmin",
    "decimalen",
    "breuken",
    "vereenvoudigen",
