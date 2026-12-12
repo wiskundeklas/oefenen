@@ -72,3 +72,12 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .spl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
 .spl .sb{padding:.45rem .8rem;border-radius:12px;font:800 1.25rem Lexend,sans-serif;border:2px solid}
 .spl .sb.t{background:#e6f6ee;border-color:#1a9a62;color:#0f6b43}.spl .sb.e{background:#fff1e0;border-color:#e8870a;color:#8a4b00}
+/* delen: staartdeling, hulpkaart, eerlijk verdelen */
+.fig.staart{max-width:360px}
+.tstrip{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;margin:6px 0;font-size:.85rem}
+.tstrip span{font:600 .85rem Lexend,sans-serif;padding:2px 6px;border-radius:8px;background:#fff;border:1.5px solid var(--line);white-space:nowrap}
+.tstrip span.on{background:#fff3bf;border-color:#f2c94c;font-weight:800}
+.fig.verdeel{max-width:340px}
+.fam{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.fam div{text-align:center;font:800 1.2rem Lexend,sans-serif;padding:.35rem;border-radius:10px;border:2px solid var(--line);background:#fff}
+.fam div.k{background:#e6f6ee;border-color:#1a9a62}.fam div.d{background:#fff1e0;border-color:#e8870a}

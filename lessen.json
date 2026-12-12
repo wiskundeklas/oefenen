@@ -45,10 +45,10 @@
    "note": "De tafels met trucjes, keer een tiental en tiental keer tiental onder elkaar. Uitleg en 30 vragen.",
    "url": "rekenles-keer.html"
   },
-  "keerdelen": {
-   "title": "Keer en delen",
-   "note": "Keersommen en delen. Uitleg en 30 vragen.",
-   "url": "rekenles-keer-delen.html"
+  "delen": {
+   "title": "Delen",
+   "note": "Eerlijk verdelen, delen met splitsen en de staartdeling stap voor stap. Uitleg en 30 vragen.",
+   "url": "rekenles-delen.html"
   },
   "hoeken": {
    "title": "5.1 Hoeken",
@@ -157,7 +157,7 @@
    "plus",
    "min",
    "keer",
-   "keerdelen",
+   "delen",
    "kommagetallen",
    "decimalen",
    "breuken",
