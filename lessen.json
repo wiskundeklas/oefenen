@@ -100,6 +100,11 @@
    "note": "Komma onder komma, aanvullen met een 0, plus en min onder elkaar. Uitleg en 30 vragen.",
    "url": "rekenles-komma-plus-min.html"
   },
+  "kommaschuif": {
+   "title": "Komma verschuiven",
+   "note": "Keer en delen door 10, 100 en 1000: de komma schuift. Ook meter, kilo en liter. Uitleg en 30 vragen.",
+   "url": "rekenles-komma-verschuiven.html"
+  },
   "verhoudingen": {
    "title": "Verhoudingen",
    "note": "De verhoudingstabel, recepten, prijs per stuk en prijs per 100 gram. Uitleg en 30 vragen.",
@@ -165,6 +170,7 @@
    "delen",
    "kommagetallen",
    "kommaplusmin",
+   "kommaschuif",
    "decimalen",
    "breuken",
    "vereenvoudigen",

@@ -87,3 +87,7 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .kg td{width:.9em;height:1.3em;text-align:center;padding:0}.kg td.op{width:.8em;color:var(--soft)}
 .kg td.hc{background:#fff3bf;border-radius:6px}.kg td.pd{color:#b08d6e;font-style:italic}.kg td.bad{color:#e03131}
 .kg .ln td{border-top:3px solid var(--ink);height:.15em}.kg.sm{font-size:1.15rem;margin:2px auto}
+/* komma verschuiven */
+.fig.schuif{max-width:300px}
+.ksd{font:800 30px Lexend,sans-serif;text-anchor:middle;fill:var(--ink)}.ksd.pd{fill:#b08d6e;font-style:italic}
+.ksc{font:800 38px Lexend,sans-serif;text-anchor:middle}.ksc.cur{fill:#e8590c}.ksc.old,.ksc.ghost{fill:#d8c8b8}
