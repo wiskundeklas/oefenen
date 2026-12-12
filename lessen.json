@@ -40,6 +40,11 @@
    "note": "Min op de getallenlijn, onder elkaar en lenen bij de buurman. Uitleg en 30 vragen.",
    "url": "rekenles-min.html"
   },
+  "keer": {
+   "title": "Keer",
+   "note": "De tafels met trucjes, keer een tiental en tiental keer tiental onder elkaar. Uitleg en 30 vragen.",
+   "url": "rekenles-keer.html"
+  },
   "keerdelen": {
    "title": "Keer en delen",
    "note": "Keersommen en delen. Uitleg en 30 vragen.",
@@ -151,6 +156,7 @@
    "getallen",
    "plus",
    "min",
+   "keer",
    "keerdelen",
    "kommagetallen",
    "decimalen",

@@ -1,6 +1,7 @@
 /* ---------- cijferen: onder elkaar rekenen (plus, min, keer), ook met een komma ---------- */
 const CC={D:'#6741d9',H:'#2a6fdb',T:'#1a9a62',E:'#e8870a',t:'#9c36b5',h:'#c2255c'};
 const CN={D:'duizendtallen',H:'honderdtallen',T:'tientallen',E:'eenheden',t:'tienden',h:'honderdsten'};
+const Cap=s=>s[0].toUpperCase()+s.slice(1);
 const CN1={D:'duizendtal',H:'honderdtal',T:'tiental',E:'eenheid',t:'tiende',h:'honderdste'};
 /* kolommen: w hele cijfers, dec cijfers na de komma */
 const colsFor=(w,dec)=>['D','H','T','E'].slice(4-w).concat(dec?['t','h'].slice(0,dec):[]);
@@ -12,7 +13,8 @@ function cijf(o){const C=o.cols,n=C.length,dec=o.dec||0,ci=n-dec,cell=(v,i,ex)=>
   const rowH=(r,ri)=>'<tr'+(r.cls?' class="'+r.cls+'"':'')+'><td class="op">'+(r.op||'')+'</td>'+C.map((c,i)=>{let v=r.d[i];
       if(ri===0&&o.strike&&o.strike[i]!=null)v='<span class="sk"><s>'+v+'</s><b>'+o.strike[i]+'</b></span>';
       if(ri===0&&o.lend&&o.lend[i])v='<span class="ld">1</span>'+v;
-      return comma(i)+cell(v,i)}).join('')+'</tr>';
+      if(o.sup&&o.sup[ri+','+i])v='<span class="sp">'+o.sup[ri+','+i]+'</span>'+(v==null?'':v);
+      return comma(i)+cell(v,i,(o.mark&&o.mark[ri+','+i])?'mk':'')}).join('')+'</tr>';
   let h='<div class="cijw"><table class="cij" role="img" aria-label="'+(o.aria||'Som onder elkaar')+'"><tr class="hd"><td></td>'+C.map((c,i)=>comma(i)+'<td style="color:'+CC[c]+'">'+c+'</td>').join('')+'</tr>';
   h+='<tr class="cy"><td></td>'+C.map((c,i)=>comma(i)+'<td>'+(o.carry&&o.carry[i]?o.carry[i]:'')+'</td>').join('')+'</tr>';
   o.rows.forEach((r,ri)=>{h+=rowH(r,ri);if(o.lines&&o.lines.includes(ri))h+='<tr class="ln"><td></td>'+C.map((c,i)=>comma(i)+'<td></td>').join('')+'</tr>'});
@@ -44,26 +46,42 @@ function subPlan(a,b,dec){dec=dec||0;const w=Math.max(String(a).length,dec+1),C=
   return {C,A:A0,B,st,ans:a-b,dec,op:'−'}}
 /* ---------- stappen bij keer: getal × één cijfer ---------- */
 function mulPlan(a,m){const p=a*m,w=Math.max(String(a).length,String(p).length),C=colsFor(w,0),A=digs(a,w),B=digs(m,w),R=Array(w).fill(''),car={},st=[];let c=0;
-  st.push({res:R.slice(),car:{},hl:null,txt:'Zet de getallen recht onder elkaar. Het kleinste getal onder. Begin rechts.'});
+  st.push({res:R.slice(),car:{},txt:'Zet de getallen recht onder elkaar. Het kleinste getal onder. Begin rechts, bij de eenheden.'});
   const la=String(a).length;
-  for(let i=w-1;i>=w-la;i--){const d=+A[i],t=d*m+c;let tx=m+' × '+d+' = '+d*m+(c?'. Plus '+c+' = '+t:'')+'. ';
-    if(i===w-la){const s=String(t);for(let k=0;k<s.length;k++)R[i-s.length+1+k]=s[k];tx+='Dit is de laatste: schrijf <b>'+t+'</b>.';c=0}
-    else{R[i]=String(t%10);c=Math.floor(t/10);if(c){car[i-1]=String(c);tx+='Schrijf <b>'+t%10+'</b>. Onthoud <b>'+c+'</b>.'}else tx+='Schrijf <b>'+t+'</b>.'}
-    st.push({res:R.slice(),car:Object.assign({},car),hl:i,txt:tx})}
+  for(let i=w-1;i>=w-la;i--){const d=+A[i],t=d*m+c,mk={};mk['0,'+i]=1;mk['1,'+(w-1)]=1;let tx='<b>'+Cap(CN[C[i]])+'</b>: '+m+' × '+d+' = '+d*m+(c?'. Plus '+c+' = '+t:'')+'. ';
+    if(i===w-la){const s=String(t);for(let k=0;k<s.length;k++){R[i-s.length+1+k]=s[k];mk['2,'+(i-s.length+1+k)]=1}tx+='Dit is de laatste: schrijf <b>'+t+'</b>.';c=0}
+    else{R[i]=String(t%10);mk['2,'+i]=1;c=Math.floor(t/10);if(c){car[i-1]=String(c);tx+='Schrijf <b>'+t%10+'</b>. Onthoud <b>'+c+'</b>.'}else tx+='Schrijf <b>'+t+'</b>.'}
+    st.push({res:R.slice(),car:Object.assign({},car),mark:mk,txt:tx})}
   st[st.length-1].txt+='<br>Klaar! '+m+' × '+a+' = <b>'+p+'</b>.';
   return {C,A,B,st,ans:p,op:'×'}}
-/* ---------- stappen bij keer: twee cijfers × twee cijfers ---------- */
-function mul2Plan(a,b){const bE=b%10,bT=Math.floor(b/10),p1=a*bE,p2=a*bT*10,p=a*b,w=Math.max(String(p).length,String(p2).length,String(a).length),C=colsFor(w,0),st=[];
-  const A=digs(a,w),B=digs(b,w),P1=digs(p1,w),P2=digs(p2,w),RS=digs(p,w),E=Array(w).fill('');
-  st.push({rows:[A,B],txt:'Zet de getallen recht onder elkaar. Je rekent in 2 stappen: eerst met de '+bE+', dan met de '+bT+'0.'});
-  st.push({rows:[A,B,P1],txt:'<b>Stap 1</b>: '+bE+' × '+a+' = <b>'+p1+'</b>. Schrijf dat onder de streep.'});
-  st.push({rows:[A,B,P1,P2],txt:'<b>Stap 2</b>: '+bT+'0 × '+a+'. Zet eerst een <b>0</b> bij de eenheden. Dan '+bT+' × '+a+' = '+a*bT+'. Samen <b>'+p2+'</b>.'});
-  st.push({rows:[A,B,P1,P2,RS],txt:'<b>Stap 3</b>: tel op: '+p1+' + '+p2+' = <b>'+p+'</b>.<br>Klaar! '+a+' × '+b+' = <b>'+p+'</b>.'});
-  return {C,st,ans:p,A,B,P1,P2,RS,w}}
+/* ---------- stappen bij keer: twee cijfers × twee cijfers (3 stappen, cijfer voor cijfer) ---------- */
+function mul2Plan(a,b){const bE=b%10,bT=Math.floor(b/10),p1=a*bE,p2=a*bT*10,p=a*b,w=Math.max(String(p).length,String(p2).length,String(a).length),C=colsFor(w,0),st=[],la=String(a).length;
+  const A=digs(a,w),B=digs(b,w),P1=Array(w).fill(''),P2=Array(w).fill(''),RS=Array(w).fill('');
+  const snap=(n,o)=>Object.assign({rows:[A,B,P1.slice(),P2.slice(),RS.slice()].slice(0,n)},o);
+  st.push(snap(2,{txt:'Zet de getallen recht onder elkaar. Je rekent in 3 stappen. Eerst keer de '+bE+'. Dan keer de '+bT+'0. Dan tel je op.'}));
+  let c=0,car={};
+  for(let i=w-1;i>=w-la;i--){const d=+A[i],t=d*bE+c,mk={};mk['0,'+i]=1;mk['1,'+(w-1)]=1;let tx=(i===w-1?'<b>Stap 1: keer de '+bE+'.</b> ':'')+bE+' × '+d+' = '+d*bE+(c?'. Plus '+c+' = '+t:'')+'. ';
+    if(i===w-la){const s=String(t);for(let k=0;k<s.length;k++){P1[i-s.length+1+k]=s[k];mk['2,'+(i-s.length+1+k)]=1}tx+='Schrijf <b>'+t+'</b>.';c=0}
+    else{P1[i]=String(t%10);mk['2,'+i]=1;c=Math.floor(t/10);if(c){car[i-1]=String(c);tx+='Schrijf <b>'+t%10+'</b>. Onthoud <b>'+c+'</b>.'}else tx+='Schrijf <b>'+t+'</b>.'}
+    st.push(snap(3,{car:Object.assign({},car),mark:mk,txt:tx}))}
+  car={};P2[w-1]='0';const m0={};m0['3,'+(w-1)]=1;m0['1,'+(w-2)]=1;
+  st.push(snap(4,{mark:m0,txt:'<b>Stap 2: keer de '+bT+'0.</b> Je doet keer '+bT+'0, niet keer '+bT+'. Zet daarom eerst een <b>0</b> bij de eenheden.'}));
+  for(let j=w-1;j>=w-la;j--){const d=+A[j],t=d*bT+c,col=j-1,mk={};mk['0,'+j]=1;mk['1,'+(w-2)]=1;let tx=bT+' × '+d+' = '+d*bT+(c?'. Plus '+c+' = '+t:'')+'. ';
+    if(j===w-la){const s=String(t);for(let k=0;k<s.length;k++){P2[col-s.length+1+k]=s[k];mk['3,'+(col-s.length+1+k)]=1}tx+='Schrijf <b>'+t+'</b>.';c=0}
+    else{P2[col]=String(t%10);mk['3,'+col]=1;c=Math.floor(t/10);if(c){car[j-1]=String(c);tx+='Schrijf <b>'+t%10+'</b>. Onthoud <b>'+c+'</b>.'}else tx+='Schrijf <b>'+t+'</b>.'}
+    st.push(snap(4,{car:Object.assign({},car),mark:mk,txt:tx}))}
+  c=0;const Q1=digs(p1,w),Q2=digs(p2,w),sup={};
+  for(let i=w-1;i>=0;i--){const x=+Q1[i]||0,y=+Q2[i]||0;if(Q1[i]===''&&Q2[i]===''&&!c)break;const t=x+y+c;
+    const pa=[Q1[i]!==''?x:null,Q2[i]!==''?y:null,c||null].filter(v=>v!=null);let tx=(i===w-1?'<b>Stap 3: tel op.</b> ':'')+'<b>'+Cap(CN[C[i]])+'</b>: '+(pa.length>1?pa.join(' + ')+' = '+t+'. ':'alleen een '+t+'. ');
+    if(t>=10&&i>0){RS[i]=String(t%10);sup['2,'+(i-1)]='1';tx+='Schrijf <b>'+t%10+'</b>. Onthoud <b>1</b>.';c=1}else{RS[i]=String(t);tx+='Schrijf <b>'+t+'</b>.';c=0}
+    st.push(snap(5,{hl:i,sup:Object.assign({},sup),txt:tx}))}
+  st[st.length-1].txt+='<br>Klaar! '+a+' × '+b+' = <b>'+p+'</b>.';
+  return {C,st,ans:p,A,B,P1:Q1,P2:Q2,RS:digs(p,w),w,p1,p2,bE,bT,mul2:true}}
+const mul2Tip=P=>'Stap 1: '+P.bE+' × '+(+P.A.join(''))+' = '+P.p1+'. Stap 2: '+P.bT+'0 × '+(+P.A.join(''))+' = '+P.p2+' (eerst een 0 bij de eenheden). Stap 3: '+P.p1+' + '+P.p2+' = '+P.ans+'.';
 /* tabel bij een stap */
 function planTable(P,k,o){o=o||{};const S=P.st[k];
-  if(P.rows||S.rows){const rows=S.rows.map((d,i)=>({d,op:i===1?'×':i===3?'+':''}));return cijf({cols:P.C,rows,lines:[1].concat(S.rows.length>=5?[3]:[]),aria:'Keersom onder elkaar'})}
-  return cijf({cols:P.C,dec:P.dec,rows:[{d:P.A},{d:P.B,op:P.op},{d:S.res,cls:'rs'}],lines:[1],carry:S.car,strike:S.strike,lend:S.lend,hl:S.hl,noComma:false,aria:o.aria})}
+  if(P.rows||S.rows){const rows=S.rows.map((d,i)=>({d,op:i===1?'×':i===3?'+':'',cls:i===4?'rs':''}));return cijf({cols:P.C,rows,lines:[1].concat(S.rows.length>=5?[3]:[]),carry:S.car,mark:S.mark,hl:S.hl,sup:S.sup,aria:'Keersom onder elkaar'})}
+  return cijf({cols:P.C,dec:P.dec,rows:[{d:P.A},{d:P.B,op:P.op},{d:S.res,cls:'rs'}],lines:[1],carry:S.car,strike:S.strike,lend:S.lend,hl:S.hl,mark:S.mark,noComma:false,aria:o.aria})}
 /* widget: een som stap voor stap. EX = lijst met [plan, verhaal] */
 function cijfStep(box,EX){let i=0,k=0;
   const paint=()=>{const P=EX[i][0],n=P.st.length;

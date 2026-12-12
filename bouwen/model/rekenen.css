@@ -60,3 +60,15 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .cij td.cm{width:.35em}.cij td.hl{background:#fff3bf;border-radius:8px}.cij tr.rs td{color:#1f5fc9}
 .cij .sk{position:relative;display:inline-block}.cij .sk s{color:#adb5bd;text-decoration-thickness:3px}.cij .sk b{position:absolute;left:55%;top:-.62em;font-size:.55em;color:#e03131}
 .cij .ld{font-size:.5em;color:#e03131;vertical-align:top;margin-right:1px}
+.cij td.mk{background:#fff3bf;border-radius:8px;box-shadow:inset 0 0 0 2px #f2c94c}.cij .sp{position:absolute;top:-.05em;left:.02em;font-size:.48em;color:#e03131;line-height:1}
+/* keer: stippen, tafels en splitsen */
+.fig.dots{max-width:300px}
+.tafk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px}
+.tafk button{min-width:2.5rem;min-height:2.5rem;padding:.3rem .5rem;border-radius:10px;border:2px solid var(--line);background:#fff;font:700 1.05rem Lexend,sans-serif;color:var(--ink);cursor:pointer}
+.tafk button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tafl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}
+.tafl button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 6px;padding:.4rem .6rem;border-radius:10px;border:2px solid var(--line);background:#fffaf4;font:700 1.05rem Lexend,sans-serif;color:var(--ink);cursor:pointer;text-align:left;min-height:2.6rem}
+.tafl button b{color:#1f5fc9}.tafl button.hid b{color:#b08d6e}
+.spl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.spl .sb{padding:.45rem .8rem;border-radius:12px;font:800 1.25rem Lexend,sans-serif;border:2px solid}
+.spl .sb.t{background:#e6f6ee;border-color:#1a9a62;color:#0f6b43}.spl .sb.e{background:#fff1e0;border-color:#e8870a;color:#8a4b00}
