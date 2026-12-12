@@ -6,8 +6,8 @@ for(let run=0;run<RUNS;run++){
  const p=await b.newPage({viewport:{width:W,height:760},deviceScaleFactor:1});
  p.on('pageerror',e=>bad.push('PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts|ERR_|Failed to load|net::/.test(m.text()))bad.push('CONSOLE '+m.text())});
  await p.addInitScript(()=>{window.speechSynthesis={getVoices:()=>[],addEventListener(){},cancel(){},speak(){}}});
- if(process.env.DYS)await p.addInitScript(()=>localStorage.setItem('dyslexie-stand','1'));
- if(process.env.RSET)await p.addInitScript(s=>localStorage.setItem('dyslexie-liniaal',s),process.env.RSET);
+ if(process.env.DYS)await p.addInitScript(()=>{try{localStorage.setItem('dyslexie-stand','1')}catch(e){}});
+ if(process.env.RSET)await p.addInitScript(s=>{try{localStorage.setItem('dyslexie-liniaal',s)}catch(e){}},process.env.RSET);
  await p.goto('file://'+FILE);
  await p.fill('#nmi','Test');await p.click('#go');
  const ov=async(tag)=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>W+1){const who=await p.evaluate(W=>{const o=[];document.querySelectorAll('body *').forEach(e=>{const R=e.getBoundingClientRect();if(R.right>W+1&&R.width>0&&!e.closest('svg'))o.push(e.tagName+'.'+e.className+'@'+Math.round(R.right)+':'+(e.textContent||'').trim().slice(0,30))});return o.slice(-4).join(' | ')},W);bad.push(tag+' overflow '+w+' ['+who+']')}};

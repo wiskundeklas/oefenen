@@ -41,4 +41,5 @@ function wSplitsD(box){let i=0,k=0;
   paint()}
 const WID={verdeel:wVerdeel,familie:wFamilie,splitsd:wSplitsD,
   staart1:b=>divStep(b,[[63,3],[46,2],[4844,4]]),
-  staart2:b=>divStep(b,[[72,4],[96,6],[156,4],[735,5]])};
+  staart2:b=>divStep(b,[[72,4],[96,6],[156,4],[735,5]]),
+  film:b=>filmW(b,{id:'E4naZqfGBEs',title:'Delen 4 – Een staartdeling maken',credit:'Filmpje: "Delen 4 – Een staartdeling maken" van Goed Rekenonderwijs.'})};

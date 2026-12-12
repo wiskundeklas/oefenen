@@ -225,6 +225,10 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .frow{display:flex;align-items:center;gap:8px;margin:4px 0}.frow .frl{min-width:3.4rem;text-align:center;font-size:1.25rem;font-weight:700}
 .frow .fig.bar{margin:2px 0;flex:1;min-width:0;max-width:280px}
 .bigv.frs{font-size:1.7rem}
+/* filmpje */
+.film{text-align:center;margin:6px 0}.filmb{display:inline-flex;align-items:center;gap:8px}
+.filmv{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin:4px 0}
+.filmv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style><script src="dyslexie.js"></script></head><body><a href="index.html" id="back" style="display:inline-block;margin:10px 14px 0;color:#d9620b;font:700 15px/1.2 system-ui,sans-serif;text-decoration:none">← Alle lessen</a>
 <div class="wrap">
 <header class="bar" id="bar" hidden>
@@ -532,6 +536,10 @@ function jumpSvg(lab,arc,o){o=o||{};const n=lab.length,x0=34,x1=306,X=i=>x0+i*(x
   lab.forEach((t,i)=>{const x=X(i).toFixed(1);s+='<line x1="'+x+'" y1="61" x2="'+x+'" y2="79" class="nlt"/><text x="'+x+'" y="98" class="nll">'+t+'</text>'});
   arc.forEach((t,i)=>{if(t==null)return;const a=X(i),b=X(i+1),m=(a+b)/2;s+='<path d="M'+(a+3).toFixed(1)+' 60 Q'+m.toFixed(1)+' 14 '+(b-3).toFixed(1)+' 60" fill="none" stroke="'+(o.back?'#e03131':'#2a6fdb')+'" stroke-width="3"/>'+(o.back?'<path d="M'+(a+3).toFixed(1)+' 60 l9 -5 m-9 5 l1 -10" stroke="#e03131" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M'+(b-3).toFixed(1)+' 60 l-9 -5 m9 5 l-1 -10" stroke="#2a6fdb" stroke-width="3" fill="none" stroke-linecap="round"/>')+'<text x="'+m.toFixed(1)+'" y="30" class="ct" fill="'+(o.back?'#e03131':'#2a6fdb')+'">'+t+'</text>'});
   return '<svg class="fig nl" viewBox="0 0 340 106" role="img" aria-label="'+(o.aria||'Sprongen op een lijn')+'">'+s+'</svg>'}
+/* filmpje: laadt pas na tikken (youtube-nocookie), met de naam van de maker */
+function filmW(box,o){const cr='<p class="note">'+o.credit+' <a href="https://www.youtube.com/watch?v='+o.id+'" target="_blank" rel="noopener">Bekijk op YouTube</a></p>';
+  box.innerHTML='<div class="film"><button class="btn filmb" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M10 7.5l6.5 4.5-6.5 4.5z" fill="#d9620b"/></svg>Bekijk het filmpje</button>'+cr+'</div>';
+  $('.filmb',box).onclick=()=>{sfx('tap');$('.film',box).innerHTML='<div class="filmv"><iframe src="https://www.youtube-nocookie.com/embed/'+o.id+'?autoplay=1&amp;rel=0" title="'+o.title+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'+cr}}
 
 /* ---------- breuken plus en min (zoals op breuken.nl: 1 gelijknamig maken, 2 tellers, 3 vereenvoudigen) ---------- */
 const ggd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};
@@ -623,7 +631,8 @@ function fmQ(key,w1,a1,b1,w2,a2,b2,op,o){o=o||{};const P=mixPlan(w1,a1,b1,w2,a2,
 const WID={
   gelijk:b=>frStep(b,[[frPlan(1,5,2,5,'+'),'Gelijke noemers.'],[frPlan(2,8,4,8,'+'),'Daarna vereenvoudigen.'],[frPlan(3,4,3,4,'+'),'Meer dan 1 hele.']]),
   ongelijk:b=>frStep(b,[[frPlan(1,3,1,2,'+'),''],[frPlan(2,5,3,10,'+'),''],[frPlan(6,15,4,5,'+'),'Een grotere som.']]),
-  helen:b=>frStep(b,[[mixPlan(1,1,4,2,2,4,'+'),''],[mixPlan(1,3,4,2,2,4,'+'),'Meer dan 1 hele bij de breuken.'],[mixPlan(2,1,2,1,1,4,'+'),'Verschillende noemers.']])};
+  helen:b=>frStep(b,[[mixPlan(1,1,4,2,2,4,'+'),''],[mixPlan(1,3,4,2,2,4,'+'),'Meer dan 1 hele bij de breuken.'],[mixPlan(2,1,2,1,1,4,'+'),'Verschillende noemers.']]),
+  film:b=>filmW(b,{id:'_QSmg2zIZxE',title:'Rekenen – Breuken, plus en min',credit:'Filmpje: "Rekenen – Breuken, plus en min" van WisWereld (CC BY).'})};
 
 /* ---------- vragen: breuken optellen ---------- */
 const g2=()=>{const b=ri(3,10),a1=ri(1,b-2),a2=ri(1,b-1-a1);return [a1,b,a2]};
@@ -667,7 +676,8 @@ const LV=[
  {t:'Gelijke noemers',sub:'Tel de tellers op',n:10,gen:mk(['g_som','g_bar','g_mc','g_som','g_noem','g_bar','g_simp','g_som','g_ctx','g_simp']),steps:[
   {h:'Gelijke noemers',txt:'Zijn de noemers gelijk? Tel dan alleen de tellers op.\nDe noemer blijft hetzelfde.\nBijvoorbeeld: 1 vijfde plus 2 vijfde is 3 vijfde.\nTik op Volgende stap.',w:'gelijk'}]},
  {t:'Verschillende noemers',sub:'Eerst gelijknamig maken',n:10,gen:mk(['o_N','o_conv','o_som','o_kies','o_som','o_mul','o_som','o_conv','o_ctx','o_som']),steps:[
-  {h:'Maak de noemers gelijk',txt:'Past de kleinste noemer in de grootste? Dan neem je de grootste noemer.\nZo niet: probeer de grootste noemer keer 2, keer 3, en zo verder.\nDoe teller en noemer keer hetzelfde getal.\nTik op Volgende stap.',w:'ongelijk'}]},
+  {h:'Maak de noemers gelijk',txt:'Past de kleinste noemer in de grootste? Dan neem je de grootste noemer.\nZo niet: probeer de grootste noemer keer 2, keer 3, en zo verder.\nDoe teller en noemer keer hetzelfde getal.\nTik op Volgende stap.',w:'ongelijk'},
+  {h:'Het filmpje',txt:'In dit filmpje zie je plus en min met breuken.\nHet filmpje komt van YouTube. Het laadt pas als je op de knop tikt.',w:'film'}]},
  {t:'Met helen',sub:'En meer dan 1 hele',n:10,gen:mk(['h_som','h_over','h_carry','h_simp','h_som','h_over','h_ctx','h_carry','h_simp','h_ctx']),steps:[
   {h:'Helen en breuken',txt:'Tel de helen bij de helen. Tel de breuken bij de breuken.\nIs de breuk meer dan 1 hele? Haal de hele eruit.\nVereenvoudig als het kan.\nTik op Volgende stap.',w:'helen'}]}
 ];

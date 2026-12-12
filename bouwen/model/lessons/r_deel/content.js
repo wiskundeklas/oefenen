@@ -8,7 +8,8 @@ const LV=[
   {h:'Eerst splitsen',txt:'Bij 63 : 3 splits je 63 in 60 en 3.\n60 : 3 = 20 en 3 : 3 = 1.\nSamen is dat 21.',w:'splitsd'}]},
  {t:'De staartdeling',sub:'Stap voor stap',n:10,gen:mk(['sd2','sdpast','sd2','sd2','sdnaar','sd2','sd3','sd3','sdctx','sd4']),steps:[
   {h:'Zo schrijf je het op',txt:'Schrijf eerst de deler, een streep, het getal en nog een streep.\nHoe vaak past de deler in het eerste cijfer?\nTik op Volgende stap.',w:'staart1'},
-  {h:'Er blijft iets over',txt:'Soms blijft er iets over. Dat gaat mee.\nHaal het volgende cijfer naar beneden en reken verder.\nTik op Volgende stap.',w:'staart2'}]}
+  {h:'Er blijft iets over',txt:'Soms blijft er iets over. Dat gaat mee.\nHaal het volgende cijfer naar beneden en reken verder.\nTik op Volgende stap.',w:'staart2'},
+  {h:'Het filmpje',txt:'Bekijk hoe je een staartdeling maakt.\nHet filmpje komt van YouTube. Het laadt pas als je op de knop tikt.',w:'film'}]}
 ];
 const NQ=LV.reduce((a,l)=>a+(l.n||5),0);
 /* snelle toets: 10 vragen door elkaar uit alle onderdelen */

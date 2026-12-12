@@ -112,3 +112,7 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .frow{display:flex;align-items:center;gap:8px;margin:4px 0}.frow .frl{min-width:3.4rem;text-align:center;font-size:1.25rem;font-weight:700}
 .frow .fig.bar{margin:2px 0;flex:1;min-width:0;max-width:280px}
 .bigv.frs{font-size:1.7rem}
+/* filmpje */
+.film{text-align:center;margin:6px 0}.filmb{display:inline-flex;align-items:center;gap:8px}
+.filmv{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin:4px 0}
+.filmv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
