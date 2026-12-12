@@ -110,6 +110,11 @@
    "note": "Reken zonder komma, tel de cijfers achter de komma en zet de komma terug. Schat om te controleren. Uitleg en 30 vragen.",
    "url": "rekenles-komma-keer.html"
   },
+  "kommadelen": {
+   "title": "Kommagetallen delen",
+   "note": "Een kommagetal delen door een heel getal, en delen door een kommagetal: doe allebei × 10 of × 100. Uitleg en 30 vragen.",
+   "url": "rekenles-komma-delen.html"
+  },
   "verhoudingen": {
    "title": "Verhoudingen",
    "note": "De verhoudingstabel, recepten, prijs per stuk en prijs per 100 gram. Uitleg en 30 vragen.",
@@ -177,6 +182,7 @@
    "kommaplusmin",
    "kommaschuif",
    "kommakeer",
+   "kommadelen",
    "decimalen",
    "breuken",
    "vereenvoudigen",
