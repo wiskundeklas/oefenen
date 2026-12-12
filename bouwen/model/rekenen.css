@@ -102,3 +102,13 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .lad span{text-align:center}.lad .ar{font:700 .95rem Lexend,sans-serif;color:#1f5fc9}.lad .q{color:#b08d6e}.lad .t2{color:#1f5fc9}
 .glist{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0;font:800 1.35rem Lexend,sans-serif}
 .glist div{padding:.15rem .7rem;border-radius:10px;background:#fff;border:2px solid var(--line)}.glist div.nw{background:#fff3bf;border-color:#f2c94c}
+/* breuken plus en min */
+.frin{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
+.frin .fst{display:inline-flex;flex-direction:column;align-items:center;gap:6px}
+.frin input{font:700 1.5rem Lexend,sans-serif;width:110px;max-width:34vw;padding:8px;border:3px solid var(--line);border-radius:14px;text-align:center;color:var(--ink);background:#fff}
+.frin input.fw{width:80px}.frin input::placeholder{font-size:.8rem;font-weight:400}.frin input:disabled{background:#fffaf4}
+.frin hr{width:100%;border:0;border-top:3px solid var(--ink);margin:0}
+.whl{font-weight:800;font-size:1.25em;vertical-align:middle;margin-right:.08em}
+.frow{display:flex;align-items:center;gap:8px;margin:4px 0}.frow .frl{min-width:3.4rem;text-align:center;font-size:1.25rem;font-weight:700}
+.frow .fig.bar{margin:2px 0;flex:1;min-width:0;max-width:280px}
+.bigv.frs{font-size:1.7rem}

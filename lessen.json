@@ -90,6 +90,16 @@
    "note": "Boven (teller) en beneden (noemer) delen door hetzelfde getal. Plaatjes en 30 vragen.",
    "url": "rekenles-breuken-vereenvoudigen.html"
   },
+  "breukenplus": {
+   "title": "Breuken optellen",
+   "note": "In 3 stappen: noemers gelijk maken, tellers optellen, vereenvoudigen. Ook met helen. Uitleg en 30 vragen.",
+   "url": "rekenles-breuken-plus.html"
+  },
+  "breukenmin": {
+   "title": "Breuken aftrekken",
+   "note": "In 3 stappen: noemers gelijk maken, tellers aftrekken, vereenvoudigen. Ook een hele inwisselen. Uitleg en 30 vragen.",
+   "url": "rekenles-breuken-min.html"
+  },
   "kommagetallen": {
    "title": "Kommagetallen",
    "note": "Tienden en honderdsten, vergelijken, de getallenlijn en rekenen met kommagetallen. Uitleg en 30 vragen.",
@@ -186,6 +196,8 @@
    "decimalen",
    "breuken",
    "vereenvoudigen",
+   "breukenplus",
+   "breukenmin",
    "breukenkeer2",
    "breukendelen",
    "verhoudingen",
