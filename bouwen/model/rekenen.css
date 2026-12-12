@@ -49,3 +49,14 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .coin.sel{transform:scale(1.12)}.coin.sel svg{filter:drop-shadow(0 0 4px #d9620b)}.duo small{display:block;font-weight:700}
 .opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}.opt{overflow-wrap:anywhere;hyphens:auto}
 .trap button{flex:1 1 0;min-width:0;max-width:52px;width:auto;font-size:.85rem;padding:4px 0}
+.kwd{color:#d9620b}.bign{font:800 1.5rem Lexend,sans-serif}
+.build{display:grid;gap:8px;margin:8px 0}.bcol{border:2px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center;background:#fff;min-width:0}.bcol .lab{font:800 1.3rem Lexend,sans-serif}.bcol small{display:block;color:var(--soft);font-size:.72rem;overflow-wrap:anywhere}.bcol .n{display:block;font:800 1.8rem Lexend,sans-serif}
+.pm{display:flex;gap:6px;justify-content:center}.pm button{width:42px;height:42px;border-radius:12px;border:2px solid var(--line);background:#fff;font:800 1.4rem Lexend,sans-serif;color:var(--ink);cursor:pointer}.pm button:disabled{opacity:.5}
+.fig.nlg{max-width:520px}
+.cijw{overflow-x:auto;margin:6px 0}.cij{border-collapse:separate;border-spacing:0;margin:4px auto;font:800 1.75rem/1 Lexend,sans-serif;color:var(--ink)}
+.cij td{width:1.25em;height:1.45em;text-align:center;padding:0;position:relative}
+.cij .hd td{font-size:.55em;height:1.3em;font-weight:800}.cij .cy td{font-size:.55em;color:#e03131;height:1.1em;vertical-align:bottom}
+.cij .ln td{border-top:3px solid var(--ink);height:.15em}.cij td.op{width:.9em;font-size:.9em;color:var(--soft)}
+.cij td.cm{width:.35em}.cij td.hl{background:#fff3bf;border-radius:8px}.cij tr.rs td{color:#1f5fc9}
+.cij .sk{position:relative;display:inline-block}.cij .sk s{color:#adb5bd;text-decoration-thickness:3px}.cij .sk b{position:absolute;left:55%;top:-.62em;font-size:.55em;color:#e03131}
+.cij .ld{font-size:.5em;color:#e03131;vertical-align:top;margin-right:1px}

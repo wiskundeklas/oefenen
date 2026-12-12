@@ -38,9 +38,10 @@ for(let run=0;run<RUNS;run++){
      if(q%3===0){const wr=await p.$('.opt:not([data-v="'+info.ans.replace(/"/g,'\\"')+'"])');if(wr)await wr.click();}
      await p.click('.opt[data-v="'+info.ans.replace(/"/g,'\\"')+'"]');
    }else if(info.type==='custom'){
-     const kind=await p.evaluate(()=>document.querySelector('.acard')?'pick':document.querySelector('.mrow')?'multi':document.getElementById('drsvg')?'draw':document.getElementById('cpsvg')?'comp':'?');
+     const kind=await p.evaluate(()=>BR.S().qs[BR.S().i].solve?'solve':document.querySelector('.acard')?'pick':document.querySelector('.mrow')?'multi':document.getElementById('drsvg')?'draw':document.getElementById('cpsvg')?'comp':'?');
      if(kind==='?')bad.push('q'+l+'.'+q+' onbekend custom');
-     if(kind==='pick'){if(q%3===0){const w=await p.$('.acard:not([data-v="'+info.ans+'"])');if(w)await w.click()}await p.click('.acard[data-v="'+info.ans+'"]')}
+     if(kind==='solve'){if(q%3===0)await p.evaluate(()=>BR.S().qs[BR.S().i].solve(false));await p.evaluate(()=>BR.S().qs[BR.S().i].solve(true))}
+     else if(kind==='pick'){if(q%3===0){const w=await p.$('.acard:not([data-v="'+info.ans+'"])');if(w)await w.click()}await p.click('.acard[data-v="'+info.ans+'"]')}
      else if(kind==='multi'){if(q%3===0){await p.click('#chk2')}
        const ans=await p.evaluate(()=>BR.S().qs[BR.S().i].ans);for(let i=0;i<ans.length;i++)await p.click('.mrow[data-r="'+i+'"] button[data-k="'+ans[i]+'"]');await p.click('#chk2')}
      else if(kind==='draw'){if(q%3===0)await p.click('#chk2');await p.evaluate(()=>{const q=BR.S().qs[BR.S().i];q.set(q.goal==='recht'?90:q.goal==='scherp'?45:135)});await p.click('#chk2')}
@@ -81,8 +82,9 @@ for(let run=0;run<RUNS;run++){
  // toets
  await p.evaluate(()=>toetsIntro());await ov('toetsintro');await navok('toetsintro');await shot('toetsintro');
  await p.click('#bMain');
-const solveC=async(goed)=>{const kind=await p.evaluate(()=>document.querySelector('.acard')?'pick':document.querySelector('.mrow')?'multi':document.getElementById('drsvg')?'draw':document.getElementById('cpsvg')?'comp':'?');
+const solveC=async(goed)=>{const kind=await p.evaluate(()=>BR.S().qs[BR.S().i].solve?'solve':document.querySelector('.acard')?'pick':document.querySelector('.mrow')?'multi':document.getElementById('drsvg')?'draw':document.getElementById('cpsvg')?'comp':'?');
   const ans=await p.evaluate(()=>BR.S().qs[BR.S().i].ans);
+  if(kind==='solve'){await p.evaluate(g=>BR.S().qs[BR.S().i].solve(g),goed);return}
   if(kind==='pick'){const sel=goed?'.acard[data-v="'+ans+'"]':'.acard:not([data-v="'+ans+'"])';await p.click(sel)}
   else if(kind==='multi'){for(let i=0;i<ans.length;i++){const k=goed?ans[i]:(ans[i]==='recht'?'scherp':'recht');await p.click('.mrow[data-r="'+i+'"] button[data-k="'+k+'"]')}await p.click('#chk2')}
   else if(kind==='draw'){await p.evaluate(g=>{const q=BR.S().qs[BR.S().i];q.set(g?(q.goal==='recht'?90:q.goal==='scherp'?45:135):(q.goal==='recht'?30:q.goal==='scherp'?150:30))},goed);await p.click('#chk2')}

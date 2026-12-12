@@ -30,10 +30,15 @@
    "note": "Getallen herkennen, getallenlijn, plaatswaarde en getalgevoel. Uitleg en 30 vragen.",
    "url": "rekenles-getallen.html"
   },
-  "plusmin": {
-   "title": "Plus en min",
-   "note": "Optellen en aftrekken tot 100. Uitleg en 30 vragen.",
-   "url": "rekenles-plus-min.html"
+  "plus": {
+   "title": "Plus",
+   "note": "Plus op de getallenlijn, onder elkaar en met honderdtallen. Uitleg en 30 vragen.",
+   "url": "rekenles-plus.html"
+  },
+  "min": {
+   "title": "Min",
+   "note": "Min op de getallenlijn, onder elkaar en lenen bij de buurman. Uitleg en 30 vragen.",
+   "url": "rekenles-min.html"
   },
   "keerdelen": {
    "title": "Keer en delen",
@@ -144,7 +149,8 @@
   ],
   "rekenen": [
    "getallen",
-   "plusmin",
+   "plus",
+   "min",
    "keerdelen",
    "kommagetallen",
    "decimalen",

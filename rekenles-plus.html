@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f3ff;--ink:#17324d;--soft:#4b6580;--blue:#2a6fdb;--blue2:#1d57b3;--orange:#e8870a;--good:#1d8a4a;--goodbg:#dff3e6;--oops:#c0392b;--oopsbg:#fde7e3;--card:#fff;--line:#c4dcf2;--yel:#ffc533;--rood:#d6336c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 Lexend,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:12px 16px 60px}
+header.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.who{display:flex;align-items:center;gap:10px;font-weight:600;flex:1;min-width:140px}.who svg{width:44px;height:44px}
+.chip{border:0;border-radius:999px;padding:8px 14px;font:600 14px Lexend,sans-serif;background:var(--blue);color:#fff;cursor:pointer;min-height:40px}
+.chip.pts{background:var(--yel);color:#4a3200;cursor:default}
+.prog{height:12px;border-radius:99px;background:#c4dcf2;overflow:hidden;margin:6px 0 14px}.prog i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 18px 20px;margin-bottom:14px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0 .4em}h2{font-size:1.4rem;margin:.2em 0 .5em}h3{font-size:1.1rem;margin:.9em 0 .3em}
+p{margin:.5em 0}.note{color:var(--soft);font-size:.9rem}.center{text-align:center}
+.btn{border:0;border-radius:14px;padding:12px 20px;font:600 1.05rem Lexend,sans-serif;background:var(--blue);color:#fff;cursor:pointer;min-height:50px;box-shadow:0 3px 0 var(--blue2)}
+.btn:active{transform:translateY(2px);box-shadow:none}.btn:disabled{opacity:.5;box-shadow:none;cursor:default}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue);box-shadow:none}.btn.small{min-height:40px;padding:6px 14px;font-size:.95rem}
+.btn.good{background:var(--good);box-shadow:0 3px 0 #146b37}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.row.sp{justify-content:space-between}
+.qhead{display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:.9rem;font-weight:600}
+.q{font-size:1.2rem;font-weight:600;margin:8px 0}
+.opts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}.opts.two{grid-template-columns:1fr 1fr}.opts.four{grid-template-columns:1fr 1fr}
+.opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;font:600 1.05rem Lexend,sans-serif;color:var(--ink);cursor:pointer;text-align:left;min-height:54px}
+.opt:hover{border-color:var(--blue)}.opt.ok{background:var(--goodbg);border-color:var(--good)}.opt.no{background:var(--oopsbg);border-color:var(--oops);opacity:.8}
+.opt svg{display:block;margin:0 auto;width:90px;height:auto}.opts.sg .opt{text-align:center}
+.fb{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:600}.fb.ok{background:var(--goodbg);color:#0f5a2c}.fb.no{background:var(--oopsbg);color:#7a2118}.fb.tip{background:#fff6d9;color:#5a4300;font-weight:400}
+.say{background:#f1f7ff;border-left:5px solid var(--blue);border-radius:10px;padding:10px 14px;margin:12px 0}
+.big{font-weight:700;font-size:1.3em}
+.kw{background:#fff0b3;border-radius:6px;padding:0 6px;font-weight:700}
+.fig{display:block;width:100%;margin:6px auto;touch-action:manipulation}.fig.ang{max-width:260px}.fig.poly{max-width:260px}
+.ray{stroke:var(--ink);stroke-width:4;stroke-linecap:round}.ray2{stroke:var(--blue);stroke-width:4;stroke-linecap:round}.ray.ghost{stroke:#9bb;stroke-dasharray:6 6;stroke-width:3}
+.arc{fill:none;stroke:var(--orange);stroke-width:3}.sgn{fill:none;stroke:var(--rood);stroke-width:3;stroke-linejoin:round}
+.geo{fill:rgba(255,197,51,.38);stroke:#b88600;stroke-width:3;stroke-linejoin:round}
+.vd{fill:var(--ink)}.pg{fill:#eaf4ff;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round}.lt{font:700 13px Lexend,sans-serif;fill:var(--ink)}
+.hd{fill:var(--orange);stroke:#fff;stroke-width:3;cursor:grab}.dr{touch-action:none;user-select:none;-webkit-user-select:none}
+.vtx{fill:#fff;stroke:var(--blue);stroke-width:3;cursor:pointer}.vtx.sel{fill:var(--orange)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.acard{position:relative;border:2px solid var(--line);background:#fff;border-radius:14px;padding:4px 4px 8px;cursor:pointer;font:inherit;color:inherit;text-align:center}
+.acard:hover{border-color:var(--blue)}.acard.ok{background:var(--goodbg);border-color:var(--good)}.acard.no{background:var(--oopsbg);border-color:var(--oops);opacity:.8}
+.acard b{display:block}.acard .nb{position:absolute;top:6px;right:8px;background:var(--blue);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:700}
+.acard .fig{max-width:150px}.acard.sel{border-color:var(--blue);background:#eef5ff}
+.mrow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.mrow .fig{max-width:110px;margin:0}
+.mrow .tri{display:flex;gap:6px;flex-wrap:wrap}.mrow .tri button{flex:1;min-width:70px;border:2px solid var(--line);background:#fff;border-radius:12px;font:600 .95rem Lexend,sans-serif;padding:8px 4px;cursor:pointer;min-height:44px;color:var(--ink)}
+.mrow .tri button.sel{background:var(--blue);color:#fff;border-color:var(--blue)}.mrow .tri button.ok{background:var(--goodbg);border-color:var(--good);color:var(--ink)}.mrow .tri button.no{background:var(--oopsbg);border-color:var(--oops);color:var(--ink)}
+.slider{width:100%;height:44px;accent-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.c2{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:600 1rem Lexend,sans-serif;color:var(--ink);cursor:pointer;min-height:42px}.c2.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+.wd{background:#f6faff;border:2px dashed var(--line);border-radius:16px;padding:12px;margin:12px 0}
+.verd{text-align:center;font-weight:700;font-size:1.25rem;min-height:1.6em}
+.lv{display:grid;gap:10px;margin-top:10px}.lvb{display:flex;align-items:center;gap:12px;border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.lvb:hover{border-color:var(--blue)}.lvb b{display:block}.lvb small{color:var(--soft)}.lvn{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;flex:none}.lvb.done .lvn{background:var(--good)}
+.lvb .st{margin-left:auto;color:#e5a400;font-size:1.3rem;white-space:nowrap}
+.lvb.bk{border-color:var(--orange);background:#fff8ec}.lvb.bk .lvn{background:var(--orange)}
+.stars{font-size:2.4rem;text-align:center;letter-spacing:6px;color:#e5a400}
+input.nm{font:600 1.2rem Lexend,sans-serif;width:100%;padding:12px;border:3px solid var(--line);border-radius:14px;color:var(--ink)}
+.lg{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:6px}.lg th,.lg td{text-align:left;padding:3px 8px 3px 0;border-bottom:1px solid var(--line)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.badge{background:var(--blue);color:#fff;border-radius:12px;padding:6px 14px;font-weight:700}.badge.o{background:var(--orange)}
+.where{background:#fff6d9;border:2px solid #f0d27a;border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:600}
+.stp{display:flex;gap:10px;align-items:flex-start;background:#f1f7ff;border-radius:12px;padding:10px 12px;margin:8px 0}.stp .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center}
+.ans{background:var(--goodbg);border:2px solid var(--good);border-radius:14px;padding:12px 14px;margin:10px 0}.ans ul{margin:.3em 0 0;padding-left:1.2em}
+img.bk{display:block;width:100%;border-radius:12px;border:2px solid var(--line);margin:8px 0}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}.pop{animation:pop .35s}
+.nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:10px 0 4px;margin-top:14px;background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0))}
+.nav .btn{padding:10px 6px;font-size:1rem;min-height:52px}
+.rn{font:600 10.5px Lexend,sans-serif;fill:#17324d}.rl{font:700 11px Lexend,sans-serif;fill:#8aa3bd}
+.bub{font:700 14px Lexend,sans-serif;fill:#b35f00;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.opt.sel{border-color:var(--blue);background:#eef5ff}.opt .nb{margin-left:8px;background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;font-weight:700}
+.vt:hover circle{fill:#ffe9b0}
+.qhead span:last-child{white-space:nowrap}
+.nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:10px 0 4px;margin-top:14px;background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0))}
+.nav .btn{padding:10px 6px;font-size:1rem;min-height:52px}
+.opt.sel{border-color:var(--blue);background:#eef5ff}.opt .nb{margin-left:8px;background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;font-weight:700}
+.qhead span:last-child{white-space:nowrap}
+.stp{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stp.done{background:var(--goodbg)}.stp.done .n{background:var(--good)}
+.pct{font:700 4.6rem/1.1 Lexend,sans-serif;margin:6px 0}.pct.good{color:var(--good)}.pct.mid{color:var(--orange)}.pct.low{color:var(--oops)}
+.lvb.tt .lvn{background:var(--yel);color:var(--ink)}
+.bub{font:700 14px Lexend,sans-serif;fill:#b35f00;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.vt:hover circle{fill:#ffe9b0}
+.opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.c3 .opt{min-width:0;overflow:hidden}.opts.c3 .opt{padding:6px;position:relative}.opts.c3 .opt .nb{position:absolute;top:4px;right:4px;margin:0}
+.lvb .st{text-align:center;line-height:1.2}.lvb .st small{display:block;font-size:.8rem}
+
+.angpair{display:flex;align-items:center;justify-content:center;gap:10px}.angpair .fig{margin:0}.angpair .pap{flex:0 0 76px;max-width:76px}.angpair .ang:not(.pap){flex:1 1 0;min-width:0;max-width:220px}
+.angpair .poly{flex:1 1 0;min-width:0;max-width:240px}
+
+/* ---- opdrachten uit het boek: stappen met hulp ---- */
+.doel{font-weight:600;margin:4px 0 8px}
+.need{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px;font-size:.95rem}.need>b{margin-right:2px}
+.need .nd{background:#fff6d9;border:2px solid #f0d27a;border-radius:999px;padding:3px 12px;font-weight:600;white-space:nowrap}
+.bstp{background:#f1f7ff;border-radius:14px;margin:10px 0;overflow:hidden;border:2px solid transparent}
+.bstp .sh{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bstp .sh .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.bstp .sh .st{font-weight:700;line-height:1.35;padding-top:4px}
+.bstp .bd{padding:0 12px 12px 12px}
+.bstp.done{background:var(--goodbg)}.bstp.done .n{background:var(--good)}.bstp.done .bd{display:none}.bstp.done .st{font-weight:600}
+.zo{background:#fff6d9;border-left:5px solid #f0b429;border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:.95rem;line-height:1.5}
+.sch{margin:0 0 8px;font-size:.95rem;line-height:1.5}.sch::before{content:'\270F\FE0F ';}
+.bstp .show{margin-top:2px}
+.pic{background:#fff;border:2px dashed var(--line);border-radius:14px;padding:10px;margin-top:10px}
+.hcap{font-size:.92rem;line-height:1.5;margin:8px 0 2px}
+.hrow{display:flex;gap:10px;align-items:center;margin:8px 0}.hrow .hsv{flex:0 0 48%;max-width:190px;min-width:0}.hrow .htx{flex:1 1 0;min-width:0;font-size:.95rem;line-height:1.45}
+.hrow .fig{margin:0}
+.h2c{display:flex;gap:8px;justify-content:center}.h2c .fig{flex:1 1 0;min-width:0;max-width:150px}
+.hw{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:700}
+.hw-r{background:var(--goodbg);color:#146b37}.hw-s{background:#ffe9c4;color:#8a4a00}.hw-t{background:#dce9ff;color:#1d57b3}
+.h4{list-style:none;counter-reset:h;margin:8px 0;padding:0}.h4 li{counter-increment:h;position:relative;padding:4px 0 4px 36px;min-height:30px;line-height:1.45;font-size:.95rem}
+.h4 li::before{content:counter(h);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;display:grid;place-items:center}
+.hp-t{font:700 13px Lexend,sans-serif;fill:#17324d}.hp-s{font:600 10.5px Lexend,sans-serif;fill:#4b6580}.hp-n{font:700 13px Lexend,sans-serif;fill:#fff}.hp-q{font:800 22px Lexend,sans-serif;fill:#b35f00}
+.sg{display:inline-block;font-size:1.7em;line-height:.8;font-weight:700;color:#d6336c;min-width:1.1em;text-align:center;vertical-align:-.1em}
+
+/* ---- rekenen: oranje stijl (zoals de andere rekenlessen) ---- */
+:root{--bg:#fff3e6;--ink:#3a2412;--soft:#7a5a40;--blue:#d9620b;--blue2:#a94a06;--orange:#2a6fdb;--line:#f1d3b4}
+.prog{background:#f1d3b4}.say{background:#fff7ec}.wd{background:#fffaf4}.opt.sel,.acard.sel{background:#fff3e6}.stp{background:#fff7ec}
+.lvb.tt .lvn{background:var(--yel);color:var(--ink)}
+/* zelf een getal typen */
+.numq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.numin{font:700 1.5rem Lexend,sans-serif;width:150px;max-width:60vw;padding:8px 10px;border:3px solid var(--line);border-radius:14px;text-align:center;color:var(--ink);background:#fff}
+.numin:focus{outline:3px solid var(--blue);outline-offset:1px}.numin:disabled{background:#fffaf4;color:var(--ink)}
+.nu{font:700 1.3rem Lexend,sans-serif}
+/* tekeningen */
+.fig.nl{max-width:420px}.nla{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.nlt{stroke:var(--ink);stroke-width:2}
+.nll{font:600 13px Lexend,sans-serif;fill:var(--ink);text-anchor:middle}.nlpt{font:700 14px Lexend,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.fig.g100{max-width:210px}.g100 rect{stroke:#c9a582;stroke-width:1}.fig.strip{max-width:420px}
+.stl{font:600 12px Lexend,sans-serif;fill:var(--ink);text-anchor:middle}.stv{font:700 15px Lexend,sans-serif;fill:var(--ink);text-anchor:middle}
+.fig.klok{max-width:190px}.fig.thermo{max-width:150px}.fig.chart{max-width:440px}.fig.pie{max-width:230px}.fig.rgrid{max-width:340px}
+.ax{stroke:var(--ink);stroke-width:2}.gl{stroke:#ecd6c0;stroke-width:1}.cl{font:600 13px Lexend,sans-serif;fill:var(--ink)}.cl.m{text-anchor:middle}.cl.e{text-anchor:end}
+.ct{font:700 13px Lexend,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px}
+/* tabellen */
+.tw{overflow-x:auto;margin:8px 0}.rt{border-collapse:collapse;margin:0 auto;font-size:1rem;min-width:60%}
+.rt th,.rt td{border:2px solid var(--line);padding:6px 10px;text-align:center;white-space:nowrap}.rt th{background:#fff3e6}.rt td.hl{background:#ffe9b0;font-weight:700}.rt td.q{color:var(--blue);font-weight:700}
+.rtab{border-collapse:collapse;margin:6px auto}.rtab td,.rtab th{border:2px solid var(--ink);padding:6px 12px;text-align:center;font-weight:600;min-width:58px}.rtab th{background:#fff3e6;text-align:left}
+.rtab td.hl{background:#ffe9b0}.rtab td.q{color:var(--blue)}
+.arw{text-align:center;font-weight:700;color:var(--orange);font-size:.95rem;margin:2px 0}
+/* plaatswaarde en kaartjes */
+.pw{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}.pw .d{min-width:54px;padding:6px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;text-align:center;font:700 1.6rem Lexend,sans-serif;cursor:pointer}
+.pw .d small{display:block;font:600 .72rem Lexend,sans-serif;color:var(--soft)}.pw .d.sel{border-color:var(--blue);background:#ffe9d2}.pw .k{font:700 1.6rem Lexend,sans-serif;align-self:center}
+.pw .d.e{color:#1f5fc9}.pw .d.t{color:#d9620b}.pw .d.h{color:#1d8a4a}
+.coins{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}.coin{border:0;background:none;padding:0;cursor:pointer;line-height:0}.coin svg{width:64px;height:64px}.coin.bill svg{width:96px;height:56px}
+.wal{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:40px;margin:6px 0}.wal svg{width:42px;height:42px}.wal svg.b{width:62px;height:36px}
+.bigv{text-align:center;font:700 2rem Lexend,sans-serif;margin:4px 0}.bigv .t{color:#d9620b}.bigv .h{color:#1d8a4a}.bigv .e{color:#1f5fc9}
+.trap{display:flex;align-items:flex-end;justify-content:center;gap:3px;margin:10px 0}.trap button{border:2px solid var(--line);background:#fff;border-radius:10px 10px 0 0;font:700 .95rem Lexend,sans-serif;color:var(--ink);cursor:pointer;width:44px;padding:4px 0}
+.trap button.sel{background:var(--blue);color:#fff;border-color:var(--blue)}.trap button.to{background:#dbe8ff;border-color:var(--orange)}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:.92rem;margin:4px 0}.lgd i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.duo{display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:wrap}.duo>div{flex:1 1 130px;min-width:0;max-width:220px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:8px;text-align:center}
+.duo b{display:block;font-size:1.4rem}.duo .win{border-color:var(--good);background:var(--goodbg)}
+.mini{font-size:.9rem;color:var(--soft);text-align:center;margin:2px 0}
+.lvb>span:nth-child(2){min-width:0}.lvb b{overflow-wrap:anywhere;hyphens:auto}
+.frc{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .12em;font-weight:700}.frc i{font-style:normal;padding:0 .25em}.frc i:first-child{border-bottom:2.5px solid currentColor}
+.opt .frc{font-size:1.1em}
+table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-align:right;padding:4px 8px 4px 0;font-weight:600;font-size:.92rem;white-space:nowrap}
+.vt td.v{border:2px solid var(--ink);padding:6px 10px;text-align:center;font-weight:700;min-width:52px;background:#fff;font-size:1.1rem;white-space:nowrap}.vt td.g{width:6px}
+.vt td.o{color:var(--orange);font-weight:700;font-size:.95rem;text-align:center;padding:0 2px;white-space:nowrap}.vt td.v.q{color:var(--blue);background:#fff3e6}
+@media (max-width:420px){.vt td.v{padding:5px 6px;min-width:38px;font-size:1rem}.vt td.o{font-size:.82rem}.vt th{padding-right:2px}}
+.vtv{font:700 17px Lexend,sans-serif;fill:var(--ink);text-anchor:middle}.vtv.q{fill:#d9620b}.vtl{font:600 14px Lexend,sans-serif;fill:var(--ink)}.vto{font:700 15px Lexend,sans-serif;fill:#e03131;text-anchor:middle}
+.lvb small{overflow-wrap:anywhere;hyphens:auto}.lvb .st small{display:block;font-size:.72rem;text-align:center}
+.fig.klok2{max-width:270px}.kmin{font:600 11px Lexend,sans-serif;fill:#7a5a40;text-anchor:middle}.kh{font:700 19px Lexend,sans-serif;fill:var(--ink);text-anchor:middle}.ki{font:700 12px Lexend,sans-serif;fill:#1f5fc9;text-anchor:middle}
+.tempw{display:flex;gap:6px;align-items:flex-end;justify-content:center}.tdrag{flex:0 0 40%;max-width:150px;touch-action:none;cursor:ns-resize;user-select:none}.popw{flex:1 1 0;min-width:0;max-width:200px}.fig.pop{max-width:200px}
+.coin.sel{transform:scale(1.12)}.coin.sel svg{filter:drop-shadow(0 0 4px #d9620b)}.duo small{display:block;font-weight:700}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}.opt{overflow-wrap:anywhere;hyphens:auto}
+.trap button{flex:1 1 0;min-width:0;max-width:52px;width:auto;font-size:.85rem;padding:4px 0}
+.kwd{color:#d9620b}.bign{font:800 1.5rem Lexend,sans-serif}
+.build{display:grid;gap:8px;margin:8px 0}.bcol{border:2px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center;background:#fff;min-width:0}.bcol .lab{font:800 1.3rem Lexend,sans-serif}.bcol small{display:block;color:var(--soft);font-size:.72rem;overflow-wrap:anywhere}.bcol .n{display:block;font:800 1.8rem Lexend,sans-serif}
+.pm{display:flex;gap:6px;justify-content:center}.pm button{width:42px;height:42px;border-radius:12px;border:2px solid var(--line);background:#fff;font:800 1.4rem Lexend,sans-serif;color:var(--ink);cursor:pointer}.pm button:disabled{opacity:.5}
+.fig.nlg{max-width:520px}
+.cijw{overflow-x:auto;margin:6px 0}.cij{border-collapse:separate;border-spacing:0;margin:4px auto;font:800 1.75rem/1 Lexend,sans-serif;color:var(--ink)}
+.cij td{width:1.25em;height:1.45em;text-align:center;padding:0;position:relative}
+.cij .hd td{font-size:.55em;height:1.3em;font-weight:800}.cij .cy td{font-size:.55em;color:#e03131;height:1.1em;vertical-align:bottom}
+.cij .ln td{border-top:3px solid var(--ink);height:.15em}.cij td.op{width:.9em;font-size:.9em;color:var(--soft)}
+.cij td.cm{width:.35em}.cij td.hl{background:#fff3bf;border-radius:8px}.cij tr.rs td{color:#1f5fc9}
+.cij .sk{position:relative;display:inline-block}.cij .sk s{color:#adb5bd;text-decoration-thickness:3px}.cij .sk b{position:absolute;left:55%;top:-.62em;font-size:.55em;color:#e03131}
+.cij .ld{font-size:.5em;color:#e03131;vertical-align:top;margin-right:1px}
+</style><script src="dyslexie.js"></script></head><body><a href="index.html" id="back" style="display:inline-block;margin:10px 14px 0;color:#d9620b;font:700 15px/1.2 system-ui,sans-serif;text-decoration:none">← Alle lessen</a>
+<div class="wrap">
+<header class="bar" id="bar" hidden>
+ <div class="who"><span id="av"></span><span id="nm"></span></div>
+ <button class="chip" id="tp" type="button">🗣 Stem kiezen</button><button class="chip" id="ts" type="button"></button><span class="chip pts" id="pt">0 punten</span>
+</header>
+<div id="vmsg" class="fb tip" hidden></div><div class="card" id="vp" hidden></div>
+<div class="prog" id="pg" hidden><i></i></div>
+<main id="stage"></main>
+</div>
+<script src="resultaten.js"></script>
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY='rekenles-plus-v1';
+let DB={name:'',lv:{},book:{},voice:true,sound:true};
+try{const r=localStorage.getItem(KEY);if(r)DB=Object.assign(DB,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- geluid en stem ---------- */
+let AC=null;
+function tone(f,t,d,type,g){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=type||'sine';o.frequency.value=f;v.gain.setValueAtTime(0.0001,AC.currentTime+t);v.gain.exponentialRampToValueAtTime(g||.12,AC.currentTime+t+.02);v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+d);o.connect(v);v.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d+.05)}catch(e){}}
+function sfx(k){if(!DB.sound)return;
+  if(k==='ok'){[523,659,784].forEach((f,i)=>tone(f,i*.1,.25))}
+  else if(k==='no'){tone(300,0,.18,'triangle',.08);tone(260,.14,.22,'triangle',.08)}
+  else if(k==='tap')tone(620,0,.07,'sine',.07);
+  else if(k==='win'){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.12,.3))}}
+let VOICES=[];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^nl([-_]|$)/i.test(v.lang))}catch(e){VOICES=[]}}
+try{loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
+function vScore(v){let n=0;if(/nl[-_]NL/i.test(v.lang))n+=3;if(/natural|online|neural|premium|enhanced|siri/i.test(v.name))n+=5;if(/colette|fenna|claire|ellen|google nederlands|female|vrouw|dena/i.test(v.name))n+=3;if(/maarten|xander|frank|ruben|arnaud/i.test(v.name))n-=2;if(v.localService)n+=1;return n}
+function bestVoice(){loadVoices();if(!VOICES.length)return null;if(DB.voiceName){const m=VOICES.find(v=>v.name===DB.voiceName);if(m)return m}return VOICES.slice().sort((a,b)=>vScore(b)-vScore(a))[0]}
+function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}}
+let vmT=0;
+function noVoiceMsg(){const m=$('#vmsg');m.textContent='Op dit apparaat is geen Nederlandse stem gevonden. Daarom lees ik niet voor. Installeer een Nederlandse stem in de instellingen van je apparaat (bij Spraak), of gebruik Microsoft Edge of Google Chrome.';m.hidden=false;clearTimeout(vmT);vmT=setTimeout(()=>{m.hidden=true},9000)}
+function speak(t){if(!t)return;try{const v=bestVoice();if(!v){noVoiceMsg();return}stopSpeech();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=DB.rate||.9;u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+function listenBtn(t){const b=document.createElement('button');b.type='button';b.className='btn alt small';b.textContent='\u{1F50A} Lees voor';b.onclick=()=>speak(t);return b}
+const say=s=>String(s).replace(/<[^>]+>/g,' ').replace(/∠/g,'hoek ').replace(/\s?°C/g,' graden').replace(/°/g,' graden').replace(/₁/g,' 1').replace(/₂/g,' 2').replace(/[∟┐]/g,'hoekje').replace(/&nbsp;/g,' ').replace(/€\s?0,(\d\d)/g,'$1 cent').replace(/€\s?(\d+),(\d\d)/g,'$1 euro $2').replace(/€\s?(\d+)/g,'$1 euro').replace(/%/g,' procent').replace(/×/g,' keer ').replace(/−/g,' min ').replace(/\s+/g,' ').trim();
+
+let S={lv:null,i:0,tries:0,pts:0,qs:[],locked:false,log:[],mode:'',t0:0,seq:[],snap:[],keep:false,saved:false,fin:false};const stage=$('#stage');
+
+/* ---------- gedeelde hulpjes ---------- */
+const O=(v,h)=>({v,h:h==null?v:h});
+const chipsH=(list,sel,att,f)=>'<div class="chips">'+list.map(x=>'<button type="button" class="c2'+(String(sel)===String(x)?' sel':'')+'" '+att+'="'+x+'">'+(f?f(x):x)+'</button>').join('')+'</div>';
+function build(plan,make){const seen=new Set(),out=[];let t=0;plan=shuffle(plan);
+  while(out.length<plan.length&&t<800){t++;const q=make(plan[out.length]);if(!q||seen.has(q.key))continue;seen.add(q.key);out.push(q)}
+  return out}
+const IMGB=(f,t)=>()=>'<img class="bk" src="boek/'+f+'" alt="'+t+'"><p class="note center">'+t+'</p>';
+
+/* ---------- hulpplaatjes bij de boekopdrachten ("Laat zien") ----------
+   Elke functie geeft een stukje HTML met een plaatje en korte uitleg.
+   Gebruik in een boekstap:  {t:'...', z:'...', p:'pap'}  */
+const HP=(()=>{
+  const INK='#17324d',BLUE='#2a6fdb',OR='#e8870a',RO='#d6336c',SOFT='#4b6580',YEL='#c99a00';
+  const rd=d=>d*Math.PI/180,F=n=>(+n).toFixed(1);
+  /* punt vanuit c, hoek a (graden, tegen de klok in vanaf rechts), afstand r */
+  const pt=(c,a,r)=>[c[0]+r*Math.cos(rd(a)),c[1]-r*Math.sin(rd(a))];
+  /* punt op een kompasroos: b = graden met de klok mee vanaf boven */
+  const pb=(c,b,r)=>[c[0]+r*Math.sin(rd(b)),c[1]-r*Math.cos(rd(b))];
+  const ln=(p,q,st,w,ex)=>'<line x1="'+F(p[0])+'" y1="'+F(p[1])+'" x2="'+F(q[0])+'" y2="'+F(q[1])+'" stroke="'+st+'" stroke-width="'+(w||3)+'" stroke-linecap="round"'+(ex||'')+'/>';
+  const tx=(p,t,c,an)=>'<text class="'+(c||'hp-t')+'" x="'+F(p[0])+'" y="'+F(p[1])+'" text-anchor="'+(an||'middle')+'" dominant-baseline="middle">'+t+'</text>';
+  const dot=(p,r,fill,st)=>'<circle cx="'+F(p[0])+'" cy="'+F(p[1])+'" r="'+r+'" fill="'+fill+'"'+(st?' stroke="'+st+'" stroke-width="2"':'')+'/>';
+  /* boogje tussen twee richtingen (tegen de klok in, a1<a2) */
+  const arc=(c,a1,a2,r,st,w)=>{const p=pt(c,a1,r),q=pt(c,a2,r);return '<path d="M'+F(p[0])+','+F(p[1])+' A'+r+' '+r+' 0 '+(Math.abs(a2-a1)>180?1:0)+' 0 '+F(q[0])+','+F(q[1])+'" fill="none" stroke="'+st+'" stroke-width="'+(w||3)+'" stroke-linecap="round"/>'};
+  /* hoekje voor een rechte hoek */
+  const sq=(c,a1,a2,s,st)=>{const p=pt(c,a1,s),q=pt(c,a2,s),m=[p[0]+q[0]-c[0],p[1]+q[1]-c[1]];return '<path d="M'+F(p[0])+','+F(p[1])+' L'+F(m[0])+','+F(m[1])+' L'+F(q[0])+','+F(q[1])+'" fill="none" stroke="'+(st||RO)+'" stroke-width="2.5" stroke-linejoin="round"/>'};
+  const svg=(vb,body,alt,mw)=>'<svg class="fig" viewBox="'+vb+'" style="max-width:'+(mw||280)+'px" role="img" aria-label="'+alt+'">'+body+'</svg>';
+  const num=(p,n)=>'<circle cx="'+F(p[0])+'" cy="'+F(p[1])+'" r="11" fill="'+OR+'" stroke="#fff" stroke-width="2"/>'+tx([p[0],p[1]+.5],n,'hp-n');
+  const row=(s,t)=>'<div class="hrow"><div class="hsv">'+s+'</div><div class="htx">'+t+'</div></div>';
+  const W=(c,t)=>'<span class="hw hw-'+c+'">'+t+'</span>';
+
+  /* pijl met de klok mee (van b1 naar b2, kompasroos-graden) */
+  function arc2(c,b1,b2,r){const p=pb(c,b1,r),q=pb(c,b2,r),t=rd(b2),u=[Math.cos(t),Math.sin(t)];
+    const a1=[q[0]-u[0]*10-u[1]*5,q[1]-u[1]*10+u[0]*5],a2=[q[0]-u[0]*10+u[1]*5,q[1]-u[1]*10-u[0]*5];
+    return '<path d="M'+F(p[0])+','+F(p[1])+' A'+r+' '+r+' 0 0 1 '+F(q[0])+','+F(q[1])+'" fill="none" stroke="'+OR+'" stroke-width="3" stroke-linecap="round"/><path d="M'+F(a1[0])+','+F(a1[1])+' L'+F(q[0])+','+F(q[1])+' L'+F(a2[0])+','+F(a2[1])+'" fill="none" stroke="'+OR+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'}
+
+  /* ---- kompasroos (eenvoudig) ---- */
+  function rose(c,R){let s='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+R+'" fill="rgba(238,246,255,.7)" stroke="'+INK+'" stroke-width="2"/>';
+    for(let a=0;a<360;a+=10){const L=a%30===0?11:6;s+=ln(pb(c,a,R),pb(c,a,R-L),INK,a%30===0?1.5:.8)}
+    for(let a=0;a<360;a+=30)s+=tx(pb(c,a,R-23),a,'hp-s');
+    return s}
+
+  /* ---- klok ---- */
+  function clock(c,R,h,m,on){let s='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+R+'" fill="#fff" stroke="'+INK+'" stroke-width="3"/>';
+    for(let i=1;i<=12;i++)s+=tx(pb(c,i*30,R-15),i,'hp-s');
+    const ha=(h%12)*30+m*.5,ma=m*6;
+    if(on){const d=((ma-ha)+360)%360,st=d<=180?ha:ma,sp=d<=180?d:360-d,p=pb(c,st,28),q=pb(c,st+sp,28);
+      s+='<path d="M'+F(p[0])+','+F(p[1])+' A28 28 0 0 1 '+F(q[0])+','+F(q[1])+'" fill="none" stroke="'+OR+'" stroke-width="4" stroke-linecap="round"/>'}
+    return s+ln(c,pb(c,ha,R*.5),BLUE,6)+ln(c,pb(c,ma,R*.76),RO,3.5)+dot(c,4.5,INK)}
+  const CK=(h,m,on,alt)=>svg('0 0 200 200',clock([100,100],92,h,m,on),alt,150);
+
+  const P={};
+
+  /* hoek vergelijken met de rechte hoek van je geodriehoek of papier */
+  P.pap=()=>{const V=[52,124];
+    const one=(th,title,res,cls)=>{
+      const tri='<polygon points="'+V+' '+(V[0]+122)+','+V[1]+' '+V[0]+','+(V[1]-118)+'" fill="rgba(255,197,51,.34)" stroke="'+YEL+'" stroke-width="2" stroke-dasharray="6 4"/>';
+      const b=tri+sq(V,0,90,15)+ln(V,[V[0]+128,V[1]],BLUE,4)+ln(V,pt(V,th,76),BLUE,4)+arc(V,0,th,34,OR,3)+dot(V,4.5,INK);
+      return row(svg('0 0 190 140',b,'Een hoek en een geodriehoek',190),'<b>'+title+'</b><br>De hoek is '+W(cls,res)+'.')};
+    return '<p class="hcap">De gele driehoek is je geodriehoek. Een papiertje met een hoek mag ook. Leg de <b>rechte hoek</b> van je geodriehoek in de hoek, <b>hoekpunt op hoekpunt</b>.</p>'
+      +one(90,'Past precies','recht','r')+one(52,'Past erin (kleiner)','scherp','s')+one(128,'Steekt eruit (groter)','stomp','t')};
+
+  /* een hoek meten in 4 stappen */
+  P.meet4=()=>{const c=[150,148],R=104;
+    let s=rose(c,R)+ln(c,pb(c,0,R+6),BLUE,5)+ln(c,pb(c,40,R+6),BLUE,5)+arc2(c,4,36,52)+dot(c,5,RO,'#fff')+dot(pb(c,40,R-3),6,'#ffc533','#b35f00')
+      +num([c[0]+24,c[1]+26],1)+num(pb(c,-24,64),2)+num(pb(c,20,52),3)+num(pb(c,40,R+26),4);
+    return svg('0 0 300 290',s,'Een kompasroos op een hoek, met vier stappen',300)
+      +'<ol class="h4"><li>Het <b>midden</b> van de roos komt op het <b>hoekpunt</b>.</li><li>De lijn van <b>0°</b> ligt op één been.</li><li>Draai <b>met de klok mee</b> naar het andere been.</li><li><b>Lees</b> het getal af bij het andere been.</li></ol>'
+      +'<p class="hcap">Staat het andere been bij een getal <b>boven 180°</b>? Dan lag 0° op het verkeerde been. Draai de roos om en leg 0° op het andere been.</p>'};
+
+  /* getal aflezen */
+  P.lees=()=>{const c=[150,140],R=104;
+    const s=rose(c,R)+ln(c,pb(c,0,R+6),'#8aa3bd',4)+ln(c,pb(c,110,R+6),BLUE,5)+dot(c,5,RO,'#fff')+dot(pb(c,110,R-3),6,'#ffc533','#b35f00')+tx(pb(c,110,R+24),'?','hp-q');
+    return svg('0 0 300 280',s,'Kompasroos: de blauwe lijn wijst naar een getal',300)
+      +'<ol class="h4"><li>Volg het been tot de <b>rand</b> van de kompasroos.</li><li>Lees het <b>getal</b> bij de lijn.</li><li>Zit het been tussen twee getallen? <b>Tel de streepjes</b> vanaf het laatste getal.</li></ol>'};
+
+  /* de O (90°) als grens tussen scherp en stomp */
+  P.roos90=()=>{const c=[150,140],R=104;
+    const s=rose(c,R)
+      +'<path d="M'+c+' L'+pb(c,0,R)+' A'+R+' '+R+' 0 0 1 '+pb(c,90,R)+' Z" fill="rgba(255,197,51,.4)"/>'
+      +'<path d="M'+c+' L'+pb(c,90,R)+' A'+R+' '+R+' 0 0 1 '+pb(c,180,R)+' Z" fill="rgba(42,111,219,.22)"/>'
+      +ln(c,pb(c,0,R),INK,3)+ln(c,pb(c,90,R),RO,3,' stroke-dasharray="7 5"')+dot(c,5,RO,'#fff')
+      +tx(pb(c,45,50),'scherp','hp-t')+tx(pb(c,135,50),'stomp','hp-t')+tx(pb(c,90,R+17),'90°','hp-t');
+    return svg('0 0 300 280',s,'Kompasroos met scherp en stomp',300)
+      +'<p class="hcap">Het been ligt <b>boven</b> de lijn naar 90°? Dan is de hoek <b>scherp</b>.<br>Precies <b>op</b> die lijn? Dan is de hoek <b>recht</b>.<br><b>Onder</b> die lijn? Dan is de hoek <b>stomp</b>.</p>'};
+
+  /* benen verlengen */
+  P.verleng=()=>{const V=[30,128],e=pt(V,100,112);
+    const s='<path d="M'+(V[0]+112)+','+V[1]+' A112 112 0 0 0 '+F(e[0])+','+F(e[1])+'" fill="none" stroke="'+SOFT+'" stroke-width="2" stroke-dasharray="3 4"/>'
+      +ln(V,pt(V,0,176),OR,4,' stroke-dasharray="7 6"')+ln(V,pt(V,50,160),OR,4,' stroke-dasharray="7 6"')
+      +ln(V,pt(V,0,60),BLUE,5)+ln(V,pt(V,50,60),BLUE,5)+arc(V,0,50,26,RO,3)+dot(V,4.5,INK)
+      +tx([150,24],'rand van de kompasroos','hp-s','start');
+    return svg('0 0 280 150',s,'Een hoek met korte benen en verlengde benen',280)
+      +'<p class="hcap"><b style="color:'+BLUE+'">Blauw</b>: de benen uit je boek (te kort).<br>De stippellijn is de rand van je kompasroos.<br><b style="color:'+OR+'">Oranje</b>: wat je er met je liniaal bij tekent.<br>De hoek blijft <b>even groot</b>.</p>'};
+
+  /* scherp / recht / stomp op een lijn van 0° tot 180° */
+  P.lijn180=()=>{const x0=24,x1=276,k=(x1-x0)/180,X=a=>x0+a*k,y=100;
+    const ic=(cx,th,sg)=>{const V=[cx+(th>90?16:-16),y-12];return ln(V,pt(V,0,40),BLUE,3.5)+ln(V,pt(V,th,40),BLUE,3.5)+(sg?sq(V,0,90,12):arc(V,0,th,16,OR,2.5))+dot(V,3.5,INK)};
+    const s='<rect x="'+X(0)+'" y="'+y+'" width="'+(90*k)+'" height="28" fill="rgba(255,197,51,.5)"/><rect x="'+X(90)+'" y="'+y+'" width="'+(90*k)+'" height="28" fill="rgba(42,111,219,.28)"/>'
+      +[0,90,180].map(a=>ln([X(a),y-3],[X(a),y+34],INK,2.5)+tx([X(a),y+48],a+'°','hp-t')).join('')
+      +tx([X(45),y+14],'scherp','hp-t')+tx([X(135),y+14],'stomp','hp-t')+tx([X(90),y+66],'recht','hp-t')
+      +ic(X(45),50)+ic(X(90),90,1)+ic(X(135),128);
+    return svg('0 0 300 176',s,'Scherp, recht en stomp op een lijn van 0 tot 180 graden',300)
+      +'<p class="hcap"><b>Scherp</b>: tussen 0° en 90°.<br><b>Recht</b>: precies 90°.<br><b>Stomp</b>: tussen 90° en 180°.</p>'};
+
+  /* windroos met alleen letters */
+  P.windroos=()=>{const c=[140,128],R=84;let s='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+R+'" fill="rgba(238,246,255,.7)" stroke="'+INK+'" stroke-width="2"/>';
+    ['N','NO','O','ZO','Z','ZW','W','NW'].forEach((n,i)=>{const a=i*45,main=i%2===0;s+=ln(c,pb(c,a,R),main?INK:'#8aa3bd',main?2.5:1.5)+tx(pb(c,a,R+17),n,main?'hp-t':'hp-s')});
+    s+=arc2(c,8,82,40)+dot(c,4.5,RO,'#fff');
+    return svg('0 0 280 256',s,'Een windroos met N, NO, O, ZO, Z, ZW, W en NW',280)
+      +'<p class="hcap">Je draait <b>met de klok mee</b>: N, NO, O, ZO, Z, ZW, W, NW.<br>Van N naar O is een <b>kwart slag</b>. NO ligt precies <b>halverwege</b> N en O.</p>'};
+
+  /* hoekpunt en benen */
+  P.hoekpunt=()=>{const V=[56,118];
+    const s=ln(V,pt(V,0,190),BLUE,5)+ln(V,pt(V,42,170),BLUE,5)+arc(V,0,42,40,OR,3)+dot(V,7,RO,'#fff')
+      +tx([V[0]-8,V[1]+22],'hoekpunt','hp-t','start')+tx([V[0]+150,V[1]+18],'been','hp-t')+tx([V[0]+146,V[1]-96],'been','hp-t')+tx([V[0]+50,V[1]-12],'boogje','hp-s','start');
+    return svg('0 0 260 150',s,'Een hoek met hoekpunt, twee benen en een boogje',260)
+      +'<p class="hcap">Het <b>hoekpunt</b> is het punt waar de twee <b>benen</b> elkaar raken. Het <b>boogje</b> laat zien welke hoek bedoeld is.</p>'};
+
+  /* klokken */
+  P.klok=()=>CK(4,0,0,'Een klok op vier uur')
+    +'<p class="hcap"><b style="color:'+BLUE+'">Blauw</b>: de korte wijzer wijst het <b>uur</b> aan.<br><b style="color:'+RO+'">Rood</b>: de lange wijzer wijst de <b>minuten</b> aan.<br>Staat de lange wijzer op de 12? Dan is het een <b>heel uur</b>.</p>';
+  P.klokslag=()=>'<div class="h2c">'+CK(2,0,0,'Klok op twee uur')+CK(8,0,0,'Klok op acht uur')+'</div>'
+    +'<p class="hcap">Voorbeeld: de korte wijzer draait een <b>halve slag</b> van 2 naar 8.<br>Een halve slag is <b>6 uur</b> verder. Een hele slag is 12 uur.<br>Gaat het voorbij de 12? Dan begin je weer bij 1.</p>';
+  P.klokhoek=()=>'<div class="h2c">'+CK(4,0,1,'Klok met een boogje tussen de wijzers')+CK(10,10,1,'Klok met een boogje tussen de wijzers')+'</div>'
+    +'<p class="hcap">Het <b>boogje</b> zit tussen de twee wijzers. Dat is de hoek.<br>Staan de wijzers <b>dicht bij elkaar</b>? Dan is de hoek klein.<br>Staan ze <b>ver uit elkaar</b>? Dan is de hoek groot.</p>';
+  P.klokdubbel=()=>'<div class="h2c">'+CK(1,0,1,'Klok op één uur')+CK(2,0,1,'Klok op twee uur')+'</div>'
+    +'<p class="hcap">Voorbeeld: bij <b>1 uur</b> zit er <b>1 stap</b> tussen de wijzers (12 → 1).<br>Twee keer zo groot is <b>2 stappen</b>: dan staat de korte wijzer op de 2.<br>Tel zo ook bij jouw klok de stappen van de 12 tot de korte wijzer.</p>';
+
+  /* overtrekpapier */
+  P.overtrek=()=>{const V=[40,124];
+    const one=(tA,tB,title,res,cls)=>{
+      const A='<path d="M'+V+' L'+pt(V,0,122)+' A122 122 0 0 0 '+pt(V,tA,122)+' Z" fill="rgba(255,197,51,.36)" stroke="'+YEL+'" stroke-width="2" stroke-dasharray="6 4"/>';
+      const b=A+ln(V,pt(V,0,130),BLUE,4)+ln(V,pt(V,tB,104),BLUE,4)+dot(V,4.5,INK);
+      return row(svg('0 0 190 140',b,'Een hoek en een stuk overtrekpapier',190),'<b>'+title+'</b><br>∠B is '+W(cls,res)+' dan ∠A.')};
+    return '<ol class="h4"><li>Trek ∠A over op overtrekpapier (het gele stuk).</li><li>Leg het op ∠B: <b>hoekpunt op hoekpunt</b>, <b>één been op één been</b>.</li><li>Kijk naar het <b>andere been</b> van ∠B.</li></ol>'
+      +one(72,40,'Ligt in het papier','kleiner','s')+one(50,100,'Steekt eruit','groter','t')};
+
+  /* tekentje voor een rechte hoek */
+  P.teken=()=>{const A=[34,100],B=[206,28];
+    const s=ln(A,pt(A,0,70),BLUE,4)+ln(A,pt(A,90,70),BLUE,4)+sq(A,0,90,18)+dot(A,4,INK)
+      +ln(B,pt(B,180,70),BLUE,4)+ln(B,pt(B,270,70),BLUE,4)+sq(B,180,270,18)+dot(B,4,INK);
+    return svg('0 0 260 120',s,'Twee rechte hoeken met het tekentje',260)
+      +'<p class="hcap">Het tekentje is een klein hoekje <b>in de hoek</b>, tegen het hoekpunt aan.<br><span class="sg">⌞</span> de benen gaan naar boven en naar rechts.<br><span class="sg">⌝</span> de benen gaan naar beneden en naar links.</p>'};
+
+  /* loodrecht */
+  P.loodrecht=()=>{const c=[120,64];
+    const s=ln([20,c[1]],[220,c[1]],BLUE,4)+ln([c[0],6],[c[0],122],BLUE,4)+sq(c,0,90,16);
+    return svg('0 0 240 128',s,'Twee loodrechte lijnen',240)
+      +'<p class="hcap"><b>Loodrecht</b> betekent: de lijnen maken een <b>rechte hoek</b> (90°), net als de hoek van een bladzijde.</p>'};
+
+  /* hoek verdeeld in twee hoeken */
+  P.som=()=>{const V=[40,124];
+    const s=ln(V,pt(V,0,180),BLUE,4)+ln(V,pt(V,34,140),INK,3,' stroke-dasharray="6 5"')+ln(V,pt(V,78,108),BLUE,4)+arc(V,0,34,56,OR,3)+arc(V,34,78,56,RO,3)+arc(V,0,78,92,INK,2.5)+dot(V,4.5,INK)
+      +tx(pt(V,17,76),'E₁','hp-t')+tx(pt(V,56,76),'E₂','hp-t')+tx(pt(V,40,114),'E','hp-t');
+    return svg('0 0 260 140',s,'Hoek E is verdeeld in hoek E1 en hoek E2',260)
+      +'<p class="hcap">∠E₁ en ∠E₂ zijn samen één grote hoek ∠E.<br>Meet <b>allebei</b> en <b>tel op</b>:<br>∠E₁ + ∠E₂ = ∠E</p>'};
+
+  return P})();
+
+/* ---------- rekenen: gedeelde hulpjes voor alle rekenlessen ---------- */
+const BOOK=[],PAD='';
+const r6=v=>Math.round(v*1e6)/1e6,r2=v=>Math.round(v*100)/100,K=v=>String(r6(v));
+const nf=(v,d)=>(d!=null?(+v).toFixed(d):String(r6(+v))).replace('.',',').replace('-','−');
+const eur=v=>'€ '+nf(v,2);
+const sayEur=v=>{const e=Math.floor(r2(v)+1e-9),c=Math.round((r2(v)-e)*100);return (e?e+' euro':'')+(e&&c?' en ':'')+(c?c+' cent':'')||'0 euro'};
+/* meerkeuze met getallen: het goede antwoord + kandidaten, 4 knoppen */
+function NO(ans,cand,f,min){f=f||(x=>nf(x));min=min==null?0:min;const s=[r6(ans)];shuffle(cand.map(r6)).forEach(x=>{if(s.length<4&&x>=min&&!s.includes(x))s.push(x)});let k=1;while(s.length<4){const x=r6(ans+k*(ans<10?0.5:5));if(!s.includes(x))s.push(x);k++}return shuffle(s).map(v=>O(K(v),f(v)))}
+function mcN(o){const f=o.f||(x=>nf(x));return Object.assign({type:'mc',two:true},o,{opts:NO(o.ans,o.cand,f,o.min),ans:K(o.ans),show:o.show||f(o.ans)})}
+function mcT(o){const opts=shuffle([O('goed',o.ans)].concat(o.wr.map((t,i)=>O('f'+i,t))));return Object.assign({type:'mc'},o,{opts,ans:'goed',show:o.show||o.ans})}
+function numQ(o){return Object.assign({type:'num'},o,{ans:r6(o.ans),show:o.show||((o.pre?o.pre+' ':'')+nf(o.ans,o.dec)+(o.unit?(o.unit==='%'?'':' ')+o.unit:''))})}
+const uniq=a=>a.filter((x,i)=>a.indexOf(x)===i);
+const half=a=>a[Math.floor(Math.random()*a.length)];
+/* ---------- tekeningen ---------- */
+function nlSvg(o){const W=340,x0=22,x1=318,X=v=>x0+(v-o.min)/(o.max-o.min)*(x1-x0);let s='<line x1="'+x0+'" y1="44" x2="'+x1+'" y2="44" class="nla"/>';
+  const n=Math.round((o.max-o.min)/o.step);for(let i=0;i<=n;i++){const v=r6(o.min+i*o.step),x=X(v),q=(v-o.min)/(o.lab||o.step),big=Math.abs(q-Math.round(q))<1e-6;
+    s+='<line x1="'+x.toFixed(1)+'" y1="'+(big?33:37)+'" x2="'+x.toFixed(1)+'" y2="'+(big?55:51)+'" class="nlt"/>';if(big&&!(o.hide&&o.hide.includes(v)))s+='<text x="'+x.toFixed(1)+'" y="72" class="nll">'+(o.fmt?o.fmt(v):nf(v))+'</text>'}
+  (o.pts||[]).forEach(p=>{const x=X(p.v).toFixed(1),c=p.c||'#d9620b';s+='<path d="M'+x+' 40 l-8 -13 h16 z" fill="'+c+'"/>'+(p.t?'<text x="'+x+'" y="20" class="nlpt" fill="'+c+'">'+p.t+'</text>':'')});
+  return '<svg class="fig nl" viewBox="0 0 '+W+' 80" role="img" aria-label="'+(o.aria||'Getallenlijn')+'">'+s+'</svg>'}
+function g100(k,o){o=o||{};let s='';for(let i=0;i<100;i++){const r=Math.floor(i/10),c=i%10;s+='<rect x="'+(c*24+2)+'" y="'+(r*24+2)+'" width="24" height="24" fill="'+(i<k?(o.c||'#ffb866'):'#fff')+'"/>'}
+  return '<svg class="fig g100" viewBox="0 0 244 244" role="img" aria-label="Honderdveld: '+k+' van de 100 hokjes gekleurd">'+s+'<rect x="2" y="2" width="240" height="240" fill="none" stroke="#3a2412" stroke-width="3"/></svg>'}
+/* strook: n gelijke delen, k gekleurd; lab = tekst onder de streepjes (n+1 stuks) of null */
+function strip(n,k,o){o=o||{};const W=320,H=46,pw=W/n;let s='';for(let i=0;i<n;i++)s+='<rect x="'+(10+i*pw).toFixed(1)+'" y="8" width="'+pw.toFixed(1)+'" height="'+H+'" fill="'+(i<k?(o.c||'#ffb866'):'#fff')+'" stroke="#3a2412" stroke-width="2"/>';
+  if(o.lab)o.lab.forEach((t,i)=>{if(t!==''&&t!=null)s+='<text x="'+(10+i*pw).toFixed(1)+'" y="'+(H+26)+'" class="stl">'+t+'</text>'});
+  if(o.top)s+='<text x="'+(10+k*pw/2).toFixed(1)+'" y="'+(8+H/2+5)+'" class="stv">'+o.top+'</text>';
+  return '<svg class="fig strip" viewBox="0 0 340 '+(o.lab?H+34:H+14)+'" role="img" aria-label="'+(o.aria||'Strook in '+n+' gelijke delen, '+k+' gekleurd')+'">'+s+'</svg>'}
+/* procentenstrook: 0% tot 100%, een deel gekleurd, met bedrag erboven */
+function pctBar(p,o){o=o||{};const W=300,x0=20,w=W*p/100;let s='<rect x="'+x0+'" y="26" width="'+W+'" height="40" rx="6" fill="#fff" stroke="#3a2412" stroke-width="2.5"/>'+(p>0?'<rect x="'+x0+'" y="26" width="'+w.toFixed(1)+'" height="40" rx="6" fill="'+(o.c||'#ffb866')+'" stroke="#3a2412" stroke-width="2.5"/>':'');
+  (o.marks||[0,50,100]).forEach(m=>{const x=x0+W*m/100;s+='<line x1="'+x+'" y1="66" x2="'+x+'" y2="74" stroke="#3a2412" stroke-width="2"/><text x="'+x+'" y="90" class="stl">'+m+'%</text>'});
+  if(o.top!=null)s+='<text x="'+x0+'" y="18" class="cl">'+o.top+'</text>';if(o.right!=null)s+='<text x="'+(x0+W)+'" y="18" class="cl e">'+o.right+'</text>';
+  if(o.mid!=null&&p>0)s+='<text x="'+(x0+w/2).toFixed(1)+'" y="51" class="ct">'+o.mid+'</text>';
+  return '<svg class="fig strip" viewBox="0 0 340 96" role="img" aria-label="'+(o.aria||'Strook van 0 tot 100 procent, '+p+' procent gekleurd')+'">'+s+'</svg>'}
+function klokSvg(h,m,o){o=o||{};let s='<circle cx="80" cy="80" r="74" fill="#fff" stroke="#3a2412" stroke-width="4"/>';
+  if(o.sec){const a=o.sec/60*2*Math.PI;s+=o.sec>=60?'<circle cx="80" cy="80" r="70" fill="#ffd8a8"/>':'<path d="M80,80 L80,10 A70,70 0 '+(o.sec>30?1:0)+' 1 '+(80+70*Math.sin(a)).toFixed(1)+','+(80-70*Math.cos(a)).toFixed(1)+' Z" fill="#ffd8a8"/>'}
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?66:61;s+='<line x1="'+(80+r1*Math.sin(a)).toFixed(1)+'" y1="'+(80-r1*Math.cos(a)).toFixed(1)+'" x2="'+(80+70*Math.sin(a)).toFixed(1)+'" y2="'+(80-70*Math.cos(a)).toFixed(1)+'" stroke="#3a2412" stroke-width="'+(i%5?1:2.5)+'"/>'}
+  for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;s+='<text x="'+(80+50*Math.sin(a)).toFixed(1)+'" y="'+(80-50*Math.cos(a)+5.5).toFixed(1)+'" class="stv">'+i+'</text>'}
+  const ha=((h%12)+m/60)*30*Math.PI/180,ma=m*6*Math.PI/180;
+  s+='<line x1="80" y1="80" x2="'+(80+36*Math.sin(ha)).toFixed(1)+'" y2="'+(80-36*Math.cos(ha)).toFixed(1)+'" stroke="#3a2412" stroke-width="7" stroke-linecap="round"/>';
+  s+='<line x1="80" y1="80" x2="'+(80+60*Math.sin(ma)).toFixed(1)+'" y2="'+(80-60*Math.cos(ma)).toFixed(1)+'" stroke="'+(o.mc||'#d9620b')+'" stroke-width="4.5" stroke-linecap="round"/><circle cx="80" cy="80" r="5" fill="#3a2412"/>';
+  return '<svg class="fig klok" viewBox="0 0 160 160" role="img" aria-label="'+(o.aria||'Een klok met wijzers')+'">'+s+'</svg>'}
+function thermoSvg(t,o){o=o||{};const mn=o.min==null?-10:o.min,mx=o.max==null?30:o.max,Y=v=>190-(v-mn)/(mx-mn)*165;let s='<rect x="52" y="14" width="22" height="186" rx="11" fill="#fff" stroke="#3a2412" stroke-width="3"/>';
+  s+='<rect x="57" y="'+Y(t).toFixed(1)+'" width="12" height="'+(200-Y(t)).toFixed(1)+'" fill="#e03131"/><circle cx="63" cy="206" r="17" fill="#e03131" stroke="#3a2412" stroke-width="3"/>';
+  for(let v=mn;v<=mx;v+=(o.step||2)){const y=Y(v).toFixed(1),big=v%10===0;s+='<line x1="'+(big?74:74)+'" y1="'+y+'" x2="'+(big?90:84)+'" y2="'+y+'" stroke="#3a2412" stroke-width="'+(big?2.5:1.3)+'"/>';if(v%(o.lab||10)===0)s+='<text x="94" y="'+(+y+4.5)+'" class="cl">'+nf(v)+'</text>'}
+  s+='<line x1="40" y1="'+Y(0).toFixed(1)+'" x2="52" y2="'+Y(0).toFixed(1)+'" stroke="#2a6fdb" stroke-width="2.5"/><text x="20" y="'+(Y(0)+4.5).toFixed(1)+'" class="cl" fill="#2a6fdb">0</text><text x="94" y="12" class="cl">°C</text>';
+  return '<svg class="fig thermo" viewBox="0 0 130 230" role="img" aria-label="Thermometer">'+s+'</svg>'}
+function axes(o,W,H,x0,y0,x1,y1){const Y=v=>y1-(v-o.min)/(o.max-o.min)*(y1-y0);let s='';for(let v=o.min;v<=o.max+1e-9;v+=o.step){const y=Y(v).toFixed(1);s+='<line x1="'+x0+'" y1="'+y+'" x2="'+x1+'" y2="'+y+'" class="gl"/><text x="'+(x0-6)+'" y="'+(+y+4)+'" class="cl e">'+nf(v)+'</text>'}
+  s+='<line x1="'+x0+'" y1="'+y0+'" x2="'+x0+'" y2="'+y1+'" class="ax"/><line x1="'+x0+'" y1="'+y1+'" x2="'+x1+'" y2="'+y1+'" class="ax"/>';if(o.unit)s+='<text x="'+(x0-6)+'" y="'+(y0-8)+'" class="cl e">'+o.unit+'</text>';return {s,Y}}
+function barChart(o){const W=340,H=236,x0=46,y0=24,x1=330,y1=196,n=o.data.length,gw=(x1-x0)/n,bw=Math.min(42,gw*.62),A=axes(Object.assign({min:0},o),W,H,x0,y0,x1,y1);let s=A.s;
+  o.data.forEach((d,i)=>{const x=x0+gw*i+(gw-bw)/2,y=A.Y(d.v);s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(y1-y).toFixed(1)+'" fill="'+(o.hl===i?'#d9620b':(o.c||'#7db7ff'))+'" stroke="#3a2412" stroke-width="1.5"/>'+'<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y1+16)+'" class="cl m">'+d.l+'</text>'+(o.vlab?'<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" class="ct">'+nf(d.v)+'</text>':'')+(o.guide===i?'<line x1="'+x0+'" y1="'+y.toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#d9620b" stroke-width="2.5" stroke-dasharray="6 4"/>':'')});
+  return '<svg class="fig chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(o.aria||'Staafgrafiek')+'">'+s+'</svg>'}
+function lineChart(o){const W=340,H=236,x0=46,y0=24,x1=330,y1=196,n=o.data.length,gw=(x1-x0)/(n-1+.6),A=axes(o,W,H,x0,y0,x1,y1);let s=A.s,pts=[];
+  o.data.forEach((d,i)=>{const x=x0+gw*(i+.3),y=A.Y(d.v);pts.push(x.toFixed(1)+','+y.toFixed(1));s+='<text x="'+x.toFixed(1)+'" y="'+(y1+16)+'" class="cl m">'+d.l+'</text>'});
+  if(o.guide!=null){const g=pts[o.guide].split(',');s+='<line x1="'+g[0]+'" y1="'+y1+'" x2="'+g[0]+'" y2="'+g[1]+'" stroke="#d9620b" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="'+x0+'" y1="'+g[1]+'" x2="'+g[0]+'" y2="'+g[1]+'" stroke="#d9620b" stroke-width="2.5" stroke-dasharray="6 4"/>'}
+  s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+(o.c||'#d9620b')+'" stroke-width="3.5" stroke-linejoin="round"/>'+pts.map((p,i)=>'<circle cx="'+p.split(',')[0]+'" cy="'+p.split(',')[1]+'" r="'+(o.hl===i?7:5)+'" fill="'+(o.hl===i?'#2a6fdb':'#fff')+'" stroke="'+(o.c||'#d9620b')+'" stroke-width="3"/>').join('');
+  return '<svg class="fig chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(o.aria||'Lijngrafiek')+'">'+s+'</svg>'}
+const PIEC=['#ffb866','#7db7ff','#8fd694','#f4a3c0','#c9b6ff','#ffe066'];
+function pieChart(data,o){o=o||{};let a=-Math.PI/2,s='';const C=100,R=88;
+  data.forEach((d,i)=>{const b=a+2*Math.PI*d.p,lg=d.p>.5?1:0,c=d.c||PIEC[i%6];
+    s+=d.p>=.999?'<circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="'+c+'" stroke="#3a2412" stroke-width="2"/>':'<path d="M'+C+','+C+' L'+(C+R*Math.cos(a)).toFixed(1)+','+(C+R*Math.sin(a)).toFixed(1)+' A'+R+','+R+' 0 '+lg+' 1 '+(C+R*Math.cos(b)).toFixed(1)+','+(C+R*Math.sin(b)).toFixed(1)+' Z" fill="'+c+'" stroke="#3a2412" stroke-width="2"/>';
+    if(o.num){const m=(a+b)/2;s+='<text x="'+(C+R*.6*Math.cos(m)).toFixed(1)+'" y="'+(C+R*.6*Math.sin(m)+5).toFixed(1)+'" class="ct">'+(i+1)+'</text>'}a=b});
+  return '<svg class="fig pie" viewBox="0 0 200 200" role="img" aria-label="'+(o.aria||'Cirkeldiagram')+'">'+s+'</svg><div class="lgd">'+data.map((d,i)=>'<span><i style="background:'+(d.c||PIEC[i%6])+'"></i>'+(o.num?(i+1)+'. ':'')+d.l+'</span>').join('')+'</div>'}
+/* rechthoek op ruitjes: w bij h hokjes */
+function rgrid(w,h,o){o=o||{};const c=o.cell||Math.min(30,Math.floor(260/Math.max(w,h))),x0=34,y0=26,W=x0+w*c+20,H=y0+h*c+16;let s='';
+  for(let i=0;i<=w;i++)s+='<line x1="'+(x0+i*c)+'" y1="'+y0+'" x2="'+(x0+i*c)+'" y2="'+(y0+h*c)+'" stroke="#c9a582" stroke-width="1"/>';
+  for(let j=0;j<=h;j++)s+='<line x1="'+x0+'" y1="'+(y0+j*c)+'" x2="'+(x0+w*c)+'" y2="'+(y0+j*c)+'" stroke="#c9a582" stroke-width="1"/>';
+  if(o.fill)s+='<rect x="'+x0+'" y="'+y0+'" width="'+w*c+'" height="'+h*c+'" fill="#ffd8a8" fill-opacity=".75"/>';
+  s+='<rect x="'+x0+'" y="'+y0+'" width="'+w*c+'" height="'+h*c+'" fill="none" stroke="'+(o.edge||'#3a2412')+'" stroke-width="'+(o.edge?5:3.5)+'"/>';
+  if(o.lab!==false){const u=o.unit||'m';s+='<text x="'+(x0+w*c/2)+'" y="'+(y0-8)+'" class="ct">'+nf(o.lw||w)+' '+u+'</text><text x="'+(x0-6)+'" y="'+(y0+h*c/2+4)+'" class="ct" text-anchor="end" style="text-anchor:end">'+nf(o.lh||h)+' '+u+'</text>'}
+  return '<svg class="fig rgrid" viewBox="0 0 '+W+' '+H+'" style="max-width:'+Math.min(340,W+40)+'px" role="img" aria-label="'+(o.aria||'Rechthoek van '+w+' bij '+h)+'">'+s+'</svg>'}
+function tbl(head,rows,o){o=o||{};return '<div class="tw"><table class="rt">'+(head?'<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>':'')+rows.map((r,i)=>'<tr>'+r.map((c,j)=>(j===0&&o.rh?'<th>'+c+'</th>':'<td'+(o.hl&&o.hl[0]===i&&o.hl[1]===j?' class="hl"':'')+(c==='?'?' class="q"':'')+'>'+c+'</td>')).join('')+'</tr>').join('')+'</table></div>'}
+function rtab(rows,o){o=o||{};return (o.top?'<div class="arw">'+o.top+'</div>':'')+'<div class="tw"><table class="rtab">'+rows.map(r=>'<tr><th>'+r[0]+'</th>'+r.slice(1).map((c,j)=>'<td class="'+(c==='?'?'q':'')+(o.hl&&o.hl.includes(j)?' hl':'')+'">'+c+'</td>').join('')+'</tr>').join('')+'</table></div>'+(o.bot?'<div class="arw">'+o.bot+'</div>':'')}
+/* geld */
+const COINC={1:'#c47a3a',2:'#c47a3a',5:'#c47a3a',10:'#e0b23b',20:'#e0b23b',50:'#e0b23b'};
+function coinSvg(c,cls){/* c in centen */if(c>=500){const col={500:'#a9b8a0',1000:'#e5917a',2000:'#8fb3e6',5000:'#f2b36b'}[c];return '<svg class="b'+(cls?' '+cls:'')+'" viewBox="0 0 96 56" aria-hidden="true"><rect x="2" y="2" width="92" height="52" rx="6" fill="'+col+'" stroke="#3a2412" stroke-width="2.5"/><circle cx="70" cy="28" r="14" fill="#fff" fill-opacity=".5"/><text x="30" y="36" class="stv" style="font-size:20px">€'+c/100+'</text></svg>'}
+  if(c>=100)return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="'+(c===100?'#e0b23b':'#d9d9d9')+'" stroke="#3a2412" stroke-width="2.5"/><circle cx="32" cy="32" r="19" fill="'+(c===100?'#d9d9d9':'#e0b23b')+'"/><text x="32" y="39" class="stv" style="font-size:18px">€'+c/100+'</text></svg>';
+  return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="'+(c<10?22:c<50?25:28)+'" fill="'+COINC[c]+'" stroke="#3a2412" stroke-width="2.5"/><text x="32" y="38" class="stv" style="font-size:16px">'+c+'c</text></svg>'}
+const walletH=list=>'<div class="wal">'+list.map(c=>coinSvg(c)).join('')+'</div>';
+const sumC=list=>list.reduce((a,b)=>a+b,0);
+/* breuken als plaatje in de tekst, en hoe je ze uitspreekt */
+const frH=(a,b)=>'<span class="frc"><i>'+a+'</i><i>'+b+'</i></span>';
+const FRW={2:['half','halve'],3:['derde','derde'],4:['kwart','kwart'],5:['vijfde','vijfde'],10:['tiende','tiende'],100:['honderdste','honderdste']};
+const sayFr=(a,b)=>b===2&&a===1?'een half':b===4&&a===3?'driekwart':(a===1?'een ':a+' ')+(FRW[b]?FRW[b][a===1?0:1]:'/'+b);
+/* verhoudingstabel als tekening, met boogjes boven en onder (zoals in het boek)
+   cols=[[boven,onder],...], ops=[null,'× 2',...] = de som naar die kolom (of ['boven','onder']), L=[label boven, label onder], q=[rij,kolom] valt op */
+function vtArc(a,b,y,d){const m=(a+b)/2,cy=y+d*30,ux0=b-m,uy0=y-cy,l=Math.hypot(ux0,uy0),ux=ux0/l,uy=uy0/l,h=t=>{const c=Math.cos(t),s=Math.sin(t);return (b-10*(ux*c-uy*s)).toFixed(1)+' '+(y-10*(ux*s+uy*c)).toFixed(1)};
+  return '<path d="M'+a.toFixed(1)+' '+y+' Q'+m.toFixed(1)+' '+cy+' '+b.toFixed(1)+' '+y+'" fill="none" stroke="#e03131" stroke-width="2.6"/><path d="M'+h(.55)+' L'+b.toFixed(1)+' '+y+' L'+h(-.55)+'" fill="none" stroke="#e03131" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'}
+function vt(cols,ops,L,q){const n=cols.length,tx=v=>String(v==null?'':v).replace(/<[^>]+>/g,''),len=v=>tx(v).length,hasL=!!(L&&(tx(L[0])||tx(L[1])));
+  const LL=hasL?[0,1].map(r=>{const t=tx(L[r]);if(t.length<=9||t.indexOf(' ')<0)return [t];const sp=[...t.matchAll(/ /g)].map(m=>m.index).sort((x,y)=>Math.abs(x-t.length/2)-Math.abs(y-t.length/2))[0];return [t.slice(0,sp),t.slice(sp+1)]}):null,
+    lw=hasL?Math.round(Math.max(...LL.flat().map(x=>x.length))*8.4+20):0,cw=Math.round(Math.max(64,Math.max(...cols.map(c=>Math.max(len(c[0]),len(c[1]))))*10.4+26));
+  const PT=40,RH=44,W=lw+n*cw+6,H=PT+RH*2+42,X=i=>lw+cw*i+cw/2,Y=r=>PT+RH*r+RH/2;let s='';
+  if(q&&q[1]<n){s+='<rect x="'+(lw+cw*q[1]+5)+'" y="'+(PT+RH*q[0]+5)+'" width="'+(cw-10)+'" height="'+(RH-10)+'" rx="9" fill="#ffe9d2"/>'}
+  s+='<line x1="'+(hasL?2:lw+4)+'" y1="'+(PT+RH)+'" x2="'+(W-4)+'" y2="'+(PT+RH)+'" stroke="#3a2412" stroke-width="2.2"/>';
+  if(hasL)s+='<line x1="'+lw+'" y1="'+(PT+2)+'" x2="'+lw+'" y2="'+(PT+RH*2-2)+'" stroke="#3a2412" stroke-width="2.2"/>'+LL.map((a,r)=>a.map((w,j)=>'<text x="6" y="'+(Y(r)+5+(a.length>1?(j?9:-8):0))+'" class="vtl">'+w+'</text>').join('')).join('');
+  for(let i=1;i<n;i++){const x=lw+cw*i;s+='<line x1="'+x+'" y1="'+(PT+8)+'" x2="'+x+'" y2="'+(PT+RH*2-8)+'" stroke="#d9bfa3" stroke-width="1.3"/>'}
+  cols.forEach((c,i)=>[0,1].forEach(r=>{const hl=q&&q[0]===r&&q[1]===i,t=tx(c[r]);s+='<text x="'+X(i)+'" y="'+(Y(r)+6)+'" class="vtv'+(hl||t==='?'?' q':'')+'">'+t+'</text>'}));
+  for(let i=1;i<n;i++){const op=ops&&ops[i];if(!op)continue;const oT=Array.isArray(op)?op[0]:op,oB=Array.isArray(op)?op[1]:op,a=X(i-1)+12,b=X(i)-12,m=(a+b)/2;
+    if(oT)s+=vtArc(a,b,PT-4,-1)+'<text x="'+m+'" y="'+(PT-23)+'" class="vto">'+oT+'</text>';
+    if(oB)s+=vtArc(a,b,PT+RH*2+4,1)+'<text x="'+m+'" y="'+(PT+RH*2+38)+'" class="vto">'+oB+'</text>'}
+  const al='Verhoudingstabel. '+cols.map((c,i)=>(i&&ops&&ops[i]?(Array.isArray(ops[i])?ops[i][0]:ops[i])+'. ':'')+tx(c[0])+' hoort bij '+tx(c[1])).join('. ');
+  return '<svg class="fig vts" viewBox="0 0 '+W+' '+H+'" style="max-width:'+Math.round(W*1.08)+'px" role="img" aria-label="'+al.replace(/"/g,'')+'">'+s+'</svg>'}
+/* sprongen: punten op gelijke afstand, met boogjes en wat erbij komt */
+function jumpSvg(lab,arc,o){o=o||{};const n=lab.length,x0=34,x1=306,X=i=>x0+i*(x1-x0)/(n-1);let s='<line x1="'+(x0-14)+'" y1="70" x2="'+(x1+14)+'" y2="70" class="nla"/>';
+  lab.forEach((t,i)=>{const x=X(i).toFixed(1);s+='<line x1="'+x+'" y1="61" x2="'+x+'" y2="79" class="nlt"/><text x="'+x+'" y="98" class="nll">'+t+'</text>'});
+  arc.forEach((t,i)=>{if(t==null)return;const a=X(i),b=X(i+1),m=(a+b)/2;s+='<path d="M'+(a+3).toFixed(1)+' 60 Q'+m.toFixed(1)+' 14 '+(b-3).toFixed(1)+' 60" fill="none" stroke="'+(o.back?'#e03131':'#2a6fdb')+'" stroke-width="3"/>'+(o.back?'<path d="M'+(a+3).toFixed(1)+' 60 l9 -5 m-9 5 l1 -10" stroke="#e03131" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M'+(b-3).toFixed(1)+' 60 l-9 -5 m9 5 l-1 -10" stroke="#2a6fdb" stroke-width="3" fill="none" stroke-linecap="round"/>')+'<text x="'+m.toFixed(1)+'" y="30" class="ct" fill="'+(o.back?'#e03131':'#2a6fdb')+'">'+t+'</text>'});
+  return '<svg class="fig nl" viewBox="0 0 340 106" role="img" aria-label="'+(o.aria||'Sprongen op een lijn')+'">'+s+'</svg>'}
+
+/* ---------- cijferen: onder elkaar rekenen (plus, min, keer), ook met een komma ---------- */
+const CC={D:'#6741d9',H:'#2a6fdb',T:'#1a9a62',E:'#e8870a',t:'#9c36b5',h:'#c2255c'};
+const CN={D:'duizendtallen',H:'honderdtallen',T:'tientallen',E:'eenheden',t:'tienden',h:'honderdsten'};
+const CN1={D:'duizendtal',H:'honderdtal',T:'tiental',E:'eenheid',t:'tiende',h:'honderdste'};
+/* kolommen: w hele cijfers, dec cijfers na de komma */
+const colsFor=(w,dec)=>['D','H','T','E'].slice(4-w).concat(dec?['t','h'].slice(0,dec):[]);
+const digs=(n,w)=>{const s=String(n);return Array(Math.max(0,w-s.length)).fill('').concat(s.split(''))};
+/* tabel tekenen. o.cols, o.rows=[{d:[cijfers],op:'+',cls}], o.carry={i:'1'}, o.strike={i:'6'} (bovenste rij: cijfer doorgestreept, nieuw cijfer erboven),
+   o.lend={i:true} (bovenste rij: er komt 10 bij), o.lines=[na rij-index], o.hl=kolom, o.dec=aantal na de komma, o.res=[cijfers of ''] */
+function cijf(o){const C=o.cols,n=C.length,dec=o.dec||0,ci=n-dec,cell=(v,i,ex)=>'<td class="'+(o.hl===i?'hl ':'')+(ex||'')+'"'+(v==='?'?' data-q="1"':'')+'>'+(v===''||v==null?'':v)+'</td>',
+    comma=k=>dec&&k===ci?'<td class="cm">'+(o.noComma?'':',')+'</td>':'';
+  const rowH=(r,ri)=>'<tr'+(r.cls?' class="'+r.cls+'"':'')+'><td class="op">'+(r.op||'')+'</td>'+C.map((c,i)=>{let v=r.d[i];
+      if(ri===0&&o.strike&&o.strike[i]!=null)v='<span class="sk"><s>'+v+'</s><b>'+o.strike[i]+'</b></span>';
+      if(ri===0&&o.lend&&o.lend[i])v='<span class="ld">1</span>'+v;
+      return comma(i)+cell(v,i)}).join('')+'</tr>';
+  let h='<div class="cijw"><table class="cij" role="img" aria-label="'+(o.aria||'Som onder elkaar')+'"><tr class="hd"><td></td>'+C.map((c,i)=>comma(i)+'<td style="color:'+CC[c]+'">'+c+'</td>').join('')+'</tr>';
+  h+='<tr class="cy"><td></td>'+C.map((c,i)=>comma(i)+'<td>'+(o.carry&&o.carry[i]?o.carry[i]:'')+'</td>').join('')+'</tr>';
+  o.rows.forEach((r,ri)=>{h+=rowH(r,ri);if(o.lines&&o.lines.includes(ri))h+='<tr class="ln"><td></td>'+C.map((c,i)=>comma(i)+'<td></td>').join('')+'</tr>'});
+  return h+'</table></div>'}
+/* ---------- stappen bij plus ---------- */
+function addPlan(a,b,dec){dec=dec||0;const s=a+b,w=Math.max(String(a).length,String(b).length,String(s).length,dec+1),C=colsFor(w-dec,dec),A=digs(a,w),B=digs(b,w),R=Array(w).fill(''),car={},st=[];let c=0;
+  const F=v=>nf(v/Math.pow(10,dec)),txt0='Zet de getallen recht onder elkaar'+(dec?', komma onder komma':'')+'. Begin rechts, bij de '+CN[C[w-1]]+'.';
+  st.push({res:R.slice(),car:Object.assign({},car),hl:null,txt:txt0});
+  for(let i=w-1;i>=0;i--){const da=+A[i]||0,db=+B[i]||0;if(A[i]===''&&B[i]===''&&!c)break;const t=da+db+c;R[i]=String(t%10);
+    const parts=[da,db].concat(c?[c]:[]);let tx='<b>'+CN[C[i]][0].toUpperCase()+CN[C[i]].slice(1)+'</b>: '+parts.join(' + ')+' = '+t+'. ';
+    if(t>=10&&i>0){tx+='Schrijf <b>'+t%10+'</b>. Onthoud <b>1</b>: zet hem boven de '+CN[C[i-1]]+'.';c=1;car[i-1]='1'}else{tx+='Schrijf <b>'+t+'</b>.';if(t>=10&&i===0)R[i]=String(t);c=0}
+    st.push({res:R.slice(),car:Object.assign({},car),hl:i,txt:tx})}
+  st[st.length-1].txt+='<br>Klaar! '+F(a)+' + '+F(b)+' = <b>'+F(s)+'</b>.';
+  return {C,A,B,st,ans:s,dec,op:'+'}}
+/* ---------- stappen bij min (met lenen) ---------- */
+function subPlan(a,b,dec){dec=dec||0;const w=Math.max(String(a).length,dec+1),C=colsFor(w-dec,dec),A0=digs(a,w),B=digs(b,w),T=A0.map(x=>+x||0),R=Array(w).fill(''),strike={},lend={},st=[];
+  const F=v=>nf(v/Math.pow(10,dec));
+  st.push({res:R.slice(),strike:{},lend:{},hl:null,txt:'Zet de getallen recht onder elkaar'+(dec?', komma onder komma':'')+'. Het grootste getal boven. Begin rechts, bij de '+CN[C[w-1]]+'.'});
+  for(let i=w-1;i>=0;i--){const db=+B[i]||0;let tx='';
+    if(T[i]<db){let j=i-1;while(j>=0&&T[j]===0)j--;
+      tx='<b>'+CN[C[i]][0].toUpperCase()+CN[C[i]].slice(1)+'</b>: '+T[i]+' − '+db+' kan niet. '+(j===i-1?'Leen 1 '+CN1[C[i-1]]+' van de buurman: ':'De buurman heeft 0. Leen verder naar links: ');
+      for(let k=j;k<i;k++){const old=T[k];T[k]=k===j?T[k]-1:9;strike[k]=String(T[k]);tx+='de '+old+' wordt '+T[k]+'. '}
+      T[i]+=10;lend[i]=true;tx+='De '+(T[i]-10)+' wordt '+T[i]+'. '}
+    else tx='<b>'+CN[C[i]][0].toUpperCase()+CN[C[i]].slice(1)+'</b>: ';
+    const d=T[i]-db,lead=i===0&&d===0&&w>1;R[i]=lead?'':String(d);
+    tx+=T[i]+' − '+db+' = '+d+'. '+(lead?'Een 0 vooraan schrijf je niet.':'Schrijf <b>'+d+'</b>.');
+    st.push({res:R.slice(),strike:Object.assign({},strike),lend:Object.assign({},lend),hl:i,txt:tx})}
+  st[st.length-1].txt+='<br>Klaar! '+F(a)+' − '+F(b)+' = <b>'+F(a-b)+'</b>.';
+  return {C,A:A0,B,st,ans:a-b,dec,op:'−'}}
+/* ---------- stappen bij keer: getal × één cijfer ---------- */
+function mulPlan(a,m){const p=a*m,w=Math.max(String(a).length,String(p).length),C=colsFor(w,0),A=digs(a,w),B=digs(m,w),R=Array(w).fill(''),car={},st=[];let c=0;
+  st.push({res:R.slice(),car:{},hl:null,txt:'Zet de getallen recht onder elkaar. Het kleinste getal onder. Begin rechts.'});
+  const la=String(a).length;
+  for(let i=w-1;i>=w-la;i--){const d=+A[i],t=d*m+c;let tx=m+' × '+d+' = '+d*m+(c?'. Plus '+c+' = '+t:'')+'. ';
+    if(i===w-la){const s=String(t);for(let k=0;k<s.length;k++)R[i-s.length+1+k]=s[k];tx+='Dit is de laatste: schrijf <b>'+t+'</b>.';c=0}
+    else{R[i]=String(t%10);c=Math.floor(t/10);if(c){car[i-1]=String(c);tx+='Schrijf <b>'+t%10+'</b>. Onthoud <b>'+c+'</b>.'}else tx+='Schrijf <b>'+t+'</b>.'}
+    st.push({res:R.slice(),car:Object.assign({},car),hl:i,txt:tx})}
+  st[st.length-1].txt+='<br>Klaar! '+m+' × '+a+' = <b>'+p+'</b>.';
+  return {C,A,B,st,ans:p,op:'×'}}
+/* ---------- stappen bij keer: twee cijfers × twee cijfers ---------- */
+function mul2Plan(a,b){const bE=b%10,bT=Math.floor(b/10),p1=a*bE,p2=a*bT*10,p=a*b,w=Math.max(String(p).length,String(p2).length,String(a).length),C=colsFor(w,0),st=[];
+  const A=digs(a,w),B=digs(b,w),P1=digs(p1,w),P2=digs(p2,w),RS=digs(p,w),E=Array(w).fill('');
+  st.push({rows:[A,B],txt:'Zet de getallen recht onder elkaar. Je rekent in 2 stappen: eerst met de '+bE+', dan met de '+bT+'0.'});
+  st.push({rows:[A,B,P1],txt:'<b>Stap 1</b>: '+bE+' × '+a+' = <b>'+p1+'</b>. Schrijf dat onder de streep.'});
+  st.push({rows:[A,B,P1,P2],txt:'<b>Stap 2</b>: '+bT+'0 × '+a+'. Zet eerst een <b>0</b> bij de eenheden. Dan '+bT+' × '+a+' = '+a*bT+'. Samen <b>'+p2+'</b>.'});
+  st.push({rows:[A,B,P1,P2,RS],txt:'<b>Stap 3</b>: tel op: '+p1+' + '+p2+' = <b>'+p+'</b>.<br>Klaar! '+a+' × '+b+' = <b>'+p+'</b>.'});
+  return {C,st,ans:p,A,B,P1,P2,RS,w}}
+/* tabel bij een stap */
+function planTable(P,k,o){o=o||{};const S=P.st[k];
+  if(P.rows||S.rows){const rows=S.rows.map((d,i)=>({d,op:i===1?'×':i===3?'+':''}));return cijf({cols:P.C,rows,lines:[1].concat(S.rows.length>=5?[3]:[]),aria:'Keersom onder elkaar'})}
+  return cijf({cols:P.C,dec:P.dec,rows:[{d:P.A},{d:P.B,op:P.op},{d:S.res,cls:'rs'}],lines:[1],carry:S.car,strike:S.strike,lend:S.lend,hl:S.hl,noComma:false,aria:o.aria})}
+/* widget: een som stap voor stap. EX = lijst met [plan, verhaal] */
+function cijfStep(box,EX){let i=0,k=0;
+  const paint=()=>{const P=EX[i][0],n=P.st.length;
+    box.innerHTML=(EX[i][1]?'<p class="center" style="margin:4px 0">'+EX[i][1]+'</p>':'')+planTable(P,k)+'<div class="say">'+P.st[k].txt+'</div>'
+     +'<div class="row" style="justify-content:center">'+(k>0?'<button class="btn alt small" id="cs0" type="button">Opnieuw</button>':'')+'<button class="btn" id="cs" type="button">'+(k<n-1?'Volgende stap':'Nieuwe som')+'</button></div>';
+    $('#cs',box).onclick=()=>{sfx('tap');if(k<n-1)k++;else{k=0;i=(i+1)%EX.length}paint()};if(k>0)$('#cs0',box).onclick=()=>{sfx('tap');k=0;paint()}};
+  paint()}
+/* de som onder elkaar zonder antwoord (voor vragen) */
+function cijfQ(P,o){o=o||{};if(P.rows||P.RS)return cijf({cols:P.C,rows:[{d:P.A},{d:P.B,op:'×'},{d:Array(P.w).fill('')}],lines:[1],aria:'Keersom onder elkaar'});
+  return cijf({cols:P.C,dec:P.dec,rows:[{d:P.A},{d:P.B,op:P.op},{d:Array(P.C.length).fill('')}],lines:[1],noComma:!!o.noComma,aria:'Som onder elkaar'})}
+/* uitleg in de tip: alle stappen kort */
+const planTip=P=>P.st.slice(1).map(s=>s.txt.replace(/<br>Klaar!.*$/,'').replace(/<[^>]+>/g,'')).join(' ');
+
+/* ---------- knoppen om mee te spelen: plus ---------- */
+/* sprongen op de getallenlijn: eerst naar het hele tiental, dan de rest */
+function plusJumps(a,b){const L=[a],A=[];let c=a,r=b;const toT=(10-c%10)%10;
+  if(b>=10){const t=Math.floor(b/10)*10;A.push('+ '+t);c+=t;L.push(c);r=b-t}
+  else if(toT&&toT<r){A.push('+ '+toT);c+=toT;L.push(c);r-=toT}
+  if(r){A.push('+ '+r);c+=r;L.push(c)}return {L,A,ans:a+b}}
+const SPR=[[8,5],[7,6],[9,4],[6,7],[27,5],[48,6]];
+function wSpring(box){let i=0,k=0;
+  const paint=()=>{const [a,b]=SPR[i],J=plusJumps(a,b),n=J.A.length;
+    box.innerHTML='<div class="bigv">'+a+' + '+b+' = '+(k===n?'<span class="t">'+J.ans+'</span>':'?')+'</div>'+jumpSvg(J.L.map((v,j)=>j<=k?String(v):''),J.A.map((x,j)=>j<k?x:null),{aria:'Sprongen op de getallenlijn'})
+     +'<div class="say">'+(k===0?'Begin bij <b>'+a+'</b>. Spring eerst naar het hele tiental.':k<n?'Sprong '+k+': '+J.A[k-1]+'. Je bent bij <b>'+J.L[k]+'</b>. Spring nu de rest.':'Sprong '+k+': '+J.A[k-1]+'. Samen: '+J.A.map(x=>x.slice(2)).join(' + ')+' = '+b+'.<br>'+a+' + '+b+' = <b>'+J.ans+'</b>.')+'</div>'
+     +'<div class="row" style="justify-content:center"><button class="btn" id="sb" type="button">'+(k<n?'Volgende sprong':'Nieuwe som')+'</button></div>';
+    $('#sb',box).onclick=()=>{sfx('tap');if(k<n)k++;else{k=0;i=(i+1)%SPR.length}paint()}};
+  paint()}
+/* sprongen met tientallen */
+const TSP=[[34,20],[56,30],[34,25],[46,27]];
+function tienJumps(a,b){const L=[a],A=[];let c=a;const t=Math.floor(b/10),e=b%10;for(let j=0;j<t;j++){c+=10;A.push('+ 10');L.push(c)}if(e){c+=e;A.push('+ '+e);L.push(c)}return {L,A,ans:a+b}}
+function wTien(box){let i=0,k=0;
+  const paint=()=>{const [a,b]=TSP[i],J=tienJumps(a,b),n=J.A.length;
+    box.innerHTML='<div class="bigv">'+a+' + '+b+' = '+(k===n?'<span class="t">'+J.ans+'</span>':'?')+'</div>'+jumpSvg(J.L.map((v,j)=>j<=k?String(v):''),J.A.map((x,j)=>j<k?x:null),{aria:'Sprongen van 10'})
+     +'<div class="say">'+(k===0?'Begin bij <b>'+a+'</b>. Spring eerst met tientallen: telkens + 10.':k<n?'Je bent bij <b>'+J.L[k]+'</b>.':'Klaar: '+a+' + '+b+' = <b>'+J.ans+'</b>.')+'</div>'
+     +'<div class="row" style="justify-content:center"><button class="btn" id="tb" type="button">'+(k<n?'Volgende sprong':'Nieuwe som')+'</button></div>';
+    $('#tb',box).onclick=()=>{sfx('tap');if(k<n)k++;else{k=0;i=(i+1)%TSP.length}paint()}};
+  paint()}
+const WID={spring:wSpring,tien:wTien,onder:b=>cijfStep(b,[[addPlan(23,45),''],[addPlan(38,47),'Nu met onthouden.'],[addPlan(56,29),'']]),honderd:b=>cijfStep(b,[[addPlan(245,138),''],[addPlan(367,58),''],[addPlan(456,275),'Twee keer onthouden.']])};
+
+/* ---------- vragen: plus ---------- */
+const jfig=(J,lastQ)=>jumpSvg(J.L.map((v,j)=>j===J.L.length-1&&lastQ?'?':String(v)),J.A,{aria:'Sprongen op de getallenlijn'});
+const jtip=(a,b,J)=>'Begin bij '+a+'. '+J.A.map((x,j)=>'Spring '+x+' naar '+J.L[j+1]).join('. ')+'. Dus '+a+' + '+b+' = '+(a+b)+'.';
+const M={
+ sp:()=>{const a=ri(5,9),b=ri(11-a,9),J=plusJumps(a,b);return numQ({key:'sp'+a+b,text:'Reken uit met de sprongen.<div class="bigv">'+a+' + '+b+' = ?</div>',say:a+' plus '+b+'. Reken uit met de sprongen.',fig:jfig(J,true),ans:a+b,ex:'13',tip:jtip(a,b,J)})},
+ sp2:()=>{const t=ri(2,8),e=ri(5,9),a=t*10+e,b=ri(11-e,9),J=plusJumps(a,b);return numQ({key:'sq'+a+b,text:'Reken uit met de sprongen.<div class="bigv">'+a+' + '+b+' = ?</div>',say:a+' plus '+b,fig:jfig(J,true),ans:a+b,ex:'33',tip:jtip(a,b,J)})},
+ kaal:()=>{const a=ri(4,9),b=ri(11-a,9);return numQ({key:'ka'+a+b,text:'<div class="bigv">'+a+' + '+b+' = ?</div>',say:a+' plus '+b,ans:a+b,ex:'13',tip:'Spring eerst naar 10: '+a+' + '+(10-a)+' = 10. Dan nog '+(b-10+a)+' erbij: 10 + '+(a+b-10)+' = '+(a+b)+'.'})},
+ tien:()=>{const a=ri(12,58),b=pick([20,30,40]);return numQ({key:'ti'+a+b,text:'<div class="bigv">'+a+' + '+b+' = ?</div>',say:a+' plus '+b,ans:a+b,ex:'54',tip:'Spring met tientallen: '+Array(b/10).fill('+ 10').join(', ')+'. '+a+' → '+(a+b)+'. De eenheden blijven gelijk.'})},
+ sp3:()=>{const a=ri(21,59),b=ri(1,3)*10+ri(2,8),J=tienJumps(a,b);if(a+b>99)return null;return numQ({key:'s3'+a+b,text:'Eerst de tientallen erbij, dan de eenheden.<div class="bigv">'+a+' + '+b+' = ?</div>',say:a+' plus '+b,fig:jfig(J,true),ans:a+b,ex:'73',tip:a+' + '+Math.floor(b/10)*10+' = '+(a+Math.floor(b/10)*10)+'. Dan + '+b%10+' = '+(a+b)+'.'})},
+ ok:()=>{const a=ri(1,6)*10+ri(1,5),b=ri(1,3)*10+ri(1,4),P=addPlan(a,b);if(a%10+b%10>9||a+b>99)return null;return numQ({key:'ok'+a+b,text:'Reken uit onder elkaar.',say:a+' plus '+b+'. Reken uit onder elkaar.',fig:cijfQ(P),ans:a+b,ex:'68',tip:planTip(P)})},
+ okc:()=>{const a=ri(1,6)*10+ri(4,9),b=ri(1,3)*10+ri(4,9),P=addPlan(a,b);if(a%10+b%10<10||a+b>99)return null;return numQ({key:'oc'+a+b,text:'Reken uit onder elkaar. Denk aan onthouden!',say:a+' plus '+b+'. Reken uit onder elkaar.',fig:cijfQ(P),ans:a+b,ex:'85',tip:planTip(P)})},
+ okw:()=>{const t=ri(2,8),e=ri(1,8),a=t*10+e,b=ri(2,9);return {key:'ow'+a+b,type:'mc',two:true,text:'Je zet '+a+' + '+b+' onder elkaar. Onder welk cijfer zet je de '+b+'?',opts:[O('e','Onder de '+e+' (eenheden)'),O('t','Onder de '+t+' (tientallen)')],ans:'e',tip:'De '+b+' is een eenheid. Eenheden komen onder eenheden: helemaal rechts.',show:'Onder de '+e+' (eenheden)'}},
+ okctx:()=>{const C=pick([()=>{const a=ri(24,29),b=ri(25,29);return ['In klas A zitten '+a+' leerlingen. In klas B zitten '+b+' leerlingen. Hoeveel leerlingen zijn het samen?',a,b,'leerlingen']},
+     ()=>{const a=ri(35,48),b=ri(16,38);return ['Je hebt '+a+' stickers. Je krijgt er '+b+' bij. Hoeveel stickers heb je nu?',a,b,'stickers']},
+     ()=>{const a=ri(26,47),b=ri(15,39);return ['Een bus rijdt '+a+' km. Daarna nog '+b+' km. Hoeveel km is dat samen?',a,b,'km']}])();if(C[1]+C[2]>99)return null;
+   const P=addPlan(C[1],C[2]);return numQ({key:'cx'+C[0].slice(0,10)+C[1]+C[2],text:C[0],unit:C[3],ans:C[1]+C[2],ex:'55',tip:'Zet '+C[1]+' en '+C[2]+' onder elkaar. '+planTip(P)})},
+ ho:()=>{const a=ri(121,589),b=ri(112,389),P=addPlan(a,b);if(a+b>999||(a%10+b%10<10&&Math.floor(a/10)%10+Math.floor(b/10)%10<10))return null;return numQ({key:'ho'+a+b,text:'Reken uit onder elkaar.',say:a+' plus '+b+'. Reken uit onder elkaar.',fig:cijfQ(P),ans:a+b,ex:'383',tip:planTip(P)})},
+ ho2:()=>{const a=ri(213,789),b=ri(24,89),P=addPlan(a,b);if(a%10+b%10<10||a+b>999)return null;return numQ({key:'h2'+a+b,text:'Reken uit onder elkaar. Zet de getallen goed onder elkaar!',say:a+' plus '+b+'. Reken uit onder elkaar.',fig:cijfQ(P),ans:a+b,ex:'425',tip:planTip(P)})},
+ hoctx:()=>{const C=pick([()=>{const a=ri(235,468),b=ri(128,349);return ['Op school zitten '+a+' jongens en '+b+' meisjes. Hoeveel leerlingen zijn dat samen?',a,b,'leerlingen']},
+     ()=>{const a=ri(145,389),b=ri(156,399);return ['Op zaterdag komen '+a+' mensen naar de film. Op zondag komen er '+b+'. Hoeveel mensen zijn dat samen?',a,b,'mensen']},
+     ()=>{const a=ri(125,456),b=ri(138,399);return ['Een fiets kost € '+a+'. Een helm en een slot kosten samen € '+(b%100+40)+'. Hoeveel betaal je samen?',a,b%100+40,'€']}])();if(C[1]+C[2]>999)return null;
+   const P=addPlan(C[1],C[2]);return C[3]==='€'?numQ({key:'hx'+C[1]+C[2],text:C[0],pre:'€',ans:C[1]+C[2],ex:'250',tip:'Zet '+C[1]+' en '+C[2]+' onder elkaar. '+planTip(P)}):numQ({key:'hx'+C[0].slice(0,8)+C[1]+C[2],text:C[0],unit:C[3],ans:C[1]+C[2],ex:'500',tip:'Zet '+C[1]+' en '+C[2]+' onder elkaar. '+planTip(P)})}
+};
+const mk=plan=>()=>build(plan,t=>M[t]());
+
+/* ---------- de les ---------- */
+const META={title:'Plus',intro:'Je leert plussommen maken. Eerst op de getallenlijn met sprongen. Daarna onder elkaar: eenheden onder eenheden, tientallen onder tientallen. Pak een kladblaadje erbij.'};
+const LV=[
+ {t:'Plus op de getallenlijn',sub:'Spring eerst naar het hele tiental',n:10,gen:mk(['sp','sp','sp2','sp2','kaal','kaal','tien','tien','sp3','sp']),steps:[
+  {h:'8 + 5 op de getallenlijn',txt:'Begin bij 8. Spring eerst naar 10: dat is + 2.\nDan nog + 3. Je komt bij 13.\nTik op de knop.',w:'spring'},
+  {h:'Springen met tientallen',txt:'Komt er een tiental bij? Spring dan met sprongen van 10.\nDaarna de eenheden.\nTik op de knop.',w:'tien'}]},
+ {t:'Onder elkaar',sub:'Eenheden onder eenheden',n:10,gen:mk(['ok','ok','okw','okc','okc','okc','okc','okc','ok','okctx']),steps:[
+  {h:'Plus onder elkaar',txt:'Zet de getallen recht onder elkaar: eenheden (E) onder eenheden, tientallen (T) onder tientallen.\nBegin rechts. Is het 10 of meer? Schrijf de eenheden op en onthoud 1.\nTik op Volgende stap.',w:'onder'}]},
+ {t:'Met honderdtallen',sub:'H, T en E onder elkaar',n:10,gen:mk(['ho','ho','ho','ho','ho2','ho2','ho2','hoctx','hoctx','ho']),steps:[
+  {h:'Honderdtallen erbij',txt:'Nu zijn er ook honderdtallen (H). Die komen helemaal links.\nJe doet hetzelfde: eerst E, dan T, dan H.\nTik op Volgende stap.',w:'honderd'}]}
+];
+const NQ=LV.reduce((a,l)=>a+(l.n||5),0);
+/* snelle toets: 10 vragen door elkaar uit alle onderdelen */
+const TPLAN=[[0,'sp'],[0,'kaal'],[0,'tien'],[1,'ok'],[1,'okc'],[1,'okc'],[2,'ho'],[2,'ho2'],[2,'ho'],[2,'hoctx']];
+const TOETS=()=>build(TPLAN,e=>{const q=M[e[1]]();if(q)q.part=e[0];return q});
+
+const mascot=()=>'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffc533" stroke="#c98f00" stroke-width="4"/><path d="M28 72 L28 30 L72 72 Z" fill="#fff" stroke="#17324d" stroke-width="4" stroke-linejoin="round"/><path d="M28 60 L40 60 L40 72" fill="none" stroke="#d6336c" stroke-width="3.5"/></svg>';
+function totalPts(){return Object.values(DB.lv).reduce((a,v)=>a+(v.pts||0),0)}
+function topbar(show){$('#bar').hidden=!show;if(!show)return;$('#av').innerHTML=mascot();$('#nm').textContent=DB.name;
+  $('#pt').textContent=S.mode==='toets'?('Toets: '+S.pts+' van '+S.qs.length):S.mode==='quiz'?('Punten: '+S.pts+' van '+S.qs.length):(totalPts()+' van '+NQ+' punten');
+  $('#ts').textContent=DB.sound?'\u{1F3B5} Geluid aan':'\u{1F515} Geluid uit'}
+function renderVP(){const box=$('#vp');loadVoices();const cur=bestVoice();let h='<h2>Kies een stem</h2>';
+  if(!VOICES.length)h+='<div class="say">Op dit apparaat is geen Nederlandse stem gevonden. Daarom wordt er niet voorgelezen. Installeer een Nederlandse stem in de instellingen van je apparaat (bij Spraak), of gebruik Microsoft Edge of Google Chrome.</div>';
+  else{h+='<p class="note">Tik op een stem om hem te horen. De stem die je kiest blijft bewaard.</p><div class="opts">'+VOICES.slice().sort((a,b)=>vScore(b)-vScore(a)).map((v,i)=>'<button class="opt'+(cur&&cur.name===v.name?' ok':'')+'" type="button" data-vn="'+esc(v.name)+'">'+esc(v.name)+' ('+esc(v.lang)+')'+(i===0?' · aanbevolen':'')+'</button>').join('')+'</div><p><b>Snelheid</b></p><div class="chips">'+[['Langzaam',.75],['Normaal',.9],['Snel',1.05]].map(x=>'<button type="button" class="c2'+((DB.rate||.9)===x[1]?' sel':'')+'" data-rt="'+x[1]+'">'+x[0]+'</button>').join('')+'</div>'}
+  h+='<div class="row"><button class="btn alt small" id="vc" type="button">Sluiten</button></div>';box.innerHTML=h;
+  $$('[data-vn]',box).forEach(b=>b.onclick=()=>{DB.voiceName=b.dataset.vn;save();speak('Hallo '+DB.name+'. Dit is de stem die je kiest.');renderVP()});
+  $$('[data-rt]',box).forEach(b=>b.onclick=()=>{DB.rate=+b.dataset.rt;save();speak('Dit is de snelheid die je kiest.');renderVP()});
+  $('#vc').onclick=()=>{box.hidden=true}}
+$('#tp').onclick=()=>{const v=$('#vp');v.hidden=!v.hidden;if(!v.hidden)renderVP()};
+$('#ts').onclick=()=>{DB.sound=!DB.sound;save();topbar(true)};
+function setProg(p){const g=$('#pg');g.hidden=p==null;if(p!=null)$('i',g).style.width=p+'%'}
+const fmtT=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' min';
+const starsOf=(p,n)=>{const r=p/(n||5);return r>=.9?3:r>=.7?2:r>=.5?1:0};
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+
+/* ---------- getal uit een invulvak: 12,5 of 12.5 of € 12,50 ---------- */
+function numVal(t){t=String(t||'').replace(/[€\s]/g,'').replace(/^\+/,'');if(!t)return null;const c=(t.match(/[.,]/g)||[]).length;if(c>1)return null;t=t.replace(',','.');if(!/^-?\d*\.?\d+$|^-?\d+\.$/.test(t))return null;return parseFloat(t)}
+/* ---------- onderkant: Menu, Vorige, Volgende ---------- */
+function navHtml(){return '<div class="nav"><button class="btn alt" id="bMenu" type="button">Menu</button><button class="btn alt" id="bPrev" type="button">← Vorige</button><button class="btn" id="bMain" type="button">Volgende →</button></div>'}
+function setMain(label,fn,off,good){const x=$('#bMain');x.textContent=label;x.disabled=!!off;x.className='btn'+(good?' good':'');x.onclick=off?null:fn}
+function wireNav(prev,ask){const m=$('#bMenu'),p=$('#bPrev');p.disabled=!prev;p.onclick=prev?()=>{sfx('tap');prev()}:null;
+  m.onclick=()=>{if(ask&&ask()&&!m.dataset.arm){m.dataset.arm='1';m.textContent='Zeker weten?';setTimeout(()=>{if(m.isConnected){delete m.dataset.arm;m.textContent='Menu'}},3500);return}menu()}}
+const inQ=()=>S.mode==='quiz'||S.mode==='toets';
+const askMenu=()=>inQ()&&S.log.length>0&&!S.fin;
+function leaveQ(){if(inQ()&&S.locked&&S.snap&&$('#ans')){S.snap[S.i]=stage.innerHTML}}
+function qNext(){leaveQ();S.i<S.qs.length-1?(S.i++,showQ()):(S.mode==='toets'?toetsDone():finish())}
+function qPrev(){leaveQ();if(S.i>0){S.i--;showQ()}else if(S.mode==='toets')toetsIntro();else explain(S.lv,LV[S.lv].steps.length-1)}
+const KNOP_OK=['Goed zo!','Super!','Knap gedaan!','Helemaal goed!'];
+/* ---------- schermen ---------- */
+function nameScreen(){topbar(false);setProg(null);
+  stage.innerHTML='<div class="card"><h1>'+META.title+'</h1><p>'+META.intro+'</p><label for="nmi"><b>Schrijf hier je naam</b></label><div class="row"><input class="nm" id="nmi" maxlength="30" autocomplete="off"></div><div class="row"><button class="btn" id="go" type="button">Beginnen</button></div><p class="note" id="er" hidden>Schrijf eerst je naam.</p></div>';
+  const go=()=>{const v=$('#nmi').value.trim();if(v.length<2){$('#er').hidden=false;return}DB.name=v;save();menu()};
+  $('#go').onclick=go;$('#nmi').onkeydown=e=>{if(e.key==='Enter')go()}}
+function menu(){S.lv=null;S.mode='';S.keep=false;S.fin=false;stopSpeech();topbar(true);setProg(null);window.scrollTo(0,0);
+  const done=LV.every((_,i)=>DB.lv[i]&&DB.lv[i].done),T=DB.toets;
+  let h='<div class="card"><h1>Hoi '+esc(DB.name)+'!</h1><p>Kies een onderdeel. Eerst speel je met de uitleg. Dan maak je vragen.</p>'+(done?'<div class="fb ok">Alle onderdelen klaar! '+totalPts()+' van '+NQ+' punten.</div>':'')+'<div class="lv">';
+  LV.forEach((l,i)=>{const r=DB.lv[i];h+='<button class="lvb'+(r&&r.done?' done':'')+'" data-i="'+i+'" type="button"><span class="lvn">'+(i+1)+'</span><span><b>'+l.t+'</b><small>'+l.sub+'</small></span><span class="st">'+(r&&r.done?starTxt(starsOf(r.pts,l.n||5))+'<small>'+r.pts+' van '+(l.n||5)+'</small>':'')+'</span></button>'});
+  const nb=Object.keys(DB.book).length;
+  if(BOOK.length)h+='<button class="lvb bk" id="bk" type="button"><span class="lvn">\u{1F4D6}</span><span><b>Opdrachten uit je boek</b><small>Stap voor stap · '+nb+' van '+BOOK.length+' klaar</small></span></button>';
+  h+='<button class="lvb tt'+(T?' done':'')+'" id="tt" type="button"><span class="lvn">\u{26A1}</span><span><b>Snelle toets</b><small>Hoeveel procent weet jij?'+(T?' · laatste: '+T.last+'%':'')+'</small></span><span class="st">'+(T?T.best+'%':'')+'</span></button></div>';
+  h+='<div class="row"><button class="btn alt small" id="rs" type="button">Opnieuw beginnen</button><span class="note" id="rsn"></span></div></div>';
+  stage.innerHTML=h;$$('.lvb[data-i]').forEach(b=>b.onclick=()=>explain(+b.dataset.i,0));if(BOOK.length)$('#bk').onclick=bookMenu;$('#tt').onclick=toetsIntro;
+  let armed=0;$('#rs').onclick=function(){if(!armed){armed=1;$('#rsn').textContent='Zeker weten? Tik nog een keer. Je punten en je naam worden gewist.';setTimeout(()=>{armed=0;$('#rsn').textContent=''},4000)}else{DB={name:'',lv:{},book:{},toets:null,voice:DB.voice,sound:DB.sound,rate:DB.rate,voiceName:DB.voiceName};save();nameScreen()}}}
+function explain(i,k){S.lv=i;S.mode='';stopSpeech();topbar(true);setProg(null);const L=LV[i],st=L.steps[k];
+  const paras=st.txt.split('\n').map(p=>'<div class="say">'+p+'</div>').join('');
+  stage.innerHTML='<div class="card"><div class="qhead"><span>Onderdeel '+(i+1)+': '+L.t+'</span><span>'+(k+1)+' van '+L.steps.length+'</span></div><h2>'+st.h+'</h2>'+paras+(st.fig?'<div>'+st.fig()+'</div>':'')+(st.w?'<div class="wd" id="wd"></div>':'')+'<div class="row"><span id="lis"></span></div>'+navHtml()+'</div>';
+  if(st.w)WID[st.w]($('#wd'),st.o);
+  $('#lis').appendChild(listenBtn(say(st.h+'. '+st.txt.replace(/\n/g,' '))));
+  wireNav(k?()=>explain(i,k-1):null,null);
+  setMain(k<L.steps.length-1?'Volgende →':'Naar de vragen →',()=>{if(k<L.steps.length-1)explain(i,k+1);else if(S.keep&&S.lv===i&&!S.fin){showQ()}else startQuiz(i)});
+  window.scrollTo(0,0)}
+/* ----- vragen ----- */
+function startQuiz(i){S={lv:i,i:0,tries:0,pts:0,qs:LV[i].gen(),locked:false,log:[],mode:'quiz',t0:0,seq:[],snap:[],keep:true,saved:false,fin:false,one:false};showQ()}
+function progress(){const L=S.qs.length;let h='';for(let i=0;i<L;i++){h+='<i style="display:inline-block;width:20px;height:20px;margin:0 2px;border-radius:50%;border:3px solid '+(i<S.log.length?(S.log[i].pts?'#4aa83a':'#e8883a'):(i===S.i?'var(--blue)':'var(--line)'))+';background:'+(i<S.log.length?(S.log[i].pts?'#7ed36a':'#ffb066'):'#fff')+'"></i>'}return '<div class="center" style="margin:4px 0 10px">'+h+'</div>'}
+function showQ(){stopSpeech();window.scrollTo(0,0);S.fin=false;topbar(true);const q=S.qs[S.i],n=S.qs.length,tt=S.mode==='toets';setProg(S.i/n*100);
+  const lastLab=S.i===n-1?'Klaar ▶':'Volgende →';
+  if(S.snap[S.i]){stage.innerHTML=S.snap[S.i];S.locked=true;$('#lis').innerHTML='';$('#lis').appendChild(listenBtn(q.say||say(q.text)));wireNav(qPrev,askMenu);setMain(lastLab,qNext,false,true);return}
+  S.t0=Date.now();S.tries=0;S.locked=false;S.seq=[];
+  let h='<div class="card"><div class="qhead"><span>'+(tt?'⚡ Snelle toets':LV[S.lv].t)+'</span><span>Vraag '+(S.i+1)+' van '+n+'</span></div>'+progress();
+  if(q.fig)h+=q.fig;
+  h+='<div class="q">'+q.text+'</div><div id="ans">';
+  if(q.type==='mc')h+='<div class="opts'+(q.two?' two':'')+(q.four?' four':'')+'">'+q.opts.map(o=>'<button class="opt" type="button" data-v="'+esc(o.v)+'">'+o.h+'</button>').join('')+'</div>';
+  else if(q.type==='order'){const cs=shuffle(q.cards.map((c,i)=>i));h+='<div class="opts'+(q.cols?' c3':'')+'" id="ord">'+cs.map(i=>'<button class="opt" type="button" data-v="'+i+'">'+q.cards[i].h+'<span class="nb" hidden></span></button>').join('')+'</div>'}
+  else if(q.type==='custom')h+='<div id="cq"></div>';
+  else if(q.type==='num')h+='<div class="numq">'+(q.pre?'<span class="nu">'+q.pre+'</span>':'')+'<input id="numin" class="numin" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Jouw antwoord">'+(q.unit?'<span class="nu">'+q.unit+'</span>':'')+'<button class="btn" id="chk2" type="button">Controleer</button></div>';
+  h+='</div><div id="fbk" role="status" aria-live="polite"></div><div class="row"><span id="lis"></span></div>'+navHtml()+'</div>';
+  stage.innerHTML=h;$('#lis').appendChild(listenBtn(q.say||say(q.text)));
+  wireNav(qPrev,askMenu);setMain(lastLab,qNext,true);
+  if(q.type==='mc')$$('.opt').forEach(b=>b.onclick=()=>judge(b.dataset.v===q.ans,b));
+  else if(q.type==='custom')q.mount($('#cq'),(ok,msg)=>judge(ok,null,msg));
+  else if(q.type==='num'){const inp=$('#numin'),go=()=>{if(S.locked)return;const v=numVal(inp.value);if(v==null){fb('tip','Typ een getal. Bijvoorbeeld '+(q.ex||'12,5')+'.');inp.focus();return}inp.setAttribute('value',inp.value);judge(Math.abs(v-q.ans)<(q.tol||1e-9),null,q.msg?q.msg(v):null);if(!S.locked){inp.select()}};$('#chk2').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
+  else if(q.type==='order')$$('#ord > button').forEach(b=>b.onclick=()=>{if(S.locked||S.seq.includes(+b.dataset.v))return;sfx('tap');S.seq.push(+b.dataset.v);const nb=$('.nb',b);nb.hidden=false;nb.textContent=S.seq.length;b.classList.add('sel');
+    if(S.seq.length===q.cards.length){const ok=S.seq.every((v,i)=>q.cards[v].r===i);if(ok)judge(true);else{judge(false,null,'Nog niet goed. De volgorde klopt niet.'+(S.one?'':' Begin opnieuw.'));if(!S.locked){S.seq=[];$$('#ord > button').forEach(x=>{x.classList.remove('sel');$('.nb',x).hidden=true})}}}})}
+function fb(k,t){$('#fbk').innerHTML='<div class="fb '+k+'">'+t+'</div>'}
+function judge(ok,btn,msg){if(S.locked)return;const q=S.qs[S.i];
+  if(ok){S.locked=true;sfx('ok');const aw=S.tries===0?1:0,sec=Math.round((Date.now()-S.t0)/1000);S.pts+=aw;S.log.push({pts:aw,sec,part:q.part});topbar(true);if(btn)btn.classList.add('ok');
+    fb('ok',pick(KNOP_OK)+(S.one?'':' '+(aw?'+1 punt':'Geen punt, want het was niet de eerste keer goed.')));endQ()}
+  else{if(S.one)S.tries=2;S.tries++;sfx('no');if(btn){btn.classList.add('no');btn.disabled=true}
+    if(S.tries===1)fb('no',msg||'Nog niet goed. Probeer het nog een keer.');
+    else if(S.tries===2)$('#fbk').innerHTML='<div class="fb no">'+(msg||'Nog niet goed.')+'</div><div class="fb tip">'+q.tip+'</div>';
+    else{S.locked=true;const sec=Math.round((Date.now()-S.t0)/1000);S.log.push({pts:0,sec,part:q.part});
+      if(q.type==='mc')$$('.opt').forEach(b=>{if(b.dataset.v===q.ans)b.classList.add('ok')});
+      if(q.type==='order'){const o=q.cards.map((c,i)=>i).sort((a,b)=>q.cards[a].r-q.cards[b].r);$$('#ord > button').forEach(b=>{const nb=$('.nb',b);nb.hidden=false;nb.textContent=o.indexOf(+b.dataset.v)+1})}
+      if(q.reveal)q.reveal($('#cq'));
+      $('#fbk').innerHTML='<div class="fb no">Het goede antwoord is: '+q.show+'</div>'+(S.one?'':'<div class="fb tip">'+q.tip+'</div>');endQ()}}}
+function endQ(){$$('.opt').forEach(b=>b.disabled=true);if($('#numin')){$('#numin').disabled=true;$('#chk2').disabled=true}setMain(S.i===S.qs.length-1?'Klaar ▶':'Volgende →',qNext,false,true);$('#bMain').focus()}
+function finish(){setProg(100);window.scrollTo(0,0);const i=S.lv,p=S.pts,n=S.qs.length,old=DB.lv[i]||{};
+  const tot=S.log.reduce((a,x)=>a+x.sec,0);
+  if(!S.saved){S.saved=true;DB.lv[i]={done:true,pts:Math.max(old.pts||0,p),last:p,time:tot,n:(old.n||0)+1};save()}
+  S.mode='';S.fin=true;topbar(true);sfx('win');
+  const s=starsOf(p,n),r=p/n,all=LV.every((_,j)=>DB.lv[j]&&DB.lv[j].done);
+  let h='<div class="card center"><h1>Onderdeel '+(i+1)+' klaar!</h1><div class="stars">'+starTxt(s)+'</div><p class="big">'+p+' van '+n+' meteen goed</p><p>'+(r>=.9?'Fantastisch!':r>=.7?'Heel goed gedaan!':r>=.5?'Goed bezig. Probeer nog een keer voor meer sterren.':'Blijf oefenen, dan wordt het steeds makkelijker.')+'</p>';
+  if(all)h+='<div class="fb ok">Alle '+LV.length+' onderdelen klaar! '+totalPts()+' van '+NQ+' punten.</div>';
+  h+='<div class="row" style="justify-content:center"><button class="btn alt" id="ag" type="button">Nog een keer</button></div>'+navHtml()+'</div>';
+  stage.innerHTML=h;$('#ag').onclick=()=>startQuiz(i);
+  wireNav(()=>{S.i=n-1;S.mode='quiz';showQ()},null);
+  if(i<LV.length-1)setMain('Volgende →',()=>explain(i+1,0));else if(BOOK.length)setMain('Naar het boek ▶',bookMenu);else setMain('Naar de toets ▶',toetsIntro,false,true)}
+/* ----- opdrachten uit het boek: alleen stappen ----- */
+function bookMenu(){if(!BOOK.length){toetsIntro();return}S.mode='';S.keep=false;S.fin=false;stopSpeech();topbar(true);setProg(null);window.scrollTo(0,0);
+  const pages=[...new Set(BOOK.map(b=>b.page))];
+  let h='<div class="card"><h1>Opdrachten uit je boek</h1><div class="where">Pak je boek. Zoek <b>'+PAD+'</b>. Kies de opdracht waar je mee bezig bent.</div>';
+  pages.forEach(pg=>{h+='<h3>Bladzijde '+pg+'</h3><div class="lv">'+BOOK.filter(b=>b.page===pg).map(b=>'<button class="lvb bk" data-id="'+b.id+'" type="button"><span class="lvn" style="font-size:.95rem">'+b.nr+'</span><span><b>Opdracht '+b.nr+'</b><small>'+b.title+'</small></span><span class="st">'+(DB.book[b.id]?'✓':'')+'</span></button>').join('')+'</div>'});
+  h+=navHtml()+'</div>';
+  stage.innerHTML=h;$$('.lvb[data-id]').forEach(b=>b.onclick=()=>bookEx(b.dataset.id));
+  wireNav(()=>{S.lv=LV.length-1;explain(LV.length-1,LV[LV.length-1].steps.length-1)},null);setMain('Eerste opdracht →',()=>bookEx(BOOK[0].id))}
+const NEED={geodriehoek:'\u{1F4D0} geodriehoek',kompasroos:'\u{1F9ED} kompasroos',potlood:'\u270F\uFE0F potlood',liniaal:'\u{1F4CF} liniaal',overtrekpapier:'\u{1F4C4} overtrekpapier',rood:'\u{1F58D}\uFE0F rood potlood',schrift:'\u{1F4D3} je schrift'};
+const stOf=s=>typeof s==='string'?{t:s}:s;
+function stepHtml(s,i){const z=s.z?'<div class="zo"><b>Zo doe je dat:</b> '+s.z+'</div>':'',w=s.s?'<div class="sch"><b>Schrijf op:</b> '+s.s+'</div>':'',p=s.p&&HP[s.p]?'<button class="btn alt small show" type="button" data-p="'+s.p+'">\u{1F440} Laat zien</button><div class="pic" hidden></div>':'';
+  return '<div class="bstp" data-k="'+i+'"><div class="sh" role="button" tabindex="0" aria-pressed="false"><span class="n">'+(i+1)+'</span><b class="st">'+s.t+'</b></div>'+((z||w||p)?'<div class="bd">'+z+w+p+'</div>':'')+'</div>'}
+function bookEx(id){stopSpeech();topbar(true);setProg(null);S.mode='';const B=BOOK.find(x=>x.id===id),ix=BOOK.indexOf(B),isL=ix===BOOK.length-1,file='boek/p'+B.page+'-opdracht-'+B.nr+'.png',ST=B.steps.map(stOf);
+  stage.innerHTML='<div class="card"><div class="badges"><span class="badge">Bladzijde '+B.page+'</span><span class="badge o">Opdracht '+B.nr+'</span></div><h2>'+B.title+'</h2>'
+   +'<div class="where">Pak je boek. Sla open <b>bladzijde '+B.page+'</b> en zoek <b>opdracht '+B.nr+'</b>.</div>'
+   +'<a href="'+file+'" target="_blank" rel="noopener"><img class="bk" src="'+file+'" alt="Opdracht '+B.nr+' uit je boek, bladzijde '+B.page+'"></a><p class="note center" style="margin:0">Tik op de afbeelding om groter te zien.</p>'
+   +'<h3>Wat moet je doen?</h3>'+(B.doel?'<p class="doel">'+B.doel+'</p>':'')
+   +(B.need?'<div class="need"><b>Pak:</b> '+B.need.map(n=>'<span class="nd">'+(NEED[n]||n)+'</span>').join('')+'</div>':'')
+   +'<h3>Stap voor stap</h3><p class="note" style="margin:0 0 6px">Tik op het rondje als je een stap gedaan hebt.</p><div id="sts">'+ST.map(stepHtml).join('')+'</div><div id="sd"></div>'
+   +'<div class="row"><span id="lis"></span></div>'+navHtml()+'</div>';
+  $('#lis').appendChild(listenBtn(say('Opdracht '+B.nr+'. '+B.title+'. '+(B.doel||'')+' '+ST.map((s,i)=>'Stap '+(i+1)+'. '+s.t+'. '+(s.z?'Zo doe je dat. '+s.z+' ':'')+(s.s?'Schrijf op. '+s.s:'')).join(' '))));
+  const upd=()=>{const n=$$('#sts .bstp.done').length;$('#sd').innerHTML=n===ST.length?'<div class="fb ok">Opdracht '+B.nr+' klaar! Goed gedaan.</div>':'';if(n===ST.length&&!DB.book[B.id]){DB.book[B.id]=1;save();sfx('win')}};
+  $$('#sts .bstp').forEach(el=>{const sh=$('.sh',el),tg=()=>{sfx('tap');const d=el.classList.toggle('done');sh.setAttribute('aria-pressed',d?'true':'false');$('.n',sh).textContent=d?'\u2713':(+el.dataset.k+1);upd()};
+    sh.onclick=tg;sh.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};
+    const b=$('.show',el);if(b){const pc=$('.pic',el);b.onclick=()=>{sfx('tap');if(pc.hidden){if(!pc.innerHTML)pc.innerHTML=HP[b.dataset.p]();pc.hidden=false;b.textContent='\u{1F648} Verberg plaatje'}else{pc.hidden=true;b.textContent='\u{1F440} Laat zien'}}}});
+  wireNav(()=>ix>0?bookEx(BOOK[ix-1].id):bookMenu(),null);
+  setMain(isL?'Naar de toets \u25B6':'Volgende opdracht \u2192',()=>{if(!DB.book[B.id]){DB.book[B.id]=1;save()}isL?toetsIntro():bookEx(BOOK[ix+1].id)},false,isL);
+  window.scrollTo(0,0)}
+/* ----- snelle toets ----- */
+function toetsIntro(){S.mode='';S.keep=false;S.fin=false;stopSpeech();topbar(true);setProg(null);window.scrollTo(0,0);const T=DB.toets;
+  stage.innerHTML='<div class="card center"><h1>⚡ Snelle toets</h1><p class="big">10 vragen</p><p>Je hebt 1 kans per vraag. Aan het eind zie je hoeveel procent je weet van deze les.</p>'+(T?'<div class="fb ok">Laatste keer: <b>'+T.last+'%</b> · Beste: <b>'+T.best+'%</b></div>':'')+navHtml()+'</div>';
+  wireNav(()=>BOOK.length?bookEx(BOOK[BOOK.length-1].id):explain(LV.length-1,LV[LV.length-1].steps.length-1),null);setMain(T?'Toets opnieuw ▶':'Start de toets ▶',startToets,false,true)}
+function startToets(){S={lv:null,i:0,tries:0,pts:0,qs:TOETS(),locked:false,log:[],mode:'toets',t0:0,seq:[],snap:[],keep:false,saved:false,fin:false,one:true};showQ()}
+function toetsDone(){setProg(100);window.scrollTo(0,0);const n=S.qs.length,p=S.pts,pct=Math.round(p/n*100),old=DB.toets||{};
+  if(!S.saved){S.saved=true;DB.toets={last:pct,best:Math.max(old.best||0,pct),n:(old.n||0)+1};save()}
+  S.mode='';S.fin=true;topbar(true);sfx('win');
+  const kl=pct>=90?'good':pct>=60?'mid':'low',msg=pct>=90?'Wauw! Je weet bijna alles van deze les.':pct>=70?'Goed! Je weet de meeste dingen.':pct>=50?'Je bent op weg. Oefen de onderdelen hieronder nog een keer.':'Nog even oefenen. Doe de onderdelen hieronder nog een keer.';
+  const miss={};S.log.forEach(x=>{if(x.part!=null&&!x.pts)miss[x.part]=(miss[x.part]||0)+1});
+  const weak=Object.keys(miss).map(Number).sort((a,b)=>a-b);
+  let h='<div class="card center"><h1>Jouw resultaat</h1><div class="pct '+kl+'">'+pct+'%</div><p class="big">'+p+' van '+n+' goed</p><p>'+msg+'</p>';
+  if(weak.length)h+='<div style="text-align:left"><h3>Oefen nog een keer</h3><div class="lv">'+weak.map(j=>'<button class="lvb" data-w="'+j+'" type="button"><span class="lvn">'+(j+1)+'</span><span><b>'+LV[j].t+'</b><small>'+miss[j]+' fout</small></span></button>').join('')+'</div></div>';
+  else h+='<div class="fb ok">Alles goed! Je hoeft niets meer te oefenen.</div>';
+  h+='<div class="row" style="justify-content:center"><button class="btn alt" id="ag" type="button">Toets opnieuw</button></div>'+navHtml()+'</div>';
+  stage.innerHTML=h;$('#ag').onclick=startToets;$$('[data-w]').forEach(b=>b.onclick=()=>explain(+b.dataset.w,0));
+  wireNav(()=>{S.i=n-1;S.mode='toets';showQ()},null);setMain('Naar het menu ▶',menu,false,true)}
+window.BR={S:()=>S,LV,BOOK,M,WID,TOETS};
+if(DB.name)menu();else nameScreen();
+
+</script></body></html>
