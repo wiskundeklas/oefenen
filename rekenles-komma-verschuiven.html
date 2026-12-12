@@ -204,6 +204,12 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .fig.schuif{max-width:300px}
 .ksd{font:800 30px Lexend,sans-serif;text-anchor:middle;fill:var(--ink)}.ksd.pd{fill:#b08d6e;font-style:italic}
 .ksc{font:800 38px Lexend,sans-serif;text-anchor:middle}.ksc.cur{fill:#e8590c}.ksc.old,.ksc.ghost{fill:#d8c8b8}
+/* kommagetallen keer */
+.kx{color:#e03131;text-decoration-thickness:3px}.khl{background:#fff3bf;border-radius:6px;padding:0 2px;color:inherit;font:inherit}
+.bigv.sm2{font-size:1.5rem;color:var(--soft)}
+.kcand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.kcand span{font:800 1.25rem Lexend,sans-serif;padding:.3rem .7rem;border-radius:10px;border:2px solid var(--line);background:#fff}
+.kcand span.ok{background:#e6f6ee;border-color:#1a9a62}.kcand span.no{color:#b08d6e;text-decoration:line-through}
 </style><script src="dyslexie.js"></script></head><body><a href="index.html" id="back" style="display:inline-block;margin:10px 14px 0;color:#d9620b;font:700 15px/1.2 system-ui,sans-serif;text-decoration:none">← Alle lessen</a>
 <div class="wrap">
 <header class="bar" id="bar" hidden>
@@ -512,7 +518,22 @@ function jumpSvg(lab,arc,o){o=o||{};const n=lab.length,x0=34,x1=306,X=i=>x0+i*(x
   arc.forEach((t,i)=>{if(t==null)return;const a=X(i),b=X(i+1),m=(a+b)/2;s+='<path d="M'+(a+3).toFixed(1)+' 60 Q'+m.toFixed(1)+' 14 '+(b-3).toFixed(1)+' 60" fill="none" stroke="'+(o.back?'#e03131':'#2a6fdb')+'" stroke-width="3"/>'+(o.back?'<path d="M'+(a+3).toFixed(1)+' 60 l9 -5 m-9 5 l1 -10" stroke="#e03131" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M'+(b-3).toFixed(1)+' 60 l-9 -5 m9 5 l-1 -10" stroke="#2a6fdb" stroke-width="3" fill="none" stroke-linecap="round"/>')+'<text x="'+m.toFixed(1)+'" y="30" class="ct" fill="'+(o.back?'#e03131':'#2a6fdb')+'">'+t+'</text>'});
   return '<svg class="fig nl" viewBox="0 0 340 106" role="img" aria-label="'+(o.aria||'Sprongen op een lijn')+'">'+s+'</svg>'}
 
-/* ---------- komma verschuiven: × en : 10, 100, 1000 ---------- */
+/* ---------- kommagetallen als rij hokjes: komma onder komma, rechts of links tegen elkaar ---------- */
+function kgrid(xs,mode,o){o=o||{};const S=xs.map(x=>String(x).replace('.',','));
+  const dec=s=>s.indexOf(',')<0?0:s.length-s.indexOf(',')-1,dmax=Math.max(...S.map(dec));
+  const R=S.map(s=>{const t=s.split('').map(ch=>({ch,pd:false}));if(o.pad&&dec(s)<dmax){if(dec(s)===0)t.push({ch:',',pd:true});for(let k=dec(s);k<dmax;k++)t.push({ch:'0',pd:true})}return t});
+  const cI=R.map(t=>{const k=t.findIndex(c=>c.ch===',');return k<0?t.length:k}),L=R.map(t=>t.length);
+  let off;if(mode==='komma'){const m=Math.max(...cI);off=cI.map(c=>m-c)}else if(mode==='rechts'){const m=Math.max(...L);off=L.map(l=>m-l)}else off=R.map(()=>0);
+  const W=Math.max(...R.map((t,i)=>off[i]+t.length)),cc=mode==='komma'?Math.max(...cI):-1;
+  let h='<table class="kg'+(o.small?' sm':'')+'" role="img" aria-label="'+(o.aria||'Getallen onder elkaar')+'">';
+  R.forEach((t,i)=>{h+='<tr><td class="op">'+(o.op&&i===R.length-1?o.op:'')+'</td>';
+    for(let c=0;c<W;c++){const k=c-off[i],cell=k>=0&&k<t.length?t[k]:null;h+='<td class="'+(c===cc&&o.hlc?'hc ':'')+(cell&&cell.pd?'pd ':'')+(cell&&cell.ch===','&&o.bad?'bad':'')+'">'+(cell?cell.ch:'')+'</td>'}
+    h+='</tr>'});
+  if(o.line)h+='<tr class="ln"><td></td>'+'<td></td>'.repeat(W)+'</tr><tr><td></td>'+'<td></td>'.repeat(W)+'</tr>';
+  return h+'</table>'}
+/* waarde van een plan (plus of min) als kommagetal */
+const pv=P=>r6(P.ans/Math.pow(10,P.dec||0));
+/* ---------- komma verschuiven (gedeeld): × en : 10, 100, 1000 ---------- */
 /* k > 0: keer 10^k (komma naar rechts), k < 0: delen door 10^|k| (komma naar links) */
 function shiftInfo(s,k){const t=String(s).replace('.',','),p=t.indexOf(','),D=(p<0?t:t.replace(',','')).split(''),c0=p<0?D.length:p,c1=c0+k,pre=Math.max(0,1-c1),post=Math.max(0,c1-D.length);
   return {digs:Array(pre).fill('0').concat(D,Array(post).fill('0')),pre,post,c0:c0+pre,c1:c1+pre,n:D.length+pre+post,whole:p<0}}
@@ -536,6 +557,8 @@ function schuifSvg(s,k,o){o=o||{};const after=!!o.after&&k!==0,I=shiftInfo(s,aft
       h+='<path d="M'+x1+' 46 Q'+xm+' 10 '+x2+' 46" fill="none" stroke="'+col+'" stroke-width="3"/><path d="M'+x2+' 46 l'+(-8*st)+' -5 m'+(8*st)+' 5 l'+(-1*st)+' -10" stroke="'+col+'" stroke-width="3" fill="none" stroke-linecap="round"/>'}}
   else h+=cm(I.c0,I.whole?'ghost':'cur');
   return '<svg class="fig schuif" viewBox="0 0 '+W+' 98" style="max-width:'+Math.round(W*1.15)+'px" role="img" aria-label="'+(o.aria||'De komma verschuift')+'">'+h+'</svg>'}
+
+/* ---------- komma verschuiven: × en : 10, 100, 1000 ---------- */
 /* widget: kies een som en kijk hoe de komma springt */
 function wSchuif(box,ops,nums){let i=0,op=0;
   const paint=()=>{const s=nums[i];

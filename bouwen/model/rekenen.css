@@ -91,3 +91,9 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .fig.schuif{max-width:300px}
 .ksd{font:800 30px Lexend,sans-serif;text-anchor:middle;fill:var(--ink)}.ksd.pd{fill:#b08d6e;font-style:italic}
 .ksc{font:800 38px Lexend,sans-serif;text-anchor:middle}.ksc.cur{fill:#e8590c}.ksc.old,.ksc.ghost{fill:#d8c8b8}
+/* kommagetallen keer */
+.kx{color:#e03131;text-decoration-thickness:3px}.khl{background:#fff3bf;border-radius:6px;padding:0 2px;color:inherit;font:inherit}
+.bigv.sm2{font-size:1.5rem;color:var(--soft)}
+.kcand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.kcand span{font:800 1.25rem Lexend,sans-serif;padding:.3rem .7rem;border-radius:10px;border:2px solid var(--line);background:#fff}
+.kcand span.ok{background:#e6f6ee;border-color:#1a9a62}.kcand span.no{color:#b08d6e;text-decoration:line-through}

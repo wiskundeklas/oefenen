@@ -105,6 +105,11 @@
    "note": "Keer en delen door 10, 100 en 1000: de komma schuift. Ook meter, kilo en liter. Uitleg en 30 vragen.",
    "url": "rekenles-komma-verschuiven.html"
   },
+  "kommakeer": {
+   "title": "Kommagetallen keer",
+   "note": "Reken zonder komma, tel de cijfers achter de komma en zet de komma terug. Schat om te controleren. Uitleg en 30 vragen.",
+   "url": "rekenles-komma-keer.html"
+  },
   "verhoudingen": {
    "title": "Verhoudingen",
    "note": "De verhoudingstabel, recepten, prijs per stuk en prijs per 100 gram. Uitleg en 30 vragen.",
@@ -171,6 +176,7 @@
    "kommagetallen",
    "kommaplusmin",
    "kommaschuif",
+   "kommakeer",
    "decimalen",
    "breuken",
    "vereenvoudigen",
