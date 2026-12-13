@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5.5 Hoeken tekenen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f3ff;--ink:#17324d;--soft:#4b6580;--blue:#2a6fdb;--blue2:#1d57b3;--orange:#e8870a;--good:#1d8a4a;--goodbg:#dff3e6;--oops:#c0392b;--oopsbg:#fde7e3;--card:#fff;--line:#c4dcf2;--yel:#ffc533;--rood:#d6336c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 Lexend,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:12px 16px 60px}
+header.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.who{display:flex;align-items:center;gap:10px;font-weight:600;flex:1;min-width:140px}.who svg{width:44px;height:44px}
+.chip{border:0;border-radius:999px;padding:8px 14px;font:600 14px Lexend,sans-serif;background:var(--blue);color:#fff;cursor:pointer;min-height:40px}
+.chip.pts{background:var(--yel);color:#4a3200;cursor:default}
+.prog{height:12px;border-radius:99px;background:#c4dcf2;overflow:hidden;margin:6px 0 14px}.prog i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 18px 20px;margin-bottom:14px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0 .4em}h2{font-size:1.4rem;margin:.2em 0 .5em}h3{font-size:1.1rem;margin:.9em 0 .3em}
+p{margin:.5em 0}.note{color:var(--soft);font-size:.9rem}.center{text-align:center}
+.btn{border:0;border-radius:14px;padding:12px 20px;font:600 1.05rem Lexend,sans-serif;background:var(--blue);color:#fff;cursor:pointer;min-height:50px;box-shadow:0 3px 0 var(--blue2)}
+.btn:active{transform:translateY(2px);box-shadow:none}.btn:disabled{opacity:.5;box-shadow:none;cursor:default}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue);box-shadow:none}.btn.small{min-height:40px;padding:6px 14px;font-size:.95rem}
+.btn.good{background:var(--good);box-shadow:0 3px 0 #146b37}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.row.sp{justify-content:space-between}
+.qhead{display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:.9rem;font-weight:600}
+.q{font-size:1.2rem;font-weight:600;margin:8px 0}
+.opts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}.opts.two{grid-template-columns:1fr 1fr}.opts.four{grid-template-columns:1fr 1fr}
+.opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;font:600 1.05rem Lexend,sans-serif;color:var(--ink);cursor:pointer;text-align:left;min-height:54px}
+.opt:hover{border-color:var(--blue)}.opt.ok{background:var(--goodbg);border-color:var(--good)}.opt.no{background:var(--oopsbg);border-color:var(--oops);opacity:.8}
+.opt svg{display:block;margin:0 auto;width:90px;height:auto}.opts.sg .opt{text-align:center}
+.fb{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:600}.fb.ok{background:var(--goodbg);color:#0f5a2c}.fb.no{background:var(--oopsbg);color:#7a2118}.fb.tip{background:#fff6d9;color:#5a4300;font-weight:400}
+.say{background:#f1f7ff;border-left:5px solid var(--blue);border-radius:10px;padding:10px 14px;margin:12px 0}
+.big{font-weight:700;font-size:1.3em}
+.kw{background:#fff0b3;border-radius:6px;padding:0 6px;font-weight:700}
+.fig{display:block;width:100%;margin:6px auto;touch-action:manipulation}.fig.ang{max-width:260px}.fig.poly{max-width:260px}
+.ray{stroke:var(--ink);stroke-width:4;stroke-linecap:round}.ray2{stroke:var(--blue);stroke-width:4;stroke-linecap:round}.ray.ghost{stroke:#9bb;stroke-dasharray:6 6;stroke-width:3}
+.arc{fill:none;stroke:var(--orange);stroke-width:3}.sgn{fill:none;stroke:var(--rood);stroke-width:3;stroke-linejoin:round}
+.geo{fill:rgba(255,197,51,.38);stroke:#b88600;stroke-width:3;stroke-linejoin:round}
+.vd{fill:var(--ink)}.pg{fill:#eaf4ff;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round}.lt{font:700 13px Lexend,sans-serif;fill:var(--ink)}
+.hd{fill:var(--orange);stroke:#fff;stroke-width:3;cursor:grab}.dr{touch-action:none;user-select:none;-webkit-user-select:none}
+.vtx{fill:#fff;stroke:var(--blue);stroke-width:3;cursor:pointer}.vtx.sel{fill:var(--orange)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.acard{position:relative;border:2px solid var(--line);background:#fff;border-radius:14px;padding:4px 4px 8px;cursor:pointer;font:inherit;color:inherit;text-align:center}
+.acard:hover{border-color:var(--blue)}.acard.ok{background:var(--goodbg);border-color:var(--good)}.acard.no{background:var(--oopsbg);border-color:var(--oops);opacity:.8}
+.acard b{display:block}.acard .nb{position:absolute;top:6px;right:8px;background:var(--blue);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:700}
+.acard .fig{max-width:150px}.acard.sel{border-color:var(--blue);background:#eef5ff}
+.mrow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.mrow .fig{max-width:110px;margin:0}
+.mrow .tri{display:flex;gap:6px;flex-wrap:wrap}.mrow .tri button{flex:1;min-width:70px;border:2px solid var(--line);background:#fff;border-radius:12px;font:600 .95rem Lexend,sans-serif;padding:8px 4px;cursor:pointer;min-height:44px;color:var(--ink)}
+.mrow .tri button.sel{background:var(--blue);color:#fff;border-color:var(--blue)}.mrow .tri button.ok{background:var(--goodbg);border-color:var(--good);color:var(--ink)}.mrow .tri button.no{background:var(--oopsbg);border-color:var(--oops);color:var(--ink)}
+.slider{width:100%;height:44px;accent-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.c2{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:600 1rem Lexend,sans-serif;color:var(--ink);cursor:pointer;min-height:42px}.c2.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+.wd{background:#f6faff;border:2px dashed var(--line);border-radius:16px;padding:12px;margin:12px 0}
+.verd{text-align:center;font-weight:700;font-size:1.25rem;min-height:1.6em}
+.lv{display:grid;gap:10px;margin-top:10px}.lvb{display:flex;align-items:center;gap:12px;border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.lvb:hover{border-color:var(--blue)}.lvb b{display:block}.lvb small{color:var(--soft)}.lvn{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;flex:none}.lvb.done .lvn{background:var(--good)}
+.lvb .st{margin-left:auto;color:#e5a400;font-size:1.3rem;white-space:nowrap}
+.lvb.bk{border-color:var(--orange);background:#fff8ec}.lvb.bk .lvn{background:var(--orange)}
+.stars{font-size:2.4rem;text-align:center;letter-spacing:6px;color:#e5a400}
+input.nm{font:600 1.2rem Lexend,sans-serif;width:100%;padding:12px;border:3px solid var(--line);border-radius:14px;color:var(--ink)}
+.lg{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:6px}.lg th,.lg td{text-align:left;padding:3px 8px 3px 0;border-bottom:1px solid var(--line)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.badge{background:var(--blue);color:#fff;border-radius:12px;padding:6px 14px;font-weight:700}.badge.o{background:var(--orange)}
+.where{background:#fff6d9;border:2px solid #f0d27a;border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:600}
+.stp{display:flex;gap:10px;align-items:flex-start;background:#f1f7ff;border-radius:12px;padding:10px 12px;margin:8px 0}.stp .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center}
+.ans{background:var(--goodbg);border:2px solid var(--good);border-radius:14px;padding:12px 14px;margin:10px 0}.ans ul{margin:.3em 0 0;padding-left:1.2em}
+img.bk{display:block;width:100%;border-radius:12px;border:2px solid var(--line);margin:8px 0}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}.pop{animation:pop .35s}
+.nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:10px 0 4px;margin-top:14px;background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0))}
+.nav .btn{padding:10px 6px;font-size:1rem;min-height:52px}
+.rn{font:600 10.5px Lexend,sans-serif;fill:#17324d}.rl{font:700 11px Lexend,sans-serif;fill:#8aa3bd}
+.bub{font:700 14px Lexend,sans-serif;fill:#b35f00;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.opt.sel{border-color:var(--blue);background:#eef5ff}.opt .nb{margin-left:8px;background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;font-weight:700}
+.vt:hover circle{fill:#ffe9b0}
+.qhead span:last-child{white-space:nowrap}
+.nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:10px 0 4px;margin-top:14px;background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0))}
+.nav .btn{padding:10px 6px;font-size:1rem;min-height:52px}
+.opt.sel{border-color:var(--blue);background:#eef5ff}.opt .nb{margin-left:8px;background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;font-weight:700}
+.qhead span:last-child{white-space:nowrap}
+.stp{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stp.done{background:var(--goodbg)}.stp.done .n{background:var(--good)}
+.pct{font:700 4.6rem/1.1 Lexend,sans-serif;margin:6px 0}.pct.good{color:var(--good)}.pct.mid{color:var(--orange)}.pct.low{color:var(--oops)}
+.lvb.tt .lvn{background:var(--yel);color:var(--ink)}
+.bub{font:700 14px Lexend,sans-serif;fill:#b35f00;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.vt:hover circle{fill:#ffe9b0}
+.opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.c3 .opt{min-width:0;overflow:hidden}.opts.c3 .opt{padding:6px;position:relative}.opts.c3 .opt .nb{position:absolute;top:4px;right:4px;margin:0}
+.lvb .st{text-align:center;line-height:1.2}.lvb .st small{display:block;font-size:.8rem}
+
+.angpair{display:flex;align-items:center;justify-content:center;gap:10px}.angpair .fig{margin:0}.angpair .pap{flex:0 0 76px;max-width:76px}.angpair .ang:not(.pap){flex:1 1 0;min-width:0;max-width:220px}
+.angpair .poly{flex:1 1 0;min-width:0;max-width:240px}
+
+/* ---- opdrachten uit het boek: stappen met hulp ---- */
+.doel{font-weight:600;margin:4px 0 8px}
+.need{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px;font-size:.95rem}.need>b{margin-right:2px}
+.need .nd{background:#fff6d9;border:2px solid #f0d27a;border-radius:999px;padding:3px 12px;font-weight:600;white-space:nowrap}
+.bstp{background:#f1f7ff;border-radius:14px;margin:10px 0;overflow:hidden;border:2px solid transparent}
+.bstp .sh{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bstp .sh .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.bstp .sh .st{font-weight:700;line-height:1.35;padding-top:4px}
+.bstp .bd{padding:0 12px 12px 12px}
+.bstp.done{background:var(--goodbg)}.bstp.done .n{background:var(--good)}.bstp.done .bd{display:none}.bstp.done .st{font-weight:600}
+.zo{background:#fff6d9;border-left:5px solid #f0b429;border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:.95rem;line-height:1.5}
+.sch{margin:0 0 8px;font-size:.95rem;line-height:1.5}.sch::before{content:'\270F\FE0F ';}
+.bstp .show{margin-top:2px}
+.pic{background:#fff;border:2px dashed var(--line);border-radius:14px;padding:10px;margin-top:10px}
+.hcap{font-size:.92rem;line-height:1.5;margin:8px 0 2px}
+.hrow{display:flex;gap:10px;align-items:center;margin:8px 0}.hrow .hsv{flex:0 0 48%;max-width:190px;min-width:0}.hrow .htx{flex:1 1 0;min-width:0;font-size:.95rem;line-height:1.45}
+.hrow .fig{margin:0}
+.h2c{display:flex;gap:8px;justify-content:center}.h2c .fig{flex:1 1 0;min-width:0;max-width:150px}
+.hw{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:700}
+.hw-r{background:var(--goodbg);color:#146b37}.hw-s{background:#ffe9c4;color:#8a4a00}.hw-t{background:#dce9ff;color:#1d57b3}
+.h4{list-style:none;counter-reset:h;margin:8px 0;padding:0}.h4 li{counter-increment:h;position:relative;padding:4px 0 4px 36px;min-height:30px;line-height:1.45;font-size:.95rem}
+.h4 li::before{content:counter(h);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;display:grid;place-items:center}
+.hp-t{font:700 13px Lexend,sans-serif;fill:#17324d}.hp-s{font:600 10.5px Lexend,sans-serif;fill:#4b6580}.hp-n{font:700 13px Lexend,sans-serif;fill:#fff}.hp-q{font:800 22px Lexend,sans-serif;fill:#b35f00}
+.sg{display:inline-block;font-size:1.7em;line-height:.8;font-weight:700;color:#d6336c;min-width:1.1em;text-align:center;vertical-align:-.1em}
+/* invulvak voor een getal (ook voor wiskundelessen) */
+.numq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.numin{font:700 1.5rem Lexend,sans-serif;width:150px;max-width:60vw;padding:8px 10px;border:3px solid var(--line);border-radius:14px;text-align:center;color:var(--ink);background:#fff}
+.numin:focus{outline:3px solid var(--blue);outline-offset:1px}
+.numin:disabled{background:#fffaf4;color:var(--ink)}
+.nu{font:700 1.3rem Lexend,sans-serif}
+/* menu met grote letters op een smal scherm: sterren onder de tekst, dan past alles */
+@media (max-width:400px){html.lh-g1 .lvb,html.lh-g2 .lvb{flex-wrap:wrap;row-gap:4px}html.lh-g1 .lvb>span:not(.lvn):not(.st),html.lh-g2 .lvb>span:not(.lvn):not(.st){flex:1 1 0;min-width:0}html.lh-g1 .lvb .st,html.lh-g2 .lvb .st{flex-basis:100%;margin-left:56px;text-align:left}html.lh-g1 .lvb .st small,html.lh-g2 .lvb .st small{display:inline;margin-left:8px}}
+/* stappenbalk bij zelf een hoek tekenen (5.5) */
+.t6bar{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:0 0 8px}
+.t6s{font:700 .8rem Lexend,sans-serif;padding:4px 9px;border-radius:999px;background:#eef3f9;color:#4a5a6e;border:2px solid #d6e2f0}
+.t6s.nu{background:#fff3d6;border-color:#e8870a;color:#7a4300}
+.t6s.ok{background:#e6f6ea;border-color:#2f9e44;color:#1e6b30}
+.t6lijn{stroke-dasharray:130;stroke-dashoffset:130;animation:t6l .7s ease-out forwards}
+@keyframes t6l{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.t6lijn{animation:none;stroke-dashoffset:0}}
+</style><script src="dyslexie.js"></script></head><body><a href="index.html#wiskunde" id="back" style="display:inline-block;margin:10px 14px 0;color:#2a6fdb;font:700 15px/1.2 system-ui,sans-serif;text-decoration:none">← Wiskundelessen</a>
+<div class="wrap">
+<header class="bar" id="bar" hidden>
+ <div class="who"><span id="av"></span><span id="nm"></span></div>
+ <button class="chip" id="tp" type="button">🗣 Stem kiezen</button><button class="chip" id="ts" type="button"></button><span class="chip pts" id="pt">0 punten</span>
+</header>
+<div id="vmsg" class="fb tip" hidden></div><div class="card" id="vp" hidden></div>
+<div class="prog" id="pg" hidden><i></i></div>
+<main id="stage"></main>
+</div>
+<script src="resultaten.js"></script>
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY='wiskunde-hoeken-tekenen-55-v1';
+let DB={name:'',lv:{},book:{},voice:true,sound:true};
+try{const r=localStorage.getItem(KEY);if(r)DB=Object.assign(DB,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- geluid en stem ---------- */
+let AC=null;
+function tone(f,t,d,type,g){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=type||'sine';o.frequency.value=f;v.gain.setValueAtTime(0.0001,AC.currentTime+t);v.gain.exponentialRampToValueAtTime(g||.12,AC.currentTime+t+.02);v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+d);o.connect(v);v.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d+.05)}catch(e){}}
+function sfx(k){if(!DB.sound)return;
+  if(k==='ok'){[523,659,784].forEach((f,i)=>tone(f,i*.1,.25))}
+  else if(k==='no'){tone(300,0,.18,'triangle',.08);tone(260,.14,.22,'triangle',.08)}
+  else if(k==='tap')tone(620,0,.07,'sine',.07);
+  else if(k==='win'){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.12,.3))}}
+let VOICES=[];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^nl([-_]|$)/i.test(v.lang))}catch(e){VOICES=[]}}
+try{loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
+function vScore(v){let n=0;if(/nl[-_]NL/i.test(v.lang))n+=3;if(/natural|online|neural|premium|enhanced|siri/i.test(v.name))n+=5;if(/colette|fenna|claire|ellen|google nederlands|female|vrouw|dena/i.test(v.name))n+=3;if(/maarten|xander|frank|ruben|arnaud/i.test(v.name))n-=2;if(v.localService)n+=1;return n}
+function bestVoice(){loadVoices();if(!VOICES.length)return null;if(DB.voiceName){const m=VOICES.find(v=>v.name===DB.voiceName);if(m)return m}return VOICES.slice().sort((a,b)=>vScore(b)-vScore(a))[0]}
+function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}}
+let vmT=0;
+function noVoiceMsg(){const m=$('#vmsg');m.textContent='Op dit apparaat is geen Nederlandse stem gevonden. Daarom lees ik niet voor. Installeer een Nederlandse stem in de instellingen van je apparaat (bij Spraak), of gebruik Microsoft Edge of Google Chrome.';m.hidden=false;clearTimeout(vmT);vmT=setTimeout(()=>{m.hidden=true},9000)}
+function speak(t){if(!t)return;try{const v=bestVoice();if(!v){noVoiceMsg();return}stopSpeech();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=DB.rate||.9;u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+function listenBtn(t){const b=document.createElement('button');b.type='button';b.className='btn alt small';b.textContent='\u{1F50A} Lees voor';b.onclick=()=>speak(t);return b}
+const say=s=>String(s).replace(/<[^>]+>/g,' ').replace(/∠/g,'hoek ').replace(/\s?°C/g,' graden').replace(/°/g,' graden').replace(/₁/g,' 1').replace(/₂/g,' 2').replace(/[∟┐]/g,'hoekje').replace(/&nbsp;/g,' ').replace(/€\s?0,(\d\d)/g,'$1 cent').replace(/€\s?(\d+),(\d\d)/g,'$1 euro $2').replace(/€\s?(\d+)/g,'$1 euro').replace(/%/g,' procent').replace(/×/g,' keer ').replace(/−/g,' min ').replace(/\s+/g,' ').trim();
+
+let S={lv:null,i:0,tries:0,pts:0,qs:[],locked:false,log:[],mode:'',t0:0,seq:[],snap:[],keep:false,saved:false,fin:false};const stage=$('#stage');
+
+/* ---------- gedeelde hulpjes ---------- */
+const O=(v,h)=>({v,h:h==null?v:h});
+const chipsH=(list,sel,att,f)=>'<div class="chips">'+list.map(x=>'<button type="button" class="c2'+(String(sel)===String(x)?' sel':'')+'" '+att+'="'+x+'">'+(f?f(x):x)+'</button>').join('')+'</div>';
+function build(plan,make){const seen=new Set(),out=[];let t=0;plan=shuffle(plan);
+  while(out.length<plan.length&&t<800){t++;const q=make(plan[out.length]);if(!q||seen.has(q.key))continue;seen.add(q.key);out.push(q)}
+  return out}
+const IMGB=(f,t)=>()=>'<img class="bk" src="boek/'+f+'" alt="'+t+'"><p class="note center">'+t+'</p>';
+
+/* ---------- hulpplaatjes bij de boekopdrachten ("Laat zien") ----------
+   Elke functie geeft een stukje HTML met een plaatje en korte uitleg.
+   Gebruik in een boekstap:  {t:'...', z:'...', p:'pap'}  */
+const HP=(()=>{
+  const INK='#17324d',BLUE='#2a6fdb',OR='#e8870a',RO='#d6336c',SOFT='#4b6580',YEL='#c99a00';
+  const rd=d=>d*Math.PI/180,F=n=>(+n).toFixed(1);
+  /* punt vanuit c, hoek a (graden, tegen de klok in vanaf rechts), afstand r */
+  const pt=(c,a,r)=>[c[0]+r*Math.cos(rd(a)),c[1]-r*Math.sin(rd(a))];
+  /* punt op een kompasroos: b = graden met de klok mee vanaf boven */
+  const pb=(c,b,r)=>[c[0]+r*Math.sin(rd(b)),c[1]-r*Math.cos(rd(b))];
+  const ln=(p,q,st,w,ex)=>'<line x1="'+F(p[0])+'" y1="'+F(p[1])+'" x2="'+F(q[0])+'" y2="'+F(q[1])+'" stroke="'+st+'" stroke-width="'+(w||3)+'" stroke-linecap="round"'+(ex||'')+'/>';
+  const tx=(p,t,c,an)=>'<text class="'+(c||'hp-t')+'" x="'+F(p[0])+'" y="'+F(p[1])+'" text-anchor="'+(an||'middle')+'" dominant-baseline="middle">'+t+'</text>';
+  const dot=(p,r,fill,st)=>'<circle cx="'+F(p[0])+'" cy="'+F(p[1])+'" r="'+r+'" fill="'+fill+'"'+(st?' stroke="'+st+'" stroke-width="2"':'')+'/>';
+  /* boogje tussen twee richtingen (tegen de klok in, a1<a2) */
+  const arc=(c,a1,a2,r,st,w)=>{const p=pt(c,a1,r),q=pt(c,a2,r);return '<path d="M'+F(p[0])+','+F(p[1])+' A'+r+' '+r+' 0 '+(Math.abs(a2-a1)>180?1:0)+' 0 '+F(q[0])+','+F(q[1])+'" fill="none" stroke="'+st+'" stroke-width="'+(w||3)+'" stroke-linecap="round"/>'};
+  /* hoekje voor een rechte hoek */
+  const sq=(c,a1,a2,s,st)=>{const p=pt(c,a1,s),q=pt(c,a2,s),m=[p[0]+q[0]-c[0],p[1]+q[1]-c[1]];return '<path d="M'+F(p[0])+','+F(p[1])+' L'+F(m[0])+','+F(m[1])+' L'+F(q[0])+','+F(q[1])+'" fill="none" stroke="'+(st||RO)+'" stroke-width="2.5" stroke-linejoin="round"/>'};
+  const svg=(vb,body,alt,mw)=>'<svg class="fig" viewBox="'+vb+'" style="max-width:'+(mw||280)+'px" role="img" aria-label="'+alt+'">'+body+'</svg>';
+  const num=(p,n)=>'<circle cx="'+F(p[0])+'" cy="'+F(p[1])+'" r="11" fill="'+OR+'" stroke="#fff" stroke-width="2"/>'+tx([p[0],p[1]+.5],n,'hp-n');
+  const row=(s,t)=>'<div class="hrow"><div class="hsv">'+s+'</div><div class="htx">'+t+'</div></div>';
+  const W=(c,t)=>'<span class="hw hw-'+c+'">'+t+'</span>';
+
+  /* pijl met de klok mee (van b1 naar b2, kompasroos-graden) */
+  function arc2(c,b1,b2,r){const p=pb(c,b1,r),q=pb(c,b2,r),t=rd(b2),u=[Math.cos(t),Math.sin(t)];
+    const a1=[q[0]-u[0]*10-u[1]*5,q[1]-u[1]*10+u[0]*5],a2=[q[0]-u[0]*10+u[1]*5,q[1]-u[1]*10-u[0]*5];
+    return '<path d="M'+F(p[0])+','+F(p[1])+' A'+r+' '+r+' 0 0 1 '+F(q[0])+','+F(q[1])+'" fill="none" stroke="'+OR+'" stroke-width="3" stroke-linecap="round"/><path d="M'+F(a1[0])+','+F(a1[1])+' L'+F(q[0])+','+F(q[1])+' L'+F(a2[0])+','+F(a2[1])+'" fill="none" stroke="'+OR+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'}
+
+  /* ---- kompasroos (eenvoudig) ---- */
+  function rose(c,R){let s='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+R+'" fill="rgba(238,246,255,.7)" stroke="'+INK+'" stroke-width="2"/>';
+    for(let a=0;a<360;a+=10){const L=a%30===0?11:6;s+=ln(pb(c,a,R),pb(c,a,R-L),INK,a%30===0?1.5:.8)}
+    for(let a=0;a<360;a+=30)s+=tx(pb(c,a,R-23),a,'hp-s');
+    return s}
+
+  /* ---- klok ---- */
+  function clock(c,R,h,m,on){let s='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+R+'" fill="#fff" stroke="'+INK+'" stroke-width="3"/>';
+    for(let i=1;i<=12;i++)s+=tx(pb(c,i*30,R-15),i,'hp-s');
+    const ha=(h%12)*30+m*.5,ma=m*6;
+    if(on){const d=((ma-ha)+360)%360,st=d<=180?ha:ma,sp=d<=180?d:360-d,p=pb(c,st,28),q=pb(c,st+sp,28);
+      s+='<path d="M'+F(p[0])+','+F(p[1])+' A28 28 0 0 1 '+F(q[0])+','+F(q[1])+'" fill="none" stroke="'+OR+'" stroke-width="4" stroke-linecap="round"/>'}
+    return s+ln(c,pb(c,ha,R*.5),BLUE,6)+ln(c,pb(c,ma,R*.76),RO,3.5)+dot(c,4.5,INK)}
+  const CK=(h,m,on,alt)=>svg('0 0 200 200',clock([100,100],92,h,m,on),alt,150);
+
+  const P={};
+
+  /* hoek vergelijken met de rechte hoek van je geodriehoek of papier */
+  P.pap=()=>{const V=[52,124];
+    const one=(th,title,res,cls)=>{
+      const tri='<polygon points="'+V+' '+(V[0]+122)+','+V[1]+' '+V[0]+','+(V[1]-118)+'" fill="rgba(255,197,51,.34)" stroke="'+YEL+'" stroke-width="2" stroke-dasharray="6 4"/>';
+      const b=tri+sq(V,0,90,15)+ln(V,[V[0]+128,V[1]],BLUE,4)+ln(V,pt(V,th,76),BLUE,4)+arc(V,0,th,34,OR,3)+dot(V,4.5,INK);
+      return row(svg('0 0 190 140',b,'Een hoek en een geodriehoek',190),'<b>'+title+'</b><br>De hoek is '+W(cls,res)+'.')};
+    return '<p class="hcap">De gele driehoek is je geodriehoek. Een papiertje met een hoek mag ook. Leg de <b>rechte hoek</b> van je geodriehoek in de hoek, <b>hoekpunt op hoekpunt</b>.</p>'
+      +one(90,'Past precies','recht','r')+one(52,'Past erin (kleiner)','scherp','s')+one(128,'Steekt eruit (groter)','stomp','t')};
+
+  /* een hoek meten in 4 stappen */
+  P.meet4=()=>{const c=[150,148],R=104;
+    let s=rose(c,R)+ln(c,pb(c,0,R+6),BLUE,5)+ln(c,pb(c,40,R+6),BLUE,5)+arc2(c,4,36,52)+dot(c,5,RO,'#fff')+dot(pb(c,40,R-3),6,'#ffc533','#b35f00')
+      +num([c[0]+24,c[1]+26],1)+num(pb(c,-24,64),2)+num(pb(c,20,52),3)+num(pb(c,40,R+26),4);
+    return svg('0 0 300 290',s,'Een kompasroos op een hoek, met vier stappen',300)
+      +'<ol class="h4"><li>Het <b>midden</b> van de roos komt op het <b>hoekpunt</b>.</li><li>De lijn van <b>0°</b> ligt op één been.</li><li>Draai <b>met de klok mee</b> naar het andere been.</li><li><b>Lees</b> het getal af bij het andere been.</li></ol>'
+      +'<p class="hcap">Staat het andere been bij een getal <b>boven 180°</b>? Dan lag 0° op het verkeerde been. Draai de roos om en leg 0° op het andere been.</p>'};
+
+  /* getal aflezen */
+  P.lees=()=>{const c=[150,140],R=104;
+    const s=rose(c,R)+ln(c,pb(c,0,R+6),'#8aa3bd',4)+ln(c,pb(c,110,R+6),BLUE,5)+dot(c,5,RO,'#fff')+dot(pb(c,110,R-3),6,'#ffc533','#b35f00')+tx(pb(c,110,R+24),'?','hp-q');
+    return svg('0 0 300 280',s,'Kompasroos: de blauwe lijn wijst naar een getal',300)
+      +'<ol class="h4"><li>Volg het been tot de <b>rand</b> van de kompasroos.</li><li>Lees het <b>getal</b> bij de lijn.</li><li>Zit het been tussen twee getallen? <b>Tel de streepjes</b> vanaf het laatste getal.</li></ol>'};
+
+  /* de O (90°) als grens tussen scherp en stomp */
+  P.roos90=()=>{const c=[150,140],R=104;
+    const s=rose(c,R)
+      +'<path d="M'+c+' L'+pb(c,0,R)+' A'+R+' '+R+' 0 0 1 '+pb(c,90,R)+' Z" fill="rgba(255,197,51,.4)"/>'
+      +'<path d="M'+c+' L'+pb(c,90,R)+' A'+R+' '+R+' 0 0 1 '+pb(c,180,R)+' Z" fill="rgba(42,111,219,.22)"/>'
+      +ln(c,pb(c,0,R),INK,3)+ln(c,pb(c,90,R),RO,3,' stroke-dasharray="7 5"')+dot(c,5,RO,'#fff')
+      +tx(pb(c,45,50),'scherp','hp-t')+tx(pb(c,135,50),'stomp','hp-t')+tx(pb(c,90,R+17),'90°','hp-t');
+    return svg('0 0 300 280',s,'Kompasroos met scherp en stomp',300)
+      +'<p class="hcap">Het been ligt <b>boven</b> de lijn naar 90°? Dan is de hoek <b>scherp</b>.<br>Precies <b>op</b> die lijn? Dan is de hoek <b>recht</b>.<br><b>Onder</b> die lijn? Dan is de hoek <b>stomp</b>.</p>'};
+
+  /* benen verlengen */
+  P.verleng=()=>{const V=[30,128],e=pt(V,100,112);
+    const s='<path d="M'+(V[0]+112)+','+V[1]+' A112 112 0 0 0 '+F(e[0])+','+F(e[1])+'" fill="none" stroke="'+SOFT+'" stroke-width="2" stroke-dasharray="3 4"/>'
+      +ln(V,pt(V,0,176),OR,4,' stroke-dasharray="7 6"')+ln(V,pt(V,50,160),OR,4,' stroke-dasharray="7 6"')
+      +ln(V,pt(V,0,60),BLUE,5)+ln(V,pt(V,50,60),BLUE,5)+arc(V,0,50,26,RO,3)+dot(V,4.5,INK)
+      +tx([150,24],'rand van de kompasroos','hp-s','start');
+    return svg('0 0 280 150',s,'Een hoek met korte benen en verlengde benen',280)
+      +'<p class="hcap"><b style="color:'+BLUE+'">Blauw</b>: de benen uit je boek (te kort).<br>De stippellijn is de rand van je kompasroos.<br><b style="color:'+OR+'">Oranje</b>: wat je er met je liniaal bij tekent.<br>De hoek blijft <b>even groot</b>.</p>'};
+
+  /* scherp / recht / stomp op een lijn van 0° tot 180° */
+  P.lijn180=()=>{const x0=24,x1=276,k=(x1-x0)/180,X=a=>x0+a*k,y=100;
+    const ic=(cx,th,sg)=>{const V=[cx+(th>90?16:-16),y-12];return ln(V,pt(V,0,40),BLUE,3.5)+ln(V,pt(V,th,40),BLUE,3.5)+(sg?sq(V,0,90,12):arc(V,0,th,16,OR,2.5))+dot(V,3.5,INK)};
+    const s='<rect x="'+X(0)+'" y="'+y+'" width="'+(90*k)+'" height="28" fill="rgba(255,197,51,.5)"/><rect x="'+X(90)+'" y="'+y+'" width="'+(90*k)+'" height="28" fill="rgba(42,111,219,.28)"/>'
+      +[0,90,180].map(a=>ln([X(a),y-3],[X(a),y+34],INK,2.5)+tx([X(a),y+48],a+'°','hp-t')).join('')
+      +tx([X(45),y+14],'scherp','hp-t')+tx([X(135),y+14],'stomp','hp-t')+tx([X(90),y+66],'recht','hp-t')
+      +ic(X(45),50)+ic(X(90),90,1)+ic(X(135),128);
+    return svg('0 0 300 176',s,'Scherp, recht en stomp op een lijn van 0 tot 180 graden',300)
+      +'<p class="hcap"><b>Scherp</b>: tussen 0° en 90°.<br><b>Recht</b>: precies 90°.<br><b>Stomp</b>: tussen 90° en 180°.</p>'};
+
+  /* windroos met alleen letters */
+  P.windroos=()=>{const c=[140,128],R=84;let s='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+R+'" fill="rgba(238,246,255,.7)" stroke="'+INK+'" stroke-width="2"/>';
+    ['N','NO','O','ZO','Z','ZW','W','NW'].forEach((n,i)=>{const a=i*45,main=i%2===0;s+=ln(c,pb(c,a,R),main?INK:'#8aa3bd',main?2.5:1.5)+tx(pb(c,a,R+17),n,main?'hp-t':'hp-s')});
+    s+=arc2(c,8,82,40)+dot(c,4.5,RO,'#fff');
+    return svg('0 0 280 256',s,'Een windroos met N, NO, O, ZO, Z, ZW, W en NW',280)
+      +'<p class="hcap">Je draait <b>met de klok mee</b>: N, NO, O, ZO, Z, ZW, W, NW.<br>Van N naar O is een <b>kwart slag</b>. NO ligt precies <b>halverwege</b> N en O.</p>'};
+
+  /* hoekpunt en benen */
+  P.hoekpunt=()=>{const V=[56,118];
+    const s=ln(V,pt(V,0,190),BLUE,5)+ln(V,pt(V,42,170),BLUE,5)+arc(V,0,42,40,OR,3)+dot(V,7,RO,'#fff')
+      +tx([V[0]-8,V[1]+22],'hoekpunt','hp-t','start')+tx([V[0]+150,V[1]+18],'been','hp-t')+tx([V[0]+146,V[1]-96],'been','hp-t')+tx([V[0]+50,V[1]-12],'boogje','hp-s','start');
+    return svg('0 0 260 150',s,'Een hoek met hoekpunt, twee benen en een boogje',260)
+      +'<p class="hcap">Het <b>hoekpunt</b> is het punt waar de twee <b>benen</b> elkaar raken. Het <b>boogje</b> laat zien welke hoek bedoeld is.</p>'};
+
+  /* klokken */
+  P.klok=()=>CK(4,0,0,'Een klok op vier uur')
+    +'<p class="hcap"><b style="color:'+BLUE+'">Blauw</b>: de korte wijzer wijst het <b>uur</b> aan.<br><b style="color:'+RO+'">Rood</b>: de lange wijzer wijst de <b>minuten</b> aan.<br>Staat de lange wijzer op de 12? Dan is het een <b>heel uur</b>.</p>';
+  P.klokslag=()=>'<div class="h2c">'+CK(2,0,0,'Klok op twee uur')+CK(8,0,0,'Klok op acht uur')+'</div>'
+    +'<p class="hcap">Voorbeeld: de korte wijzer draait een <b>halve slag</b> van 2 naar 8.<br>Een halve slag is <b>6 uur</b> verder. Een hele slag is 12 uur.<br>Gaat het voorbij de 12? Dan begin je weer bij 1.</p>';
+  P.klokhoek=()=>'<div class="h2c">'+CK(4,0,1,'Klok met een boogje tussen de wijzers')+CK(10,10,1,'Klok met een boogje tussen de wijzers')+'</div>'
+    +'<p class="hcap">Het <b>boogje</b> zit tussen de twee wijzers. Dat is de hoek.<br>Staan de wijzers <b>dicht bij elkaar</b>? Dan is de hoek klein.<br>Staan ze <b>ver uit elkaar</b>? Dan is de hoek groot.</p>';
+  P.klokdubbel=()=>'<div class="h2c">'+CK(1,0,1,'Klok op één uur')+CK(2,0,1,'Klok op twee uur')+'</div>'
+    +'<p class="hcap">Voorbeeld: bij <b>1 uur</b> zit er <b>1 stap</b> tussen de wijzers (12 → 1).<br>Twee keer zo groot is <b>2 stappen</b>: dan staat de korte wijzer op de 2.<br>Tel zo ook bij jouw klok de stappen van de 12 tot de korte wijzer.</p>';
+
+  /* overtrekpapier */
+  P.overtrek=()=>{const V=[40,124];
+    const one=(tA,tB,title,res,cls)=>{
+      const A='<path d="M'+V+' L'+pt(V,0,122)+' A122 122 0 0 0 '+pt(V,tA,122)+' Z" fill="rgba(255,197,51,.36)" stroke="'+YEL+'" stroke-width="2" stroke-dasharray="6 4"/>';
+      const b=A+ln(V,pt(V,0,130),BLUE,4)+ln(V,pt(V,tB,104),BLUE,4)+dot(V,4.5,INK);
+      return row(svg('0 0 190 140',b,'Een hoek en een stuk overtrekpapier',190),'<b>'+title+'</b><br>∠B is '+W(cls,res)+' dan ∠A.')};
+    return '<ol class="h4"><li>Trek ∠A over op overtrekpapier (het gele stuk).</li><li>Leg het op ∠B: <b>hoekpunt op hoekpunt</b>, <b>één been op één been</b>.</li><li>Kijk naar het <b>andere been</b> van ∠B.</li></ol>'
+      +one(72,40,'Ligt in het papier','kleiner','s')+one(50,100,'Steekt eruit','groter','t')};
+
+  /* tekentje voor een rechte hoek */
+  P.teken=()=>{const A=[34,100],B=[206,28];
+    const s=ln(A,pt(A,0,70),BLUE,4)+ln(A,pt(A,90,70),BLUE,4)+sq(A,0,90,18)+dot(A,4,INK)
+      +ln(B,pt(B,180,70),BLUE,4)+ln(B,pt(B,270,70),BLUE,4)+sq(B,180,270,18)+dot(B,4,INK);
+    return svg('0 0 260 120',s,'Twee rechte hoeken met het tekentje',260)
+      +'<p class="hcap">Het tekentje is een klein hoekje <b>in de hoek</b>, tegen het hoekpunt aan.<br><span class="sg">⌞</span> de benen gaan naar boven en naar rechts.<br><span class="sg">⌝</span> de benen gaan naar beneden en naar links.</p>'};
+
+  /* loodrecht */
+  P.loodrecht=()=>{const c=[120,64];
+    const s=ln([20,c[1]],[220,c[1]],BLUE,4)+ln([c[0],6],[c[0],122],BLUE,4)+sq(c,0,90,16);
+    return svg('0 0 240 128',s,'Twee loodrechte lijnen',240)
+      +'<p class="hcap"><b>Loodrecht</b> betekent: de lijnen maken een <b>rechte hoek</b> (90°), net als de hoek van een bladzijde.</p>'};
+
+  /* hoek verdeeld in twee hoeken */
+  P.som=()=>{const V=[40,124];
+    const s=ln(V,pt(V,0,180),BLUE,4)+ln(V,pt(V,34,140),INK,3,' stroke-dasharray="6 5"')+ln(V,pt(V,78,108),BLUE,4)+arc(V,0,34,56,OR,3)+arc(V,34,78,56,RO,3)+arc(V,0,78,92,INK,2.5)+dot(V,4.5,INK)
+      +tx(pt(V,17,76),'E₁','hp-t')+tx(pt(V,56,76),'E₂','hp-t')+tx(pt(V,40,114),'E','hp-t');
+    return svg('0 0 260 140',s,'Hoek E is verdeeld in hoek E1 en hoek E2',260)
+      +'<p class="hcap">∠E₁ en ∠E₂ zijn samen één grote hoek ∠E.<br>Meet <b>allebei</b> en <b>tel op</b>:<br>∠E₁ + ∠E₂ = ∠E</p>'};
+
+  return P})();
+
+/* ---------- meetkunde: kompasroos en hoeken ---------- */
+const rad=d=>d*Math.PI/180;
+const f1=n=>(+n).toFixed(1);
+const N360=b=>((b%360)+360)%360;
+const RC=[130,130],RR=100;
+const PB=(C,b,r)=>[C[0]+r*Math.sin(rad(b)),C[1]-r*Math.cos(rad(b))];
+const cls=d=>Math.abs(d-90)<.5?'recht':d<90?'scherp':'stomp';
+const ADJ={recht:'rechte',scherp:'scherpe',stomp:'stompe'};
+const O3=()=>[O('recht','Recht'),O('scherp','Scherp'),O('stomp','Stomp')];
+function roseInner(){const C=RC,R=RR;let s='<circle cx="130" cy="130" r="100" fill="rgba(238,246,255,.55)" stroke="#17324d" stroke-width="2"/><circle cx="130" cy="130" r="72" fill="rgba(255,255,255,.35)" stroke="#9fbbd6" stroke-width="1"/>';
+  s+='<line x1="130" y1="58" x2="130" y2="202" stroke="#c4dcf2" stroke-width="1"/><line x1="58" y1="130" x2="202" y2="130" stroke="#c4dcf2" stroke-width="1"/>';
+  for(let a=0;a<360;a+=5){const L=a%30===0?14:a%10===0?9:5,p=PB(C,a,R),q=PB(C,a,R-L);s+='<line x1="'+f1(p[0])+'" y1="'+f1(p[1])+'" x2="'+f1(q[0])+'" y2="'+f1(q[1])+'" stroke="#17324d" stroke-width="'+(a%10===0?1.4:.8)+'"/>'}
+  for(let a=0;a<360;a+=30){const p=PB(C,a,R-23);s+='<text class="rn" text-anchor="middle" dominant-baseline="middle" x="'+f1(p[0])+'" y="'+f1(p[1])+'">'+a+'</text>'}
+  [['N',0],['O',90],['Z',180],['W',270]].forEach(x=>{const p=PB(C,x[1],R-47);s+='<text class="rl" text-anchor="middle" dominant-baseline="middle" x="'+f1(p[0])+'" y="'+f1(p[1])+'">'+x[0]+'</text>'});
+  return s}
+function arcD(b1,b2,r){let d=N360(b2-b1);const p=PB(RC,b1,r),q=PB(RC,b2,r);return 'M'+f1(p[0])+','+f1(p[1])+' A'+r+' '+r+' 0 '+(d>180?1:0)+' 1 '+f1(q[0])+','+f1(q[1])}
+function sqD(b1,b2,s){const p=PB(RC,b1,s),q=PB(RC,b2,s),m=[p[0]+q[0]-RC[0],p[1]+q[1]-RC[1]];return 'M'+f1(p[0])+','+f1(p[1])+' L'+f1(m[0])+','+f1(m[1])+' L'+f1(q[0])+','+f1(q[1])}
+/* o: legs [{b,col,w,len}], rot (graden), noRose, hl [{b,t}], arc [b1,b2], arcs [{a:[b1,b2],r,col}], right (vierkantje), name (hoekletter), max, id, rid, aria, ends [{b,t}], full (vaste kijkdoos) */
+function roseSvg(o){o=o||{};const nr=!!o.noRose;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(x,y,m)=>{m=m||0;x0=Math.min(x0,x-m);y0=Math.min(y0,y-m);x1=Math.max(x1,x+m);y1=Math.max(y1,y+m)};
+  add(130,130,4);
+  let s='';
+  if(!nr)s+='<g'+(o.rid?' id="'+o.rid+'"':'')+' style="transform-origin:130px 130px;transform:rotate('+(o.rot||0)+'deg)">'+roseInner()+'</g>';
+  (o.legs||[]).forEach(l=>{const L=l.len||(nr?112:120),q=PB(RC,l.b,L);add(q[0],q[1],4);s+='<line x1="130" y1="130" x2="'+f1(q[0])+'" y2="'+f1(q[1])+'" stroke="'+(l.col||'#2a6fdb')+'" stroke-width="'+(l.w||4)+'" stroke-linecap="round"/>'});
+  const AR=(a,r,col,w)=>{[a[0],a[1],a[0]+N360(a[1]-a[0])/2].forEach(b=>{const p=PB(RC,b,r);add(p[0],p[1],3)});return '<path d="'+arcD(a[0],a[1],r)+'" fill="none" stroke="'+(col||'#d6336c')+'" stroke-width="'+(w||3)+'"/>'};
+  if(o.arc){if(o.right){[o.arc[0],o.arc[1]].forEach(b=>{const p=PB(RC,b,22);add(p[0],p[1],3)});s+='<path d="'+sqD(o.arc[0],o.arc[1],22)+'" fill="none" stroke="#d6336c" stroke-width="3" stroke-linejoin="round"/>'}else s+=AR(o.arc,nr?30:20)}
+  (o.arcs||[]).forEach(a=>{s+=AR(a.a,a.r,a.col,a.w)});
+  (o.ends||[]).forEach(e=>{const p=PB(RC,e.b,nr?126:126);add(p[0],p[1],10);s+='<text class="bub" text-anchor="middle" dominant-baseline="middle" x="'+f1(p[0])+'" y="'+f1(p[1])+'" style="fill:#17324d">'+e.t+'</text>'});
+  (o.hl||[]).forEach(h=>{const p=PB(RC,h.b,RR-4),q=PB(RC,h.b,RR+16);add(q[0],q[1],14);s+='<circle cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="6" fill="#ffc533" stroke="#b35f00" stroke-width="2"/><text class="bub" text-anchor="middle" dominant-baseline="middle" x="'+f1(q[0])+'" y="'+f1(q[1])+'">'+h.t+'</text>'});
+  if(o.name){const bis=(o.arc?o.arc[0]+N360(o.arc[1]-o.arc[0])/2:0)+180,p=PB(RC,bis,nr?22:34);add(p[0],p[1],8);s+='<text class="lt" text-anchor="middle" dominant-baseline="middle" x="'+f1(p[0])+'" y="'+f1(p[1])+'">'+o.name+'</text>'}
+  s+='<circle cx="130" cy="130" r="4.5" fill="#d6336c" stroke="#fff" stroke-width="1.5"/>';
+  let vb;
+  if(!nr||o.full){vb='-10 -10 280 280'}
+  else{x0-=14;y0-=14;x1+=14;y1+=14;let w=x1-x0,h=y1-y0,cx=(x0+x1)/2,cy=(y0+y1)/2;w=Math.max(w,150);h=Math.max(h,110);if(w/h>2)h=w/2;if(h/w>1.25)w=h/1.25;vb=f1(cx-w/2)+' '+f1(cy-h/2)+' '+f1(w)+' '+f1(h)}
+  return '<svg class="fig'+(o.dr?' dr':'')+'"'+(o.id?' id="'+o.id+'"':'')+' viewBox="'+vb+'" style="max-width:'+(o.max||300)+'px;max-height:'+(nr?230:320)+'px" role="img" aria-label="'+(o.aria||'Kompasroos met een hoek')+'">'+s+'</svg>'}
+const FIGC=svg=>'<div class="center">'+svg+'</div>';
+/* aflezen: 0°-lijn (grijs) en blauwe lijn */
+const FIGREAD=X=>FIGC(roseSvg({legs:[{b:0,col:'#8aa3bd',w:3},{b:X}],hl:[{b:X,t:'?'}],aria:'Kompasroos. De blauwe lijn wijst naar een getal.'}));
+/* meten: roos met 0° op het eerste been */
+const FIGMEAS=(b1,d,nm)=>FIGC(roseSvg({legs:[{b:b1},{b:b1+d}],rot:b1,hl:[{b:b1+d,t:'?'}],arc:[b1,b1+d],name:nm,aria:'Kompasroos op een hoek. De 0° ligt op een been.'}));
+/* alleen een hoek */
+const FIGANG=(b1,d,nm)=>FIGC(roseSvg({noRose:true,legs:[{b:b1},{b:b1+d}],arc:[b1,b1+d],right:Math.abs(d-90)<.5,name:nm,max:240,aria:'Een hoek'}));
+const FIGLEG=(b1,d,L1,L2)=>FIGC(roseSvg({noRose:true,legs:[{b:b1},{b:b1+d}],ends:[{b:b1,t:L1},{b:b1+d,t:L2}],arc:[b1,b1+d],max:240,aria:'Een hoek met twee benen'}));
+/* ---------- extra voor 5.5 Hoeken tekenen ---------- */
+const BL='#2a6fdb',RO5='#d6336c',INK5='#17324d',GEEL='rgba(255,197,51,.38)';
+const P2=p=>f1(p[0])+','+f1(p[1]);
+const LN5=(p,q,c,w,ex)=>'<line x1="'+f1(p[0])+'" y1="'+f1(p[1])+'" x2="'+f1(q[0])+'" y2="'+f1(q[1])+'" stroke="'+c+'" stroke-width="'+(w||4)+'" stroke-linecap="round"'+(ex||'')+'/>';
+const TX5=(p,t,c,cl)=>'<text class="'+(cl||'bub')+'" text-anchor="middle" dominant-baseline="middle" x="'+f1(p[0])+'" y="'+f1(p[1])+'"'+(c?' style="fill:'+c+'"':'')+'>'+t+'</text>';
+/* een hoek met hoekpunt V: eerste been b1, tweede been b1+d (met de klok mee) */
+function hoekje(V,b1,d,L,o){o=o||{};const p=PB(V,b1,L),q=PB(V,b1+d,L);let s='';
+  if(o.papier){const a=PB(V,b1,34),c=PB(V,b1+90,34),m=[a[0]+c[0]-V[0],a[1]+c[1]-V[1]];s+='<polygon points="'+P2(V)+' '+P2(a)+' '+P2(m)+' '+P2(c)+'" fill="'+GEEL+'" stroke="#b88600" stroke-width="1.5"/>'}
+  s+=LN5(V,p,o.c1||BL,o.w||4)+LN5(V,q,o.c2||BL,o.w||4);
+  if(o.boog!==false){if(Math.abs(d-90)<.5){const a=PB(V,b1,13),c=PB(V,b1+90,13),m=[a[0]+c[0]-V[0],a[1]+c[1]-V[1]];s+='<path d="M'+P2(a)+' L'+P2(m)+' L'+P2(c)+'" fill="none" stroke="'+RO5+'" stroke-width="2.5"/>'}
+    else{const r=o.r||18,a=PB(V,b1,r),c=PB(V,b1+d,r);s+='<path d="M'+P2(a)+' A'+r+' '+r+' 0 '+(d>180?1:0)+' 1 '+P2(c)+'" fill="none" stroke="'+RO5+'" stroke-width="2.5"/>'}}
+  if(o.lab)s+=TX5(PB(V,b1+d/2,(o.r||18)+17),o.lab,RO5);
+  s+='<circle cx="'+f1(V[0])+'" cy="'+f1(V[1])+'" r="3.5" fill="'+INK5+'"/>';
+  if(o.naam)s+=TX5(PB(V,b1+d/2+180,15),o.naam,INK5,'lt');
+  return s}
+const SVG5=(vb,s,al,mx)=>'<svg class="fig" viewBox="'+vb+'" style="max-width:'+(mx||320)+'px" role="img" aria-label="'+al+'">'+s+'</svg>';
+/* plaatje: 45°, 90° en 180° (hulp om te schatten) */
+function hulpFig(){let s='';
+  const V1=[22,92],V2=[120,92],V3=[248,92];
+  s+='<rect x="'+V2[0]+'" y="'+(V2[1]-62)+'" width="62" height="62" fill="#fff" stroke="#c9d3df" stroke-width="1.5"/>';
+  s+=hoekje(V1,90,-45,64,{lab:'45°',boog:false})+'<path d="M'+P2(PB(V1,90,20))+' A20 20 0 0 0 '+P2(PB(V1,45,20))+'" fill="none" stroke="'+RO5+'" stroke-width="2.5"/>';
+  s+=hoekje(V2,0,90,64,{lab:'90°',papier:true});
+  s+=LN5([V3[0]-44,V3[1]],[V3[0]+44,V3[1]],BL,4)+'<path d="M'+(V3[0]+16)+','+V3[1]+' A16 16 0 0 0 '+(V3[0]-16)+','+V3[1]+'" fill="none" stroke="'+RO5+'" stroke-width="2.5"/>'+TX5([V3[0],V3[1]-30],'180°',RO5)+'<circle cx="'+V3[0]+'" cy="'+V3[1]+'" r="3.5" fill="'+INK5+'"/>';
+  s+=TX5([V1[0]+28,V1[1]+22],'de helft','#5b6b7d','rn')+TX5([V2[0]+31,V2[1]+22],'hoek van papier','#5b6b7d','rn')+TX5([V3[0],V3[1]+22],'rechte lijn','#5b6b7d','rn');
+  return SVG5('0 0 300 122',s,'Drie hoeken: 45 graden is de helft van de hoek van papier, 90 graden is de hoek van papier, 180 graden is een rechte lijn',340)}
+Object.assign(HP,{
+  helft:()=>'<div class="center">'+hulpFig()+'</div><p class="hcap">De hoek van een blad papier is <b>90°</b>. Vouw hem dubbel: dat is <b>45°</b>. Een rechte lijn is <b>180°</b>.</p>',
+  stipje:()=>FIGC(roseSvg({legs:[{b:0}],hl:[{b:40,t:'40°'}],arcs:[{a:[0,40],r:60,col:'#e8870a',w:3}],aria:'Kompasroos met 0 graden op het been en een stipje bij 40 graden',max:260}))+'<p class="hcap">Zo zet je een stipje bij <b>40°</b>. Bij jou is het getal anders.<br>Begin bij <b>0</b> op het been. Tel <b>met de klok mee</b> tot je getal. Zet daar het stipje.</p>',
+  draai:()=>FIGC(roseSvg({legs:[{b:300}],rot:-60,aria:'Een schuin been. De kompasroos is gedraaid: 0 graden ligt op het been.',max:260}))+'<p class="hcap">Staat het been <b>schuin</b>? Draai dan de kompasroos tot de lijn van <b>0°</b> precies op het been ligt.</p>'
+});
+
+/* ---------- knoppen om mee te spelen ---------- */
+const C5=[130,130];
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y]}
+const brg=(p,c)=>{c=c||C5;return N360(Math.atan2(p[0]-c[0],-(p[1]-c[1]))*180/Math.PI)};
+const OK5=x=>'<div class="fb ok">'+x+'</div>',TIP5=x=>'<div class="fb tip">'+x+'</div>';
+const papier=()=>'<rect x="-10" y="-10" width="280" height="280" fill="#fff"/>'+(()=>{let g='';for(let v=10;v<270;v+=20)g+='M'+v+',-10V270M-10,'+v+'H270';return '<path d="'+g+'" stroke="#e3ecf7" stroke-width="1"/>'})();
+/* ---------- 1. maak de hoek (zonder kompasroos) ---------- */
+const OPDR=[
+ {t:'Maak een <b>stompe</b> hoek.',ok:d=>d>92&&d<178,b1:305,goed:'stomp: groter dan 90°',fout:'Een stompe hoek is groter dan 90°. Hij staat wijder open dan de hoek van papier.'},
+ {t:'Maak een <b>scherpe</b> hoek.',ok:d=>d>2&&d<88,b1:255,goed:'scherp: kleiner dan 90°',fout:'Een scherpe hoek is kleiner dan 90°. Hij past in de hoek van papier.'},
+ {t:'Maak een hoek <b>tussen 45° en 90°</b>.',ok:d=>d>45&&d<90,b1:0,goed:'tussen 45° en 90°',fout:'Groter dan de helft van de hoek van papier, maar kleiner dan de hele hoek.'},
+ {t:'Maak een hoek <b>tussen 150° en 180°</b>.',ok:d=>d>150&&d<180,b1:90,goed:'tussen 150° en 180°',fout:'Bijna een rechte lijn, maar net niet helemaal.'},
+ {t:'Maak een hoek van <b>ongeveer 80°</b>.',ok:d=>d>=70&&d<=90,b1:0,goed:'bijna recht',fout:'80° is bijna de hoek van papier, maar net iets kleiner.'}];
+function wMaak(box){let i=0,b2,klaar=false,hulp=false,drag=false;
+  const hoek=()=>{const cw=N360(b2-OPDR[i].b1);return cw<=180?{d:cw,van:OPDR[i].b1}:{d:360-cw,van:b2}};
+  function teken(){const O_=OPDR[i],h=hoek(),V=C5;let s=papier();
+    if(hulp){const cw=N360(b2-O_.b1)<=180,a=PB(V,O_.b1,46),c=PB(V,O_.b1+(cw?90:-90),46),m=[a[0]+c[0]-V[0],a[1]+c[1]-V[1]];
+      s+='<polygon points="'+P2(V)+' '+P2(a)+' '+P2(m)+' '+P2(c)+'" fill="'+GEEL+'" stroke="#b88600" stroke-width="1.5"/>'+LN5(V,m,'#b88600',1.5,' stroke-dasharray="4 3"')}
+    if(klaar)s+='<g opacity=".9" transform="rotate('+h.van+' 130 130)">'+roseInner()+'</g>';
+    s+=LN5(V,PB(V,O_.b1,118),BL,5)+LN5(V,PB(V,b2,118),RO5,5);
+    s+='<circle cx="'+f1(PB(V,b2,118)[0])+'" cy="'+f1(PB(V,b2,118)[1])+'" r="9" fill="'+RO5+'" stroke="#fff" stroke-width="3"/>';
+    if(klaar){const a=PB(V,h.van,24),c=PB(V,h.van+h.d,24);s+='<path d="M'+P2(a)+' A24 24 0 0 1 '+P2(c)+'" fill="none" stroke="#e8870a" stroke-width="3.5"/>'+TX5(PB(V,h.van+h.d/2,52),Math.round(h.d)+'°','#b35f00')}
+    s+='<circle cx="130" cy="130" r="5" fill="'+INK5+'" stroke="#fff" stroke-width="2"/>';
+    $('#mk5g',box).innerHTML=s}
+  function knoppen(msg){const O_=OPDR[i],h=hoek(),ok=O_.ok(h.d);
+    $('#mk5t',box).innerHTML='<b>Opdracht '+(i+1)+' van '+OPDR.length+'.</b> '+O_.t;
+    $('#mk5m',box).innerHTML=msg||'';
+    $('#mk5c',box).innerHTML=klaar?'<div class="row" style="justify-content:center"><button class="btn" type="button" id="mk5n">'+(ok?(i<OPDR.length-1?'Volgende opdracht':'Nog een keer'):'Probeer opnieuw')+'</button></div>'
+      :'<div class="row" style="justify-content:center"><button class="btn alt" type="button" id="mk5h" aria-pressed="'+hulp+'">'+(hulp?'Hulp uit':'\u{1F4C4} Hulp: hoek van papier')+'</button><button class="btn" type="button" id="mk5k">Klaar</button></div>';
+    if(klaar)$('#mk5n',box).onclick=()=>{sfx('tap');if(ok)i=(i+1)%OPDR.length;nieuw()};
+    else{$('#mk5h',box).onclick=()=>{sfx('tap');hulp=!hulp;teken();knoppen()};
+      $('#mk5k',box).onclick=()=>{klaar=true;hulp=false;const h2=hoek(),good=O_.ok(h2.d);sfx(good?'ok':'no');teken();
+        knoppen(good?OK5('<b>Goed!</b> Je hoek is '+Math.round(h2.d)+'°: '+O_.goed+'.'):TIP5('<b>Bijna.</b> Je hoek is '+Math.round(h2.d)+'°. '+O_.fout))}}}
+  function nieuw(){const O_=OPDR[i];b2=N360(O_.b1+(O_.ok(120)?30:120));klaar=false;hulp=false;teken();knoppen()}
+  box.innerHTML='<div class="say" id="mk5t"></div><div class="center"><svg class="fig dr" id="mk5s" viewBox="-10 -10 280 280" style="max-width:300px;touch-action:none" role="img" aria-label="Een blauw been en een rood been. Sleep het rode been."><g id="mk5g"></g></svg></div><p class="note center" style="margin:0">Sleep het rode been. Of gebruik de knoppen ↺ ↻.</p><div class="row" style="justify-content:center"><button class="btn alt small" type="button" id="mk5l">↺</button><button class="btn alt small" type="button" id="mk5r">↻</button></div><div id="mk5m"></div><div id="mk5c"></div>';
+  const svg=$('#mk5s',box);
+  const zet=e=>{if(klaar)return;b2=Math.round(brg(svgPt(svg,e)));teken()};
+  svg.onpointerdown=e=>{if(klaar)return;drag=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}zet(e)};
+  svg.onpointermove=e=>{if(drag)zet(e)};svg.onpointerup=svg.onpointercancel=()=>{drag=false};
+  $('#mk5l',box).onclick=()=>{if(klaar)return;b2=N360(b2-5);teken()};$('#mk5r',box).onclick=()=>{if(klaar)return;b2=N360(b2+5);teken()};
+  nieuw()}
+/* ---------- 2. zelf een hoek tekenen met de kompasroos: 6 stappen ---------- */
+const STAP6=['Punt','Been','Roos','Stipje','Been','Letter'];
+const RONDES=[{n:'A',d:80},{n:'B',d:122},{n:'R',d:155,b1:270},{n:'C',d:40},{n:'Q',d:90,b1:330},{n:'D',d:140},{n:'P',d:60,b1:0}];
+function wTeken(box){let ri=0,R,st,b1,rot,rc,dotB,legT,klaarRoos,drag=null,msg='',weg=false,anim=false;
+  function start(){R=RONDES[ri];b1=R.b1==null?null:R.b1;st=b1==null?0:2;dotB=null;legT=null;klaarRoos=false;weg=false;msg='';if(st===2)legRoos();paint()}
+  function legRoos(){rc=[C5[0]+68,C5[1]+64];rot=N360(b1+pick([70,110,150,200,250]))}
+  const reading=()=>N360(Math.round(dotB-rot));
+  function teken(){let s=papier();
+    if(st===0)s+='<circle cx="130" cy="130" r="16" fill="rgba(255,197,51,.35)" stroke="#e8870a" stroke-width="2" stroke-dasharray="4 3"/>'+LN5([120,130],[140,130],INK5,2.5)+LN5([130,120],[130,140],INK5,2.5);
+    if(b1!=null)s+=LN5(C5,PB(C5,b1,124),R.b1!=null?BL:INK5,4);
+    if(st===1&&legT!=null)s+=LN5(C5,PB(C5,legT,124),INK5,4,' stroke-dasharray="7 5"');
+    if(st>=2&&!weg){const dx=rc[0]-130,dy=rc[1]-130;
+      s+='<g transform="translate('+f1(dx)+' '+f1(dy)+') rotate('+f1(rot)+' 130 130)" style="cursor:grab">'+roseInner()+LN5(C5,PB(C5,0,100),RO5,3)+TX5(PB(C5,0,86),'0',RO5,'lt')+'<circle cx="130" cy="130" r="7" fill="none" stroke="'+RO5+'" stroke-width="2.5"/></g>'}
+    if(dotB!=null&&st>=3){const p=PB(C5,dotB,98);s+='<circle cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="6.5" fill="#ffc533" stroke="#b35f00" stroke-width="2.5"/>';if(st===3)s+=TX5(PB(C5,dotB,120),reading()+'°','#b35f00')}
+    if(st>=5){const q=PB(C5,b1+R.d,124);s+='<line x1="130" y1="130" x2="'+f1(q[0])+'" y2="'+f1(q[1])+'" stroke="'+INK5+'" stroke-width="4" stroke-linecap="round"'+(anim?' class="t6lijn"':'')+'/>';anim=false}
+    if(st>=6){const d=R.d;if(d===90){const a=PB(C5,b1,16),c=PB(C5,b1+90,16),m=[a[0]+c[0]-130,a[1]+c[1]-130];s+='<path d="M'+P2(a)+' L'+P2(m)+' L'+P2(c)+'" fill="none" stroke="'+RO5+'" stroke-width="3"/>'}
+      else{const a=PB(C5,b1,24),c=PB(C5,b1+d,24);s+='<path d="M'+P2(a)+' A24 24 0 0 1 '+P2(c)+'" fill="none" stroke="'+RO5+'" stroke-width="3"/>'}
+      s+=TX5(PB(C5,b1+d/2,46),d+'°',RO5)+TX5(PB(C5,b1+d/2+180,20),R.n,INK5,'lt')}
+    if(st>=1)s+='<circle cx="130" cy="130" r="4.5" fill="'+INK5+'"/>';
+    $('#t6g',box).innerHTML=s}
+  const TXT=()=>[
+    'Tik op het kruisje. Daar komt het <b>hoekpunt</b>.',
+    'Sleep vanaf het punt. Zo teken je <b>één been</b>.',
+    klaarRoos?'Draai de roos. De rode <b>0</b> moet op het been.':'Sleep de roos. Het <b>rode rondje</b> moet op het punt.',
+    'Tik op de rand bij <b>'+R.d+'°</b>. Dat is je stipje.',
+    'Tik op het stipje. Dan komt het tweede been.',
+    weg?'Welke letter schrijf je bij de hoek?':'Haal de kompasroos weg.',
+    '<b>Klaar!</b> ∠'+R.n+' = '+R.d+'°. Een '+ADJ[cls(R.d)]+' hoek.'][st];
+  function paint(){teken();
+    $('#t6b',box).innerHTML=STAP6.map((n,k)=>'<span class="t6s'+(k<st?' ok':k===st?' nu':'')+'">'+(k<st?'✓':k+1)+' '+n+'</span>').join('');
+    $('#t6t',box).innerHTML='<b>∠'+R.n+' = '+R.d+'°</b> · '+TXT();
+    $('#t6m',box).innerHTML=msg;msg='';
+    let c='';
+    if(st===1)c='<button class="btn alt small" type="button" id="t6x">Teken het been voor mij</button>';
+    if(st===2)c=klaarRoos?'<button class="btn alt small" type="button" id="t6l">↺</button><button class="btn alt small" type="button" id="t6r">↻</button>':'<button class="btn alt small" type="button" id="t6x">Leg de roos voor mij</button>';
+    if(st===3)c='<button class="btn alt small" type="button" id="t6l">◀ 1°</button><button class="btn alt small" type="button" id="t6r">1° ▶</button><button class="btn" type="button" id="t6k">Klaar</button>';
+    if(st===4)c='<button class="btn" type="button" id="t6k">Trek het been</button>';
+    if(st===5)c=weg?['a','A','B'].map(x=>x===R.n.toLowerCase()&&x!==R.n?x:x).map(x=>'<button class="btn alt" type="button" data-l="'+x+'">'+x+'</button>').join(''):'<button class="btn" type="button" id="t6k">Roos weg</button>';
+    if(st===6)c='<button class="btn" type="button" id="t6n">Nog een hoek</button>';
+    $('#t6c',box).innerHTML='<div class="row" style="justify-content:center">'+c+'</div>';
+    const on=(id,f)=>{const el=$('#'+id,box);if(el)el.onclick=f};
+    on('t6x',()=>{sfx('tap');if(st===1){b1=pick([0,30,300,270,330,60]);st=2;legRoos()}else{rc=[130,130];klaarRoos=true}paint()});
+    on('t6l',()=>{if(st===2){rot=N360(rot-5);check()}else{dotB=N360(dotB==null?rot:dotB-1);teken()}});
+    on('t6r',()=>{if(st===2){rot=N360(rot+5);check()}else{dotB=N360(dotB==null?rot:dotB+1);teken()}});
+    on('t6k',()=>{if(st===3){if(dotB==null){msg=TIP5('Tik eerst op de rand van de roos.');paint();return}
+        const r=reading();if(Math.abs(r-R.d)<=1){sfx('ok');dotB=b1+R.d;st=4;msg=OK5('<b>Goed!</b> Het stipje staat bij '+R.d+'°.')}else{sfx('no');msg=TIP5('Je stipje staat bij '+r+'°. Je zoekt <b>'+R.d+'°</b>. Tel met de klok mee vanaf 0.')}paint()}
+      else if(st===4){sfx('tap');st=5;anim=true;paint()}
+      else if(st===5){sfx('tap');weg=true;paint()}});
+    $$('[data-l]',box).forEach(x=>x.onclick=()=>{const l=x.dataset.l;if(l===R.n){sfx('ok');st=6;msg=''}else{sfx('no');msg=TIP5(l===R.n.toLowerCase()?'Gebruik een <b>hoofdletter</b>: '+R.n+'.':'De hoek heet ∠'+R.n+'.')}paint()});
+    on('t6n',()=>{sfx('tap');ri=(ri+1)%RONDES.length;start()})}
+  function check(){if(Math.abs(((rot-b1+540)%360)-180)<=3){rot=b1;sfx('ok');st=3;msg=OK5('<b>Goed zo!</b> 0 ligt op het been.');paint();return}teken()}
+  box.innerHTML='<div class="t6bar" id="t6b"></div><div class="say" id="t6t"></div><div class="center"><svg class="fig dr" id="t6v" viewBox="-10 -10 280 280" style="max-width:320px;touch-action:none" role="img" aria-label="Een blad om een hoek te tekenen met een kompasroos"><g id="t6g"></g></svg></div><div id="t6m"></div><div id="t6c"></div>';
+  const svg=$('#t6v',box);
+  svg.onpointerdown=e=>{const p=svgPt(svg,e);
+    if(st===0){if(Math.hypot(p[0]-130,p[1]-130)<34){sfx('ok');st=1;msg=OK5('<b>Goed!</b>');paint()}else{msg=TIP5('Tik op het kruisje in het midden.');paint()}return}
+    try{svg.setPointerCapture(e.pointerId)}catch(_){}
+    if(st===1){drag='leg';legT=Math.round(brg(p)/5)*5%360;teken();return}
+    if(st===2){if(!klaarRoos){if(Math.hypot(p[0]-rc[0],p[1]-rc[1])<104){drag={t:'schuif',dx:p[0]-rc[0],dy:p[1]-rc[1]}}}
+      else drag={t:'draai',a0:brg(p),r0:rot};return}
+    if(st===3){drag='stip';dotB=Math.round(brg(p));teken();return}
+    if(st===4){const q=PB(C5,dotB,98);if(Math.hypot(p[0]-q[0],p[1]-q[1])<26){sfx('tap');st=5;anim=true;paint()}}};
+  svg.onpointermove=e=>{if(!drag)return;const p=svgPt(svg,e);
+    if(drag==='leg'){legT=Math.round(brg(p)/5)*5%360;teken()}
+    else if(drag==='stip'){dotB=Math.round(brg(p));teken()}
+    else if(drag.t==='schuif'){rc=[p[0]-drag.dx,p[1]-drag.dy];teken()}
+    else if(drag.t==='draai'){rot=N360(drag.r0+brg(p)-drag.a0);teken()}};
+  svg.onpointerup=svg.onpointercancel=e=>{const d=drag;drag=null;if(!d)return;
+    if(d==='leg'){const p=svgPt(svg,e);if(Math.hypot(p[0]-130,p[1]-130)>30&&legT!=null){b1=legT;st=2;sfx('ok');msg=OK5('<b>Goed!</b> Dat is één been.');legRoos();paint()}else{legT=null;teken()}}
+    else if(d.t==='schuif'){if(Math.hypot(rc[0]-130,rc[1]-130)<18){rc=[130,130];klaarRoos=true;sfx('ok');msg=OK5('Het midden ligt op het punt.');paint()}}
+    else if(d.t==='draai')check()};
+  start()}
+const WID={maak:wMaak,teken:wTeken};
+
+/* ---------- vragen ---------- */
+const SOORT_TXT={scherp:'Kleiner dan 90°',recht:'Precies 90°',stomp:'Groter dan 90°'};
+const BAND=[['a','Tussen 0° en 45°',[15,25,30,35]],['b','Tussen 45° en 90°',[55,60,70,75]],['c','Tussen 90° en 150°',[105,115,125,135]],['d','Tussen 150° en 180°',[160,165,170]]];
+const BIJNA=[[80,'s','Scherp en bijna recht'],[100,'t','Stomp en bijna recht'],[170,'l','Stomp en bijna een rechte lijn'],[10,'k','Scherp en heel klein']];
+const SCHATTERS=[['Sam','Noor'],['Bo','Lina'],['Tim','Sara'],['Mo','Iris']];
+const FIG5=(s,al)=>FIGC(SVG5('-10 -10 280 280',s,al,240));
+const M={
+ /* onderdeel 1 */
+ groter:()=>{const k=pick(['scherp','stomp','recht']),w={scherp:'scherpe',stomp:'stompe',recht:'rechte'}[k];
+   return{key:'gr'+k,type:'mc',text:'Is een '+w+' hoek kleiner of groter dan 90°?',opts:['scherp','recht','stomp'].map(x=>O(x,SOORT_TXT[x])),ans:k,tip:'Scherp is kleiner dan 90°. Recht is precies 90°. Stomp is groter dan 90°.',show:SOORT_TXT[k]}},
+ welkbeen:()=>{const want=pick(['scherp','stomp']),b1=pick([0,30,60,90,180,210,240,270,300,330]);
+   const ds=shuffle([pick([35,45,55]),90,pick([125,140,155])]),labs=['1','2','3'],goed=ds.findIndex(d=>cls(d)===want);
+   let s=papier()+LN5(C5,PB(C5,b1,118),BL,5);ds.forEach((d,k)=>{s+=LN5(C5,PB(C5,b1+d,112),RO5,3.5)+TX5(PB(C5,b1+d,126),labs[k],INK5,'lt')});s+='<circle cx="130" cy="130" r="4.5" fill="'+INK5+'"/>';
+   return{key:'wb'+want+'|'+b1+'|'+ds.join('-'),type:'mc',text:'Bij welk rood been wordt de hoek <b>'+want+'</b>?',say:'Bij welk rood been wordt de hoek '+want+'?',fig:FIG5(s,'Een blauw been en drie rode benen: 1, 2 en 3'),opts:labs.map(l=>O(l,'Been '+l)),ans:labs[goed],tip:want==='stomp'?'Stomp: wijder open dan de hoek van een blad papier.':'Scherp: kleiner dan de hoek van een blad papier.',show:'Been '+labs[goed]}},
+ tussen:()=>{const B=pick(BAND),d=pick(B[2]),b1=pick([0,90,180,270,30,300]);
+   return{key:'tu'+d+'-'+b1,type:'mc',text:'Hoe groot is deze hoek ongeveer?',fig:FIG5(papier()+hoekje(C5,b1,d,112,{r:22}),'Een hoek'),opts:BAND.map(x=>O(x[0],x[1])),ans:B[0],tip:'Vergelijk met de hoek van papier (90°), de helft daarvan (45°) en een rechte lijn (180°).',show:B[1]}},
+ bijna:()=>{const B=pick(BIJNA);return{key:'bi'+B[0],type:'mc',text:'Een hoek is '+B[0]+'°. Welke zin klopt?',opts:shuffle(BIJNA.map(x=>O(x[1],x[2]))),ans:B[1],tip:'Kijk hoeveel '+B[0]+'° scheelt met 90° en met 180°.',show:B[2]}},
+ beste:()=>{const nm=pick(SCHATTERS),h=pick([38,52,64,77,108,121,136,148]);let a,b;do{a=h+pick([-25,-18,-14,-9,-6,6,9,14,18,25]);b=h+pick([-25,-18,-14,-9,-6,6,9,14,18,25])}while(Math.abs(Math.abs(a-h)-Math.abs(b-h))<4);
+   const w=Math.abs(a-h)<Math.abs(b-h)?0:1;
+   return{key:'be'+h+a+b,type:'mc',two:true,text:'Je meet de hoek: <b>'+h+'°</b>.<br>'+nm[0]+' schatte '+a+'°. '+nm[1]+' schatte '+b+'°.<br>Wie had de beste schatting?',say:'Je meet de hoek: '+h+' graden. '+nm[0]+' schatte '+a+' graden. '+nm[1]+' schatte '+b+' graden. Wie had de beste schatting?',opts:nm.map(n=>O(n,n)),ans:nm[w],tip:nm[0]+' zit er '+Math.abs(a-h)+'° naast. '+nm[1]+' zit er '+Math.abs(b-h)+'° naast. Minder is beter.',show:nm[w]}},
+ /* onderdeel 2 */
+ volg:()=>({key:'vg',type:'order',text:'Zet de stappen in de goede volgorde. Tik ze één voor één aan.',cards:['Zet een punt en teken één been','Leg de kompasroos: midden op het punt, 0 op het been','Zet een stipje bij het getal','Trek het tweede been door het stipje'].map((h,i)=>({h,r:i})),tip:'Eerst punt en been. Dan de roos. Dan het stipje. Dan het tweede been.',show:'punt, roos, stipje, been'}),
+ nul:()=>{if(Math.random()<.5)return{key:'nu0',type:'mc',text:'Waar leg je de lijn van <b>0</b> van de kompasroos?',say:'Waar leg je de lijn van 0 van de kompasroos?',opts:shuffle([O('goed','Op het been dat je al hebt getekend'),O('a','Altijd recht omhoog'),O('b','Op het stipje'),O('c','Naast het punt')]),ans:'goed',tip:'De 0 komt op het been dat er al is. Daarna tel je met de klok mee.',show:'op het been'};
+   return{key:'nu1',type:'mc',text:'Waar leg je het <b>midden</b> van de kompasroos?',say:'Waar leg je het midden van de kompasroos?',opts:shuffle([O('goed','Op het punt: het hoekpunt'),O('a','Aan het eind van het been'),O('b','Bij het getal'),O('c','Ergens op het blad')]),ans:'goed',tip:'Het midden van de roos komt precies op het hoekpunt.',show:'op het hoekpunt'}},
+ stip:()=>{const X=pick([40,60,80,110,130,150]),b1=pick([0,0,270,300,90]),cand=shuffle([X,180-X===X?X+30:180-X,X+(X<120?30:-40)]),labs=['A','B','C'];
+   return{key:'sp'+X+'-'+b1+cand.join(''),type:'mc',text:'Je tekent een hoek van <b>'+X+'°</b>. Bij welk stipje trek je het tweede been?',say:'Je tekent een hoek van '+X+' graden. Bij welk stipje trek je het tweede been?',fig:FIGC(roseSvg({legs:[{b:b1}],rot:b1>180?b1-360:b1,hl:cand.map((c,k)=>({b:b1+c,t:labs[k]})),max:260,aria:'Kompasroos op een been met drie stipjes: A, B en C'})),opts:labs.map(l=>O(l,'Stipje '+l)),ans:labs[cand.indexOf(X)],tip:'Begin bij 0 op het been. Tel met de klok mee tot '+X+'.',show:'Stipje '+labs[cand.indexOf(X)]}},
+ lees:()=>{const d=pick([35,50,65,80,95,110,125,140,155,170]),b1=pick([0,30,60,300,330,270]);const opts=[d,180-d,d+10,d-10].filter((x,i,a)=>x>0&&x<180&&a.indexOf(x)===i).slice(0,4);
+   return{key:'le'+d+'-'+b1,type:'mc',text:'Je meet je hoek. Hoeveel graden is hij?',fig:FIGMEAS(b1,d,''),opts:shuffle(opts).map(v=>O(String(v),v+'°')),ans:String(d),tip:'De 0 ligt op het ene been. Lees het getal bij het andere been. Klopt het met scherp of stomp?',show:d+'°'}},
+ check:()=>{const want=pick([140,155,122,137]),fout=Math.random()<.5,d=fout?180-want:want,b1=pick([0,270,300]);
+   return{key:'ch'+want+(fout?1:0)+b1,type:'mc',text:'Je moest ∠R = <b>'+want+'°</b> tekenen. Dit is jouw tekening. Klopt hij?',say:'Je moest hoek R van '+want+' graden tekenen. Dit is jouw tekening. Klopt hij?',fig:FIG5(papier()+hoekje(C5,b1,d,112,{r:22,naam:'R'}),'Jouw tekening van hoek R'),opts:[O('ja','Ja, hij klopt'),O('nee','Nee, hij is scherp')],ans:fout?'nee':'ja',tip:want+'° is groter dan 90°. Dus de hoek moet stomp zijn.',show:fout?'Nee, hij is scherp':'Ja, hij klopt'}}
+};
+const mk=pl=>()=>build(pl,t=>M[t]());
+
+/* ---------- de les ---------- */
+const META={title:'5.5 Hoeken tekenen',intro:'Je leert een hoek tekenen. Eerst zonder kompasroos, daarna met de kompasroos. Daarna maak je de opdrachten uit je boek. Aan het eind doe je een snelle toets.'};
+const PAD='Hoofdstuk 5 Hoeken · 5.5 Hoeken tekenen';
+const LV=[
+ {t:'Scherp of stomp?',sub:'Tekenen zonder kompasroos',n:5,gen:mk(['groter','welkbeen','tussen','bijna','beste']),steps:[
+  {h:'Kijk goed',txt:'De hoek van een blad papier is 90°. De helft is 45°. Een rechte lijn is 180°.',fig:()=>'<div class="center">'+hulpFig()+'</div>'},
+  {h:'Nu jij',txt:'Sleep het rode been. Maak de hoek.',w:'maak'}]},
+ {t:'Tekenen met de kompasroos',sub:'In 6 stappen',n:5,gen:mk(['volg','nul','stip','lees','check']),steps:[
+  {h:'Zo staat het in je boek',txt:'Kijk naar de plaatjes. Daarna doe je het zelf.',fig:IMGB('p30-voorbeeld.png','Bladzijde 30: zo teken je ∠A = 80°.')},
+  {h:'Teken zelf een hoek',txt:'Volg de 6 stappen. Tik, sleep en draai.',w:'teken'}]}
+];
+const NQ=LV.reduce((a,l)=>a+(l.n||5),0);
+/* snelle toets: 10 vragen door elkaar */
+const TPLAN=[[0,'groter'],[0,'welkbeen'],[0,'tussen'],[0,'bijna'],[0,'beste'],[1,'volg'],[1,'nul'],[1,'stip'],[1,'lees'],[1,'check']];
+const TOETS=()=>build(TPLAN,e=>{const q=M[e[1]]();if(q)q.part=e[0];return q});
+/* ---------- opdrachten uit het boek ---------- */
+/* stap = {t: wat je doet, z: zo doe je dat, p: plaatje (Laat zien), s: wat je opschrijft} */
+const BOOK=[
+ {id:'28',page:29,nr:'28',title:'Een stompe hoek',doel:'Je tekent bij ∠A een stompe hoek. Daarna meet je hem.',need:['potlood','liniaal','kompasroos'],steps:[
+  {t:'a: Stomp: kleiner of groter dan 90°?',z:'Denk aan de hoek van een blad papier. Die is 90°.',p:'lijn180',s:'…'},
+  {t:'b: Teken het tweede been bij A.',z:'Begin in punt A. Je hoek moet wijder open staan dan de hoek van papier.',p:'pap'},
+  {t:'c: Meet je hoek.',z:'Kompasroos: midden op A, 0 op het blauwe been. Lees het getal bij jouw been.',p:'meet4',s:'…°'}]},
+ {id:'29',page:29,nr:'29',title:'Een scherpe hoek',doel:'Je tekent bij ∠B een scherpe hoek. Daarna meet je hem.',need:['potlood','liniaal','kompasroos'],steps:[
+  {t:'a: Scherp: kleiner of groter dan 90°?',z:'Denk aan de hoek van een blad papier. Die is 90°.',p:'lijn180',s:'…'},
+  {t:'b: Teken een been bij B.',z:'Begin in punt B. Je hoek moet in de hoek van papier passen.',p:'pap'},
+  {t:'c: Meet je hoek.',z:'Kompasroos: midden op B, 0 op het blauwe been. Lees het getal bij jouw been.',p:'meet4',s:'…°'}]},
+ {id:'30',page:29,nr:'30',title:'Schatten: tussen 45° en 90°',doel:'Je tekent zonder kompasroos een hoek tussen 45° en 90°. Daarna meet je.',need:['potlood','liniaal','kompasroos'],steps:[
+  {t:'a: Teken de hoek in het vak.',z:'Kleiner dan de hoek van papier, maar groter dan de helft. Zet de letter K bij het hoekpunt.',p:'helft'},
+  {t:'b: Meet ∠K.',z:'Leg de kompasroos op je hoek en lees het getal.',p:'meet4',s:'∠K = …°'}]},
+ {id:'31',page:29,nr:'31',title:'Schatten: tussen 150° en 180°',doel:'Je tekent zonder kompasroos een hoek tussen 150° en 180°. Daarna meet je.',need:['potlood','liniaal','kompasroos'],steps:[
+  {t:'a: Teken de hoek in het vak.',z:'Bijna een rechte lijn, maar net niet. Zet de letter L bij het hoekpunt.',p:'helft'},
+  {t:'b: Meet ∠L.',z:'Leg de kompasroos op je hoek en lees het getal.',p:'meet4',s:'∠L = …°'}]},
+ {id:'32',page:30,nr:'32',title:'Hoeken tekenen met de kompasroos',doel:'Je tekent ∠A = 38° en ∠B = 122°.',need:['potlood','liniaal','kompasroos'],steps:[
+  {t:'Zet een punt en teken één been.',z:'Kijk naar de 6 stappen bovenaan bladzijde 30.'},
+  {t:'Leg de kompasroos en zet een stipje.',z:'Midden op het punt, 0 op het been. Tel met de klok mee tot 38.',p:'stipje'},
+  {t:'Trek het tweede been en schrijf A.',z:'Trek een lijn van het punt door het stipje.'},
+  {t:'Doe hetzelfde voor ∠B = 122°.',z:'122 ligt net na 120.'}]},
+ {id:'33',page:30,nr:'33',title:'Schatten met je klasgenoot',doel:'Je tekent een scherpe hoek. Je klasgenoot schat en meet hem.',need:['potlood','liniaal','kompasroos'],steps:[
+  {t:'a: Teken een scherpe hoek in het vak.',z:'Kleiner dan de hoek van een blad papier.',p:'pap'},
+  {t:'b en c: Ruil je boek en schat.',z:'Hoe groot is de hoek van je klasgenoot? Gebruik 45° en 90° om te vergelijken.',p:'helft',s:'…°'},
+  {t:'d: Meet de hoek.',z:'Kompasroos: midden op het hoekpunt, 0 op één been.',p:'meet4',s:'De hoek is …°'},
+  {t:'e: Wie had de beste schatting?',z:'Kijk wie het dichtst bij het gemeten getal zit.'}]},
+ {id:'34',page:31,nr:'34',title:'Drie hoeken tekenen',doel:'Je tekent ∠P = 60°, ∠Q = 90° en ∠R = 155°. Eén been is al blauw.',need:['potlood','liniaal','kompasroos'],steps:[
+  {t:'a: Leg de kompasroos op het blauwe been.',z:'Staat het been schuin? Draai de roos tot 0 op het been ligt.',p:'draai'},
+  {t:'Zet het stipje en trek het been.',z:'Tel met de klok mee tot het getal.',p:'stipje'},
+  {t:'b: Recht, scherp of stomp?',z:'Kleiner dan 90° is scherp. 90° is recht. Groter is stomp.',p:'lijn180',s:'…'}]},
+ {id:'35',page:31,nr:'35',title:'Nog twee hoeken',doel:'Je tekent ∠C = 140° en ∠D = 50°.',need:['potlood','liniaal','kompasroos'],steps:[
+  {t:'Teken ∠C = 140°.',z:'Punt, been, kompasroos, stipje bij 140, been, letter C.',p:'stipje'},
+  {t:'Teken ∠D = 50°.',z:'Doe hetzelfde. Klopt het? 50° is scherp.'}]},
+ {id:'L36',page:31,nr:'L36',title:'Heb je het geleerd?',doel:'Je tekent ∠F = 137° en ∠G = 81°.',need:['potlood','liniaal','kompasroos'],steps:[
+  {t:'Teken ∠F = 137°.',z:'137 ligt tussen 130 en 140. Tel de kleine streepjes.',p:'stipje'},
+  {t:'Teken ∠G = 81°.',z:'81 ligt net na 80.'},
+  {t:'Kruis aan: goed of nog niet goed.',z:'Nog niet goed? Vraag je docent om hulp.'}]},
+ {id:'O30',page:32,nr:'O30',title:'Een hoek van 80°',doel:'Je denkt na over ∠P = 80°. Daarna teken en meet je hem.',need:['potlood','liniaal','kompasroos'],steps:[
+  {t:'a: Is 80° scherp of stomp?',z:'Kleiner dan 90° is scherp. Groter dan 90° is stomp.',p:'lijn180',s:'een … hoek'},
+  {t:'b: Waarom is 80° bijna recht?',z:'Hoeveel scheelt 80° met 90°?',s:'De hoek is bijna …'},
+  {t:'c: Teken zonder kompasroos een hoek van 80°.',z:'Iets kleiner dan de hoek van papier.',p:'helft'},
+  {t:'d: Meet ∠P.',z:'Leg de kompasroos op je hoek en lees het getal.',p:'meet4',s:'∠P = …°'}]},
+ {id:'O35',page:32,nr:'O35',title:'Tekenen met hulp',doel:'Je tekent ∠A = 90°, ∠B = 110° en ∠C = 30°.',need:['potlood','liniaal','kompasroos'],steps:[
+  {t:'a en b: Teken ∠A = 90°.',z:'Leg je kompasroos: midden op A, 0 op de blauwe lijn. Zet een stipje bij 90.',p:'stipje'},
+  {t:'c en d: Teken ∠B = 110°.',z:'Teken eerst één been vanuit B. Leg dan de kompasroos.'},
+  {t:'e: Teken ∠C = 30°.',z:'Punt C staat al. Teken een been, leg de roos, zet een stipje bij 30.'}]}
+];
+
+const mascot=()=>'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffc533" stroke="#c98f00" stroke-width="4"/><path d="M28 72 L28 30 L72 72 Z" fill="#fff" stroke="#17324d" stroke-width="4" stroke-linejoin="round"/><path d="M28 60 L40 60 L40 72" fill="none" stroke="#d6336c" stroke-width="3.5"/></svg>';
+function totalPts(){return Object.keys(DB.lv).reduce((a,k)=>{const v=DB.lv[k]||{},l=LV[k],n=l?(l.n||5):0;let p=v.pts||0;if(v.qn&&n&&v.qn!==n)p=Math.round(p/v.qn*n);return a+p},0)}
+function topbar(show){$('#bar').hidden=!show;if(!show)return;$('#av').innerHTML=mascot();$('#nm').textContent=DB.name;
+  $('#pt').textContent=S.mode==='toets'?('Toets: '+S.pts+' van '+S.qs.length):S.mode==='quiz'?('Punten: '+S.pts+' van '+S.qs.length):(totalPts()+' van '+NQ+' punten');
+  $('#ts').textContent=DB.sound?'\u{1F3B5} Geluid aan':'\u{1F515} Geluid uit'}
+function renderVP(){const box=$('#vp');loadVoices();const cur=bestVoice();let h='<h2>Kies een stem</h2>';
+  if(!VOICES.length)h+='<div class="say">Op dit apparaat is geen Nederlandse stem gevonden. Daarom wordt er niet voorgelezen. Installeer een Nederlandse stem in de instellingen van je apparaat (bij Spraak), of gebruik Microsoft Edge of Google Chrome.</div>';
+  else{h+='<p class="note">Tik op een stem om hem te horen. De stem die je kiest blijft bewaard.</p><div class="opts">'+VOICES.slice().sort((a,b)=>vScore(b)-vScore(a)).map((v,i)=>'<button class="opt'+(cur&&cur.name===v.name?' ok':'')+'" type="button" data-vn="'+esc(v.name)+'">'+esc(v.name)+' ('+esc(v.lang)+')'+(i===0?' · aanbevolen':'')+'</button>').join('')+'</div><p><b>Snelheid</b></p><div class="chips">'+[['Langzaam',.75],['Normaal',.9],['Snel',1.05]].map(x=>'<button type="button" class="c2'+((DB.rate||.9)===x[1]?' sel':'')+'" data-rt="'+x[1]+'">'+x[0]+'</button>').join('')+'</div>'}
+  h+='<div class="row"><button class="btn alt small" id="vc" type="button">Sluiten</button></div>';box.innerHTML=h;
+  $$('[data-vn]',box).forEach(b=>b.onclick=()=>{DB.voiceName=b.dataset.vn;save();speak('Hallo '+DB.name+'. Dit is de stem die je kiest.');renderVP()});
+  $$('[data-rt]',box).forEach(b=>b.onclick=()=>{DB.rate=+b.dataset.rt;save();speak('Dit is de snelheid die je kiest.');renderVP()});
+  $('#vc').onclick=()=>{box.hidden=true}}
+$('#tp').onclick=()=>{const v=$('#vp');v.hidden=!v.hidden;if(!v.hidden)renderVP()};
+$('#ts').onclick=()=>{DB.sound=!DB.sound;save();topbar(true)};
+function setProg(p){const g=$('#pg');g.hidden=p==null;if(p!=null)$('i',g).style.width=p+'%'}
+const fmtT=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' min';
+const starsOf=(p,n)=>{const r=p/(n||5);return r>=.9?3:r>=.7?2:r>=.5?1:0};
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+
+/* ---------- getal uit een invulvak: 12,5 of 12.5 of € 12,50 ---------- */
+function numVal(t){t=String(t||'').replace(/[€\s]/g,'').replace(/^\+/,'');if(!t)return null;const c=(t.match(/[.,]/g)||[]).length;if(c>1)return null;t=t.replace(',','.');if(!/^-?\d*\.?\d+$|^-?\d+\.$/.test(t))return null;return parseFloat(t)}
+/* ---------- onderkant: Menu, Vorige, Volgende ---------- */
+function navHtml(){return '<div class="nav"><button class="btn alt" id="bMenu" type="button">Menu</button><button class="btn alt" id="bPrev" type="button">← Vorige</button><button class="btn" id="bMain" type="button">Volgende →</button></div>'}
+function setMain(label,fn,off,good){const x=$('#bMain');x.textContent=label;x.disabled=!!off;x.className='btn'+(good?' good':'');x.onclick=off?null:fn}
+function wireNav(prev,ask){const m=$('#bMenu'),p=$('#bPrev');p.disabled=!prev;p.onclick=prev?()=>{sfx('tap');prev()}:null;
+  m.onclick=()=>{if(ask&&ask()&&!m.dataset.arm){m.dataset.arm='1';m.textContent='Zeker weten?';setTimeout(()=>{if(m.isConnected){delete m.dataset.arm;m.textContent='Menu'}},3500);return}menu()}}
+const inQ=()=>S.mode==='quiz'||S.mode==='toets';
+const askMenu=()=>inQ()&&S.log.length>0&&!S.fin;
+function leaveQ(){if(inQ()&&S.locked&&S.snap&&$('#ans')){S.snap[S.i]=stage.innerHTML}}
+function qNext(){leaveQ();S.i<S.qs.length-1?(S.i++,showQ()):(S.mode==='toets'?toetsDone():finish())}
+function qPrev(){leaveQ();if(S.i>0){S.i--;showQ()}else if(S.mode==='toets')toetsIntro();else explain(S.lv,LV[S.lv].steps.length-1)}
+const KNOP_OK=['Goed zo!','Super!','Knap gedaan!','Helemaal goed!'];
+/* ---------- schermen ---------- */
+function nameScreen(){topbar(false);setProg(null);
+  stage.innerHTML='<div class="card"><h1>'+META.title+'</h1><p>'+META.intro+'</p><label for="nmi"><b>Schrijf hier je naam</b></label><div class="row"><input class="nm" id="nmi" maxlength="30" autocomplete="off"></div><div class="row"><button class="btn" id="go" type="button">Beginnen</button></div><p class="note" id="er" hidden>Schrijf eerst je naam.</p></div>';
+  const go=()=>{const v=$('#nmi').value.trim();if(v.length<2){$('#er').hidden=false;return}DB.name=v;save();menu()};
+  $('#go').onclick=go;$('#nmi').onkeydown=e=>{if(e.key==='Enter')go()}}
+function menu(){S.lv=null;S.mode='';S.keep=false;S.fin=false;stopSpeech();topbar(true);setProg(null);window.scrollTo(0,0);
+  const done=LV.every((_,i)=>DB.lv[i]&&DB.lv[i].done),T=DB.toets;
+  let h='<div class="card"><h1>Hoi '+esc(DB.name)+'!</h1><p>Kies een onderdeel. Eerst speel je met de uitleg. Dan maak je vragen.</p>'+(done?'<div class="fb ok">Alle onderdelen klaar! '+totalPts()+' van '+NQ+' punten.</div>':'')+'<div class="lv">';
+  LV.forEach((l,i)=>{const r=DB.lv[i];h+='<button class="lvb'+(r&&r.done?' done':'')+'" data-i="'+i+'" type="button"><span class="lvn">'+(i+1)+'</span><span><b>'+l.t+'</b><small>'+l.sub+'</small></span><span class="st">'+(r&&r.done?starTxt(starsOf(r.pts,r.qn||l.n||5))+'<small>'+r.pts+' van '+(r.qn||l.n||5)+'</small>':'')+'</span></button>'});
+  const nb=Object.keys(DB.book).length;
+  if(BOOK.length)h+='<button class="lvb bk" id="bk" type="button"><span class="lvn">\u{1F4D6}</span><span><b>Opdrachten uit je boek</b><small>Stap voor stap · '+nb+' van '+BOOK.length+' klaar</small></span></button>';
+  h+='<button class="lvb tt'+(T?' done':'')+'" id="tt" type="button"><span class="lvn">\u{26A1}</span><span><b>Snelle toets</b><small>Hoeveel procent weet jij?'+(T?' · laatste: '+T.last+'%':'')+'</small></span><span class="st">'+(T?T.best+'%':'')+'</span></button></div>';
+  h+='<div class="row"><button class="btn alt small" id="rs" type="button">Opnieuw beginnen</button><span class="note" id="rsn"></span></div></div>';
+  stage.innerHTML=h;$$('.lvb[data-i]').forEach(b=>b.onclick=()=>explain(+b.dataset.i,0));if(BOOK.length)$('#bk').onclick=bookMenu;$('#tt').onclick=toetsIntro;
+  let armed=0;$('#rs').onclick=function(){if(!armed){armed=1;$('#rsn').textContent='Zeker weten? Tik nog een keer. Je punten en je naam worden gewist.';setTimeout(()=>{armed=0;$('#rsn').textContent=''},4000)}else{DB={name:'',lv:{},book:{},toets:null,voice:DB.voice,sound:DB.sound,rate:DB.rate,voiceName:DB.voiceName};save();nameScreen()}}}
+function explain(i,k){S.lv=i;S.mode='';stopSpeech();topbar(true);setProg(null);const L=LV[i],st=L.steps[k];
+  const paras=st.txt.split('\n').map(p=>'<div class="say">'+p+'</div>').join('');
+  stage.innerHTML='<div class="card"><div class="qhead"><span>Onderdeel '+(i+1)+': '+L.t+'</span><span>'+(k+1)+' van '+L.steps.length+'</span></div><h2>'+st.h+'</h2>'+paras+(st.fig?'<div>'+st.fig()+'</div>':'')+(st.w?'<div class="wd" id="wd"></div>':'')+'<div class="row"><span id="lis"></span></div>'+navHtml()+'</div>';
+  if(st.w)WID[st.w]($('#wd'),st.o);
+  $('#lis').appendChild(listenBtn(say(st.h+'. '+st.txt.replace(/\n/g,' '))));
+  wireNav(k?()=>explain(i,k-1):null,null);
+  setMain(k<L.steps.length-1?'Volgende →':'Naar de vragen →',()=>{if(k<L.steps.length-1)explain(i,k+1);else if(S.keep&&S.lv===i&&!S.fin){showQ()}else startQuiz(i)});
+  window.scrollTo(0,0)}
+/* ----- vragen ----- */
+function startQuiz(i){S={lv:i,i:0,tries:0,pts:0,qs:LV[i].gen(),locked:false,log:[],mode:'quiz',t0:0,seq:[],snap:[],keep:true,saved:false,fin:false,one:false};showQ()}
+function progress(){const L=S.qs.length;if(L>20)return '<div class="center" style="margin:4px 0 10px;font-weight:700">Vraag '+(S.i+1)+' van '+L+' · '+S.log.filter(x=>x.pts).length+' meteen goed</div>';let h='';for(let i=0;i<L;i++){h+='<i style="display:inline-block;width:20px;height:20px;margin:0 2px;border-radius:50%;border:3px solid '+(i<S.log.length?(S.log[i].pts?'#4aa83a':'#e8883a'):(i===S.i?'var(--blue)':'var(--line)'))+';background:'+(i<S.log.length?(S.log[i].pts?'#7ed36a':'#ffb066'):'#fff')+'"></i>'}return '<div class="center" style="margin:4px 0 10px">'+h+'</div>'}
+function showQ(){stopSpeech();window.scrollTo(0,0);S.fin=false;topbar(true);const q=S.qs[S.i],n=S.qs.length,tt=S.mode==='toets';setProg(S.i/n*100);
+  const lastLab=S.i===n-1?'Klaar ▶':'Volgende →';
+  if(S.snap[S.i]){stage.innerHTML=S.snap[S.i];S.locked=true;$('#lis').innerHTML='';$('#lis').appendChild(listenBtn(q.say||say(q.text)));wireNav(qPrev,askMenu);setMain(lastLab,qNext,false,true);return}
+  S.t0=Date.now();S.tries=0;S.locked=false;S.seq=[];
+  let h='<div class="card"><div class="qhead"><span>'+(tt?'⚡ Snelle toets':LV[S.lv].t)+'</span><span>Vraag '+(S.i+1)+' van '+n+'</span></div>'+progress();
+  if(q.fig)h+=q.fig;
+  h+='<div class="q">'+q.text+'</div><div id="ans">';
+  if(q.type==='mc')h+='<div class="opts'+(q.two?' two':'')+(q.four?' four':'')+'">'+q.opts.map(o=>'<button class="opt" type="button" data-v="'+esc(o.v)+'">'+o.h+'</button>').join('')+'</div>';
+  else if(q.type==='order'){const cs=shuffle(q.cards.map((c,i)=>i));h+='<div class="opts'+(q.cols?' c3':'')+'" id="ord">'+cs.map(i=>'<button class="opt" type="button" data-v="'+i+'">'+q.cards[i].h+'<span class="nb" hidden></span></button>').join('')+'</div>'}
+  else if(q.type==='custom')h+='<div id="cq"></div>';
+  else if(q.type==='num')h+='<div class="numq">'+(q.pre?'<span class="nu">'+q.pre+'</span>':'')+'<input id="numin" class="numin" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Jouw antwoord">'+(q.unit?'<span class="nu">'+q.unit+'</span>':'')+'<button class="btn" id="chk2" type="button">Controleer</button></div>';
+  h+='</div><div id="fbk" role="status" aria-live="polite"></div><div class="row"><span id="lis"></span></div>'+navHtml()+'</div>';
+  stage.innerHTML=h;$('#lis').appendChild(listenBtn(q.say||say(q.text)));
+  wireNav(qPrev,askMenu);setMain(lastLab,qNext,true);
+  if(q.type==='mc')$$('.opt').forEach(b=>b.onclick=()=>judge(b.dataset.v===q.ans,b));
+  else if(q.type==='custom')q.mount($('#cq'),(ok,msg)=>judge(ok,null,msg));
+  else if(q.type==='num'){const inp=$('#numin'),go=()=>{if(S.locked)return;const v=numVal(inp.value);if(v==null){fb('tip','Typ een getal. Bijvoorbeeld '+(q.ex||'12,5')+'.');inp.focus();return}inp.setAttribute('value',inp.value);const raw=inp.value.replace(/[€\s]/g,''),dot=Number.isInteger(q.ans)&&Math.abs(q.ans)>=1000&&/^-?\d{1,3}\.\d{3}$/.test(raw)&&Math.abs(v*1000-q.ans)<1e-6;judge(Math.abs(v-q.ans)<(q.tol||1e-9)||dot,null,q.msg?q.msg(v):null);if(!S.locked){inp.select()}};$('#chk2').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
+  else if(q.type==='order')$$('#ord > button').forEach(b=>b.onclick=()=>{if(S.locked||S.seq.includes(+b.dataset.v))return;sfx('tap');S.seq.push(+b.dataset.v);const nb=$('.nb',b);nb.hidden=false;nb.textContent=S.seq.length;b.classList.add('sel');
+    if(S.seq.length===q.cards.length){const ok=S.seq.every((v,i)=>q.cards[v].r===i);if(ok)judge(true);else{judge(false,null,'Nog niet goed. De volgorde klopt niet.'+(S.one?'':' Begin opnieuw.'));if(!S.locked){S.seq=[];$$('#ord > button').forEach(x=>{x.classList.remove('sel');$('.nb',x).hidden=true})}}}})}
+function fb(k,t){$('#fbk').innerHTML='<div class="fb '+k+'">'+t+'</div>'}
+function judge(ok,btn,msg){if(S.locked)return;const q=S.qs[S.i];
+  if(ok){S.locked=true;sfx('ok');const aw=S.tries===0?1:0,sec=Math.round((Date.now()-S.t0)/1000);S.pts+=aw;S.log.push({pts:aw,sec,part:q.part,tag:q.tag});topbar(true);if(btn)btn.classList.add('ok');
+    fb('ok',pick(KNOP_OK)+(S.one?'':' '+(aw?'+1 punt':'Geen punt, want het was niet de eerste keer goed.')));endQ()}
+  else{if(S.one)S.tries=2;S.tries++;sfx('no');if(btn){btn.classList.add('no');btn.disabled=true}
+    if(S.tries===1)fb('no',msg||'Nog niet goed. Probeer het nog een keer.');
+    else if(S.tries===2)$('#fbk').innerHTML='<div class="fb no">'+(msg||'Nog niet goed.')+'</div><div class="fb tip">'+q.tip+'</div>';
+    else{S.locked=true;const sec=Math.round((Date.now()-S.t0)/1000);S.log.push({pts:0,sec,part:q.part,tag:q.tag});
+      if(q.type==='mc')$$('.opt').forEach(b=>{if(b.dataset.v===q.ans)b.classList.add('ok')});
+      if(q.type==='order'){const o=q.cards.map((c,i)=>i).sort((a,b)=>q.cards[a].r-q.cards[b].r);$$('#ord > button').forEach(b=>{const nb=$('.nb',b);nb.hidden=false;nb.textContent=o.indexOf(+b.dataset.v)+1})}
+      if(q.reveal)q.reveal($('#cq'));
+      $('#fbk').innerHTML='<div class="fb no">Het goede antwoord is: '+q.show+'</div>'+(S.one?'':'<div class="fb tip">'+q.tip+'</div>');endQ()}}}
+function endQ(){$$('.opt').forEach(b=>b.disabled=true);if($('#numin')){$('#numin').disabled=true;$('#chk2').disabled=true}setMain(S.i===S.qs.length-1?'Klaar ▶':'Volgende →',qNext,false,true);$('#bMain').focus()}
+function finish(){setProg(100);window.scrollTo(0,0);const i=S.lv,p=S.pts,n=S.qs.length,old=DB.lv[i]||{};
+  const tot=S.log.reduce((a,x)=>a+x.sec,0);
+  if(!S.saved){S.saved=true;DB.lv[i]={done:true,pts:(old.qn!=null&&old.qn!==n)?p:Math.max(old.pts||0,p),last:p,time:tot,n:(old.n||0)+1,qn:n};const tg={};S.log.forEach(x=>{if(x.tag!=null){const t=tg[x.tag]||(tg[x.tag]=[0,0]);t[1]++;if(!x.pts)t[0]++}});if(Object.keys(tg).length)DB.lv[i].tags=tg;save()}
+  S.mode='';S.fin=true;topbar(true);sfx('win');
+  const s=starsOf(p,n),r=p/n,all=LV.every((_,j)=>DB.lv[j]&&DB.lv[j].done);
+  let h='<div class="card center"><h1>Onderdeel '+(i+1)+' klaar!</h1><div class="stars">'+starTxt(s)+'</div><p class="big">'+p+' van '+n+' meteen goed</p><p>'+(r>=.9?'Fantastisch!':r>=.7?'Heel goed gedaan!':r>=.5?'Goed bezig. Probeer nog een keer voor meer sterren.':'Blijf oefenen, dan wordt het steeds makkelijker.')+'</p>';
+  if(all)h+='<div class="fb ok">Alle '+LV.length+' onderdelen klaar! '+totalPts()+' van '+NQ+' punten.</div>';
+  if(LV[i].after)h+=LV[i].after(DB.lv[i]);h+='<div class="row" style="justify-content:center"><button class="btn alt" id="ag" type="button">Nog een keer</button></div>'+navHtml()+'</div>';
+  stage.innerHTML=h;$('#ag').onclick=()=>startQuiz(i);
+  wireNav(()=>{S.i=n-1;S.mode='quiz';showQ()},null);
+  if(i<LV.length-1)setMain('Volgende →',()=>explain(i+1,0));else if(BOOK.length)setMain('Naar het boek ▶',bookMenu);else setMain('Naar de toets ▶',toetsIntro,false,true)}
+/* ----- opdrachten uit het boek: alleen stappen ----- */
+/* bladzijde = getal; staat de bladzijde niet vast, dan een paragraaf als tekst ('5.6') */
+const isPg=p=>typeof p==='number',pgLab=p=>isPg(p)?'Bladzijde '+p:'Paragraaf '+p;
+function bookMenu(){if(!BOOK.length){toetsIntro();return}S.mode='';S.keep=false;S.fin=false;stopSpeech();topbar(true);setProg(null);window.scrollTo(0,0);
+  const pages=[...new Set(BOOK.map(b=>b.page))];
+  let h='<div class="card"><h1>Opdrachten uit je boek</h1><div class="where">Pak je boek. Zoek <b>'+PAD+'</b>. Kies de opdracht waar je mee bezig bent.</div>';
+  pages.forEach(pg=>{h+='<h3>'+pgLab(pg)+'</h3><div class="lv">'+BOOK.filter(b=>b.page===pg).map(b=>'<button class="lvb bk" data-id="'+b.id+'" type="button"><span class="lvn" style="font-size:.95rem">'+b.nr+'</span><span><b>Opdracht '+b.nr+'</b><small>'+b.title+'</small></span><span class="st">'+(DB.book[b.id]?'✓':'')+'</span></button>').join('')+'</div>'});
+  h+=navHtml()+'</div>';
+  stage.innerHTML=h;$$('.lvb[data-id]').forEach(b=>b.onclick=()=>bookEx(b.dataset.id));
+  wireNav(()=>{S.lv=LV.length-1;explain(LV.length-1,LV[LV.length-1].steps.length-1)},null);setMain('Eerste opdracht →',()=>bookEx(BOOK[0].id))}
+const NEED={geodriehoek:'\u{1F4D0} geodriehoek',kompasroos:'\u{1F9ED} kompasroos',potlood:'\u270F\uFE0F potlood',liniaal:'\u{1F4CF} liniaal',overtrekpapier:'\u{1F4C4} overtrekpapier',rood:'\u{1F58D}\uFE0F rood potlood',schrift:'\u{1F4D3} je schrift',passer:'\u2B55 passer'};
+const stOf=s=>typeof s==='string'?{t:s}:s;
+function stepHtml(s,i){const z=s.z?'<div class="zo"><b>Zo doe je dat:</b> '+s.z+'</div>':'',w=s.s?'<div class="sch"><b>Schrijf op:</b> '+s.s+'</div>':'',p=s.p&&HP[s.p]?'<button class="btn alt small show" type="button" data-p="'+s.p+'">\u{1F440} Laat zien</button><div class="pic" hidden></div>':'';
+  return '<div class="bstp" data-k="'+i+'"><div class="sh" role="button" tabindex="0" aria-pressed="false"><span class="n">'+(i+1)+'</span><b class="st">'+s.t+'</b></div>'+((z||w||p)?'<div class="bd">'+z+w+p+'</div>':'')+'</div>'}
+function bookEx(id){stopSpeech();topbar(true);setProg(null);S.mode='';const B=BOOK.find(x=>x.id===id),ix=BOOK.indexOf(B),isL=ix===BOOK.length-1,file=B.img?'boek/'+B.img:'boek/p'+B.page+'-opdracht-'+B.nr+'.png',ST=B.steps.map(stOf);
+  stage.innerHTML='<div class="card"><div class="badges"><span class="badge">'+pgLab(B.page)+'</span><span class="badge o">Opdracht '+B.nr+'</span></div><h2>'+B.title+'</h2>'
+   +'<div class="where">Pak je boek. '+(isPg(B.page)?'Sla open <b>bladzijde '+B.page+'</b>':'Zoek <b>paragraaf '+B.page+(B.pnm?' '+B.pnm:'')+'</b>')+' en zoek <b>opdracht '+B.nr+'</b>.</div>'
+   +'<a href="'+file+'" target="_blank" rel="noopener"><img class="bk" src="'+file+'" alt="Opdracht '+B.nr+' uit je boek'+(isPg(B.page)?', bladzijde '+B.page:'')+'"></a><p class="note center" style="margin:0">Tik op de afbeelding om groter te zien.</p>'
+   +'<h3>Wat moet je doen?</h3>'+(B.doel?'<p class="doel">'+B.doel+'</p>':'')
+   +(B.need?'<div class="need"><b>Pak:</b> '+B.need.map(n=>'<span class="nd">'+(NEED[n]||n)+'</span>').join('')+'</div>':'')
+   +'<h3>Stap voor stap</h3><p class="note" style="margin:0 0 6px">Tik op het rondje als je een stap gedaan hebt.</p><div id="sts">'+ST.map(stepHtml).join('')+'</div><div id="sd"></div>'
+   +'<div class="row"><span id="lis"></span></div>'+navHtml()+'</div>';
+  $('#lis').appendChild(listenBtn(say('Opdracht '+B.nr+'. '+B.title+'. '+(B.doel||'')+' '+ST.map((s,i)=>'Stap '+(i+1)+'. '+s.t+'. '+(s.z?'Zo doe je dat. '+s.z+' ':'')+(s.s?'Schrijf op. '+s.s:'')).join(' '))));
+  const upd=()=>{const n=$$('#sts .bstp.done').length;$('#sd').innerHTML=n===ST.length?'<div class="fb ok">Opdracht '+B.nr+' klaar! Goed gedaan.</div>':'';if(n===ST.length&&!DB.book[B.id]){DB.book[B.id]=1;save();sfx('win')}};
+  $$('#sts .bstp').forEach(el=>{const sh=$('.sh',el),tg=()=>{sfx('tap');const d=el.classList.toggle('done');sh.setAttribute('aria-pressed',d?'true':'false');$('.n',sh).textContent=d?'\u2713':(+el.dataset.k+1);upd()};
+    sh.onclick=tg;sh.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};
+    const b=$('.show',el);if(b){const pc=$('.pic',el);b.onclick=()=>{sfx('tap');if(pc.hidden){if(!pc.innerHTML)pc.innerHTML=HP[b.dataset.p]();pc.hidden=false;b.textContent='\u{1F648} Verberg plaatje'}else{pc.hidden=true;b.textContent='\u{1F440} Laat zien'}}}});
+  wireNav(()=>ix>0?bookEx(BOOK[ix-1].id):bookMenu(),null);
+  setMain(isL?'Naar de toets \u25B6':'Volgende opdracht \u2192',()=>{if(!DB.book[B.id]){DB.book[B.id]=1;save()}isL?toetsIntro():bookEx(BOOK[ix+1].id)},false,isL);
+  window.scrollTo(0,0)}
+/* ----- snelle toets ----- */
+function toetsIntro(){S.mode='';S.keep=false;S.fin=false;stopSpeech();topbar(true);setProg(null);window.scrollTo(0,0);const T=DB.toets;
+  stage.innerHTML='<div class="card center"><h1>⚡ Snelle toets</h1><p class="big">10 vragen</p><p>Je hebt 1 kans per vraag. Aan het eind zie je hoeveel procent je weet van deze les.</p>'+(T?'<div class="fb ok">Laatste keer: <b>'+T.last+'%</b> · Beste: <b>'+T.best+'%</b></div>':'')+navHtml()+'</div>';
+  wireNav(()=>BOOK.length?bookEx(BOOK[BOOK.length-1].id):explain(LV.length-1,LV[LV.length-1].steps.length-1),null);setMain(T?'Toets opnieuw ▶':'Start de toets ▶',startToets,false,true)}
+function startToets(){S={lv:null,i:0,tries:0,pts:0,qs:TOETS(),locked:false,log:[],mode:'toets',t0:0,seq:[],snap:[],keep:false,saved:false,fin:false,one:true};showQ()}
+function toetsDone(){setProg(100);window.scrollTo(0,0);const n=S.qs.length,p=S.pts,pct=Math.round(p/n*100),old=DB.toets||{};
+  if(!S.saved){S.saved=true;DB.toets={last:pct,best:Math.max(old.best||0,pct),n:(old.n||0)+1};save()}
+  S.mode='';S.fin=true;topbar(true);sfx('win');
+  const kl=pct>=90?'good':pct>=60?'mid':'low',msg=pct>=90?'Wauw! Je weet bijna alles van deze les.':pct>=70?'Goed! Je weet de meeste dingen.':pct>=50?'Je bent op weg. Oefen de onderdelen hieronder nog een keer.':'Nog even oefenen. Doe de onderdelen hieronder nog een keer.';
+  const miss={};S.log.forEach(x=>{if(x.part!=null&&!x.pts)miss[x.part]=(miss[x.part]||0)+1});
+  const weak=Object.keys(miss).map(Number).sort((a,b)=>a-b);
+  let h='<div class="card center"><h1>Jouw resultaat</h1><div class="pct '+kl+'">'+pct+'%</div><p class="big">'+p+' van '+n+' goed</p><p>'+msg+'</p>';
+  if(weak.length)h+='<div style="text-align:left"><h3>Oefen nog een keer</h3><div class="lv">'+weak.map(j=>'<button class="lvb" data-w="'+j+'" type="button"><span class="lvn">'+(j+1)+'</span><span><b>'+LV[j].t+'</b><small>'+miss[j]+' fout</small></span></button>').join('')+'</div></div>';
+  else h+='<div class="fb ok">Alles goed! Je hoeft niets meer te oefenen.</div>';
+  h+='<div class="row" style="justify-content:center"><button class="btn alt" id="ag" type="button">Toets opnieuw</button></div>'+navHtml()+'</div>';
+  stage.innerHTML=h;$('#ag').onclick=startToets;$$('[data-w]').forEach(b=>b.onclick=()=>explain(+b.dataset.w,0));
+  wireNav(()=>{S.i=n-1;S.mode='toets';showQ()},null);setMain('Naar het menu ▶',menu,false,true)}
+window.BR={S:()=>S,LV,BOOK,M,WID,TOETS};
+if(DB.name)menu();else nameScreen();
+
+</script></body></html>

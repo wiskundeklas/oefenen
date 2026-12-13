@@ -46,3 +46,11 @@
 .nu{font:700 1.3rem Lexend,sans-serif}
 /* menu met grote letters op een smal scherm: sterren onder de tekst, dan past alles */
 @media (max-width:400px){html.lh-g1 .lvb,html.lh-g2 .lvb{flex-wrap:wrap;row-gap:4px}html.lh-g1 .lvb>span:not(.lvn):not(.st),html.lh-g2 .lvb>span:not(.lvn):not(.st){flex:1 1 0;min-width:0}html.lh-g1 .lvb .st,html.lh-g2 .lvb .st{flex-basis:100%;margin-left:56px;text-align:left}html.lh-g1 .lvb .st small,html.lh-g2 .lvb .st small{display:inline;margin-left:8px}}
+/* stappenbalk bij zelf een hoek tekenen (5.5) */
+.t6bar{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:0 0 8px}
+.t6s{font:700 .8rem Lexend,sans-serif;padding:4px 9px;border-radius:999px;background:#eef3f9;color:#4a5a6e;border:2px solid #d6e2f0}
+.t6s.nu{background:#fff3d6;border-color:#e8870a;color:#7a4300}
+.t6s.ok{background:#e6f6ea;border-color:#2f9e44;color:#1e6b30}
+.t6lijn{stroke-dasharray:130;stroke-dashoffset:130;animation:t6l .7s ease-out forwards}
+@keyframes t6l{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.t6lijn{animation:none;stroke-dashoffset:0}}

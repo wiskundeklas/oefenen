@@ -181,9 +181,14 @@
    "url": "rekenles-breuken-vergelijken.html"
   },
   "deurbel": {
-   "title": "5.6 De videodeurbel",
-   "note": "Hoofdstuk 5 Hoeken · wiskunde is overal: kijkhoek en afstand, tekenen met geodriehoek en passer, boekopdrachten stap voor stap en een snelle toets",
+   "title": "5.6 Wiskunde is overal",
+   "note": "Hoofdstuk 5 Hoeken · de videodeurbel: kijkhoek en afstand, tekenen met geodriehoek en passer, boekopdrachten 37 t/m 40",
    "url": "videodeurbel.html"
+  },
+  "hoekentekenen": {
+   "title": "5.5 Hoeken tekenen",
+   "note": "Hoofdstuk 5 Hoeken · zelf een hoek tekenen, eerst zonder en dan met de kompasroos, boekopdrachten stap voor stap en een snelle toets",
+   "url": "hoeken-tekenen.html"
   }
  },
  "columns": {
@@ -196,6 +201,7 @@
    "rss",
    "kompas",
    "hoekenmeten",
+   "hoekentekenen",
    "deurbel"
   ],
   "rekenen": [

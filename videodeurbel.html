@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>5.6 De videodeurbel</title>
+<title>5.6 Wiskunde is overal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e8f3ff;--ink:#17324d;--soft:#4b6580;--blue:#2a6fdb;--blue2:#1d57b3;--orange:#e8870a;--good:#1d8a4a;--goodbg:#dff3e6;--oops:#c0392b;--oopsbg:#fde7e3;--card:#fff;--line:#c4dcf2;--yel:#ffc533;--rood:#d6336c}
@@ -119,6 +119,14 @@ img.bk{display:block;width:100%;border-radius:12px;border:2px solid var(--line);
 .nu{font:700 1.3rem Lexend,sans-serif}
 /* menu met grote letters op een smal scherm: sterren onder de tekst, dan past alles */
 @media (max-width:400px){html.lh-g1 .lvb,html.lh-g2 .lvb{flex-wrap:wrap;row-gap:4px}html.lh-g1 .lvb>span:not(.lvn):not(.st),html.lh-g2 .lvb>span:not(.lvn):not(.st){flex:1 1 0;min-width:0}html.lh-g1 .lvb .st,html.lh-g2 .lvb .st{flex-basis:100%;margin-left:56px;text-align:left}html.lh-g1 .lvb .st small,html.lh-g2 .lvb .st small{display:inline;margin-left:8px}}
+/* stappenbalk bij zelf een hoek tekenen (5.5) */
+.t6bar{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:0 0 8px}
+.t6s{font:700 .8rem Lexend,sans-serif;padding:4px 9px;border-radius:999px;background:#eef3f9;color:#4a5a6e;border:2px solid #d6e2f0}
+.t6s.nu{background:#fff3d6;border-color:#e8870a;color:#7a4300}
+.t6s.ok{background:#e6f6ea;border-color:#2f9e44;color:#1e6b30}
+.t6lijn{stroke-dasharray:130;stroke-dashoffset:130;animation:t6l .7s ease-out forwards}
+@keyframes t6l{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.t6lijn{animation:none;stroke-dashoffset:0}}
 </style><script src="dyslexie.js"></script></head><body><a href="index.html#wiskunde" id="back" style="display:inline-block;margin:10px 14px 0;color:#2a6fdb;font:700 15px/1.2 system-ui,sans-serif;text-decoration:none">← Wiskundelessen</a>
 <div class="wrap">
 <header class="bar" id="bar" hidden>
@@ -133,7 +141,7 @@ img.bk{display:block;width:100%;border-radius:12px;border:2px solid var(--line);
 <script>
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const KEY='wiskunde-videodeurbel-56-v1';
+const KEY='wiskunde-overal-56-v2';
 let DB={name:'',lv:{},book:{},voice:true,sound:true};
 try{const r=localStorage.getItem(KEY);if(r)DB=Object.assign(DB,JSON.parse(r))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
@@ -446,74 +454,19 @@ function passerFig(cm,o){o=o||{};const W=320,H=150,x0=40,k=30,y=112;
 /* tik of Enter op een stukje van een tekening */
 function tapG(el,fn){el.onclick=fn;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}}}
 const OKN=x=>'<div class="fb ok">'+x+'</div>',NON=x=>'<div class="fb tip">'+x+'</div>';
-/* 1. de kijkhoek groter en kleiner maken */
-function wHoek(box){let a=120;
-  const paint=()=>{$('#hf',box).innerHTML=FIGC(plan({bells:[{a,r:4,alab:true}],aria:'Een deurbel met een kijkhoek van '+a+' graden'}));
-    $('#hv',box).innerHTML='De kijkhoek is <span class="kw">'+a+'°</span>';
-    $('#hx',box).textContent=a>=160?'Heel breed: de deurbel ziet bijna tot aan de muur.':a<=70?'Smal: de deurbel ziet alleen recht voor de deur.':'Hoe groter de kijkhoek, hoe breder de deurbel kijkt.';
-    $('#hs',box).value=a;$$('[data-g]',box).forEach(x=>x.classList.toggle('sel',+x.dataset.g===a))};
-  box.innerHTML='<div id="hf"></div><div class="verd" id="hv"></div><p class="note center" id="hx" style="margin:0"></p><input class="slider" id="hs" type="range" min="40" max="180" step="5" value="'+a+'" aria-label="Maak de kijkhoek groter of kleiner">'+chipsH([60,90,120,150],-1,'data-g',x=>x+'°');
-  $('#hs',box).oninput=e=>{a=+e.target.value;paint()};$$('[data-g]',box).forEach(x=>x.onclick=()=>{sfx('tap');a=+x.dataset.g;paint()});paint()}
-/* 2. hoe ver kijkt de deurbel? */
-function wVer(box){let r=2.5;const P={x:0,y:4,n:'P',col:C.OR};
-  const paint=()=>{const b={a:120,r,rlab:true},ok=ziet(b,P);
-    $('#vf',box).innerHTML=FIGC(plan({bells:[b],ppl:[Object.assign({mark:ok?'ok':'no'},P)],aria:'Een deurbel die '+fm(r)+' meter ver kijkt. Bezorger P staat 4 meter voor de deur.'}));
-    $('#vv',box).innerHTML='De deurbel kijkt <span class="kw">'+fm(r)+' m</span> ver.';
-    $('#vx',box).innerHTML='Bezorger <b>P</b> staat 4 m voor de deur.<br>'+(r===4?'✔ <b>Net wel!</b> De boog komt precies tot P. 4 m is de grootste afstand.':ok?'✔ De deurbel ziet P.':'✘ De deurbel ziet P niet. P staat te ver weg.');
-    $('#vs',box).value=r};
-  box.innerHTML='<div id="vf"></div><div class="verd" id="vv"></div><div class="say" id="vx"></div><input class="slider" id="vs" type="range" min="1" max="6" step="0.5" value="'+r+'" aria-label="Hoe ver kijkt de deurbel?">';
-  $('#vs',box).oninput=e=>{r=+e.target.value;paint()};paint()}
-/* 3. ziet de deurbel deze persoon? eerst raden, dan kijken */
-function wWie(box){let b,ppl,sel=-1,res={},goed=0;
-  const nieuw=()=>{for(let k=0;k<50;k++){b={a:pick([100,110,120,130]),r:pick([3,3.5,4])};ppl=[];shuffle(['ok','ok','ver','kant']).forEach(t=>{const p=persOf(b,t,ppl);if(p)ppl.push(p)});if(ppl.length===4)break}
-    ppl.forEach((p,i)=>{p.n='ABCD'[i];p.k=waarom(b,p)});sel=-1;res={};goed=0;paint()};
-  const uitleg=p=>p.k==='ok'?p.n+' staat binnen de kijkhoek én binnen de boog. De deurbel ziet '+p.n+'.':p.k==='ver'?p.n+' staat te ver weg, buiten de boog. De deurbel ziet '+p.n+' niet.':p.n+' staat naast de kijkhoek. De deurbel ziet '+p.n+' niet.';
-  function paint(msg){const n=Object.keys(res).length,klaar=n===ppl.length;
-    const P=ppl.map((p,i)=>Object.assign({},p,{tap:!klaar&&res[i]==null,mark:res[i]!=null?(p.k==='ok'?'ok':'no'):(i===sel?'sel':null)}));
-    let h=FIGC(plan({bells:[{a:b.a,r:b.r,alab:true,rlab:true}],ppl:P,aria:'Een deurbel en vier personen: A, B, C en D'}));
-    if(msg)h+=msg;
-    if(klaar)h+='<div class="say"><b>Klaar!</b> Je had '+goed+' van de '+ppl.length+' goed.</div><div class="row" style="justify-content:center"><button class="btn" id="wn" type="button">Nieuwe deurbel</button></div>';
-    else if(sel<0)h+='<div class="say">Tik op een persoon.</div>'+chipsH(ppl.map((p,i)=>i).filter(i=>res[i]==null),-1,'data-q',i=>ppl[i].n);
-    else h+='<div class="say">Ziet de deurbel persoon <b>'+ppl[sel].n+'</b>?</div><div class="row" style="justify-content:center"><button class="btn alt" type="button" data-j="1">Ja</button><button class="btn alt" type="button" data-j="0">Nee</button></div>';
-    box.innerHTML=h;
-    $$('.vdp',box).forEach(g=>tapG(g,()=>{sfx('tap');sel=+g.dataset.p;paint()}));
-    $$('[data-q]',box).forEach(x=>x.onclick=()=>{sfx('tap');sel=+x.dataset.q;paint()});
-    $$('[data-j]',box).forEach(x=>x.onclick=()=>{const p=ppl[sel],ja=x.dataset.j==='1',ok=ja===(p.k==='ok');if(ok)goed++;res[sel]=ja;sfx(ok?'ok':'no');sel=-1;
-      paint(ok?OKN('<b>Goed!</b> '+uitleg(p)):NON('<b>Niet goed.</b> '+uitleg(p)))});
-    if(klaar)$('#wn',box).onclick=()=>{sfx('tap');nieuw()}}
-  nieuw()}
-/* 4. scherp, recht of stomp */
-function wSoort(box){let a=60;
-  const paint=()=>{const c=cls(a);$('#sf',box).innerHTML=FIGC(plan({bells:[{a,r:3,alab:true}],aria:'Een kijkhoek van '+a+' graden'}));
-    $('#sv',box).innerHTML='De kijkhoek is <span class="kw">'+a+'°</span>. Dat is een <b>'+ADJ[c]+' hoek</b>.';
-    $('#sx',box).textContent=c==='scherp'?'Kleiner dan 90°.':c==='stomp'?'Groter dan 90°.':'Precies 90°. Het teken is een vierkantje.';
-    $('#ss',box).value=a;$$('[data-g]',box).forEach(x=>x.classList.toggle('sel',+x.dataset.g===a))};
-  box.innerHTML='<div id="sf"></div><div class="verd" id="sv"></div><p class="note center" id="sx" style="margin:0"></p><input class="slider" id="ss" type="range" min="20" max="175" step="5" value="'+a+'" aria-label="Maak de kijkhoek groter of kleiner">'+chipsH([45,90,135],-1,'data-g',x=>x+'°');
-  $('#ss',box).oninput=e=>{a=+e.target.value;paint()};$$('[data-g]',box).forEach(x=>x.onclick=()=>{sfx('tap');a=+x.dataset.g;paint()});paint()}
-/* 5. zoek de verschillen tussen twee deurbellen */
-const NAMEN=[['Sam','Noor'],['Bo','Lina'],['Daan','Fatima'],['Mo','Iris'],['Tim','Sara']];
-const HOEKEN=[100,110,120,130,140,150,160];
-function paar(kind){const nm=pick(NAMEN),a1=pick(HOEKEN),r1=pick([2,3,4]);let a2=a1,r2=r1;
-  if(kind!=='ver')a2=pick(HOEKEN.filter(x=>Math.abs(x-a1)>=20));if(kind!=='hoek')r2=pick([2,3,4,5].filter(x=>x!==r1));
-  return [{n:nm[0],a:a1,r:r1},{n:nm[1],a:a2,r:r2}]}
-function wVgl(box){let A,B2,kies,klaar,vorig='';
-  const nieuw=()=>{let k;do{k=pick(['hoek','ver','beide'])}while(k===vorig);vorig=k;[A,B2]=paar(k);kies={hoek:false,ver:false};klaar=false;paint()};
-  function paint(){const fig=(X,col)=>'<div style="flex:1 1 230px;min-width:0"><p class="center" style="margin:4px 0 0;font-weight:700;color:'+col+'">De deurbel van '+X.n+'</p>'+FIGC(plan({bells:[{a:X.a,r:X.r,alab:true,rlab:true,col}],max:280,aria:'De deurbel van '+X.n+': kijkhoek '+X.a+' graden, afstand '+fm(X.r)+' meter'}))+'</div>';
-    const dh=A.a!==B2.a,dv=A.r!==B2.r;
-    let h='<div style="display:flex;flex-wrap:wrap;gap:6px">'+fig(A,C.BLUE)+fig(B2,C.RO)+'</div>';
-    h+='<div class="say">Wat is <b>anders</b>? Tik op alles wat anders is. Tik daarna op Controleer.</div>';
-    h+='<div class="chips">'+[['hoek','De kijkhoek'],['ver','De afstand']].map(k=>'<button type="button" class="c2'+(kies[k[0]]?' sel':'')+'" data-k="'+k[0]+'" aria-pressed="'+kies[k[0]]+'"'+(klaar?' disabled':'')+'>'+k[1]+'</button>').join('')+'</div>';
-    if(klaar){const ok=kies.hoek===dh&&kies.ver===dv;
-      const t='De kijkhoek is '+(dh?'<b>anders</b>: '+A.a+'° en '+B2.a+'°.':'hetzelfde: '+A.a+'°.')+'<br>De afstand is '+(dv?'<b>anders</b>: '+fm(A.r)+' m en '+fm(B2.r)+' m.':'hetzelfde: '+fm(A.r)+' m.');
-      h+=(ok?OKN('<b>Goed!</b><br>'+t):NON('<b>Kijk nog eens.</b><br>'+t))+'<div class="row" style="justify-content:center"><button class="btn" id="vn" type="button">Nieuwe deurbellen</button></div>'}
-    else h+='<div class="row" style="justify-content:center"><button class="btn" id="vgc" type="button">Controleer</button></div>';
-    box.innerHTML=h;
-    if(!klaar){$$('[data-k]',box).forEach(x=>x.onclick=()=>{sfx('tap');kies[x.dataset.k]=!kies[x.dataset.k];paint()});
-      $('#vgc',box).onclick=()=>{klaar=true;sfx(kies.hoek===dh&&kies.ver===dv?'ok':'no');paint()}}
-    else $('#vn',box).onclick=()=>{sfx('tap');nieuw()}}
-  nieuw()}
+/* 1. kijkhoek en afstand: wie ziet de deurbel? */
+const KP=[{x:-2.6,y:1.2,n:'A',col:C.OR},{x:.6,y:2.2,n:'B',col:'#7048e8'},{x:1.5,y:4.6,n:'C',col:'#0ca678'}];
+function wKijk(box){let a=120,r=3;
+  const paint=()=>{const b={a,r,alab:true,rlab:true},wel=KP.filter(p=>ziet(b,p)).map(p=>p.n);
+    $('#kf',box).innerHTML=FIGC(plan({bells:[b],ppl:KP.map(p=>Object.assign({mark:ziet(b,p)?'ok':'no'},p)),aria:'Een deurbel met een kijkhoek van '+a+' graden en '+fm(r)+' meter. Drie personen: A, B en C.'}));
+    $('#kv',box).innerHTML='De deurbel ziet: <span class="kw">'+(wel.length?wel.join(' en '):'niemand')+'</span>';
+    $('#kat',box).textContent=a+'°';$('#krt',box).textContent=fm(r)+' m'};
+  box.innerHTML='<div id="kf"></div><div class="verd" id="kv"></div>'
+    +'<p style="margin:8px 0 0"><b>Kijkhoek: <span id="kat"></span></b></p><input class="slider" id="ka" type="range" min="40" max="180" step="5" value="'+a+'" aria-label="Kijkhoek">'
+    +'<p style="margin:4px 0 0"><b>Afstand: <span id="krt"></span></b></p><input class="slider" id="kr" type="range" min="1" max="5.5" step="0.5" value="'+r+'" aria-label="Afstand">';
+  $('#ka',box).oninput=e=>{a=+e.target.value;paint()};$('#kr',box).oninput=e=>{r=+e.target.value;paint()};paint()}
 /* 6. het tweede been tekenen met de geodriehoek */
-const TEK=[120,135,150];
+const TEK=[110,120,150];
 function wTeken(box){let i=0,st=0,ab=['A','B'],msg='';
   const STB=['Leg de geodriehoek neer','Zet de stip','','Nog een keer'];
   function paint(){const a=TEK[i];
@@ -545,64 +498,7 @@ function wPasser(box){let t={a:120,r:4},cm=2,klaar=false;
       +'<input class="slider" id="ps" type="range" min="1" max="6" step="0.5" value="'+cm+'" aria-label="Zet de passer verder open of dichter"><div id="pb"></div>';
     $('#ps',box).oninput=e=>{cm=+e.target.value;$('#pp',box).innerHTML=passerFig(cm)};fig();knop()}
   opbouw()}
-/* 8. welk stuk ziet de deurbel? */
-function wKleur(box){let t,nr,keuze=null,vorig=0;
-  const nieuw=()=>{let a;do{a=pick([90,100,110,120,130])}while(a===vorig);vorig=a;t={a,r:pick([2.5,3,3.5])};nr=shuffle([1,2,3]);keuze=null;paint()};
-  function paint(){const h2=t.a/2,R=t.r*PK,B=PB,fin=keuze==='in',reg={in:nr[0],uit:nr[1],kant:nr[2]};
-    const bells=[{a:t.a,r:12,fill:false,arc:false,col:C.INK,w:3},{a:t.a,r:t.r,legs:false,dash:false,col:C.INK,fc:fin?C.RO:'#fff',op:fin?.4:.01}];
-    const tag=(p,n,k)=>'<g class="vdp" data-r="'+k+'" role="button" tabindex="0" aria-label="Stuk '+n+'" style="cursor:pointer"><circle cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="15" fill="#fff" stroke="'+(keuze===k?(k==='in'?C.GR:C.RO):C.BLUE)+'" stroke-width="3"/>'+TX([p[0],p[1]+.5],String(n),C.BLUE,'lt')+'</g>';
-    const pin=PT(B,90,R*.55),puit=PT(B,90,Math.min(R+34,PH-B[1]-18)),pk=PT(B,(90-h2)/2,110);
-    const top=tag(pin,reg.in,'in')+tag(puit,reg.uit,'uit')+tag(pk,reg.kant,'kant');
-    let h=FIGC(plan({bells,top,aria:'Een kijkhoek met een boog. Er zijn drie stukken: 1, 2 en 3.'}));
-    if(keuze)h+=fin?OKN('<b>Goed!</b> Dit stuk ligt tussen de twee benen én binnen de boog. Dat ziet de deurbel.'):NON(keuze==='uit'?'<b>Niet goed.</b> Dat stuk ligt wel tussen de benen, maar buiten de boog. Daar is het te ver weg.':'<b>Niet goed.</b> Dat stuk ligt niet tussen de twee benen. Daar kijkt de deurbel niet.');
-    if(fin)h+='<div class="row" style="justify-content:center"><button class="btn" id="kn" type="button">Nieuwe tekening</button></div>';
-    else h+='<div class="say">Welk stuk ziet de deurbel? Tik op 1, 2 of 3.</div><div class="row" style="justify-content:center">'+[1,2,3].map(n=>{const k=Object.keys(reg).find(x=>reg[x]===n);return '<button class="btn alt" type="button" data-r="'+k+'">Stuk '+n+'</button>'}).join('')+'</div>';
-    box.innerHTML=h;
-    const kies=k=>{if(fin)return;keuze=k;sfx(k==='in'?'ok':'no');paint()};
-    $$('[data-r]',box).forEach(x=>{if(x.tagName==='BUTTON')x.onclick=()=>kies(x.dataset.r);else tapG(x,()=>kies(x.dataset.r))});
-    const kn=$('#kn',box);if(kn)kn.onclick=()=>{sfx('tap');nieuw()}}
-  nieuw()}
-/* 9. hokjes tellen: hoe groot is het gebied? */
-function cellen(b,col){let s='';for(let x=-7;x<7;x++)for(let y=0;y<7;y++){if(ziet(b,{x:x+.5,y:y+.5}))s+='<rect x="'+f1(PB[0]+x*PK+1.5)+'" y="'+f1(PB[1]+y*PK+1.5)+'" width="'+(PK-3)+'" height="'+(PK-3)+'" rx="3" fill="'+col+'" fill-opacity=".22"/>'}return s}
-function wHokjes(box){let a=120,r=3;
-  const paint=()=>{const b={a,r,alab:true,rlab:true,op:.1};b.under=cellen(b,C.BLUE);
-    $('#gf',box).innerHTML=FIGC(plan({grid:true,bells:[b],aria:'Een kijkhoek van '+a+' graden en '+fm(r)+' meter op een rooster met hokjes'}));
-    $('#gv',box).innerHTML='Ongeveer <span class="kw">'+hokjes(b)+' hokjes</span>';
-    $('#ga',box).value=a;$('#gr',box).value=r;$('#gat',box).textContent=a+'°';$('#grt',box).textContent=fm(r)+' m'};
-  box.innerHTML='<div id="gf"></div><div class="verd" id="gv"></div><p class="note center" style="margin:0">Een hokje is 1 m bij 1 m. Tel een hokje als het midden in het gebied ligt.</p>'
-    +'<p style="margin:8px 0 0"><b>Kijkhoek: <span id="gat"></span></b></p><input class="slider" id="ga" type="range" min="40" max="180" step="10" value="'+a+'" aria-label="Kijkhoek">'
-    +'<p style="margin:4px 0 0"><b>Afstand: <span id="grt"></span></b></p><input class="slider" id="gr" type="range" min="1" max="5" step="0.5" value="'+r+'" aria-label="Afstand">';
-  $('#ga',box).oninput=e=>{a=+e.target.value;paint()};$('#gr',box).oninput=e=>{r=+e.target.value;paint()};paint()}
-/* 10. wie ziet het meest? eerst kiezen, dan kijken */
-const PAREN=[[{n:'Sam',a:170,r:2},{n:'Noor',a:110,r:4}],[{n:'Bo',a:150,r:3},{n:'Lina',a:90,r:3}],[{n:'Mo',a:90,r:5},{n:'Iris',a:160,r:3}],[{n:'Daan',a:120,r:2.5},{n:'Fatima',a:120,r:4}]];
-function wMeest(box){let i=0,keuze=null;
-  function paint(){const P=PAREN[i],X=P[0],Y=P[1],bx={a:X.a,r:X.r,col:C.BLUE,op:.12},by={a:Y.a,r:Y.r,col:C.RO,op:.12},nx=hokjes(bx),ny=hokjes(by),win=nx>ny?0:1;
-    let h='<div class="say"><b style="color:'+C.BLUE+'">'+X.n+'</b>: kijkhoek '+X.a+'°, afstand '+fm(X.r)+' m.<br><b style="color:'+C.RO+'">'+Y.n+'</b>: kijkhoek '+Y.a+'°, afstand '+fm(Y.r)+' m.</div>';
-    if(keuze==null){h+='<div class="say">Wie ziet het grootste gebied? Wat denk jij?</div><div class="row" style="justify-content:center">'+P.map((p,k)=>'<button class="btn alt" type="button" data-m="'+k+'">'+p.n+'</button>').join('')+'</div>'}
-    else{bx.under=cellen(bx,C.BLUE);by.under=cellen(by,C.RO);
-      h+=FIGC(plan({grid:true,bells:[bx,by],aria:'Twee gebieden op een rooster: blauw van '+X.n+' en rood van '+Y.n}));
-      h+='<p class="center" style="margin:0"><b style="color:'+C.BLUE+'">'+X.n+': ongeveer '+nx+' hokjes</b> · <b style="color:'+C.RO+'">'+Y.n+': ongeveer '+ny+' hokjes</b></p>';
-      h+=(keuze===win?OKN('<b>Goed!</b> '+P[win].n+' ziet het grootste gebied.'):NON('<b>Kijk naar de hokjes.</b> '+P[win].n+' ziet het grootste gebied.'))+'<div class="row" style="justify-content:center"><button class="btn" id="mn" type="button">Nieuwe deurbellen</button></div>'}
-    box.innerHTML=h;
-    $$('[data-m]',box).forEach(x=>x.onclick=()=>{keuze=+x.dataset.m;sfx(keuze===win?'ok':'no');paint()});
-    const mn=$('#mn',box);if(mn)mn.onclick=()=>{sfx('tap');i=(i+1)%PAREN.length;keuze=null;paint()}}
-  paint()}
-/* 11. voordeel of nadeel? en 12. mag dat? (kaartjes één voor één) */
-const VN=[['Je ziet op je telefoon wie er voor de deur staat.','v'],['Je kunt met de bezorger praten, ook als je niet thuis bent.','v'],['Een inbreker ziet de camera. Misschien loopt hij dan door.','v'],['De beelden kunnen helpen om een dief te vinden.','v'],['Een videodeurbel kost geld.','n'],['Mensen op straat worden gefilmd. Ze willen dat misschien niet.','n'],['Je hebt wifi en een app nodig.','n'],['Soms moet je de batterij opladen.','n']];
-const MAG=[['De camera filmt alleen je eigen voordeur en je eigen tuin.','w','Dat mag. Je filmt alleen wat van jou is.'],['De camera filmt de hele stoep en de straat.','n','Dat mag niet. Je mag de straat niet filmen.'],['De camera filmt de voordeur van de buren.','n','Dat mag niet. Het huis van de buren is niet van jou.'],['De camera filmt mensen die over straat lopen.','n','Dat mag niet. Je mag de straat niet filmen.'],['Je draait de camera zo, dat hij alleen je eigen pad ziet.','w','Dat mag. Zo film je de straat niet.']];
-function kaartjes(box,list,knop,uit){let i=0,goed=0,ant=null;
-  function paint(){if(i>=list.length){box.innerHTML='<div class="say"><b>Klaar!</b> Je had '+goed+' van de '+list.length+' goed.</div><div class="row" style="justify-content:center"><button class="btn" id="ko" type="button">Opnieuw</button></div>';$('#ko',box).onclick=()=>{sfx('tap');list=shuffle(list.slice());i=0;goed=0;ant=null;paint()};return}
-    const k=list[i];let h='<p class="note center" style="margin:0">Kaartje '+(i+1)+' van '+list.length+'</p><div class="say" style="font-size:1.15rem"><b>'+k[0]+'</b></div>';
-    if(ant==null)h+='<div class="row" style="justify-content:center">'+knop.map(b=>'<button class="btn alt" type="button" data-a="'+b[0]+'">'+b[1]+'</button>').join('')+'</div>';
-    else{const ok=ant===k[1];h+=(ok?OKN('<b>Goed!</b> '+uit(k)):NON('<b>Niet goed.</b> '+uit(k)))+'<div class="row" style="justify-content:center"><button class="btn" id="kv" type="button">'+(i<list.length-1?'Volgende kaartje':'Klaar')+'</button></div>'}
-    box.innerHTML=h;
-    $$('[data-a]',box).forEach(x=>x.onclick=()=>{ant=x.dataset.a;if(ant===k[1])goed++;sfx(ant===k[1]?'ok':'no');paint()});
-    const kv=$('#kv',box);if(kv)kv.onclick=()=>{sfx('tap');i++;ant=null;paint()}}
-  list=shuffle(list.slice());paint()}
-function wVN(box){const v=shuffle(VN.filter(x=>x[1]==='v')).slice(0,3),n=shuffle(VN.filter(x=>x[1]==='n')).slice(0,3);
-  kaartjes(box,v.concat(n),[['v','\u{1F44D} Voordeel'],['n','\u{1F44E} Nadeel']],k=>k[1]==='v'?'Dit is iets goeds: een voordeel.':'Dit is niet fijn: een nadeel.')}
-function wMag(box){kaartjes(box,MAG,[['w','✔ Mag wel'],['n','✘ Mag niet']],k=>k[2])}
-const WID={hoek:wHoek,ver:wVer,wie:wWie,soort:wSoort,vgl:wVgl,teken:wTeken,passer:wPasser,kleur:wKleur,hokjes:wHokjes,meest:wMeest,vn:wVN,mag:wMag};
+const WID={kijk:wKijk,teken:wTeken,passer:wPasser};
 
 /* ---------- vragen ---------- */
 const AS=[100,110,120,130,135,140,150,160,170];
@@ -614,9 +510,7 @@ const ZIE_SHOW={ok:'Ja, in het gebied',ver:'Nee, te ver weg',kant:'Nee, naast de
 /* twee deurbellen naast elkaar aan één muur (voor vergelijken) */
 function tweeFig(X,Y,o,K){o=o||{};K=K||26;const bx=Object.assign({at:[84,PB[1]],col:C.BLUE},X,o),by=Object.assign({at:[236,PB[1]],col:C.RO},Y,o),R=Math.max(X.r,Y.r)*K;
   return FIGC(plan({K,H:Math.round(PB[1]+R+14),doors:[[84,'A',C.BLUE],[236,'B',C.RO]],bells:[bx,by],aria:'Twee deurbellen naast elkaar: A en B'}))}
-const VOOR=VN.filter(x=>x[1]==='v').map(x=>x[0]),NA=VN.filter(x=>x[1]==='n').map(x=>x[0]);
 const M={
- /* onderdeel 1 */
  kh:()=>{const a=pick(AS),r=pick([2,3,4,5]);return{key:'kh'+a+'-'+r,type:'mc',text:'Hoe groot is de kijkhoek van deze deurbel?',fig:FIGC(plan({bells:[{a,r,alab:true,rlab:true}]})),opts:degOpts(a,[180-a,a+10,a-10,a+20,a-20]),ans:String(a),tip:'De kijkhoek staat bij de deurbel. Het is het getal met het rondje (°).',show:a+'°'}},
  af:()=>{const a=pick(AS),r=pick([2,2.5,3,4,5]);return{key:'af'+a+'-'+r,type:'mc',text:'Hoe ver kan deze deurbel kijken?',say:'Hoe ver kan deze deurbel kijken? Kies het aantal meter.',fig:FIGC(plan({bells:[{a,r,alab:true,rlab:true}]})),opts:mOpts(r,[r+1,r-1,r+2,r*2,r-.5]),ans:String(r),tip:'Kijk bij de boog. Daar staat het getal met m (meter).',show:fm(r)+' m'}},
  zie:()=>{const k=pick(['ok','ver','kant']),b={a:k==='kant'?pick([90,100,110,120]):pick([100,120,140,160]),r:k==='ver'?pick([2,2.5,3]):pick([3,3.5,4])},p=persOf(b,k);if(!p)return null;
@@ -625,27 +519,10 @@ const M={
    for(const k of shuffle(kinds)){const p=persOf(b,k,ppl);if(!p)return null;p.k=k;ppl.push(p)}
    ppl.forEach((p,i)=>p.n='ABC'[i]);const one=ppl.find(p=>wel?p.k==='ok':p.k!=='ok');
    return{key:'wi'+(wel?1:0)+b.a+b.r+ppl.map(p=>p.x+'/'+p.y).join(),type:'mc',text:wel?'Welke persoon ziet de deurbel?':'Welke persoon ziet de deurbel <b>niet</b>?',fig:FIGC(plan({bells:[{a:b.a,r:b.r,alab:true,rlab:true}],ppl})),opts:ppl.map(p=>O(p.n,'Persoon '+p.n)),ans:one.n,tip:wel?'De deurbel ziet alleen wie binnen de twee benen én binnen de boog staat.':'Zoek de persoon die buiten de boog staat, of naast de kijkhoek.',show:'Persoon '+one.n}},
- ver:()=>{const R=pick([2,3,4,5]),D=pick([R-1,R+1,R,R-.5,R+.5,R+2].filter(x=>x>=1)),ja=D<=R;return{key:'ve'+R+'-'+D,type:'mc',two:true,text:'Een deurbel kijkt '+R+' m ver. Een bezorger staat '+fm(D)+' m recht voor de deur. Ziet de deurbel de bezorger?',say:'Een deurbel kijkt '+R+' meter ver. Een bezorger staat '+fm(D)+' meter recht voor de deur. Ziet de deurbel de bezorger?',opts:[O('ja','Ja'),O('nee','Nee')],ans:ja?'ja':'nee',tip:D===R?'Precies '+R+' m: dat is de grootste afstand. De deurbel ziet hem nog net.':ja?fm(D)+' m is minder ver dan '+R+' m. De bezorger staat binnen de boog.':fm(D)+' m is verder dan '+R+' m. De bezorger staat buiten de boog.',show:ja?'Ja':'Nee'}},
- /* onderdeel 2 */
  soort:()=>{const a=pick([30,45,60,75,90,105,120,135,150,166,170]),c=cls(a);return{key:'so'+a,type:'mc',text:'Een deurbel heeft een kijkhoek van '+a+'°. Is dat een scherpe, rechte of stompe hoek?',opts:O3(),ans:c,tip:'Kleiner dan 90° is scherp. Precies 90° is recht. Groter dan 90° is stomp.',show:c}},
- soortf:()=>{const a=pick([40,55,70,90,90,115,135,160]),c=cls(a);return{key:'sf'+a,type:'mc',text:'Kijk naar de kijkhoek. Is hij scherp, recht of stomp?',fig:FIGC(plan({bells:[{a,r:3,mark:true}]})),opts:O3(),ans:c,tip:'Vergelijk met een rechte hoek (90°), zoals de hoek van een blad papier. Past hij erin? Dan is hij scherp. Steekt hij eruit? Dan is hij stomp.',show:c}},
- groot:()=>{let a1,a2;do{a1=pick([60,80,100,120,140,160]);a2=pick([60,80,100,120,140,160])}while(Math.abs(a1-a2)<30);const ans=a1>a2?'A':'B';
-   return{key:'gr'+a1+'-'+a2,type:'mc',two:true,text:'Welke deurbel heeft de grootste kijkhoek?',fig:tweeFig({a:a1,r:2.3},{a:a2,r:2.3},{mark:true}),opts:[O('A','Deurbel A'),O('B','Deurbel B')],ans,tip:'De grootste kijkhoek staat het wijdst open. Die deurbel kijkt het breedst.',show:'Deurbel '+ans}},
- verder:()=>{let k=pick(['A','B','beide','geen']),R1,R2,D;
-   const uit=()=>{const a=D<=R1,b=D<=R2;return a&&b?'beide':a?'A':b?'B':'geen'};
-   for(let i=0;i<99;i++){R1=pick([2,3,4,5]);R2=pick([2,3,4,5].filter(x=>x!==R1));D=pick([1,1.5,2.5,3.5,4.5,6]);if(uit()===k)break}
-   k=uit();const t={A:'Alleen A',B:'Alleen B',beide:'Allebei',geen:'Geen van beide'};
-   return{key:'vd'+R1+R2+D,type:'mc',text:'Deurbel A kijkt '+R1+' m ver. Deurbel B kijkt '+R2+' m ver. Een bezorger staat '+fm(D)+' m recht voor de deur. Welke deurbel ziet hem?',say:'Deurbel A kijkt '+R1+' meter ver. Deurbel B kijkt '+R2+' meter ver. Een bezorger staat '+fm(D)+' meter recht voor de deur. Welke deurbel ziet hem?',opts:['A','B','beide','geen'].map(x=>O(x,t[x])),ans:k,tip:'Vergelijk '+fm(D)+' m met '+R1+' m en met '+R2+' m. Staat hij niet verder weg dan de afstand? Dan ziet de deurbel hem.',show:t[k]}},
- verschil:()=>{const k=pick(['hoek','ver','beide']),P=paar(k),t={hoek:'Alleen de kijkhoek',ver:'Alleen de afstand',beide:'De kijkhoek én de afstand'};
-   return{key:'vs'+P.map(p=>p.a+'-'+p.r).join('/'),type:'mc',text:'Wat is anders bij deze twee deurbellen?<br><span style="color:'+C.BLUE+'">'+P[0].n+': kijkhoek '+P[0].a+'°, afstand '+P[0].r+' m.</span><br><span style="color:'+C.RO+'">'+P[1].n+': kijkhoek '+P[1].a+'°, afstand '+P[1].r+' m.</span>',
-     say:'Wat is anders bij deze twee deurbellen? '+P[0].n+': kijkhoek '+P[0].a+' graden, afstand '+P[0].r+' meter. '+P[1].n+': kijkhoek '+P[1].a+' graden, afstand '+P[1].r+' meter.',opts:['hoek','ver','beide'].map(x=>O(x,t[x])).concat([O('niets','Niets')]),ans:k,tip:'Vergelijk eerst de twee kijkhoeken. Vergelijk daarna de twee afstanden.',show:t[k]}},
- /* onderdeel 3 */
  straal:()=>{const R=pick([2,3,4,5,6]);return{key:'st'+R,type:'num',text:'Een deurbel kijkt '+R+' m ver. Op je tekening is 1 m precies 1 cm. Hoe groot maak je de boog met je passer?',say:'Een deurbel kijkt '+R+' meter ver. Op je tekening is 1 meter precies 1 centimeter. Hoe groot maak je de boog met je passer?',unit:'cm',ex:'3',ans:R,tip:'1 m in het echt is 1 cm op de tekening. Dus '+R+' m is '+R+' cm.',show:R+' cm'}},
- schaal:()=>{const N=pick([2,3,4,5,6]);return{key:'sc'+N,type:'mc',text:'Je passer staat op '+N+' cm. Op de tekening is 1 cm precies 1 m. Hoe ver kijkt de deurbel in het echt?',say:'Je passer staat op '+N+' centimeter. Op de tekening is 1 centimeter precies 1 meter. Hoe ver kijkt de deurbel in het echt?',opts:shuffle([O('a',N+' m'),O('b',N+' cm'),O('c',(N*10)+' m'),O('d',(N+1)+' m')]),ans:'a',tip:'1 cm op de tekening is 1 m in het echt. Dus '+N+' cm is '+N+' m.',show:N+' m'}},
  punt:()=>({key:'pu',type:'mc',text:'Je tekent de boog met je passer. Waar zet je de punt van de passer?',opts:shuffle([O('goed','Op de deurbel: het hoekpunt'),O('a','Aan het eind van een been'),O('b','Midden in het gebied'),O('c','Op de muur, naast de deur')]),ans:'goed',tip:'De boog moet overal even ver van de deurbel zijn. Daarom zet je de punt op de deurbel.',show:'op de deurbel'}),
  stip:()=>{const a=pick([110,120,130,135,140,150]),ab=shuffle(['A','B']);return{key:'sp'+a+ab[0],type:'mc',two:true,text:'Je tekent een kijkhoek van '+a+'°. Bij welke stip trek je het tweede been?',fig:geoFig({a,st:2,ab}),opts:[O(ab[0],'Stip '+ab[0]),O(ab[1],'Stip '+ab[1])].sort((x,y)=>x.v<y.v?-1:1),ans:ab[0],tip:'Tel vanaf de 0 die op het rode been ligt. '+a+'° is een stompe hoek: de hoek staat wijd open.',show:'Stip '+ab[0]}},
- volg:()=>({key:'vg',type:'order',text:'Zet de stappen in de goede volgorde. Tik ze één voor één aan.',cards:['Leg het midden van je geodriehoek op de deurbel','Zet een stip bij het goede getal','Trek een lijn van de deurbel door de stip','Teken met de passer de boog'].map((h,i)=>({h,r:i})),tip:'Eerst de geodriehoek neerleggen. Dan de stip. Dan het tweede been. Als laatste de boog.',show:'geodriehoek, stip, been, boog'}),
- /* onderdeel 4 */
  meest:()=>{let X,Y;for(let i=0;i<99;i++){X={a:pick([90,110,130,150,170]),r:pick([2,2.5,3,3.5,4])};Y={a:pick([90,110,130,150,170]),r:pick([2,2.5,3,3.5,4])};const p=X.a*X.r*X.r,q=Y.a*Y.r*Y.r;if(Math.max(p,q)/Math.min(p,q)>=1.6)break}
    const ans=X.a*X.r*X.r>Y.a*Y.r*Y.r?'A':'B';
    return{key:'me'+X.a+X.r+Y.a+Y.r,type:'mc',two:true,text:'Welke deurbel ziet het grootste gebied?<br><span style="color:'+C.BLUE+'">A: kijkhoek '+X.a+'°, afstand '+fm(X.r)+' m.</span><br><span style="color:'+C.RO+'">B: kijkhoek '+Y.a+'°, afstand '+fm(Y.r)+' m.</span>',
@@ -657,74 +534,41 @@ const M={
    else{const a=pick([100,120,140]),r=pick([2,3,4]);X={a,r};Y={a,r}}
    const ans=k==='zelfde'?'gelijk':X.a*X.r*X.r>Y.a*Y.r*Y.r?'A':'B';
    return{key:'m2'+X.a+X.r+Y.a+Y.r,type:'mc',text:'Deurbel A: kijkhoek '+X.a+'°, afstand '+X.r+' m.<br>Deurbel B: kijkhoek '+Y.a+'°, afstand '+Y.r+' m.<br>Welke deurbel ziet het grootste gebied?',say:'Deurbel A: kijkhoek '+X.a+' graden, afstand '+X.r+' meter. Deurbel B: kijkhoek '+Y.a+' graden, afstand '+Y.r+' meter. Welke deurbel ziet het grootste gebied?',opts:[O('A','Deurbel A'),O('B','Deurbel B'),O('gelijk','Ze zijn even groot')],ans,
-     tip:k==='hoek'?'De afstand is hetzelfde. De grootste kijkhoek geeft het breedste gebied.':k==='ver'?'De kijkhoek is hetzelfde. De grootste afstand geeft het langste gebied.':'De kijkhoek en de afstand zijn hetzelfde. Dan zijn de gebieden even groot.',show:ans==='gelijk'?'even groot':'Deurbel '+ans}},
- voor:()=>{const g=pick(VOOR),f=shuffle(NA).slice(0,2);return{key:'vo'+VOOR.indexOf(g)+f.map(x=>NA.indexOf(x)).join(),type:'mc',text:'Wat is een <b>voordeel</b> van een videodeurbel?',opts:shuffle([O('goed',g)].concat(f.map((x,i)=>O('f'+i,x)))),ans:'goed',tip:'Een voordeel is iets goeds. De andere zinnen zijn nadelen.',show:g}},
- na:()=>{const g=pick(NA),f=shuffle(VOOR).slice(0,2);return{key:'na'+NA.indexOf(g)+f.map(x=>VOOR.indexOf(x)).join(),type:'mc',text:'Wat is een <b>nadeel</b> van een videodeurbel?',opts:shuffle([O('goed',g)].concat(f.map((x,i)=>O('f'+i,x)))),ans:'goed',tip:'Een nadeel is iets wat niet fijn is. De andere zinnen zijn voordelen.',show:g}},
- wet:()=>{const v=pick([0,1,2]);
-   if(v===0)return{key:'we0',type:'mc',text:'Wat staat in je boek over de wet voor videodeurbellen?',opts:shuffle([O('goed','Je mag de straat niet filmen.'),O('a','Je mag de hele straat filmen.'),O('b','Je mag alleen \'s nachts filmen.'),O('c','Een videodeurbel is verboden.')]),ans:'goed',tip:'Voor een videodeurbel gelden de regels van een beveiligingscamera. Je mag de straat niet filmen.',show:'Je mag de straat niet filmen.'};
-   if(v===1)return{key:'we1',type:'mc',text:'De videodeurbel van Tim filmt de hele straat. Mag dat?',opts:shuffle([O('goed','Nee, je mag de straat niet filmen.'),O('a','Ja, dat mag altijd.'),O('b','Ja, als het licht is.')]),ans:'goed',tip:'Je mag met een videodeurbel de straat niet filmen.',show:'Nee'};
-   return{key:'we2',type:'mc',text:'Welke videodeurbel mag?',opts:shuffle([O('goed','Een deurbel die alleen je eigen voordeur filmt'),O('a','Een deurbel die de hele straat filmt'),O('b','Een deurbel die de voordeur van de buren filmt')]),ans:'goed',tip:'Je mag alleen filmen wat van jou is. De straat en het huis van de buren zijn niet van jou.',show:'alleen je eigen voordeur'}}
+     tip:k==='hoek'?'De afstand is hetzelfde. De grootste kijkhoek geeft het breedste gebied.':k==='ver'?'De kijkhoek is hetzelfde. De grootste afstand geeft het langste gebied.':'De kijkhoek en de afstand zijn hetzelfde. Dan zijn de gebieden even groot.',show:ans==='gelijk'?'even groot':'Deurbel '+ans}}
 };
 const mk=pl=>()=>build(pl,t=>M[t]());
 
 /* ---------- de les ---------- */
-const META={title:'5.6 De videodeurbel',intro:'Wiskunde is overal: ook bij een videodeurbel. Speel eerst met de knoppen. Maak daarna de opdrachten uit je boek stap voor stap. Aan het eind doe je een snelle toets.'};
+const META={title:'5.6 Wiskunde is overal',intro:'Hoeken zie je overal. Ook bij een videodeurbel. Eerst kijk en speel je. Daarna maak je de opdrachten uit je boek.'};
 const PAD='Hoofdstuk 5 Hoeken · 5.6 Wiskunde is overal';
-const FIGINTRO=()=>FIGC(plan({bells:[{a:120,r:4}],ppl:[{x:.8,y:2.2,n:'A'}],tags:[[40,17,'huis'],[40,186,'straat']],aria:'Plattegrond van bovenaf. Boven het huis met de deur, onder de straat. Persoon A staat voor de deur.'}));
 const LV=[
- {t:'Wat ziet de deurbel?',sub:'Kijkhoek en afstand',n:5,gen:mk(['kh','af','zie','wie','ver']),steps:[
-  {h:'Een deurbel met een camera',txt:'Een videodeurbel heeft een camera. Op je telefoon zie je wie er voor de deur staat.\nDeze tekening is van bovenaf: boven het huis, onder de straat.',fig:FIGINTRO},
-  {h:'De kijkhoek',txt:'De deurbel ziet alles binnen de <b>kijkhoek</b>.\nHet hoekpunt van de kijkhoek is de deurbel. Schuif en kijk.',w:'hoek'},
-  {h:'Hoe ver kijkt hij?',txt:'De deurbel kijkt niet heel ver. De <b>boog</b> laat zien hoe ver hij kijkt.\nSchuif en kijk naar bezorger P.',w:'ver'},
-  {h:'Ziet de deurbel jou?',txt:'De deurbel ziet je als je <b>tussen de twee benen</b> én <b>binnen de boog</b> staat.\nTik op een persoon. Wat denk jij?',w:'wie'}]},
- {t:'Twee deurbellen',sub:'Scherp of stomp? Wat is anders?',n:5,gen:mk(['soort','soortf','groot','verder','verschil']),steps:[
-  {h:'Scherp, recht of stomp?',txt:'Scherp: kleiner dan 90°. Recht: precies 90°. Stomp: groter dan 90°.\nSchuif de kijkhoek en kijk.',w:'soort'},
-  {h:'Zoek de verschillen',txt:'Een verschil is iets wat <b>niet hetzelfde</b> is. Kijk naar de getallen bij de twee deurbellen.\nTik op wat anders is.',w:'vgl'}]},
- {t:'Een kijkhoek tekenen',sub:'Geodriehoek en passer',n:5,gen:mk(['straal','schaal','punt','stip','volg']),steps:[
-  {h:'Het tweede been',txt:'Eén been is al getekend. Jij tekent het tweede been met je geodriehoek.\nTik steeds op de knop.',w:'teken'},
-  {h:'De boog met de passer',txt:'Met een passer teken je een boog. Op de tekening is 1 m precies 1 cm.\nZet de passer open en teken de boog.',w:'passer'},
-  {h:'Welk stuk kleur je?',txt:'De deurbel ziet alleen het stuk tussen de benen én binnen de boog.\nTik op het goede stuk.',w:'kleur'}]},
- {t:'Welke ziet het meest?',sub:'Vergelijken, voordelen en de wet',n:5,gen:mk(['meest','meest2','voor','na','wet']),steps:[
-  {h:'Hoe groot is het gebied?',txt:'Een grotere kijkhoek maakt het gebied breder. Een grotere afstand maakt het gebied langer.\nSchuif en tel de hokjes.',w:'hokjes'},
-  {h:'Wie ziet het meest?',txt:'Kijk naar de kijkhoek én naar de afstand. Wat denk jij?\nKies en kijk dan naar de hokjes.',w:'meest'},
-  {h:'Voordeel of nadeel?',txt:'Een voordeel is iets goeds. Een nadeel is iets wat niet fijn is.\nTik op voordeel of nadeel.',w:'vn'},
-  {h:'Wat zegt de wet?',txt:'Voor een videodeurbel gelden de regels van een beveiligingscamera: je mag de straat niet filmen.\nMag het of mag het niet? Tik.',w:'mag'}]}
+ {t:'De videodeurbel',sub:'Kijkhoek en afstand',n:5,gen:mk(['kh','af','zie','wie','soort']),steps:[
+  {h:'Een videodeurbel',txt:'Een videodeurbel heeft een camera. Op je telefoon zie je wie er voor de deur staat.',fig:IMGB('par5-6-foto.png','Uit je boek: een videodeurbel.')},
+  {h:'Wat ziet de deurbel?',txt:'Schuif de kijkhoek en de afstand. Wie ziet de deurbel?',w:'kijk'}]},
+ {t:'Tekenen en vergelijken',sub:'Geodriehoek en passer',n:5,gen:mk(['stip','straal','punt','meest','meest2']),steps:[
+  {h:'Het tweede been',txt:'Eén been is al getekend. Tik op de knop en teken het tweede been.',w:'teken'},
+  {h:'De boog',txt:'Zet de passer open. 1 m is 1 cm.',w:'passer'}]}
 ];
 const NQ=LV.reduce((a,l)=>a+(l.n||5),0);
-/* snelle toets: 10 vragen door elkaar uit alle onderdelen */
-const TPLAN=[[0,'kh'],[0,'zie'],[0,'wie'],[1,'soort'],[1,'verschil'],[1,'verder'],[2,'straal'],[2,'stip'],[3,'meest'],[3,'wet']];
+const TPLAN=[[0,'kh'],[0,'af'],[0,'zie'],[0,'wie'],[0,'soort'],[1,'stip'],[1,'straal'],[1,'punt'],[1,'meest'],[1,'meest2']];
 const TOETS=()=>build(TPLAN,e=>{const q=M[e[1]]();if(q)q.part=e[0];return q});
-/* ---------- opdrachten uit het boek: stap voor stap met hulp ---------- */
-/* stap = {t: wat je doet, z: zo doe je dat, p: plaatje (Laat zien), s: wat je opschrijft} */
-const BK={page:'5.6',pnm:'De videodeurbel'};
+/* ---------- opdrachten uit het boek ---------- */
+const BK={page:'5.6',pnm:'Wiskunde is overal'};
 const BOOK=[
- Object.assign({id:'37',nr:'37',img:'par5-6-opdracht-37.png',title:'De kijkhoek en de afstand',
-  doel:'Je kijkt naar de linker tekening. Je leest af hoe groot de kijkhoek is en hoe ver de deurbel van Kiran kijkt.',need:['potlood'],steps:[
-  {t:'Lees de tekst boven opdracht 37.',z:'Kijk naar de linker tekening. Die is van bovenaf getekend. Bovenaan zie je de deur met de deurbel.'},
-  {t:'a: Zoek het getal bij de deurbel.',z:'De kijkhoek begint bij de deurbel. Daar staat een getal met een rondje (°). Dat getal is de kijkhoek.',p:'kijkhoek',s:'…°'},
-  {t:'b: Zoek het getal bij de boog.',z:'De boog laat zien hoe ver de deurbel kijkt. Bij de boog staat een getal met m (meter). Staat de bezorger verder weg? Dan ziet de deurbel hem niet.',p:'afstand',s:'… m'}]},BK),
- Object.assign({id:'38',nr:'38',img:'par5-6-opdracht-38.png',title:'De deurbel van Elena',
-  doel:'Elena heeft een andere videodeurbel. Je zegt of de kijkhoek scherp of stomp is. Daarna zoek je twee verschillen met de deurbel van Kiran.',need:['potlood'],steps:[
-  {t:'Zoek de kijkhoek in de tekening van Elena.',z:'Het getal staat bij de deurbel. Het heeft een rondje (°).'},
-  {t:'a: Is die kijkhoek scherp of stomp?',z:'Is het getal kleiner dan 90°? Dan is de hoek scherp. Is het getal groter dan 90°? Dan is de hoek stomp.',p:'lijn180',s:'een … hoek'},
-  {t:'b: Leg de twee tekeningen naast elkaar.',z:'Kijk naar de tekening van Kiran bij opdracht 37. En naar de tekening van Elena bij opdracht 38.'},
-  {t:'Zoek de getallen die anders zijn.',z:'Zoek alle getallen in de twee tekeningen. Is een getal anders? Dan is dat een verschil. Schrijf ook op wat dat getal betekent.',s:'De … is anders. De … is ook anders.'}]},BK),
- Object.assign({id:'39',nr:'39',img:'par5-6-opdracht-39.png',title:'Kijkhoeken tekenen',
-  doel:'Je kleurt wat de deurbel van Kiran ziet. Daarna teken je de kijkhoek van Elena en kleur je wat haar deurbel ziet.',need:['geodriehoek','passer','potlood','rood'],steps:[
-  {t:'a: Kleur grijs wat de deurbel van Kiran ziet.',z:'Kijk naar de zwarte lijnen. Kleur met je potlood alleen het stuk tussen de twee zwarte benen én binnen de zwarte boog.',p:'gebied'},
-  {t:'b: Leg je geodriehoek op het rode been.',z:'In je boek is één been al rood. Leg het midden (0) van je geodriehoek op de deurbel. De lange rand ligt precies op het rode been.',p:'geo120'},
-  {t:'Zet een stip bij 135°.',z:'Tel vanaf de 0 die op het rode been ligt. 135° is een stompe hoek: de hoek staat wijd open. Wordt je hoek klein en spits? Dan kijk je naar de verkeerde rij getallen.'},
-  {t:'Teken het tweede been.',z:'Haal de geodriehoek weg. Trek met je geodriehoek een rode lijn van de deurbel door je stip. Trek de lijn door tot de rand.'},
-  {t:'c: Zet je passer op 5 cm.',z:'Zet de punt van de passer op de 0 van je geodriehoek. Zet het potlood op de 5.',p:'passer'},
-  {t:'Teken de boog.',z:'Zet de punt van de passer op de deurbel. Draai de boog van het ene rode been naar het andere rode been.'},
-  {t:'d: Kleur rood wat de deurbel van Elena ziet.',z:'Kleur het stuk tussen de twee rode benen én binnen de boog van 5 cm.',p:'gebied'},
-  {t:'e: Vergelijk het grijze en het rode stuk.',z:'Welk stuk is het grootst? Kijk welk stuk meer van de straat bedekt.',s:'Met de deurbel van … zie je het grootste gebied.'}]},BK),
- Object.assign({id:'40',nr:'40',img:'par5-6-opdracht-40.png',title:'Voordelen, nadelen en de wet',
-  doel:'Je bedenkt een voordeel en een nadeel van een videodeurbel. Daarna lees je over de wet. Je schrijft op wat jij ervan vindt.',need:['potlood'],steps:[
-  {t:'a: Schrijf een voordeel op.',z:'Een voordeel is iets goeds. Wat is fijn aan een videodeurbel? Denk aan iemand die aanbelt als jij niet thuis bent.',s:'Een voordeel is: …'},
-  {t:'b: Schrijf een nadeel op.',z:'Een nadeel is iets wat niet fijn is. Denk aan geld. Of aan mensen die voorbij lopen.',s:'Een nadeel is: …'},
-  {t:'c: Lees het blauwe blok over de wet.',z:'Voor een videodeurbel gelden de regels van een beveiligingscamera. Je mag de straat dus niet filmen.'},
-  {t:'Wat vind jij van die regel?',z:'Er is geen fout antwoord. Zeg of je de regel goed vindt of niet. Geef ook een reden. Begin met: omdat …',s:'Ik vind het … , omdat …'}]},BK)
+ Object.assign({id:'37',nr:'37',img:'par5-6-opdracht-37.png',title:'Kijkhoek en afstand',doel:'Je leest af hoe groot de kijkhoek is en hoe ver de deurbel kijkt.',need:['potlood'],steps:[
+  {t:'a: Zoek het getal bij de deurbel.',z:'Het getal met ° is de kijkhoek.',p:'kijkhoek',s:'…°'},
+  {t:'b: Zoek het getal bij de boog.',z:'Het getal met m is de afstand.',p:'afstand',s:'… m'}]},BK),
+ Object.assign({id:'38',nr:'38',img:'par5-6-opdracht-38.png',title:'De deurbel van Elena',doel:'Je kijkt naar de deurbel van Elena en vergelijkt hem met die van Kiran.',need:['potlood'],steps:[
+  {t:'a: Scherp of stomp?',z:'Kleiner dan 90° is scherp. Groter dan 90° is stomp.',p:'lijn180',s:'een … hoek'},
+  {t:'b: Zoek twee verschillen.',z:'Vergelijk de getallen van Kiran en Elena. Welke zijn anders?',s:'De … en de … zijn anders.'}]},BK),
+ Object.assign({id:'39',nr:'39',img:'par5-6-opdracht-39.png',title:'Kijkhoeken tekenen',doel:'Je kleurt wat de deurbellen zien. Je tekent de kijkhoek van Elena.',need:['geodriehoek','passer','potlood','rood'],steps:[
+  {t:'a: Kleur grijs wat Kiran ziet.',z:'Tussen de zwarte benen en binnen de zwarte boog.',p:'gebied'},
+  {t:'b: Teken het tweede rode been.',z:'Midden (0) van je geodriehoek op de deurbel. Lange rand op het rode been. Stip bij 135°. Lijn door de stip.',p:'geo120'},
+  {t:'c: Teken de boog van 5 cm.',z:'Passer op 5 cm. Punt op de deurbel. Draai van been tot been.',p:'passer'},
+  {t:'d en e: Kleur rood wat Elena ziet.',z:'Tussen de rode benen en binnen de boog. Welk stuk is het grootst?',p:'gebied',s:'Met de deurbel van … zie je het meest.'}]},BK),
+ Object.assign({id:'40',nr:'40',img:'par5-6-opdracht-40.png',title:'Voordeel, nadeel en de wet',doel:'Je schrijft een voordeel en een nadeel op. Daarna zeg je wat jij van de wet vindt.',need:['potlood'],steps:[
+  {t:'a en b: Een voordeel en een nadeel.',z:'Voordeel: iets goeds. Nadeel: iets wat niet fijn is.',s:'Voordeel: … Nadeel: …'},
+  {t:'c: Lees het blauwe blok. Wat vind jij?',z:'Je mag de straat niet filmen. Vind jij dat goed? Zeg ook waarom.',s:'Ik vind … , omdat …'}]},BK)
 ];
 
 const mascot=()=>'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffc533" stroke="#c98f00" stroke-width="4"/><path d="M28 72 L28 30 L72 72 Z" fill="#fff" stroke="#17324d" stroke-width="4" stroke-linejoin="round"/><path d="M28 60 L40 60 L40 72" fill="none" stroke="#d6336c" stroke-width="3.5"/></svg>';
