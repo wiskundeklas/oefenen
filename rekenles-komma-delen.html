@@ -805,7 +805,7 @@ function wSchat(box){let i=0,k=0;
     $('#scb',box).onclick=()=>{sfx('tap');if(k<3)k++;else{k=0;i=(i+1)%SCH.length}paint()};if(k>0)$('#sc0',box).onclick=()=>{sfx('tap');k=0;paint()}};
   paint()}
 const WID={gelijk:wGelijk,
-  heel:b=>wDk(b,[['3,6','1,2'],['4,5','0,3'],['2,4','0,08'],['6','0,2']]),
+  heel:b=>wDk(b,[['3,6','1,2'],['130','32,5'],['4,5','0,3'],['2,4','0,08']]),
   staart:b=>wDivK(b,[['7,5',3],['9,6',4],['28,8',24]]),
   nullen:b=>wDivK(b,[['9',4],['7,5',2],['13',5]]),
   schat:wSchat,
@@ -816,6 +816,7 @@ const TELW={2:'Twee',3:'Drie',4:'Vier',5:'Vijf',6:'Zes'};
 const dkQ=(key,P,ex,o)=>numQ(Object.assign({key,text:'<div class="bigv">'+P.x+' : '+P.y+' = ?</div>',say:P.x+' gedeeld door '+P.y,ans:kval(P.q),ex,tip:dkTip(P)},o||{}));
 const M={
  mdeler:()=>{const b=ri(2,9),q2=ri(2,30),y='0,'+b,x=nf(q2*b/10);if(q2%10===0)return null;return mcT({key:'md'+x+':'+y,two:true,text:'Wat is de deler in deze som?<div class="bigv">'+x+' : '+y+'</div>',say:'Wat is de deler in '+x+' gedeeld door '+y+'?',ans:y,wr:[x,nf(r6(kval(x)/kval(y)))].filter(v=>v!==y),tip:'De deler is het getal waar je door deelt. Dat staat achter het deelteken: '+y+'.'})},
+ mheel:()=>{const k=ri(1,40),q2=pick([2,4,6,8]),y=nf(k+0.5),x=(k+0.5)*q2;if(x>400)return null;const P=dkPlan(String(x),y);return numQ({key:'mh'+x+':'+y,text:'<div class="bigv">'+x+' : '+y+' = ?</div>Maak eerst de deler heel: doe allebei × 10.',say:x+' gedeeld door '+y+'. Maak eerst de deler heel: doe allebei keer 10.',ans:q2,ex:'4',tip:dkTip(P)})},
  mnew:()=>{const b=ri(2,9),q2=ri(2,30),y=pick(['0,'+b,nf(ri(11,49)/10)]),x=nf(r6(q2*kval(y)));const P=dkPlan(x,y);if(P.ny<1)return null;return numQ({key:'mn'+x+':'+y,text:'Maak de deler heel. Je doet allebei × '+P.f+'. Welk getal komt op de plek van het vraagteken?<div class="bigv">'+x+' : '+y+' = ? : '+P.Y+'</div>',say:'Maak de deler heel. Je doet allebei keer '+P.f+'. '+x+' gedeeld door '+y+' wordt hoeveel gedeeld door '+P.Y+'?',ans:kval(P.X),ex:'36',tip:x+' × '+P.f+' = '+P.X+'.'})},
  sk1:()=>{const d=ri(2,9),q2=ri(11,99),a=q2*d;if(a%10===0||q2%10===0)return null;const P=divPlanK(nf(a/10),d);return numQ({key:'k1'+a+':'+d,text:'<div class="bigv">'+P.xs+' : '+d+' = ?</div>Deel zoals je gewend bent.',say:P.xs+' gedeeld door '+d,fig:divQ(P),ans:kval(P.qs),ex:'2,5',tip:divTipK(P)})},
  sk2:()=>{const d=ri(2,5),q2=ri(101,399),a=q2*d;if(a%10===0||q2%10===0||a>999)return null;const P=divPlanK(nf(a/100),d);return numQ({key:'k2'+a+':'+d,text:'<div class="bigv">'+P.xs+' : '+d+' = ?</div>Deel zoals je gewend bent.',say:P.xs+' gedeeld door '+d,fig:divQ(P),ans:kval(P.qs),ex:'1,23',tip:divTipK(P)})},
@@ -846,9 +847,9 @@ const mk=plan=>()=>build(plan,t=>M[t]());
 /* ---------- de les ---------- */
 const META={title:'Kommagetallen delen',intro:'Je leert delen met kommagetallen in 3 stappen. Stap 1: maak de deler heel. Stap 2: deel zoals je gewend bent. Stap 3: schat of je antwoord klopt.'};
 const LV=[
- {t:'Stap 1: maak de deler heel',sub:'Allebei × 10, × 100 of × 1000',n:10,gen:mk(['mdeler','dkwhich','dkstep','mnew','dk10','dkwhy','dkwhich','mnew','dk10b','dk100']),steps:[
+ {t:'Stap 1: maak de deler heel',sub:'Allebei × 10, × 100 of × 1000',n:10,gen:mk(['mdeler','dkwhich','dkstep','mnew','dk10','dkwhy','mheel','mnew','dk10b','mheel']),steps:[
   {h:'Het antwoord blijft gelijk',txt:'Doe je allebei de getallen keer hetzelfde getal? Dan blijft het antwoord gelijk.\nTik op Volgende.',w:'gelijk'},
-  {h:'Maak de deler heel',txt:'De deler is het getal waar je door deelt.\nStaat daar een komma in? Doe dan allebei × 10, × 100 of × 1000 tot de komma weg is.\nTik op Volgende stap.',w:'heel'}]},
+  {h:'Maak de deler heel',txt:'Maak eerst de deler heel: dat is het getal waar je door deelt. Dan wordt de som makkelijker.\nDoe beide getallen keer hetzelfde getal: 10, 100 of 1000. Bijvoorbeeld 130 : 32,5 = 1300 : 325 = 4.\nTik op Volgende stap.',w:'heel'}]},
  {t:'Stap 2: deel zoals je gewend bent',sub:'Met een komma in je antwoord',n:10,gen:mk(['sk1','skmc','sk1','sk0','sk2','skgeld','sk1','sk0','skmc','skgeld']),steps:[
   {h:'Deel zoals je gewend bent',txt:'Maak een staartdeling.\nGa je voorbij de komma? Zet dan meteen een komma in je antwoord.\nTik op Volgende stap.',w:'staart'},
   {h:'Komt het niet mooi uit?',txt:'Zet dan een 0 achter de komma en deel verder.\nTik op Volgende stap.',w:'nullen'}]},

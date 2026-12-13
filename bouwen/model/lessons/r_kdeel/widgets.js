@@ -48,7 +48,7 @@ function wSchat(box){let i=0,k=0;
     $('#scb',box).onclick=()=>{sfx('tap');if(k<3)k++;else{k=0;i=(i+1)%SCH.length}paint()};if(k>0)$('#sc0',box).onclick=()=>{sfx('tap');k=0;paint()}};
   paint()}
 const WID={gelijk:wGelijk,
-  heel:b=>wDk(b,[['3,6','1,2'],['4,5','0,3'],['2,4','0,08'],['6','0,2']]),
+  heel:b=>wDk(b,[['3,6','1,2'],['130','32,5'],['4,5','0,3'],['2,4','0,08']]),
   staart:b=>wDivK(b,[['7,5',3],['9,6',4],['28,8',24]]),
   nullen:b=>wDivK(b,[['9',4],['7,5',2],['13',5]]),
   schat:wSchat,
