@@ -764,12 +764,16 @@ function dkTip(P){return P.y+' heeft '+P.ny+' cijfer'+(P.ny>1?'s':'')+' achter d
 const ladder=(P,k)=>'<div class="lad"><span>'+P.x+'</span><span>:</span><span>'+P.y+'</span><span></span>'
   +(k>=1?'<span class="ar">↓ × '+P.f+'</span><span></span><span class="ar">↓ × '+P.f+'</span><span></span>':'')
   +(k>=1?(k>=2?'<span>'+P.X+'</span><span>:</span><span>'+P.Y+'</span>':'<span class="q">?</span><span>:</span><span class="q">?</span>')+'<span class="t2">'+(k>=3?'= '+P.q:'')+'</span>':'')+'</div>';
-/* widget: waarom mag allebei × 10? */
+/* widget: waarom mag allebei × 10? Begin met de kommasom, maak er met × 10 een makkelijke som van */
 const GX=[[6,2],[12,4],[8,2]];
 function wGelijk(box){let i=0,k=0;
-  const paint=()=>{const a=GX[i][0],b=GX[i][1],q=a/b,R=[[a,b],[a*10,b*10],[a*100,b*100],[nf(a/10),nf(b/10)]];
-    const h='<div class="glist">'+R.slice(0,k+1).map((r,j)=>'<div'+(j===k&&k>0?' class="nw"':'')+'>'+r[0]+' : '+r[1]+' = '+q+'</div>').join('')+'</div>';
-    const say=[a+' : '+b+' = <b>'+q+'</b>.','Doe allebei × 10: '+a*10+' : '+b*10+'. Het antwoord blijft <b>'+q+'</b>!','Nog een keer allebei × 10: '+a*100+' : '+b*100+' = '+q+'. Weer '+q+'.','Allebei : 10 kan ook: '+nf(a/10)+' : '+nf(b/10)+' = <b>'+q+'</b>.<br>Doe je bij allebei hetzelfde? Dan blijft het antwoord gelijk. Zo werk je de komma weg.'][k];
+  const paint=()=>{const a=GX[i][0],b=GX[i][1],q=a/b,A=nf(a/10),B=nf(b/10);
+    const L=[A+' : '+B+' = ?',a+' : '+b+' = '+q,a*10+' : '+b*10+' = '+q,A+' : '+B+' = '+q];
+    const say=['Hoe reken je <b>'+A+' : '+B+'</b>? Delen door een kommagetal is lastig.',
+      'Doe allebei × 10: '+A+' × 10 = '+a+' en '+B+' × 10 = '+b+'. Nu staat er <b>'+a+' : '+b+' = '+q+'</b>. Dat is makkelijk!',
+      'Doe nog een keer allebei × 10: '+a*10+' : '+b*10+' = '+q+'. Weer '+q+'! Doe je allebei keer hetzelfde getal? Dan blijft het antwoord gelijk.',
+      'Dus ook <b>'+A+' : '+B+' = '+q+'</b>. Met allebei × 10 is de komma weg en blijft het antwoord gelijk.'][k];
+    const h='<div class="glist">'+L.slice(0,k+1).map((r,j)=>'<div'+(j===k&&k>0?' class="nw"':'')+'>'+r+'</div>').join('')+'</div>';
     box.innerHTML=h+'<div class="say">'+say+'</div><div class="row" style="justify-content:center"><button class="btn" id="gb" type="button">'+(k<3?'Volgende':'Andere som')+'</button></div>';
     $('#gb',box).onclick=()=>{sfx('tap');if(k<3)k++;else{k=0;i=(i+1)%GX.length}paint()}};
   paint()}
@@ -786,15 +790,18 @@ function wDk(box,EX){let i=0,k=0;
     box.innerHTML=h+'<div class="say">'+say+'</div><div class="row" style="justify-content:center">'+(k>0?'<button class="btn alt small" id="dk0" type="button">Opnieuw</button>':'')+'<button class="btn" id="dkb" type="button">'+(k<4?'Volgende stap':'Nieuwe som')+'</button></div>';
     $('#dkb',box).onclick=()=>{sfx('tap');if(k<4)k++;else{k=0;i=(i+1)%EX.length}paint()};if(k>0)$('#dk0',box).onclick=()=>{sfx('tap');k=0;paint()}};
   paint()}
-/* widget: schat je antwoord */
-const SCH=[['28,8',24,'30','25','iets meer dan 1','1,2'],['9,8',2,'10','2','ongeveer 5','4,9'],['14,7',3,'15','3','ongeveer 5','4,9'],['3,6','1,2','4','1','ongeveer 4','3']];
+/* widget: schat je antwoord. [som, deler, makkelijk getal, makkelijke deler, schatting, uitleg schatting, antwoord, hoe dichtbij] */
+const SCH=[['28,8',24,'','',1,'24 past 1 keer in 28,8. 24 × 2 = 48 is te veel. Dus het antwoord is iets meer dan 1.','1,2','iets meer dan 1'],
+  ['9,8',2,'10','',5,'10 : 2 = 5. Dus het antwoord is ongeveer 5.','4,9','bijna 5'],
+  ['14,7',3,'15','',5,'15 : 3 = 5. Dus het antwoord is ongeveer 5.','4,9','bijna 5'],
+  ['6,2',2,'6','',3,'6 : 2 = 3. Dus het antwoord is ongeveer 3.','3,1','net iets meer dan 3']];
 function wSchat(box){let i=0,k=0;
-  const paint=()=>{const [x,d,X,D,ong,ant]=SCH[i];
-    const say=['Wat komt er ongeveer uit? Dat kun je schatten. Dan zie je of je antwoord kan kloppen.',
-      'Maak er makkelijke getallen van: '+x+' is ongeveer <b>'+X+'</b>. '+d+' is ongeveer <b>'+D+'</b>.',
-      X+' : '+D+' is <b>'+ong+'</b>. Dat is je schatting.',
-      'Reken het echt uit: '+x+' : '+d+' = <b>'+ant+'</b>. Dat is '+ong+'. Het klopt!'][k];
-    box.innerHTML='<div class="bigv">'+x+' : '+d+(k===3?' = <span class="t">'+ant+'</span>':'')+'</div>'+(k>=1?'<div class="bigv sm2">≈ '+X+' : '+D+(k>=2?' → '+ong:'')+'</div>':'')+'<div class="say">'+say+'</div><div class="row" style="justify-content:center">'+(k>0?'<button class="btn alt small" id="sc0" type="button">Opnieuw</button>':'')+'<button class="btn" id="scb" type="button">'+(k<3?'Volgende stap':'Nieuwe som')+'</button></div>';
+  const paint=()=>{const [x,d,X,D,e,uit,ant,dicht]=SCH[i],ez=X?X+' : '+(D||d):'';
+    const say=['Wat komt er ongeveer uit? Dat kun je eerst schatten. Dan zie je of je antwoord kan kloppen.',
+      X?'Maak er een makkelijke som van: '+x+' is ongeveer <b>'+X+'</b>. Dan krijg je <b>'+ez+'</b>.':'Kijk hoe vaak '+d+' in '+x+' past.',
+      uit,
+      'Reken het echt uit: '+x+' : '+d+' = <b>'+ant+'</b>. Dat is '+dicht+'. Het klopt!'][k];
+    box.innerHTML='<div class="bigv">'+x+' : '+d+(k===3?' = <span class="t">'+ant+'</span>':'')+'</div>'+(k>=1&&X?'<div class="bigv sm2">≈ '+ez+(k>=2?' = '+e:'')+'</div>':'')+'<div class="say">'+say+'</div><div class="row" style="justify-content:center">'+(k>0?'<button class="btn alt small" id="sc0" type="button">Opnieuw</button>':'')+'<button class="btn" id="scb" type="button">'+(k<3?'Volgende stap':'Nieuwe som')+'</button></div>';
     $('#scb',box).onclick=()=>{sfx('tap');if(k<3)k++;else{k=0;i=(i+1)%SCH.length}paint()};if(k>0)$('#sc0',box).onclick=()=>{sfx('tap');k=0;paint()}};
   paint()}
 const WID={gelijk:wGelijk,
@@ -812,13 +819,13 @@ const M={
  mnew:()=>{const b=ri(2,9),q2=ri(2,30),y=pick(['0,'+b,nf(ri(11,49)/10)]),x=nf(r6(q2*kval(y)));const P=dkPlan(x,y);if(P.ny<1)return null;return numQ({key:'mn'+x+':'+y,text:'Maak de deler heel. Je doet allebei × '+P.f+'. Welk getal komt op de plek van het vraagteken?<div class="bigv">'+x+' : '+y+' = ? : '+P.Y+'</div>',say:'Maak de deler heel. Je doet allebei keer '+P.f+'. '+x+' gedeeld door '+y+' wordt hoeveel gedeeld door '+P.Y+'?',ans:kval(P.X),ex:'36',tip:x+' × '+P.f+' = '+P.X+'.'})},
  sk1:()=>{const d=ri(2,9),q2=ri(11,99),a=q2*d;if(a%10===0||q2%10===0)return null;const P=divPlanK(nf(a/10),d);return numQ({key:'k1'+a+':'+d,text:'<div class="bigv">'+P.xs+' : '+d+' = ?</div>Deel zoals je gewend bent.',say:P.xs+' gedeeld door '+d,fig:divQ(P),ans:kval(P.qs),ex:'2,5',tip:divTipK(P)})},
  sk2:()=>{const d=ri(2,5),q2=ri(101,399),a=q2*d;if(a%10===0||q2%10===0||a>999)return null;const P=divPlanK(nf(a/100),d);return numQ({key:'k2'+a+':'+d,text:'<div class="bigv">'+P.xs+' : '+d+' = ?</div>Deel zoals je gewend bent.',say:P.xs+' gedeeld door '+d,fig:divQ(P),ans:kval(P.qs),ex:'1,23',tip:divTipK(P)})},
- sk0:()=>{const d=pick([2,4,5,8]),x=pick([ri(d+1,30),nf(ri(d*10+1,99)/10)]);if(kval(x)%d===0)return null;const P=divPlanK(String(x),d);if(!P.add)return null;return numQ({key:'k0'+x+':'+d,text:'<div class="bigv">'+P.xs+' : '+d+' = ?</div>Komt het niet mooi uit? Zet een 0 achter de komma en deel verder.',say:P.xs+' gedeeld door '+d+'. Komt het niet mooi uit? Zet een 0 achter de komma en deel verder.',fig:divQ(P),ans:kval(P.qs),ex:'2,25',tip:divTipK(P)})},
+ sk0:()=>{const d=pick([2,4,5]),x=pick([ri(d+1,30),nf(ri(d*10+1,99)/10)]);if(kval(x)%d===0)return null;const P=divPlanK(String(x),d);if(!P.add)return null;return numQ({key:'k0'+x+':'+d,text:'<div class="bigv">'+P.xs+' : '+d+' = ?</div>Komt het niet mooi uit? Zet een 0 achter de komma en deel verder.',say:P.xs+' gedeeld door '+d+'. Komt het niet mooi uit? Zet een 0 achter de komma en deel verder.',fig:divQ(P),ans:kval(P.qs),ex:'2,25',tip:divTipK(P)})},
  skmc:()=>{const d=ri(2,9),q2=ri(11,99),a=q2*d;if(a%10===0||q2%10===0)return null;const P=divPlanK(nf(a/10),d);
    return mcT({key:'km'+a+':'+d,two:true,text:'Je rekent '+P.xs+' : '+d+' met een staartdeling. Je krijgt de cijfers '+String(q2).split('').join(' en ')+'. Waar komt de komma? Wat is het antwoord?',say:'Je rekent '+P.xs+' gedeeld door '+d+'. Je krijgt de cijfers '+String(q2).split('').join(' en ')+'. Wat is het antwoord?',ans:P.qs,wr:[String(q2),kshift(String(q2),-2)],tip:'Ga je bij het delen voorbij de komma van '+P.xs+'? Zet dan een komma in je antwoord. '+divTipK(P)})},
  skgeld:()=>{const d=ri(2,6),q2=ri(21,99)*5,a=q2*d;if(a%100===0)return null;const x=nf(a/100,2),xs=nf(a/100);if(Math.floor(a/100)<d)return null;const P=divPlanK(xs,d);
    return numQ({key:'g'+a+':'+d,text:TELW[d]+' vrienden delen € '+x+' eerlijk. Hoeveel krijgt ieder?',say:TELW[d]+' vrienden delen '+x+' euro eerlijk. Hoeveel krijgt ieder?',pre:'€',ans:kval(P.qs),dec:2,ex:'2,50',tip:'Reken '+xs+' : '+d+'. '+divTipK(P)})},
- kan:()=>{const d=ri(12,30),q2=ri(11,39),x=nf(q2*d/10);if(q2%10===0)return null;const A=nf(q2/10),X=Math.round(kval(x)/10)*10||Math.round(kval(x));
-   return mcT({key:'kn'+x+':'+d,two:true,text:'Welk antwoord kan kloppen? Schat eerst.<div class="bigv">'+x+' : '+d+' = …</div>',say:'Welk antwoord kan kloppen? '+x+' gedeeld door '+d+'. Schat eerst.',ans:A,wr:[String(q2),nf(q2/100)],tip:x+' is ongeveer '+X+'. '+X+' : '+d+' is ongeveer '+nf(Math.round(X/d*10)/10)+'. Dus het antwoord is ongeveer '+Math.round(kval(A))+'.'})},
+ kan:()=>{const d=ri(12,30),q2=ri(11,39),x=nf(q2*d/10);if(q2%10===0)return null;const A=nf(q2/10),k=Math.floor(q2/10);
+   return mcT({key:'kn'+x+':'+d,two:true,text:'Welk antwoord kan kloppen? Schat eerst.<div class="bigv">'+x+' : '+d+' = …</div>',say:'Welk antwoord kan kloppen? '+x+' gedeeld door '+d+'. Schat eerst.',ans:A,wr:[String(q2),nf(q2/100)],tip:d+' past '+k+' keer in '+x+': '+k+' × '+d+' = '+k*d+'. '+(k+1)+' × '+d+' = '+(k+1)*d+' is te veel. Dus het antwoord is iets meer dan '+k+'.'})},
  dk10:()=>{const b=ri(2,9),q=ri(2,30),y='0,'+b,x=nf(q*b/10);if(q%10===0)return null;return dkQ('d'+x+':'+y,dkPlan(x,y),'15')},
  dk10b:()=>{const b=ri(12,49),q=ri(2,12),y=nf(b/10),x=nf(q*b/10);if(b%10===0)return null;return dkQ('e'+x+':'+y,dkPlan(x,y),'6')},
  dk100:()=>{const c=pick([ri(2,9),ri(11,99)]),q=ri(2,40),y=nf(c/100),x=nf(q*c/100);if(c%10===0||q%10===0)return null;return dkQ('f'+x+':'+y,dkPlan(x,y),'30')},
@@ -846,7 +853,7 @@ const LV=[
   {h:'Deel zoals je gewend bent',txt:'Maak een staartdeling.\nGa je voorbij de komma? Zet dan meteen een komma in je antwoord.\nTik op Volgende stap.',w:'staart'},
   {h:'Komt het niet mooi uit?',txt:'Zet dan een 0 achter de komma en deel verder.\nTik op Volgende stap.',w:'nullen'}]},
  {t:'Stap 3: schat je antwoord',sub:'Klopt het ongeveer?',n:10,gen:mk(['schat','kan','flesjes','schat','snoep','kan','touw','dk10b','flesjes','dk100']),steps:[
-  {h:'Schat je antwoord',txt:'Maak er makkelijke getallen van. 28,8 : 24 is ongeveer 30 : 25. Dat is iets meer dan 1.\nKlopt je antwoord met je schatting?\nTik op Volgende stap.',w:'schat'},
+  {h:'Schat je antwoord',txt:'Maak er een makkelijke som van. 9,8 : 2 is ongeveer 10 : 2 = 5.\nKlopt je antwoord met je schatting?\nTik op Volgende stap.',w:'schat'},
   {h:'Alle stappen samen',txt:'Stap 1: maak de deler heel. Stap 2: deel. Stap 3: kijk of het klopt.\nTik op Volgende stap.',w:'echt'}]}
 ];
 const NQ=LV.reduce((a,l)=>a+(l.n||5),0);

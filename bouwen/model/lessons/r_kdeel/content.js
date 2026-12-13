@@ -8,7 +8,7 @@ const LV=[
   {h:'Deel zoals je gewend bent',txt:'Maak een staartdeling.\nGa je voorbij de komma? Zet dan meteen een komma in je antwoord.\nTik op Volgende stap.',w:'staart'},
   {h:'Komt het niet mooi uit?',txt:'Zet dan een 0 achter de komma en deel verder.\nTik op Volgende stap.',w:'nullen'}]},
  {t:'Stap 3: schat je antwoord',sub:'Klopt het ongeveer?',n:10,gen:mk(['schat','kan','flesjes','schat','snoep','kan','touw','dk10b','flesjes','dk100']),steps:[
-  {h:'Schat je antwoord',txt:'Maak er makkelijke getallen van. 28,8 : 24 is ongeveer 30 : 25. Dat is iets meer dan 1.\nKlopt je antwoord met je schatting?\nTik op Volgende stap.',w:'schat'},
+  {h:'Schat je antwoord',txt:'Maak er een makkelijke som van. 9,8 : 2 is ongeveer 10 : 2 = 5.\nKlopt je antwoord met je schatting?\nTik op Volgende stap.',w:'schat'},
   {h:'Alle stappen samen',txt:'Stap 1: maak de deler heel. Stap 2: deel. Stap 3: kijk of het klopt.\nTik op Volgende stap.',w:'echt'}]}
 ];
 const NQ=LV.reduce((a,l)=>a+(l.n||5),0);

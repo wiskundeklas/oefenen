@@ -7,12 +7,16 @@ function dkTip(P){return P.y+' heeft '+P.ny+' cijfer'+(P.ny>1?'s':'')+' achter d
 const ladder=(P,k)=>'<div class="lad"><span>'+P.x+'</span><span>:</span><span>'+P.y+'</span><span></span>'
   +(k>=1?'<span class="ar">↓ × '+P.f+'</span><span></span><span class="ar">↓ × '+P.f+'</span><span></span>':'')
   +(k>=1?(k>=2?'<span>'+P.X+'</span><span>:</span><span>'+P.Y+'</span>':'<span class="q">?</span><span>:</span><span class="q">?</span>')+'<span class="t2">'+(k>=3?'= '+P.q:'')+'</span>':'')+'</div>';
-/* widget: waarom mag allebei × 10? */
+/* widget: waarom mag allebei × 10? Begin met de kommasom, maak er met × 10 een makkelijke som van */
 const GX=[[6,2],[12,4],[8,2]];
 function wGelijk(box){let i=0,k=0;
-  const paint=()=>{const a=GX[i][0],b=GX[i][1],q=a/b,R=[[a,b],[a*10,b*10],[a*100,b*100],[nf(a/10),nf(b/10)]];
-    const h='<div class="glist">'+R.slice(0,k+1).map((r,j)=>'<div'+(j===k&&k>0?' class="nw"':'')+'>'+r[0]+' : '+r[1]+' = '+q+'</div>').join('')+'</div>';
-    const say=[a+' : '+b+' = <b>'+q+'</b>.','Doe allebei × 10: '+a*10+' : '+b*10+'. Het antwoord blijft <b>'+q+'</b>!','Nog een keer allebei × 10: '+a*100+' : '+b*100+' = '+q+'. Weer '+q+'.','Allebei : 10 kan ook: '+nf(a/10)+' : '+nf(b/10)+' = <b>'+q+'</b>.<br>Doe je bij allebei hetzelfde? Dan blijft het antwoord gelijk. Zo werk je de komma weg.'][k];
+  const paint=()=>{const a=GX[i][0],b=GX[i][1],q=a/b,A=nf(a/10),B=nf(b/10);
+    const L=[A+' : '+B+' = ?',a+' : '+b+' = '+q,a*10+' : '+b*10+' = '+q,A+' : '+B+' = '+q];
+    const say=['Hoe reken je <b>'+A+' : '+B+'</b>? Delen door een kommagetal is lastig.',
+      'Doe allebei × 10: '+A+' × 10 = '+a+' en '+B+' × 10 = '+b+'. Nu staat er <b>'+a+' : '+b+' = '+q+'</b>. Dat is makkelijk!',
+      'Doe nog een keer allebei × 10: '+a*10+' : '+b*10+' = '+q+'. Weer '+q+'! Doe je allebei keer hetzelfde getal? Dan blijft het antwoord gelijk.',
+      'Dus ook <b>'+A+' : '+B+' = '+q+'</b>. Met allebei × 10 is de komma weg en blijft het antwoord gelijk.'][k];
+    const h='<div class="glist">'+L.slice(0,k+1).map((r,j)=>'<div'+(j===k&&k>0?' class="nw"':'')+'>'+r+'</div>').join('')+'</div>';
     box.innerHTML=h+'<div class="say">'+say+'</div><div class="row" style="justify-content:center"><button class="btn" id="gb" type="button">'+(k<3?'Volgende':'Andere som')+'</button></div>';
     $('#gb',box).onclick=()=>{sfx('tap');if(k<3)k++;else{k=0;i=(i+1)%GX.length}paint()}};
   paint()}
@@ -29,15 +33,18 @@ function wDk(box,EX){let i=0,k=0;
     box.innerHTML=h+'<div class="say">'+say+'</div><div class="row" style="justify-content:center">'+(k>0?'<button class="btn alt small" id="dk0" type="button">Opnieuw</button>':'')+'<button class="btn" id="dkb" type="button">'+(k<4?'Volgende stap':'Nieuwe som')+'</button></div>';
     $('#dkb',box).onclick=()=>{sfx('tap');if(k<4)k++;else{k=0;i=(i+1)%EX.length}paint()};if(k>0)$('#dk0',box).onclick=()=>{sfx('tap');k=0;paint()}};
   paint()}
-/* widget: schat je antwoord */
-const SCH=[['28,8',24,'30','25','iets meer dan 1','1,2'],['9,8',2,'10','2','ongeveer 5','4,9'],['14,7',3,'15','3','ongeveer 5','4,9'],['3,6','1,2','4','1','ongeveer 4','3']];
+/* widget: schat je antwoord. [som, deler, makkelijk getal, makkelijke deler, schatting, uitleg schatting, antwoord, hoe dichtbij] */
+const SCH=[['28,8',24,'','',1,'24 past 1 keer in 28,8. 24 × 2 = 48 is te veel. Dus het antwoord is iets meer dan 1.','1,2','iets meer dan 1'],
+  ['9,8',2,'10','',5,'10 : 2 = 5. Dus het antwoord is ongeveer 5.','4,9','bijna 5'],
+  ['14,7',3,'15','',5,'15 : 3 = 5. Dus het antwoord is ongeveer 5.','4,9','bijna 5'],
+  ['6,2',2,'6','',3,'6 : 2 = 3. Dus het antwoord is ongeveer 3.','3,1','net iets meer dan 3']];
 function wSchat(box){let i=0,k=0;
-  const paint=()=>{const [x,d,X,D,ong,ant]=SCH[i];
-    const say=['Wat komt er ongeveer uit? Dat kun je schatten. Dan zie je of je antwoord kan kloppen.',
-      'Maak er makkelijke getallen van: '+x+' is ongeveer <b>'+X+'</b>. '+d+' is ongeveer <b>'+D+'</b>.',
-      X+' : '+D+' is <b>'+ong+'</b>. Dat is je schatting.',
-      'Reken het echt uit: '+x+' : '+d+' = <b>'+ant+'</b>. Dat is '+ong+'. Het klopt!'][k];
-    box.innerHTML='<div class="bigv">'+x+' : '+d+(k===3?' = <span class="t">'+ant+'</span>':'')+'</div>'+(k>=1?'<div class="bigv sm2">≈ '+X+' : '+D+(k>=2?' → '+ong:'')+'</div>':'')+'<div class="say">'+say+'</div><div class="row" style="justify-content:center">'+(k>0?'<button class="btn alt small" id="sc0" type="button">Opnieuw</button>':'')+'<button class="btn" id="scb" type="button">'+(k<3?'Volgende stap':'Nieuwe som')+'</button></div>';
+  const paint=()=>{const [x,d,X,D,e,uit,ant,dicht]=SCH[i],ez=X?X+' : '+(D||d):'';
+    const say=['Wat komt er ongeveer uit? Dat kun je eerst schatten. Dan zie je of je antwoord kan kloppen.',
+      X?'Maak er een makkelijke som van: '+x+' is ongeveer <b>'+X+'</b>. Dan krijg je <b>'+ez+'</b>.':'Kijk hoe vaak '+d+' in '+x+' past.',
+      uit,
+      'Reken het echt uit: '+x+' : '+d+' = <b>'+ant+'</b>. Dat is '+dicht+'. Het klopt!'][k];
+    box.innerHTML='<div class="bigv">'+x+' : '+d+(k===3?' = <span class="t">'+ant+'</span>':'')+'</div>'+(k>=1&&X?'<div class="bigv sm2">≈ '+ez+(k>=2?' = '+e:'')+'</div>':'')+'<div class="say">'+say+'</div><div class="row" style="justify-content:center">'+(k>0?'<button class="btn alt small" id="sc0" type="button">Opnieuw</button>':'')+'<button class="btn" id="scb" type="button">'+(k<3?'Volgende stap':'Nieuwe som')+'</button></div>';
     $('#scb',box).onclick=()=>{sfx('tap');if(k<3)k++;else{k=0;i=(i+1)%SCH.length}paint()};if(k>0)$('#sc0',box).onclick=()=>{sfx('tap');k=0;paint()}};
   paint()}
 const WID={gelijk:wGelijk,
