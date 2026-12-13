@@ -18,4 +18,4 @@ function wVgl2(box){let t=1,na=2,nb=4;
     box.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{sfx('tap');t=+x.dataset.t;paint()});
     box.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{sfx('tap');const d=x.dataset.d;if(d==='a+'&&na<12)na++;if(d==='a-'&&na>Math.max(2,t))na--;if(d==='b+'&&nb<12)nb++;if(d==='b-'&&nb>Math.max(2,t))nb--;paint()})};
   paint()}
-const WID={vgl1:wVgl1,vgl2:wVgl2,vgl3:b=>frStep(b,[[cmpPlan(2,3,3,4),'Noemers keer elkaar.'],[cmpPlan(1,2,3,8),'De kleine noemer past erin.'],[cmpPlan(3,5,1,2),'Noemers keer elkaar.']])};
+const WID={vgl1:wVgl1,vgl2:wVgl2,vgl3:b=>frStep(b,[[cmpPlan(2,3,3,4),'Noemers keer elkaar.'],[cmpPlan(1,2,3,8),'Kleine noemer wordt de grote.'],[cmpPlan(3,5,1,2),'Noemers keer elkaar.']])};

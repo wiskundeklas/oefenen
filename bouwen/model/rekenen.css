@@ -168,3 +168,4 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .pijlen{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:2px 0 6px}
 .fig.pijl{max-width:220px;margin:0}
 .pijl text{font-family:Lexend,sans-serif;text-anchor:middle;stroke:none}.pijl .pjg{font-size:30px;font-weight:800;fill:#3a2412}.pijl .pjk{font-size:18px;font-weight:800;fill:#e8590c}
+.whl.hl{background:#fff3bf;border-radius:8px;box-shadow:0 0 0 3px #f2c94c;padding:0 .18em;margin-right:.25em}
