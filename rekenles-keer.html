@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Keer</title>
+<title>Keer onder elkaar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e8f3ff;--ink:#17324d;--soft:#4b6580;--blue:#2a6fdb;--blue2:#1d57b3;--orange:#e8870a;--good:#1d8a4a;--goodbg:#dff3e6;--oops:#c0392b;--oopsbg:#fde7e3;--card:#fff;--line:#c4dcf2;--yel:#ffc533;--rood:#d6336c}
@@ -200,7 +200,50 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .kg td{width:.9em;height:1.3em;text-align:center;padding:0}.kg td.op{width:.8em;color:var(--soft)}
 .kg td.hc{background:#fff3bf;border-radius:6px}.kg td.pd{color:#b08d6e;font-style:italic}.kg td.bad{color:#e03131}
 .kg .ln td{border-top:3px solid var(--ink);height:.15em}.kg.sm{font-size:1.15rem;margin:2px auto}
-</style><script src="dyslexie.js"></script></head><body><a href="index.html" id="back" style="display:inline-block;margin:10px 14px 0;color:#d9620b;font:700 15px/1.2 system-ui,sans-serif;text-decoration:none">← Alle lessen</a>
+/* komma verschuiven */
+.fig.schuif{max-width:300px}
+.ksd{font:800 30px Lexend,sans-serif;text-anchor:middle;fill:var(--ink)}.ksd.pd{fill:#b08d6e;font-style:italic}
+.ksc{font:800 38px Lexend,sans-serif;text-anchor:middle}.ksc.cur{fill:#e8590c}.ksc.old,.ksc.ghost{fill:#d8c8b8}
+/* kommagetallen keer */
+.kx{color:#e03131;text-decoration-thickness:3px}.khl{background:#fff3bf;border-radius:6px;padding:0 2px;color:inherit;font:inherit}
+.bigv.sm2{font-size:1.5rem;color:var(--soft)}
+.kcand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.kcand span{font:800 1.25rem Lexend,sans-serif;padding:.3rem .7rem;border-radius:10px;border:2px solid var(--line);background:#fff}
+.kcand span.ok{background:#e6f6ee;border-color:#1a9a62}.kcand span.no{color:#b08d6e;text-decoration:line-through}
+/* kommagetallen delen: allebei keer 10 */
+.lad{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;align-items:center;gap:2px 10px;margin:8px 0;font:800 1.6rem Lexend,sans-serif;color:var(--ink)}
+.lad span{text-align:center}.lad .ar{font:700 .95rem Lexend,sans-serif;color:#1f5fc9}.lad .q{color:#b08d6e}.lad .t2{color:#1f5fc9}
+.glist{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0;font:800 1.35rem Lexend,sans-serif}
+.glist div{padding:.15rem .7rem;border-radius:10px;background:#fff;border:2px solid var(--line)}.glist div.nw{background:#fff3bf;border-color:#f2c94c}
+/* breuken plus en min */
+.frin{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
+.frin .fst{display:inline-flex;flex-direction:column;align-items:center;gap:6px}
+.frin input{font:700 1.5rem Lexend,sans-serif;width:110px;max-width:34vw;padding:8px;border:3px solid var(--line);border-radius:14px;text-align:center;color:var(--ink);background:#fff}
+.frin input.fw{width:80px}.frin input::placeholder{font-size:.8rem;font-weight:400}.frin input:disabled{background:#fffaf4}
+.frin hr{width:100%;border:0;border-top:3px solid var(--ink);margin:0}
+.whl{font-weight:800;font-size:1.25em;vertical-align:middle;margin-right:.08em}
+.frow{display:flex;align-items:center;gap:8px;margin:4px 0}.frow .frl{min-width:3.4rem;text-align:center;font-size:1.25rem;font-weight:700}
+.frow .fig.bar{margin:2px 0;flex:1;min-width:0;max-width:280px}
+.bigv.frs{font-size:1.7rem}
+/* filmpje */
+.film{text-align:center;margin:6px 0}.filmb{display:inline-flex;align-items:center;gap:8px}
+.filmv{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin:4px 0}
+.filmv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* getallenlijn op schaal en splitsen */
+.fig.glijn{max-width:360px}
+.glijn text{font-family:Lexend,sans-serif;text-anchor:middle}
+.glijn .glt{font-size:13px;font-weight:600;fill:#9c8a78}.glijn .glp{font-size:17px;font-weight:800;fill:#3a2412}.glijn .glj{font-size:16px;font-weight:800}
+.fig.split{max-width:170px;margin:4px auto}.split text{font:800 20px Lexend,sans-serif;text-anchor:middle}
+/* tafelblad */
+.tblad{display:grid;gap:2px;margin:6px auto;max-width:440px}
+.tblad .tr{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;border-radius:8px}
+.tblad .tc{display:flex;align-items:center;justify-content:center;min-height:1.9em;border-radius:6px;background:#fffaf4;border:1px solid var(--line);font:700 clamp(11px,3.3vw,16px)/1 Lexend,sans-serif;letter-spacing:normal}
+.tblad .tc.x{background:#fff1e0;color:#d9620b;font-weight:800}.tblad .hd .tc{background:#fff1e0;color:#d9620b}
+.tblad .tr.on .tc{background:#fff3bf;border-color:#f2c94c}.tblad .tr.on .tc.x{background:#f2c94c;color:#3a2412}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.tchips span{font:700 .95rem Lexend,sans-serif;padding:.3rem .6rem;border-radius:10px;border:2px solid var(--line);background:#fff}
+.tchips span.ok{background:#e6f6ee;border-color:#1a9a62}.tchips span.no{background:#fff1e0;border-color:#e8870a}
+</style><script src="dyslexie.js"></script></head><body><a href="index.html#rekenen" id="back" style="display:inline-block;margin:10px 14px 0;color:#d9620b;font:700 15px/1.2 system-ui,sans-serif;text-decoration:none">← Rekenlessen</a>
 <div class="wrap">
 <header class="bar" id="bar" hidden>
  <div class="who"><span id="av"></span><span id="nm"></span></div>
@@ -214,7 +257,7 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 <script>
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const KEY='rekenles-keer-v1';
+const KEY='rekenles-keer-v2';
 let DB={name:'',lv:{},book:{},voice:true,sound:true};
 try{const r=localStorage.getItem(KEY);if(r)DB=Object.assign(DB,JSON.parse(r))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
@@ -507,6 +550,46 @@ function jumpSvg(lab,arc,o){o=o||{};const n=lab.length,x0=34,x1=306,X=i=>x0+i*(x
   lab.forEach((t,i)=>{const x=X(i).toFixed(1);s+='<line x1="'+x+'" y1="61" x2="'+x+'" y2="79" class="nlt"/><text x="'+x+'" y="98" class="nll">'+t+'</text>'});
   arc.forEach((t,i)=>{if(t==null)return;const a=X(i),b=X(i+1),m=(a+b)/2;s+='<path d="M'+(a+3).toFixed(1)+' 60 Q'+m.toFixed(1)+' 14 '+(b-3).toFixed(1)+' 60" fill="none" stroke="'+(o.back?'#e03131':'#2a6fdb')+'" stroke-width="3"/>'+(o.back?'<path d="M'+(a+3).toFixed(1)+' 60 l9 -5 m-9 5 l1 -10" stroke="#e03131" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M'+(b-3).toFixed(1)+' 60 l-9 -5 m9 5 l-1 -10" stroke="#2a6fdb" stroke-width="3" fill="none" stroke-linecap="round"/>')+'<text x="'+m.toFixed(1)+'" y="30" class="ct" fill="'+(o.back?'#e03131':'#2a6fdb')+'">'+t+'</text>'});
   return '<svg class="fig nl" viewBox="0 0 340 106" role="img" aria-label="'+(o.aria||'Sprongen op een lijn')+'">'+s+'</svg>'}
+/* filmpje: laadt pas na tikken (youtube-nocookie), met de naam van de maker */
+function filmW(box,o){const cr='<p class="note">'+o.credit+' <a href="https://www.youtube.com/watch?v='+o.id+'" target="_blank" rel="noopener">Bekijk op YouTube</a></p>';
+  box.innerHTML='<div class="film"><button class="btn filmb" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M10 7.5l6.5 4.5-6.5 4.5z" fill="#d9620b"/></svg>Bekijk het filmpje</button>'+cr+'</div>';
+  $('.filmb',box).onclick=()=>{sfx('tap');$('.film',box).innerHTML='<div class="filmv"><iframe src="https://www.youtube-nocookie.com/embed/'+o.id+'?autoplay=1&amp;rel=0" title="'+o.title+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'+cr}}
+/* ---------- echte getallenlijn op schaal met sprongen ----------
+   P = punten [start, ..., eind]; labs = ['+ 5','+ 3']; o.show = aantal sprongen; o.q = eind als '?'; o.mark = getal dat oplicht */
+function nlJ(P,labs,o){o=o||{};const show=o.show==null?labs.length:o.show,mn=Math.min(...P),mx=Math.max(...P);
+  let lo=Math.floor(mn/10)*10,hi=Math.ceil(mx/10)*10;if(hi===lo)hi=lo+10;if(hi-lo<20)hi=lo+20;
+  const x0=18,x1=302,u=(x1-x0)/(hi-lo),X=v=>x0+(v-lo)*u,Y=78,C=['#e8590c','#1769d2','#2b8a3e','#9c36b5','#c2255c','#0c8599'],dense=u<6,shown=P.slice(0,show+1);
+  let s='<line x1="'+(x0-8)+'" y1="'+Y+'" x2="'+(x1+8)+'" y2="'+Y+'" stroke="#3a2412" stroke-width="2.5" stroke-linecap="round"/>';
+  for(let v=lo;v<=hi;v++){const m10=v%10===0,m5=v%5===0;if(dense&&!m5)continue;const h=m10?9:m5?6:4;s+='<line x1="'+X(v).toFixed(1)+'" y1="'+(Y-h)+'" x2="'+X(v).toFixed(1)+'" y2="'+(Y+h)+'" stroke="#3a2412" stroke-width="'+(m10?2.2:1.3)+'"/>'}
+  const near=v=>shown.some(p=>Math.abs(p-v)*u<26)||(o.mark!=null&&Math.abs(o.mark-v)*u<26);
+  for(let v=lo;v<=hi;v+=10){if(near(v))continue;s+='<text x="'+X(v).toFixed(1)+'" y="'+(Y+26)+'" class="glt">'+v+'</text>'}
+  if(o.mark!=null&&!shown.includes(o.mark))s+='<circle cx="'+X(o.mark).toFixed(1)+'" cy="'+Y+'" r="8" fill="#fff3bf" stroke="#f2c94c" stroke-width="2.5"/><text x="'+X(o.mark).toFixed(1)+'" y="'+(Y+26)+'" class="glp" style="fill:#2b8a3e">'+o.mark+'</text>';
+  let pxm=-99,ply=0;
+  for(let j=0;j<show;j++){const a=P[j],b=P[j+1],xa=X(a),xb=X(b),w=Math.abs(xb-xa),hg=Math.max(14,Math.min(40,w*0.45)),xm=(xa+xb)/2,c=C[j%C.length],ey=Y-6,cy=ey-2*hg;let ly=ey-hg-7;if(Math.abs(xm-pxm)<34)ly=Math.min(ly,ply)-16;pxm=xm;ply=ly;
+    s+='<path d="M'+xa.toFixed(1)+' '+ey+' Q'+xm.toFixed(1)+' '+cy.toFixed(1)+' '+xb.toFixed(1)+' '+ey+'" fill="none" stroke="'+c+'" stroke-width="3"/>';
+    const dx=xb-xm,dy=ey-cy,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,al=9,sn=Math.sin(0.45),cs=Math.cos(0.45);
+    s+='<path d="M'+(xb-al*(ux*cs-uy*sn)).toFixed(1)+' '+(ey-al*(ux*sn+uy*cs)).toFixed(1)+'L'+xb.toFixed(1)+' '+ey+'L'+(xb-al*(ux*cs+uy*sn)).toFixed(1)+' '+(ey-al*(uy*cs-ux*sn)).toFixed(1)+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+    s+='<text x="'+xm.toFixed(1)+'" y="'+ly.toFixed(1)+'" class="glj" style="fill:'+c+'">'+labs[j]+'</text>'}
+  let lx=-99,ly=Y+26,ll=0;
+  shown.slice().map((v,j)=>[v,j]).sort((p,q)=>p[0]-q[0]).forEach(([v,j])=>{const q=o.q&&j===P.length-1,x=X(v),t=q?'?':String(v),gap=(ll+t.length)*5+6;let y=Y+26;if(Math.abs(x-lx)<gap)y=ly===Y+26?Y+44:Y+26;lx=x;ly=y;ll=t.length;
+    s+='<circle cx="'+x.toFixed(1)+'" cy="'+Y+'" r="5" fill="'+(j===0?'#3a2412':C[(j-1)%C.length])+'"/><text x="'+x.toFixed(1)+'" y="'+y+'" class="glp"'+(q?' style="fill:#b08d6e"':'')+'>'+(q?'?':v)+'</text>'});
+  return '<svg class="fig glijn" viewBox="0 0 320 '+(Y+52)+'" role="img" aria-label="'+(o.aria||'Getallenlijn met sprongen')+'">'+s+'</svg>'}
+/* splitsen: n in a en b (zoals een splitsbeen) */
+function splitSvg(n,a,b,o){o=o||{};const bx=(x,y,v,f,c)=>'<rect x="'+x+'" y="'+y+'" width="50" height="34" rx="9" fill="'+f+'" stroke="'+c+'" stroke-width="2.5"/><text x="'+(x+25)+'" y="'+(y+25)+'" style="fill:'+(c==='#3a2412'?'#3a2412':c)+'">'+v+'</text>';
+  return '<svg class="fig split" viewBox="0 0 160 96" role="img" aria-label="'+(o.aria||(n+' splitsen in '+a+' en '+b))+'">'+bx(55,3,n,'#fff','#3a2412')+'<path d="M68 37L44 58M92 37L116 58" stroke="#3a2412" stroke-width="2.5" stroke-linecap="round"/>'+bx(17,59,a,'#fff1e0','#e8590c')+bx(93,59,b,'#e7f0ff','#1769d2')+'</svg>'}
+/* widget: plus of min via 10 (5 + 8 = 5 + 5 + 3), stap voor stap */
+function wVia10(box,EX,op){let i=0,k=0;const plus=op!=='−';
+  const paint=()=>{const a=EX[i][0],b=EX[i][1],f=plus?10-a:a-10,r=b-f,end=plus?a+b:a-b,s=plus?'+ ':'− ';
+    const fig=(k>=1?splitSvg(b,f,r):'')+nlJ([a,10,end],[s+f,s+r],{show:k<2?0:k===2?1:2,mark:k<2?10:null,aria:'Getallenlijn: '+a+(plus?' plus ':' min ')+b});
+    const say=[(plus?'Hoe reken je <b>'+a+' + '+b+'</b>? Maak eerst 10.':'Hoe reken je <b>'+a+' − '+b+'</b>? Ga eerst terug naar 10.')+' Je begint bij '+a+'.',
+      (plus?'Hoeveel moet er bij '+a+' om 10 te maken? <b>'+f+'</b>.':'Van '+a+' terug naar 10 is <b>'+f+'</b>.')+' Splits '+b+' in <b>'+f+'</b> en <b>'+r+'</b>.',
+      'Spring eerst '+s+f+': '+a+' '+op+' '+f+' = <b>10</b>.',
+      'Dan nog '+s+r+': 10 '+op+' '+r+' = <b>'+end+'</b>.',
+      'Dus '+a+' '+op+' '+b+' = <b>'+end+'</b>.'][k];
+    box.innerHTML='<div class="bigv">'+a+' '+op+' '+b+' = '+(k>=4?'<span class="t">'+end+'</span>':'?')+'</div>'+fig+'<div class="say">'+say+'</div>'
+      +'<div class="row" style="justify-content:center">'+(k>0?'<button class="btn alt small" id="v0" type="button">Opnieuw</button>':'')+'<button class="btn" id="vb" type="button">'+(k<4?'Volgende stap':'Nieuwe som')+'</button></div>';
+    $('#vb',box).onclick=()=>{sfx('tap');if(k<4)k++;else{k=0;i=(i+1)%EX.length}paint()};if(k>0)$('#v0',box).onclick=()=>{sfx('tap');k=0;paint()}};
+  paint()}
 
 /* ---------- cijferen: onder elkaar rekenen (plus, min, keer), ook met een komma ---------- */
 const CC={D:'#6741d9',H:'#2a6fdb',T:'#1a9a62',E:'#e8870a',t:'#9c36b5',h:'#c2255c'};
@@ -618,42 +701,6 @@ function decWrap(x,y,op){const X=decInfo(x),Y=decInfo(y),dec=Math.max(X.d,Y.d,1)
 const addDec=(x,y)=>decWrap(x,y,'+'),subDec=(x,y)=>decWrap(x,y,'−');
 
 /* ---------- knoppen om mee te spelen: keer ---------- */
-/* stippen: r rijen (groepjes) van c stippen */
-function dotsSvg(r,c,o){o=o||{};const s=26,R=9,W=c*s+12,H=r*s+12,col=['#e8590c','#1769d2'],bg=['#fff1e0','#e7f0ff'];let h='';
-  for(let i=0;i<r;i++){h+='<rect x="2" y="'+(6+i*s+1)+'" width="'+(W-4)+'" height="'+(s-2)+'" rx="12" fill="'+bg[i%2]+'"/>';
-    for(let j=0;j<c;j++)h+='<circle cx="'+(6+s/2+j*s)+'" cy="'+(6+s/2+i*s)+'" r="'+R+'" fill="'+col[i%2]+'"/>'}
-  return '<svg class="fig dots" viewBox="0 0 '+W+' '+H+'" style="max-width:'+Math.min(300,Math.round(W*1.25))+'px" role="img" aria-label="'+(o.aria||(r+' rijen van '+c+' stippen'))+'">'+h+'</svg>'}
-/* trucjes per tafel (a = voorbeeld) */
-const TT={1:a=>'Tafel van 1: het antwoord is het getal zelf. '+a+' × 1 = '+a+'.',
- 2:a=>'Tafel van 2: neem het <b>dubbele</b>. '+a+' × 2 = '+a+' + '+a+' = '+2*a+'.',
- 3:a=>'Tafel van 3: tel steeds <b>3</b> erbij. '+Array.from({length:a},(_,i)=>3*(i+1)).join(', ')+'. Dus '+a+' × 3 = '+3*a+'.',
- 4:a=>'Tafel van 4: neem <b>twee keer het dubbele</b>. '+a+' × 4: '+a+' → '+2*a+' → '+4*a+'.',
- 5:a=>'Tafel van 5: neem <b>de helft van keer 10</b>. '+a+' × 10 = '+10*a+'. De helft is '+5*a+'.',
- 6:a=>'Tafel van 6: <b>keer 5 en nog 1 keer</b>. '+a+' × 6 = '+5*a+' + '+a+' = '+6*a+'.',
- 7:a=>'Tafel van 7: <b>keer 5 en nog 2 keer</b>. '+a+' × 7 = '+5*a+' + '+2*a+' = '+7*a+'.',
- 8:a=>'Tafel van 8: neem <b>drie keer het dubbele</b>. '+a+' × 8: '+a+' → '+2*a+' → '+4*a+' → '+8*a+'.',
- 9:a=>'Tafel van 9: <b>keer 10 min 1 keer</b>. '+a+' × 9 = '+10*a+' − '+a+' = '+9*a+'.',
- 10:a=>'Tafel van 10: zet een <b>0</b> achter het getal. '+a+' × 10 = '+10*a+'.'};
-/* wat is keer: groepjes, optellen en omdraaien */
-const KX=[[3,4],[5,2],[4,6],[2,7]];
-function wKeer(box){let i=0,k=0,flip=false;
-  const paint=()=>{let r=KX[i][0],c=KX[i][1];if(flip){const x=r;r=c;c=x}
-    box.innerHTML='<div class="bigv">'+r+' × '+c+(k?' = <span class="t">'+r*c+'</span>':'')+'</div>'+dotsSvg(r,c)
-     +'<div class="say">'+(k===0?r+' × '+c+' betekent: <b>'+r+' keer '+c+'</b>. Dat zijn '+r+' groepjes van '+c+'.':r+' × '+c+' = '+Array(r).fill(c).join(' + ')+' = <b>'+r*c+'</b>.'+(flip?'<br>Omgedraaid krijg je <b>hetzelfde antwoord</b>.':''))+'</div>'
-     +'<div class="row" style="justify-content:center">'+(k?'<button class="btn alt small" id="kf" type="button">Draai om</button>':'')+'<button class="btn" id="kb" type="button">'+(k?'Andere som':'Tel op')+'</button></div>';
-    $('#kb',box).onclick=()=>{sfx('tap');if(!k)k=1;else{k=0;flip=false;i=(i+1)%KX.length}paint()};
-    if(k)$('#kf',box).onclick=()=>{sfx('tap');flip=!flip;paint()}};
-  paint()}
-/* tafels oefenen: kies een tafel, tik op een som */
-function wTafel(box){let n=4,shown=new Set();
-  const paint=()=>{let h='<div class="tafk" role="group" aria-label="Kies een tafel">'+[2,3,4,5,6,7,8,9,10].map(x=>'<button type="button" data-t="'+x+'" aria-pressed="'+(x===n)+'"'+(x===n?' class="on"':'')+'>'+x+'</button>').join('')+'</div>';
-    h+='<p class="center" style="margin:2px 0"><b>Tafel van '+n+'</b></p><div class="tafl">'+[1,2,3,4,5,6,7,8,9,10].map(a=>'<button type="button" data-a="'+a+'"'+(shown.has(a)?'':' class="hid"')+'><span>'+a+' × '+n+' =</span><b>'+(shown.has(a)?a*n:'?')+'</b></button>').join('')+'</div>';
-    h+='<div class="say">'+TT[n](n===7?6:7)+'</div><div class="row" style="justify-content:center"><button class="btn alt small" id="tall" type="button">'+(shown.size<10?'Laat alles zien':'Verstop alles')+'</button></div>';
-    box.innerHTML=h;
-    box.querySelectorAll('.tafk button').forEach(b=>b.onclick=()=>{sfx('tap');n=+b.dataset.t;shown=new Set();paint()});
-    box.querySelectorAll('.tafl button').forEach(b=>b.onclick=()=>{sfx('tap');const a=+b.dataset.a;if(shown.has(a))shown.delete(a);else shown.add(a);paint()});
-    $('#tall',box).onclick=()=>{sfx('tap');shown=shown.size<10?new Set([1,2,3,4,5,6,7,8,9,10]):new Set();paint()}};
-  paint()}
 /* splitsen: 6 × 23 = 6 × 20 + 6 × 3 */
 const SPL=[[6,23],[4,35],[7,48]];
 function wSplits(box){let i=0,k=0;
@@ -666,25 +713,12 @@ function wSplits(box){let i=0,k=0;
     box.innerHTML=h+'<div class="say">'+say+'</div><div class="row" style="justify-content:center"><button class="btn" id="spb" type="button">'+(k<3?'Volgende stap':'Nieuwe som')+'</button></div>';
     $('#spb',box).onclick=()=>{sfx('tap');if(k<3)k++;else{k=0;i=(i+1)%SPL.length}paint()}};
   paint()}
-const WID={keer:wKeer,tafel:wTafel,splits:wSplits,
+const WID={splits:wSplits,
   keer1:b=>cijfStep(b,[[mulPlan(23,3),'Zonder onthouden.'],[mulPlan(23,6),'Met onthouden.'],[mulPlan(69,4),''],[mulPlan(48,7),'']]),
   keer2:b=>cijfStep(b,[[mul2Plan(23,14),''],[mul2Plan(39,15),''],[mul2Plan(48,37),'Een groot antwoord.']])};
 
 /* ---------- vragen: keer ---------- */
-const TTIP=(a,b)=>TT[b](a)+(b===3?'':' Dus '+a+' × '+b+' = '+a*b+'.');
 const M={
- herh:()=>{const n=ri(3,5),g=ri(2,9);return mcT({key:'hh'+n+g,two:true,text:'Welke keersom hoort bij deze plussom?<div class="bigv">'+Array(n).fill(g).join(' + ')+'</div>',say:'Welke keersom hoort bij '+Array(n).fill(g).join(' plus ')+'?',ans:n+' × '+g,wr:[n+' + '+g,(n+1)+' × '+g,n*g+' × '+g],tip:'Je telt '+n+' keer een '+g+'. Dat is '+n+' × '+g+' = '+n*g+'.'})},
- dots:()=>{const r=ri(2,5),c=ri(3,8);return numQ({key:'dt'+r+c,text:'Hoeveel stippen zijn het?',say:'Hoeveel stippen zijn het? Er zijn '+r+' rijen van '+c+' stippen.',fig:dotsSvg(r,c),ans:r*c,ex:'12',tip:'Er zijn '+r+' rijen van '+c+' stippen. Dat is '+r+' × '+c+' = '+Array(r).fill(c).join(' + ')+' = '+r*c+'.'})},
- taf:()=>{const a=ri(2,10),b=ri(3,9);return numQ({key:'tf'+a+'x'+b,text:'<div class="bigv">'+a+' × '+b+' = ?</div>',say:a+' keer '+b,ans:a*b,ex:'24',tip:TTIP(a,b)})},
- tafmis:()=>{const a=ri(3,9),b=ri(3,9);return numQ({key:'tm'+a+'x'+b,text:'Welk getal moet op de plek van het vraagteken?<div class="bigv">? × '+b+' = '+a*b+'</div>',say:'Hoeveel keer '+b+' is '+a*b+'?',ans:a,ex:'6',tip:'Tel in sprongen van '+b+' tot '+a*b+': '+Array.from({length:a},(_,i)=>(i+1)*b).join(', ')+'. Dat zijn '+a+' sprongen. Dus '+a+' × '+b+' = '+a*b+'.'})},
- omdr:()=>{const a=ri(3,9),b=ri(3,9);if(a===b)return null;return numQ({key:'od'+a+'x'+b,text:a+' × '+b+' = '+a*b+'.<br>Hoeveel is '+b+' × '+a+'?',say:a+' keer '+b+' is '+a*b+'. Hoeveel is '+b+' keer '+a+'?',ans:a*b,ex:'24',tip:'Bij keer mag je omdraaien. Het antwoord blijft hetzelfde: '+b+' × '+a+' = '+a*b+'.'})},
- truc5:()=>{const n=ri(3,9);return numQ({key:'t5'+n,text:'10 × '+n+' = '+10*n+'.<br>Hoeveel is 5 × '+n+'?',say:'10 keer '+n+' is '+10*n+'. Hoeveel is 5 keer '+n+'?',ans:5*n,ex:'35',tip:'5 is de helft van 10. Dus 5 × '+n+' is de helft van '+10*n+': '+5*n+'.'})},
- truc9:()=>{const n=ri(3,9);return numQ({key:'t9'+n,text:'10 × '+n+' = '+10*n+'.<br>Hoeveel is 9 × '+n+'?',say:'10 keer '+n+' is '+10*n+'. Hoeveel is 9 keer '+n+'?',ans:9*n,ex:'63',tip:'9 keer is 1 keer minder dan 10 keer. Dus '+10*n+' − '+n+' = '+9*n+'.'})},
- tctx:()=>{const C=pick([()=>{const a=ri(3,8),b=pick([4,6]);return ['Een pak heeft '+b+' flesjes. Je koopt '+a+' pakken. Hoeveel flesjes heb je?',a,b,'flesjes']},
-     ()=>{const a=ri(3,9),b=ri(2,5);return ['Een kaartje voor de bus kost € '+b+'. Je koopt '+a+' kaartjes. Hoeveel betaal je?',a,b,'€']},
-     ()=>{const a=ri(3,9),b=ri(6,9);return ['In een doos zitten '+b+' potloden. Je hebt '+a+' dozen. Hoeveel potloden zijn dat?',a,b,'potloden']}])();
-   const a=C[1],b=C[2],u=C[3],tip='Het zijn '+a+' groepjes van '+b+'. Reken '+a+' × '+b+' = '+a*b+'.';
-   return u==='€'?numQ({key:'tc'+a+'x'+b+'e',text:C[0],pre:'€',ans:a*b,ex:'12',tip}):numQ({key:'tc'+a+'x'+b+u.slice(0,2),text:C[0],unit:u,ans:a*b,ex:'24',tip})},
  m1a:()=>{const t=ri(1,4),e=ri(1,4),a=t*10+e,m=ri(2,9);if(e*m>9||t*m>9)return null;const P=mulPlan(a,m);return numQ({key:'ma'+a+'x'+m,text:'Reken uit onder elkaar.',say:m+' keer '+a+'. Reken uit onder elkaar.',fig:cijfQ(P),ans:a*m,ex:'69',tip:planTip(P)})},
  m1b:()=>{const t=ri(1,9),e=ri(2,9),a=t*10+e,m=ri(2,9);if(e*m<10)return null;const P=mulPlan(a,m);return numQ({key:'mb'+a+'x'+m,text:'Reken uit onder elkaar. Denk aan onthouden!',say:m+' keer '+a+'. Reken uit onder elkaar.',fig:cijfQ(P),ans:a*m,ex:'138',tip:planTip(P)})},
  m1w:()=>{const e=ri(2,9),m=ri(2,9),t=e*m;if(t<10)return null;const a=ri(1,8)*10+e;return mcT({key:'mw'+a+'x'+m,text:'Je rekent '+m+' × '+a+' onder elkaar. Je begint met '+m+' × '+e+' = '+t+'. Wat doe je?',ans:'Schrijf '+t%10+'. Onthoud '+Math.floor(t/10)+'.',wr:['Schrijf '+Math.floor(t/10)+'. Onthoud '+t%10+'.','Schrijf '+t+'. Je onthoudt niets.','Schrijf '+t%10+'. Je onthoudt niets.'],tip:'Bij de eenheden schrijf je alleen de '+t%10+'. De '+Math.floor(t/10)+' onthoud je. Die zet je boven de tientallen.'})},
@@ -709,11 +743,8 @@ const M={
 const mk=plan=>()=>build(plan,t=>M[t]());
 
 /* ---------- de les ---------- */
-const META={title:'Keer',intro:'Je leert keersommen maken. Eerst de tafels, met handige trucjes. Daarna een getal keer een tiental, onder elkaar. Tot slot een tiental keer een tiental, stap voor stap. Pak een kladblaadje erbij.'};
+const META={title:'Keer onder elkaar',intro:'Je leert keersommen onder elkaar maken. Eerst een getal keer een tiental, zoals 6 × 23. Daarna een tiental keer een tiental, zoals 23 × 14. Ken je de tafels nog niet goed? Oefen dan eerst de les Tafels.'};
 const LV=[
- {t:'De tafels',sub:'Keer is vaker hetzelfde optellen',n:10,gen:mk(['herh','dots','taf','taf','taf','omdr','truc5','truc9','tafmis','tctx']),steps:[
-  {h:'Wat is keer?',txt:'3 × 4 betekent: 3 keer 4. Dat zijn 3 groepjes van 4.\n4 + 4 + 4 = 12.\nTik op de knoppen.',w:'keer'},
-  {h:'De tafels oefenen',txt:'Kies een tafel. Tik op een som. Dan zie je het antwoord.\nOnder de tafel staat een handig trucje.',w:'tafel'}]},
  {t:'Keer een tiental',sub:'Zoals 6 × 23',n:10,gen:mk(['m1a','m1a','m1w','m1b','m1b','m1b','m1b','m1b','m1ctx','m1ctx']),steps:[
   {h:'Eerst splitsen',txt:'Bij 6 × 23 splits je 23 in 20 en 3.\n6 × 20 = 120 en 6 × 3 = 18.\nSamen is dat 138.',w:'splits'},
   {h:'Keer onder elkaar',txt:'Zet het kleinste getal onder. Begin rechts, bij de eenheden.\nIs het 10 of meer? Schrijf de eenheden op. Onthoud de tientallen.\nTik op Volgende stap.',w:'keer1'}]},
@@ -722,11 +753,11 @@ const LV=[
 ];
 const NQ=LV.reduce((a,l)=>a+(l.n||5),0);
 /* snelle toets: 10 vragen door elkaar uit alle onderdelen */
-const TPLAN=[[0,'taf'],[0,'taf'],[0,'tafmis'],[0,'tctx'],[1,'m1b'],[1,'m1b'],[1,'m1ctx'],[2,'m2'],[2,'m2'],[2,'m2part']];
+const TPLAN=[[0,'m1a'],[0,'m1b'],[0,'m1b'],[0,'m1w'],[0,'m1ctx'],[1,'m2'],[1,'m2'],[1,'m2s1'],[1,'m2part'],[1,'m2ctx']];
 const TOETS=()=>build(TPLAN,e=>{const q=M[e[1]]();if(q)q.part=e[0];return q});
 
 const mascot=()=>'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffc533" stroke="#c98f00" stroke-width="4"/><path d="M28 72 L28 30 L72 72 Z" fill="#fff" stroke="#17324d" stroke-width="4" stroke-linejoin="round"/><path d="M28 60 L40 60 L40 72" fill="none" stroke="#d6336c" stroke-width="3.5"/></svg>';
-function totalPts(){return Object.values(DB.lv).reduce((a,v)=>a+(v.pts||0),0)}
+function totalPts(){return Object.keys(DB.lv).reduce((a,k)=>{const v=DB.lv[k]||{},l=LV[k],n=l?(l.n||5):0;let p=v.pts||0;if(v.qn&&n&&v.qn!==n)p=Math.round(p/v.qn*n);return a+p},0)}
 function topbar(show){$('#bar').hidden=!show;if(!show)return;$('#av').innerHTML=mascot();$('#nm').textContent=DB.name;
   $('#pt').textContent=S.mode==='toets'?('Toets: '+S.pts+' van '+S.qs.length):S.mode==='quiz'?('Punten: '+S.pts+' van '+S.qs.length):(totalPts()+' van '+NQ+' punten');
   $('#ts').textContent=DB.sound?'\u{1F3B5} Geluid aan':'\u{1F515} Geluid uit'}
@@ -766,7 +797,7 @@ function nameScreen(){topbar(false);setProg(null);
 function menu(){S.lv=null;S.mode='';S.keep=false;S.fin=false;stopSpeech();topbar(true);setProg(null);window.scrollTo(0,0);
   const done=LV.every((_,i)=>DB.lv[i]&&DB.lv[i].done),T=DB.toets;
   let h='<div class="card"><h1>Hoi '+esc(DB.name)+'!</h1><p>Kies een onderdeel. Eerst speel je met de uitleg. Dan maak je vragen.</p>'+(done?'<div class="fb ok">Alle onderdelen klaar! '+totalPts()+' van '+NQ+' punten.</div>':'')+'<div class="lv">';
-  LV.forEach((l,i)=>{const r=DB.lv[i];h+='<button class="lvb'+(r&&r.done?' done':'')+'" data-i="'+i+'" type="button"><span class="lvn">'+(i+1)+'</span><span><b>'+l.t+'</b><small>'+l.sub+'</small></span><span class="st">'+(r&&r.done?starTxt(starsOf(r.pts,l.n||5))+'<small>'+r.pts+' van '+(l.n||5)+'</small>':'')+'</span></button>'});
+  LV.forEach((l,i)=>{const r=DB.lv[i];h+='<button class="lvb'+(r&&r.done?' done':'')+'" data-i="'+i+'" type="button"><span class="lvn">'+(i+1)+'</span><span><b>'+l.t+'</b><small>'+l.sub+'</small></span><span class="st">'+(r&&r.done?starTxt(starsOf(r.pts,r.qn||l.n||5))+'<small>'+r.pts+' van '+(r.qn||l.n||5)+'</small>':'')+'</span></button>'});
   const nb=Object.keys(DB.book).length;
   if(BOOK.length)h+='<button class="lvb bk" id="bk" type="button"><span class="lvn">\u{1F4D6}</span><span><b>Opdrachten uit je boek</b><small>Stap voor stap · '+nb+' van '+BOOK.length+' klaar</small></span></button>';
   h+='<button class="lvb tt'+(T?' done':'')+'" id="tt" type="button"><span class="lvn">\u{26A1}</span><span><b>Snelle toets</b><small>Hoeveel procent weet jij?'+(T?' · laatste: '+T.last+'%':'')+'</small></span><span class="st">'+(T?T.best+'%':'')+'</span></button></div>';
@@ -783,7 +814,7 @@ function explain(i,k){S.lv=i;S.mode='';stopSpeech();topbar(true);setProg(null);c
   window.scrollTo(0,0)}
 /* ----- vragen ----- */
 function startQuiz(i){S={lv:i,i:0,tries:0,pts:0,qs:LV[i].gen(),locked:false,log:[],mode:'quiz',t0:0,seq:[],snap:[],keep:true,saved:false,fin:false,one:false};showQ()}
-function progress(){const L=S.qs.length;let h='';for(let i=0;i<L;i++){h+='<i style="display:inline-block;width:20px;height:20px;margin:0 2px;border-radius:50%;border:3px solid '+(i<S.log.length?(S.log[i].pts?'#4aa83a':'#e8883a'):(i===S.i?'var(--blue)':'var(--line)'))+';background:'+(i<S.log.length?(S.log[i].pts?'#7ed36a':'#ffb066'):'#fff')+'"></i>'}return '<div class="center" style="margin:4px 0 10px">'+h+'</div>'}
+function progress(){const L=S.qs.length;if(L>20)return '<div class="center" style="margin:4px 0 10px;font-weight:700">Vraag '+(S.i+1)+' van '+L+' · '+S.log.filter(x=>x.pts).length+' meteen goed</div>';let h='';for(let i=0;i<L;i++){h+='<i style="display:inline-block;width:20px;height:20px;margin:0 2px;border-radius:50%;border:3px solid '+(i<S.log.length?(S.log[i].pts?'#4aa83a':'#e8883a'):(i===S.i?'var(--blue)':'var(--line)'))+';background:'+(i<S.log.length?(S.log[i].pts?'#7ed36a':'#ffb066'):'#fff')+'"></i>'}return '<div class="center" style="margin:4px 0 10px">'+h+'</div>'}
 function showQ(){stopSpeech();window.scrollTo(0,0);S.fin=false;topbar(true);const q=S.qs[S.i],n=S.qs.length,tt=S.mode==='toets';setProg(S.i/n*100);
   const lastLab=S.i===n-1?'Klaar ▶':'Volgende →';
   if(S.snap[S.i]){stage.innerHTML=S.snap[S.i];S.locked=true;$('#lis').innerHTML='';$('#lis').appendChild(listenBtn(q.say||say(q.text)));wireNav(qPrev,askMenu);setMain(lastLab,qNext,false,true);return}
@@ -805,12 +836,12 @@ function showQ(){stopSpeech();window.scrollTo(0,0);S.fin=false;topbar(true);cons
     if(S.seq.length===q.cards.length){const ok=S.seq.every((v,i)=>q.cards[v].r===i);if(ok)judge(true);else{judge(false,null,'Nog niet goed. De volgorde klopt niet.'+(S.one?'':' Begin opnieuw.'));if(!S.locked){S.seq=[];$$('#ord > button').forEach(x=>{x.classList.remove('sel');$('.nb',x).hidden=true})}}}})}
 function fb(k,t){$('#fbk').innerHTML='<div class="fb '+k+'">'+t+'</div>'}
 function judge(ok,btn,msg){if(S.locked)return;const q=S.qs[S.i];
-  if(ok){S.locked=true;sfx('ok');const aw=S.tries===0?1:0,sec=Math.round((Date.now()-S.t0)/1000);S.pts+=aw;S.log.push({pts:aw,sec,part:q.part});topbar(true);if(btn)btn.classList.add('ok');
+  if(ok){S.locked=true;sfx('ok');const aw=S.tries===0?1:0,sec=Math.round((Date.now()-S.t0)/1000);S.pts+=aw;S.log.push({pts:aw,sec,part:q.part,tag:q.tag});topbar(true);if(btn)btn.classList.add('ok');
     fb('ok',pick(KNOP_OK)+(S.one?'':' '+(aw?'+1 punt':'Geen punt, want het was niet de eerste keer goed.')));endQ()}
   else{if(S.one)S.tries=2;S.tries++;sfx('no');if(btn){btn.classList.add('no');btn.disabled=true}
     if(S.tries===1)fb('no',msg||'Nog niet goed. Probeer het nog een keer.');
     else if(S.tries===2)$('#fbk').innerHTML='<div class="fb no">'+(msg||'Nog niet goed.')+'</div><div class="fb tip">'+q.tip+'</div>';
-    else{S.locked=true;const sec=Math.round((Date.now()-S.t0)/1000);S.log.push({pts:0,sec,part:q.part});
+    else{S.locked=true;const sec=Math.round((Date.now()-S.t0)/1000);S.log.push({pts:0,sec,part:q.part,tag:q.tag});
       if(q.type==='mc')$$('.opt').forEach(b=>{if(b.dataset.v===q.ans)b.classList.add('ok')});
       if(q.type==='order'){const o=q.cards.map((c,i)=>i).sort((a,b)=>q.cards[a].r-q.cards[b].r);$$('#ord > button').forEach(b=>{const nb=$('.nb',b);nb.hidden=false;nb.textContent=o.indexOf(+b.dataset.v)+1})}
       if(q.reveal)q.reveal($('#cq'));
@@ -818,12 +849,12 @@ function judge(ok,btn,msg){if(S.locked)return;const q=S.qs[S.i];
 function endQ(){$$('.opt').forEach(b=>b.disabled=true);if($('#numin')){$('#numin').disabled=true;$('#chk2').disabled=true}setMain(S.i===S.qs.length-1?'Klaar ▶':'Volgende →',qNext,false,true);$('#bMain').focus()}
 function finish(){setProg(100);window.scrollTo(0,0);const i=S.lv,p=S.pts,n=S.qs.length,old=DB.lv[i]||{};
   const tot=S.log.reduce((a,x)=>a+x.sec,0);
-  if(!S.saved){S.saved=true;DB.lv[i]={done:true,pts:Math.max(old.pts||0,p),last:p,time:tot,n:(old.n||0)+1};save()}
+  if(!S.saved){S.saved=true;DB.lv[i]={done:true,pts:(old.qn!=null&&old.qn!==n)?p:Math.max(old.pts||0,p),last:p,time:tot,n:(old.n||0)+1,qn:n};const tg={};S.log.forEach(x=>{if(x.tag!=null){const t=tg[x.tag]||(tg[x.tag]=[0,0]);t[1]++;if(!x.pts)t[0]++}});if(Object.keys(tg).length)DB.lv[i].tags=tg;save()}
   S.mode='';S.fin=true;topbar(true);sfx('win');
   const s=starsOf(p,n),r=p/n,all=LV.every((_,j)=>DB.lv[j]&&DB.lv[j].done);
   let h='<div class="card center"><h1>Onderdeel '+(i+1)+' klaar!</h1><div class="stars">'+starTxt(s)+'</div><p class="big">'+p+' van '+n+' meteen goed</p><p>'+(r>=.9?'Fantastisch!':r>=.7?'Heel goed gedaan!':r>=.5?'Goed bezig. Probeer nog een keer voor meer sterren.':'Blijf oefenen, dan wordt het steeds makkelijker.')+'</p>';
   if(all)h+='<div class="fb ok">Alle '+LV.length+' onderdelen klaar! '+totalPts()+' van '+NQ+' punten.</div>';
-  h+='<div class="row" style="justify-content:center"><button class="btn alt" id="ag" type="button">Nog een keer</button></div>'+navHtml()+'</div>';
+  if(LV[i].after)h+=LV[i].after(DB.lv[i]);h+='<div class="row" style="justify-content:center"><button class="btn alt" id="ag" type="button">Nog een keer</button></div>'+navHtml()+'</div>';
   stage.innerHTML=h;$('#ag').onclick=()=>startQuiz(i);
   wireNav(()=>{S.i=n-1;S.mode='quiz';showQ()},null);
   if(i<LV.length-1)setMain('Volgende →',()=>explain(i+1,0));else if(BOOK.length)setMain('Naar het boek ▶',bookMenu);else setMain('Naar de toets ▶',toetsIntro,false,true)}

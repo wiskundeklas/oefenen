@@ -107,3 +107,39 @@ function jumpSvg(lab,arc,o){o=o||{};const n=lab.length,x0=34,x1=306,X=i=>x0+i*(x
 function filmW(box,o){const cr='<p class="note">'+o.credit+' <a href="https://www.youtube.com/watch?v='+o.id+'" target="_blank" rel="noopener">Bekijk op YouTube</a></p>';
   box.innerHTML='<div class="film"><button class="btn filmb" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M10 7.5l6.5 4.5-6.5 4.5z" fill="#d9620b"/></svg>Bekijk het filmpje</button>'+cr+'</div>';
   $('.filmb',box).onclick=()=>{sfx('tap');$('.film',box).innerHTML='<div class="filmv"><iframe src="https://www.youtube-nocookie.com/embed/'+o.id+'?autoplay=1&amp;rel=0" title="'+o.title+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'+cr}}
+/* ---------- echte getallenlijn op schaal met sprongen ----------
+   P = punten [start, ..., eind]; labs = ['+ 5','+ 3']; o.show = aantal sprongen; o.q = eind als '?'; o.mark = getal dat oplicht */
+function nlJ(P,labs,o){o=o||{};const show=o.show==null?labs.length:o.show,mn=Math.min(...P),mx=Math.max(...P);
+  let lo=Math.floor(mn/10)*10,hi=Math.ceil(mx/10)*10;if(hi===lo)hi=lo+10;if(hi-lo<20)hi=lo+20;
+  const x0=18,x1=302,u=(x1-x0)/(hi-lo),X=v=>x0+(v-lo)*u,Y=78,C=['#e8590c','#1769d2','#2b8a3e','#9c36b5','#c2255c','#0c8599'],dense=u<6,shown=P.slice(0,show+1);
+  let s='<line x1="'+(x0-8)+'" y1="'+Y+'" x2="'+(x1+8)+'" y2="'+Y+'" stroke="#3a2412" stroke-width="2.5" stroke-linecap="round"/>';
+  for(let v=lo;v<=hi;v++){const m10=v%10===0,m5=v%5===0;if(dense&&!m5)continue;const h=m10?9:m5?6:4;s+='<line x1="'+X(v).toFixed(1)+'" y1="'+(Y-h)+'" x2="'+X(v).toFixed(1)+'" y2="'+(Y+h)+'" stroke="#3a2412" stroke-width="'+(m10?2.2:1.3)+'"/>'}
+  const near=v=>shown.some(p=>Math.abs(p-v)*u<26)||(o.mark!=null&&Math.abs(o.mark-v)*u<26);
+  for(let v=lo;v<=hi;v+=10){if(near(v))continue;s+='<text x="'+X(v).toFixed(1)+'" y="'+(Y+26)+'" class="glt">'+v+'</text>'}
+  if(o.mark!=null&&!shown.includes(o.mark))s+='<circle cx="'+X(o.mark).toFixed(1)+'" cy="'+Y+'" r="8" fill="#fff3bf" stroke="#f2c94c" stroke-width="2.5"/><text x="'+X(o.mark).toFixed(1)+'" y="'+(Y+26)+'" class="glp" style="fill:#2b8a3e">'+o.mark+'</text>';
+  let pxm=-99,ply=0;
+  for(let j=0;j<show;j++){const a=P[j],b=P[j+1],xa=X(a),xb=X(b),w=Math.abs(xb-xa),hg=Math.max(14,Math.min(40,w*0.45)),xm=(xa+xb)/2,c=C[j%C.length],ey=Y-6,cy=ey-2*hg;let ly=ey-hg-7;if(Math.abs(xm-pxm)<34)ly=Math.min(ly,ply)-16;pxm=xm;ply=ly;
+    s+='<path d="M'+xa.toFixed(1)+' '+ey+' Q'+xm.toFixed(1)+' '+cy.toFixed(1)+' '+xb.toFixed(1)+' '+ey+'" fill="none" stroke="'+c+'" stroke-width="3"/>';
+    const dx=xb-xm,dy=ey-cy,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,al=9,sn=Math.sin(0.45),cs=Math.cos(0.45);
+    s+='<path d="M'+(xb-al*(ux*cs-uy*sn)).toFixed(1)+' '+(ey-al*(ux*sn+uy*cs)).toFixed(1)+'L'+xb.toFixed(1)+' '+ey+'L'+(xb-al*(ux*cs+uy*sn)).toFixed(1)+' '+(ey-al*(uy*cs-ux*sn)).toFixed(1)+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+    s+='<text x="'+xm.toFixed(1)+'" y="'+ly.toFixed(1)+'" class="glj" style="fill:'+c+'">'+labs[j]+'</text>'}
+  let lx=-99,ly=Y+26,ll=0;
+  shown.slice().map((v,j)=>[v,j]).sort((p,q)=>p[0]-q[0]).forEach(([v,j])=>{const q=o.q&&j===P.length-1,x=X(v),t=q?'?':String(v),gap=(ll+t.length)*5+6;let y=Y+26;if(Math.abs(x-lx)<gap)y=ly===Y+26?Y+44:Y+26;lx=x;ly=y;ll=t.length;
+    s+='<circle cx="'+x.toFixed(1)+'" cy="'+Y+'" r="5" fill="'+(j===0?'#3a2412':C[(j-1)%C.length])+'"/><text x="'+x.toFixed(1)+'" y="'+y+'" class="glp"'+(q?' style="fill:#b08d6e"':'')+'>'+(q?'?':v)+'</text>'});
+  return '<svg class="fig glijn" viewBox="0 0 320 '+(Y+52)+'" role="img" aria-label="'+(o.aria||'Getallenlijn met sprongen')+'">'+s+'</svg>'}
+/* splitsen: n in a en b (zoals een splitsbeen) */
+function splitSvg(n,a,b,o){o=o||{};const bx=(x,y,v,f,c)=>'<rect x="'+x+'" y="'+y+'" width="50" height="34" rx="9" fill="'+f+'" stroke="'+c+'" stroke-width="2.5"/><text x="'+(x+25)+'" y="'+(y+25)+'" style="fill:'+(c==='#3a2412'?'#3a2412':c)+'">'+v+'</text>';
+  return '<svg class="fig split" viewBox="0 0 160 96" role="img" aria-label="'+(o.aria||(n+' splitsen in '+a+' en '+b))+'">'+bx(55,3,n,'#fff','#3a2412')+'<path d="M68 37L44 58M92 37L116 58" stroke="#3a2412" stroke-width="2.5" stroke-linecap="round"/>'+bx(17,59,a,'#fff1e0','#e8590c')+bx(93,59,b,'#e7f0ff','#1769d2')+'</svg>'}
+/* widget: plus of min via 10 (5 + 8 = 5 + 5 + 3), stap voor stap */
+function wVia10(box,EX,op){let i=0,k=0;const plus=op!=='−';
+  const paint=()=>{const a=EX[i][0],b=EX[i][1],f=plus?10-a:a-10,r=b-f,end=plus?a+b:a-b,s=plus?'+ ':'− ';
+    const fig=(k>=1?splitSvg(b,f,r):'')+nlJ([a,10,end],[s+f,s+r],{show:k<2?0:k===2?1:2,mark:k<2?10:null,aria:'Getallenlijn: '+a+(plus?' plus ':' min ')+b});
+    const say=[(plus?'Hoe reken je <b>'+a+' + '+b+'</b>? Maak eerst 10.':'Hoe reken je <b>'+a+' − '+b+'</b>? Ga eerst terug naar 10.')+' Je begint bij '+a+'.',
+      (plus?'Hoeveel moet er bij '+a+' om 10 te maken? <b>'+f+'</b>.':'Van '+a+' terug naar 10 is <b>'+f+'</b>.')+' Splits '+b+' in <b>'+f+'</b> en <b>'+r+'</b>.',
+      'Spring eerst '+s+f+': '+a+' '+op+' '+f+' = <b>10</b>.',
+      'Dan nog '+s+r+': 10 '+op+' '+r+' = <b>'+end+'</b>.',
+      'Dus '+a+' '+op+' '+b+' = <b>'+end+'</b>.'][k];
+    box.innerHTML='<div class="bigv">'+a+' '+op+' '+b+' = '+(k>=4?'<span class="t">'+end+'</span>':'?')+'</div>'+fig+'<div class="say">'+say+'</div>'
+      +'<div class="row" style="justify-content:center">'+(k>0?'<button class="btn alt small" id="v0" type="button">Opnieuw</button>':'')+'<button class="btn" id="vb" type="button">'+(k<4?'Volgende stap':'Nieuwe som')+'</button></div>';
+    $('#vb',box).onclick=()=>{sfx('tap');if(k<4)k++;else{k=0;i=(i+1)%EX.length}paint()};if(k>0)$('#v0',box).onclick=()=>{sfx('tap');k=0;paint()}};
+  paint()}

@@ -1,9 +1,10 @@
 /* ---------- vragen: plus ---------- */
-const jfig=(J,lastQ)=>jumpSvg(J.L.map((v,j)=>j===J.L.length-1&&lastQ?'?':String(v)),J.A,{aria:'Sprongen op de getallenlijn'});
+const jfig=(J,lastQ)=>nlJ(J.L,J.A,{q:lastQ,aria:'Sprongen op de getallenlijn'});
 const jtip=(a,b,J)=>'Begin bij '+a+'. '+J.A.map((x,j)=>'Spring '+x+' naar '+J.L[j+1]).join('. ')+'. Dus '+a+' + '+b+' = '+(a+b)+'.';
 const M={
  sp:()=>{const a=ri(5,9),b=ri(11-a,9),J=plusJumps(a,b);return numQ({key:'sp'+a+b,text:'Reken uit met de sprongen.<div class="bigv">'+a+' + '+b+' = ?</div>',say:a+' plus '+b+'. Reken uit met de sprongen.',fig:jfig(J,true),ans:a+b,ex:'13',tip:jtip(a,b,J)})},
  sp2:()=>{const t=ri(2,8),e=ri(5,9),a=t*10+e,b=ri(11-e,9),J=plusJumps(a,b);return numQ({key:'sq'+a+b,text:'Reken uit met de sprongen.<div class="bigv">'+a+' + '+b+' = ?</div>',say:a+' plus '+b,fig:jfig(J,true),ans:a+b,ex:'33',tip:jtip(a,b,J)})},
+ split:()=>{const a=ri(5,9),b=ri(11-a,9),f=10-a,r=b-f;if(r<1)return null;return numQ({key:'sl'+a+b,text:'<div class="bigv">'+a+' + '+b+'</div>Maak eerst 10: '+a+' + '+f+' = 10.<br>Splits '+b+' in '+f+' en ?',say:a+' plus '+b+'. Maak eerst 10. '+a+' plus '+f+' is 10. Splits '+b+' in '+f+' en hoeveel?',fig:splitSvg(b,f,'?'),ans:r,ex:'3',tip:b+' = '+f+' + '+r+'. Dus na de 10 komt er nog '+r+' bij: 10 + '+r+' = '+(a+b)+'.'})},
  kaal:()=>{const a=ri(4,9),b=ri(11-a,9);return numQ({key:'ka'+a+b,text:'<div class="bigv">'+a+' + '+b+' = ?</div>',say:a+' plus '+b,ans:a+b,ex:'13',tip:'Spring eerst naar 10: '+a+' + '+(10-a)+' = 10. Dan nog '+(b-10+a)+' erbij: 10 + '+(a+b-10)+' = '+(a+b)+'.'})},
  tien:()=>{const a=ri(12,58),b=pick([20,30,40]);return numQ({key:'ti'+a+b,text:'<div class="bigv">'+a+' + '+b+' = ?</div>',say:a+' plus '+b,ans:a+b,ex:'54',tip:'Spring met tientallen: '+Array(b/10).fill('+ 10').join(', ')+'. '+a+' → '+(a+b)+'. De eenheden blijven gelijk.'})},
  sp3:()=>{const a=ri(21,59),b=ri(1,3)*10+ri(2,8),J=tienJumps(a,b);if(a+b>99)return null;return numQ({key:'s3'+a+b,text:'Eerst de tientallen erbij, dan de eenheden.<div class="bigv">'+a+' + '+b+' = ?</div>',say:a+' plus '+b,fig:jfig(J,true),ans:a+b,ex:'73',tip:a+' + '+Math.floor(b/10)*10+' = '+(a+Math.floor(b/10)*10)+'. Dan + '+b%10+' = '+(a+b)+'.'})},

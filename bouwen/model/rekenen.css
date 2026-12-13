@@ -116,3 +116,17 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .film{text-align:center;margin:6px 0}.filmb{display:inline-flex;align-items:center;gap:8px}
 .filmv{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin:4px 0}
 .filmv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* getallenlijn op schaal en splitsen */
+.fig.glijn{max-width:360px}
+.glijn text{font-family:Lexend,sans-serif;text-anchor:middle}
+.glijn .glt{font-size:13px;font-weight:600;fill:#9c8a78}.glijn .glp{font-size:17px;font-weight:800;fill:#3a2412}.glijn .glj{font-size:16px;font-weight:800}
+.fig.split{max-width:170px;margin:4px auto}.split text{font:800 20px Lexend,sans-serif;text-anchor:middle}
+/* tafelblad */
+.tblad{display:grid;gap:2px;margin:6px auto;max-width:440px}
+.tblad .tr{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;border-radius:8px}
+.tblad .tc{display:flex;align-items:center;justify-content:center;min-height:1.9em;border-radius:6px;background:#fffaf4;border:1px solid var(--line);font:700 clamp(11px,3.3vw,16px)/1 Lexend,sans-serif;letter-spacing:normal}
+.tblad .tc.x{background:#fff1e0;color:#d9620b;font-weight:800}.tblad .hd .tc{background:#fff1e0;color:#d9620b}
+.tblad .tr.on .tc{background:#fff3bf;border-color:#f2c94c}.tblad .tr.on .tc.x{background:#f2c94c;color:#3a2412}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.tchips span{font:700 .95rem Lexend,sans-serif;padding:.3rem .6rem;border-radius:10px;border:2px solid var(--line);background:#fff}
+.tchips span.ok{background:#e6f6ee;border-color:#1a9a62}.tchips span.no{background:#fff1e0;border-color:#e8870a}

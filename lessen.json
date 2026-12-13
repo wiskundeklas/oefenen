@@ -32,17 +32,17 @@
   },
   "plus": {
    "title": "Plus",
-   "note": "Plus op de getallenlijn, onder elkaar en met honderdtallen. Uitleg en 30 vragen.",
+   "note": "Plus op de getallenlijn: eerst naar 10, dan de rest. Daarna onder elkaar en met honderdtallen. Uitleg en 30 vragen.",
    "url": "rekenles-plus.html"
   },
   "min": {
    "title": "Min",
-   "note": "Min op de getallenlijn, onder elkaar en lenen bij de buurman. Uitleg en 30 vragen.",
+   "note": "Min op de getallenlijn: eerst terug naar 10, dan de rest. Daarna onder elkaar, ook met lenen bij de buurman. Uitleg en 20 vragen.",
    "url": "rekenles-min.html"
   },
   "keer": {
-   "title": "Keer",
-   "note": "De tafels met trucjes, keer een tiental en tiental keer tiental onder elkaar. Uitleg en 30 vragen.",
+   "title": "Keer onder elkaar",
+   "note": "Een getal keer een tiental en een tiental keer een tiental. Onder elkaar, stap voor stap. Uitleg en 20 vragen.",
    "url": "rekenles-keer.html"
   },
   "delen": {
@@ -169,6 +169,11 @@
    "title": "Tabellen en grafieken",
    "note": "Tabellen lezen, staafgrafieken, cirkeldiagrammen en lijngrafieken. Uitleg en 30 vragen.",
    "url": "rekenles-tabellen-grafieken.html"
+  },
+  "tafels": {
+   "title": "Tafels",
+   "note": "Het tafelblad en 60 tafelsommen door elkaar. Daarna extra oefenen met de tafels die nog moeilijk zijn.",
+   "url": "rekenles-tafels.html"
   }
  },
  "columns": {
@@ -186,6 +191,7 @@
    "getallen",
    "plus",
    "min",
+   "tafels",
    "keer",
    "delen",
    "kommagetallen",

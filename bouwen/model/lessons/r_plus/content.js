@@ -1,8 +1,8 @@
 /* ---------- de les ---------- */
-const META={title:'Plus',intro:'Je leert plussommen maken. Eerst op de getallenlijn met sprongen. Daarna onder elkaar: eenheden onder eenheden, tientallen onder tientallen. Pak een kladblaadje erbij.'};
+const META={title:'Plus',intro:'Je leert plussommen maken. Eerst op de getallenlijn: maak eerst 10, dan komt de rest erbij. Daarna onder elkaar, ook met honderdtallen. Pak een kladblaadje erbij.'};
 const LV=[
- {t:'Plus op de getallenlijn',sub:'Spring eerst naar het hele tiental',n:10,gen:mk(['sp','sp','sp2','sp2','kaal','kaal','tien','tien','sp3','sp']),steps:[
-  {h:'8 + 5 op de getallenlijn',txt:'Begin bij 8. Spring eerst naar 10: dat is + 2.\nDan nog + 3. Je komt bij 13.\nTik op de knop.',w:'spring'},
+ {t:'Plus op de getallenlijn',sub:'Maak eerst 10, dan de rest',n:10,gen:mk(['split','sp','split','sp','kaal','sp2','kaal','tien','sp3','sp']),steps:[
+  {h:'5 + 8: eerst naar 10',txt:'Maak eerst 10: 5 + 5 = 10.\nDan de rest erbij: 10 + 3 = 13.\nTik op Volgende stap.',w:'via10'},
   {h:'Springen met tientallen',txt:'Komt er een tiental bij? Spring dan met sprongen van 10.\nDaarna de eenheden.\nTik op de knop.',w:'tien'}]},
  {t:'Onder elkaar',sub:'Eenheden onder eenheden',n:10,gen:mk(['ok','ok','okw','okc','okc','okc','okc','okc','ok','okctx']),steps:[
   {h:'Plus onder elkaar',txt:'Zet de getallen recht onder elkaar: eenheden (E) onder eenheden, tientallen (T) onder tientallen.\nBegin rechts. Is het 10 of meer? Schrijf de eenheden op en onthoud 1.\nTik op Volgende stap.',w:'onder'}]},
