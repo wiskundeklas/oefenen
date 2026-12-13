@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5.6 De videodeurbel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f3ff;--ink:#17324d;--soft:#4b6580;--blue:#2a6fdb;--blue2:#1d57b3;--orange:#e8870a;--good:#1d8a4a;--goodbg:#dff3e6;--oops:#c0392b;--oopsbg:#fde7e3;--card:#fff;--line:#c4dcf2;--yel:#ffc533;--rood:#d6336c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 Lexend,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:12px 16px 60px}
+header.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.who{display:flex;align-items:center;gap:10px;font-weight:600;flex:1;min-width:140px}.who svg{width:44px;height:44px}
+.chip{border:0;border-radius:999px;padding:8px 14px;font:600 14px Lexend,sans-serif;background:var(--blue);color:#fff;cursor:pointer;min-height:40px}
+.chip.pts{background:var(--yel);color:#4a3200;cursor:default}
+.prog{height:12px;border-radius:99px;background:#c4dcf2;overflow:hidden;margin:6px 0 14px}.prog i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 18px 20px;margin-bottom:14px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0 .4em}h2{font-size:1.4rem;margin:.2em 0 .5em}h3{font-size:1.1rem;margin:.9em 0 .3em}
+p{margin:.5em 0}.note{color:var(--soft);font-size:.9rem}.center{text-align:center}
+.btn{border:0;border-radius:14px;padding:12px 20px;font:600 1.05rem Lexend,sans-serif;background:var(--blue);color:#fff;cursor:pointer;min-height:50px;box-shadow:0 3px 0 var(--blue2)}
+.btn:active{transform:translateY(2px);box-shadow:none}.btn:disabled{opacity:.5;box-shadow:none;cursor:default}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue);box-shadow:none}.btn.small{min-height:40px;padding:6px 14px;font-size:.95rem}
+.btn.good{background:var(--good);box-shadow:0 3px 0 #146b37}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.row.sp{justify-content:space-between}
+.qhead{display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:.9rem;font-weight:600}
+.q{font-size:1.2rem;font-weight:600;margin:8px 0}
+.opts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}.opts.two{grid-template-columns:1fr 1fr}.opts.four{grid-template-columns:1fr 1fr}
+.opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;font:600 1.05rem Lexend,sans-serif;color:var(--ink);cursor:pointer;text-align:left;min-height:54px}
+.opt:hover{border-color:var(--blue)}.opt.ok{background:var(--goodbg);border-color:var(--good)}.opt.no{background:var(--oopsbg);border-color:var(--oops);opacity:.8}
+.opt svg{display:block;margin:0 auto;width:90px;height:auto}.opts.sg .opt{text-align:center}
+.fb{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:600}.fb.ok{background:var(--goodbg);color:#0f5a2c}.fb.no{background:var(--oopsbg);color:#7a2118}.fb.tip{background:#fff6d9;color:#5a4300;font-weight:400}
+.say{background:#f1f7ff;border-left:5px solid var(--blue);border-radius:10px;padding:10px 14px;margin:12px 0}
+.big{font-weight:700;font-size:1.3em}
+.kw{background:#fff0b3;border-radius:6px;padding:0 6px;font-weight:700}
+.fig{display:block;width:100%;margin:6px auto;touch-action:manipulation}.fig.ang{max-width:260px}.fig.poly{max-width:260px}
+.ray{stroke:var(--ink);stroke-width:4;stroke-linecap:round}.ray2{stroke:var(--blue);stroke-width:4;stroke-linecap:round}.ray.ghost{stroke:#9bb;stroke-dasharray:6 6;stroke-width:3}
+.arc{fill:none;stroke:var(--orange);stroke-width:3}.sgn{fill:none;stroke:var(--rood);stroke-width:3;stroke-linejoin:round}
+.geo{fill:rgba(255,197,51,.38);stroke:#b88600;stroke-width:3;stroke-linejoin:round}
+.vd{fill:var(--ink)}.pg{fill:#eaf4ff;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round}.lt{font:700 13px Lexend,sans-serif;fill:var(--ink)}
+.hd{fill:var(--orange);stroke:#fff;stroke-width:3;cursor:grab}.dr{touch-action:none;user-select:none;-webkit-user-select:none}
+.vtx{fill:#fff;stroke:var(--blue);stroke-width:3;cursor:pointer}.vtx.sel{fill:var(--orange)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.acard{position:relative;border:2px solid var(--line);background:#fff;border-radius:14px;padding:4px 4px 8px;cursor:pointer;font:inherit;color:inherit;text-align:center}
+.acard:hover{border-color:var(--blue)}.acard.ok{background:var(--goodbg);border-color:var(--good)}.acard.no{background:var(--oopsbg);border-color:var(--oops);opacity:.8}
+.acard b{display:block}.acard .nb{position:absolute;top:6px;right:8px;background:var(--blue);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:700}
+.acard .fig{max-width:150px}.acard.sel{border-color:var(--blue);background:#eef5ff}
+.mrow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.mrow .fig{max-width:110px;margin:0}
+.mrow .tri{display:flex;gap:6px;flex-wrap:wrap}.mrow .tri button{flex:1;min-width:70px;border:2px solid var(--line);background:#fff;border-radius:12px;font:600 .95rem Lexend,sans-serif;padding:8px 4px;cursor:pointer;min-height:44px;color:var(--ink)}
+.mrow .tri button.sel{background:var(--blue);color:#fff;border-color:var(--blue)}.mrow .tri button.ok{background:var(--goodbg);border-color:var(--good);color:var(--ink)}.mrow .tri button.no{background:var(--oopsbg);border-color:var(--oops);color:var(--ink)}
+.slider{width:100%;height:44px;accent-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.c2{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:600 1rem Lexend,sans-serif;color:var(--ink);cursor:pointer;min-height:42px}.c2.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+.wd{background:#f6faff;border:2px dashed var(--line);border-radius:16px;padding:12px;margin:12px 0}
+.verd{text-align:center;font-weight:700;font-size:1.25rem;min-height:1.6em}
+.lv{display:grid;gap:10px;margin-top:10px}.lvb{display:flex;align-items:center;gap:12px;border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.lvb:hover{border-color:var(--blue)}.lvb b{display:block}.lvb small{color:var(--soft)}.lvn{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;flex:none}.lvb.done .lvn{background:var(--good)}
+.lvb .st{margin-left:auto;color:#e5a400;font-size:1.3rem;white-space:nowrap}
+.lvb.bk{border-color:var(--orange);background:#fff8ec}.lvb.bk .lvn{background:var(--orange)}
+.stars{font-size:2.4rem;text-align:center;letter-spacing:6px;color:#e5a400}
+input.nm{font:600 1.2rem Lexend,sans-serif;width:100%;padding:12px;border:3px solid var(--line);border-radius:14px;color:var(--ink)}
+.lg{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:6px}.lg th,.lg td{text-align:left;padding:3px 8px 3px 0;border-bottom:1px solid var(--line)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.badge{background:var(--blue);color:#fff;border-radius:12px;padding:6px 14px;font-weight:700}.badge.o{background:var(--orange)}
+.where{background:#fff6d9;border:2px solid #f0d27a;border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:600}
+.stp{display:flex;gap:10px;align-items:flex-start;background:#f1f7ff;border-radius:12px;padding:10px 12px;margin:8px 0}.stp .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center}
+.ans{background:var(--goodbg);border:2px solid var(--good);border-radius:14px;padding:12px 14px;margin:10px 0}.ans ul{margin:.3em 0 0;padding-left:1.2em}
+img.bk{display:block;width:100%;border-radius:12px;border:2px solid var(--line);margin:8px 0}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}.pop{animation:pop .35s}
+.nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:10px 0 4px;margin-top:14px;background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0))}
+.nav .btn{padding:10px 6px;font-size:1rem;min-height:52px}
+.rn{font:600 10.5px Lexend,sans-serif;fill:#17324d}.rl{font:700 11px Lexend,sans-serif;fill:#8aa3bd}
+.bub{font:700 14px Lexend,sans-serif;fill:#b35f00;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.opt.sel{border-color:var(--blue);background:#eef5ff}.opt .nb{margin-left:8px;background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;font-weight:700}
+.vt:hover circle{fill:#ffe9b0}
+.qhead span:last-child{white-space:nowrap}
+.nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:10px 0 4px;margin-top:14px;background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0))}
+.nav .btn{padding:10px 6px;font-size:1rem;min-height:52px}
+.opt.sel{border-color:var(--blue);background:#eef5ff}.opt .nb{margin-left:8px;background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;font-weight:700}
+.qhead span:last-child{white-space:nowrap}
+.stp{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stp.done{background:var(--goodbg)}.stp.done .n{background:var(--good)}
+.pct{font:700 4.6rem/1.1 Lexend,sans-serif;margin:6px 0}.pct.good{color:var(--good)}.pct.mid{color:var(--orange)}.pct.low{color:var(--oops)}
+.lvb.tt .lvn{background:var(--yel);color:var(--ink)}
+.bub{font:700 14px Lexend,sans-serif;fill:#b35f00;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.vt:hover circle{fill:#ffe9b0}
+.opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.c3 .opt{min-width:0;overflow:hidden}.opts.c3 .opt{padding:6px;position:relative}.opts.c3 .opt .nb{position:absolute;top:4px;right:4px;margin:0}
+.lvb .st{text-align:center;line-height:1.2}.lvb .st small{display:block;font-size:.8rem}
+
+.angpair{display:flex;align-items:center;justify-content:center;gap:10px}.angpair .fig{margin:0}.angpair .pap{flex:0 0 76px;max-width:76px}.angpair .ang:not(.pap){flex:1 1 0;min-width:0;max-width:220px}
+.angpair .poly{flex:1 1 0;min-width:0;max-width:240px}
+
+/* ---- opdrachten uit het boek: stappen met hulp ---- */
+.doel{font-weight:600;margin:4px 0 8px}
+.need{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px;font-size:.95rem}.need>b{margin-right:2px}
+.need .nd{background:#fff6d9;border:2px solid #f0d27a;border-radius:999px;padding:3px 12px;font-weight:600;white-space:nowrap}
+.bstp{background:#f1f7ff;border-radius:14px;margin:10px 0;overflow:hidden;border:2px solid transparent}
+.bstp .sh{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bstp .sh .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.bstp .sh .st{font-weight:700;line-height:1.35;padding-top:4px}
+.bstp .bd{padding:0 12px 12px 12px}
+.bstp.done{background:var(--goodbg)}.bstp.done .n{background:var(--good)}.bstp.done .bd{display:none}.bstp.done .st{font-weight:600}
+.zo{background:#fff6d9;border-left:5px solid #f0b429;border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:.95rem;line-height:1.5}
+.sch{margin:0 0 8px;font-size:.95rem;line-height:1.5}.sch::before{content:'\270F\FE0F ';}
+.bstp .show{margin-top:2px}
+.pic{background:#fff;border:2px dashed var(--line);border-radius:14px;padding:10px;margin-top:10px}
+.hcap{font-size:.92rem;line-height:1.5;margin:8px 0 2px}
+.hrow{display:flex;gap:10px;align-items:center;margin:8px 0}.hrow .hsv{flex:0 0 48%;max-width:190px;min-width:0}.hrow .htx{flex:1 1 0;min-width:0;font-size:.95rem;line-height:1.45}
+.hrow .fig{margin:0}
+.h2c{display:flex;gap:8px;justify-content:center}.h2c .fig{flex:1 1 0;min-width:0;max-width:150px}
+.hw{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:700}
+.hw-r{background:var(--goodbg);color:#146b37}.hw-s{background:#ffe9c4;color:#8a4a00}.hw-t{background:#dce9ff;color:#1d57b3}
+.h4{list-style:none;counter-reset:h;margin:8px 0;padding:0}.h4 li{counter-increment:h;position:relative;padding:4px 0 4px 36px;min-height:30px;line-height:1.45;font-size:.95rem}
+.h4 li::before{content:counter(h);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;display:grid;place-items:center}
+.hp-t{font:700 13px Lexend,sans-serif;fill:#17324d}.hp-s{font:600 10.5px Lexend,sans-serif;fill:#4b6580}.hp-n{font:700 13px Lexend,sans-serif;fill:#fff}.hp-q{font:800 22px Lexend,sans-serif;fill:#b35f00}
+.sg{display:inline-block;font-size:1.7em;line-height:.8;font-weight:700;color:#d6336c;min-width:1.1em;text-align:center;vertical-align:-.1em}
+/* invulvak voor een getal (ook voor wiskundelessen) */
+.numq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.numin{font:700 1.5rem Lexend,sans-serif;width:150px;max-width:60vw;padding:8px 10px;border:3px solid var(--line);border-radius:14px;text-align:center;color:var(--ink);background:#fff}
+.numin:focus{outline:3px solid var(--blue);outline-offset:1px}
+.numin:disabled{background:#fffaf4;color:var(--ink)}
+.nu{font:700 1.3rem Lexend,sans-serif}
+/* menu met grote letters op een smal scherm: sterren onder de tekst, dan past alles */
+@media (max-width:400px){html.lh-g1 .lvb,html.lh-g2 .lvb{flex-wrap:wrap;row-gap:4px}html.lh-g1 .lvb>span:not(.lvn):not(.st),html.lh-g2 .lvb>span:not(.lvn):not(.st){flex:1 1 0;min-width:0}html.lh-g1 .lvb .st,html.lh-g2 .lvb .st{flex-basis:100%;margin-left:56px;text-align:left}html.lh-g1 .lvb .st small,html.lh-g2 .lvb .st small{display:inline;margin-left:8px}}
+</style><script src="dyslexie.js"></script></head><body><a href="index.html#wiskunde" id="back" style="display:inline-block;margin:10px 14px 0;color:#2a6fdb;font:700 15px/1.2 system-ui,sans-serif;text-decoration:none">← Wiskundelessen</a>
+<div class="wrap">
+<header class="bar" id="bar" hidden>
+ <div class="who"><span id="av"></span><span id="nm"></span></div>
+ <button class="chip" id="tp" type="button">🗣 Stem kiezen</button><button class="chip" id="ts" type="button"></button><span class="chip pts" id="pt">0 punten</span>
+</header>
+<div id="vmsg" class="fb tip" hidden></div><div class="card" id="vp" hidden></div>
+<div class="prog" id="pg" hidden><i></i></div>
+<main id="stage"></main>
+</div>
+<script src="resultaten.js"></script>
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY='wiskunde-videodeurbel-56-v1';
+let DB={name:'',lv:{},book:{},voice:true,sound:true};
+try{const r=localStorage.getItem(KEY);if(r)DB=Object.assign(DB,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- geluid en stem ---------- */
+let AC=null;
+function tone(f,t,d,type,g){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=type||'sine';o.frequency.value=f;v.gain.setValueAtTime(0.0001,AC.currentTime+t);v.gain.exponentialRampToValueAtTime(g||.12,AC.currentTime+t+.02);v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+d);o.connect(v);v.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d+.05)}catch(e){}}
+function sfx(k){if(!DB.sound)return;
+  if(k==='ok'){[523,659,784].forEach((f,i)=>tone(f,i*.1,.25))}
+  else if(k==='no'){tone(300,0,.18,'triangle',.08);tone(260,.14,.22,'triangle',.08)}
+  else if(k==='tap')tone(620,0,.07,'sine',.07);
+  else if(k==='win'){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.12,.3))}}
+let VOICES=[];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^nl([-_]|$)/i.test(v.lang))}catch(e){VOICES=[]}}
+try{loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
+function vScore(v){let n=0;if(/nl[-_]NL/i.test(v.lang))n+=3;if(/natural|online|neural|premium|enhanced|siri/i.test(v.name))n+=5;if(/colette|fenna|claire|ellen|google nederlands|female|vrouw|dena/i.test(v.name))n+=3;if(/maarten|xander|frank|ruben|arnaud/i.test(v.name))n-=2;if(v.localService)n+=1;return n}
+function bestVoice(){loadVoices();if(!VOICES.length)return null;if(DB.voiceName){const m=VOICES.find(v=>v.name===DB.voiceName);if(m)return m}return VOICES.slice().sort((a,b)=>vScore(b)-vScore(a))[0]}
+function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}}
+let vmT=0;
+function noVoiceMsg(){const m=$('#vmsg');m.textContent='Op dit apparaat is geen Nederlandse stem gevonden. Daarom lees ik niet voor. Installeer een Nederlandse stem in de instellingen van je apparaat (bij Spraak), of gebruik Microsoft Edge of Google Chrome.';m.hidden=false;clearTimeout(vmT);vmT=setTimeout(()=>{m.hidden=true},9000)}
+function speak(t){if(!t)return;try{const v=bestVoice();if(!v){noVoiceMsg();return}stopSpeech();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=DB.rate||.9;u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+function listenBtn(t){const b=document.createElement('button');b.type='button';b.className='btn alt small';b.textContent='\u{1F50A} Lees voor';b.onclick=()=>speak(t);return b}
+const say=s=>String(s).replace(/<[^>]+>/g,' ').replace(/∠/g,'hoek ').replace(/\s?°C/g,' graden').replace(/°/g,' graden').replace(/₁/g,' 1').replace(/₂/g,' 2').replace(/[∟┐]/g,'hoekje').replace(/&nbsp;/g,' ').replace(/€\s?0,(\d\d)/g,'$1 cent').replace(/€\s?(\d+),(\d\d)/g,'$1 euro $2').replace(/€\s?(\d+)/g,'$1 euro').replace(/%/g,' procent').replace(/×/g,' keer ').replace(/−/g,' min ').replace(/\s+/g,' ').trim();
+
+let S={lv:null,i:0,tries:0,pts:0,qs:[],locked:false,log:[],mode:'',t0:0,seq:[],snap:[],keep:false,saved:false,fin:false};const stage=$('#stage');
+
+/* ---------- gedeelde hulpjes ---------- */
+const O=(v,h)=>({v,h:h==null?v:h});
+const chipsH=(list,sel,att,f)=>'<div class="chips">'+list.map(x=>'<button type="button" class="c2'+(String(sel)===String(x)?' sel':'')+'" '+att+'="'+x+'">'+(f?f(x):x)+'</button>').join('')+'</div>';
+function build(plan,make){const seen=new Set(),out=[];let t=0;plan=shuffle(plan);
+  while(out.length<plan.length&&t<800){t++;const q=make(plan[out.length]);if(!q||seen.has(q.key))continue;seen.add(q.key);out.push(q)}
+  return out}
+const IMGB=(f,t)=>()=>'<img class="bk" src="boek/'+f+'" alt="'+t+'"><p class="note center">'+t+'</p>';
+
+/* ---------- hulpplaatjes bij de boekopdrachten ("Laat zien") ----------
+   Elke functie geeft een stukje HTML met een plaatje en korte uitleg.
+   Gebruik in een boekstap:  {t:'...', z:'...', p:'pap'}  */
+const HP=(()=>{
+  const INK='#17324d',BLUE='#2a6fdb',OR='#e8870a',RO='#d6336c',SOFT='#4b6580',YEL='#c99a00';
+  const rd=d=>d*Math.PI/180,F=n=>(+n).toFixed(1);
+  /* punt vanuit c, hoek a (graden, tegen de klok in vanaf rechts), afstand r */
+  const pt=(c,a,r)=>[c[0]+r*Math.cos(rd(a)),c[1]-r*Math.sin(rd(a))];
+  /* punt op een kompasroos: b = graden met de klok mee vanaf boven */
+  const pb=(c,b,r)=>[c[0]+r*Math.sin(rd(b)),c[1]-r*Math.cos(rd(b))];
+  const ln=(p,q,st,w,ex)=>'<line x1="'+F(p[0])+'" y1="'+F(p[1])+'" x2="'+F(q[0])+'" y2="'+F(q[1])+'" stroke="'+st+'" stroke-width="'+(w||3)+'" stroke-linecap="round"'+(ex||'')+'/>';
+  const tx=(p,t,c,an)=>'<text class="'+(c||'hp-t')+'" x="'+F(p[0])+'" y="'+F(p[1])+'" text-anchor="'+(an||'middle')+'" dominant-baseline="middle">'+t+'</text>';
+  const dot=(p,r,fill,st)=>'<circle cx="'+F(p[0])+'" cy="'+F(p[1])+'" r="'+r+'" fill="'+fill+'"'+(st?' stroke="'+st+'" stroke-width="2"':'')+'/>';
+  /* boogje tussen twee richtingen (tegen de klok in, a1<a2) */
+  const arc=(c,a1,a2,r,st,w)=>{const p=pt(c,a1,r),q=pt(c,a2,r);return '<path d="M'+F(p[0])+','+F(p[1])+' A'+r+' '+r+' 0 '+(Math.abs(a2-a1)>180?1:0)+' 0 '+F(q[0])+','+F(q[1])+'" fill="none" stroke="'+st+'" stroke-width="'+(w||3)+'" stroke-linecap="round"/>'};
+  /* hoekje voor een rechte hoek */
+  const sq=(c,a1,a2,s,st)=>{const p=pt(c,a1,s),q=pt(c,a2,s),m=[p[0]+q[0]-c[0],p[1]+q[1]-c[1]];return '<path d="M'+F(p[0])+','+F(p[1])+' L'+F(m[0])+','+F(m[1])+' L'+F(q[0])+','+F(q[1])+'" fill="none" stroke="'+(st||RO)+'" stroke-width="2.5" stroke-linejoin="round"/>'};
+  const svg=(vb,body,alt,mw)=>'<svg class="fig" viewBox="'+vb+'" style="max-width:'+(mw||280)+'px" role="img" aria-label="'+alt+'">'+body+'</svg>';
+  const num=(p,n)=>'<circle cx="'+F(p[0])+'" cy="'+F(p[1])+'" r="11" fill="'+OR+'" stroke="#fff" stroke-width="2"/>'+tx([p[0],p[1]+.5],n,'hp-n');
+  const row=(s,t)=>'<div class="hrow"><div class="hsv">'+s+'</div><div class="htx">'+t+'</div></div>';
+  const W=(c,t)=>'<span class="hw hw-'+c+'">'+t+'</span>';
+
+  /* pijl met de klok mee (van b1 naar b2, kompasroos-graden) */
+  function arc2(c,b1,b2,r){const p=pb(c,b1,r),q=pb(c,b2,r),t=rd(b2),u=[Math.cos(t),Math.sin(t)];
+    const a1=[q[0]-u[0]*10-u[1]*5,q[1]-u[1]*10+u[0]*5],a2=[q[0]-u[0]*10+u[1]*5,q[1]-u[1]*10-u[0]*5];
+    return '<path d="M'+F(p[0])+','+F(p[1])+' A'+r+' '+r+' 0 0 1 '+F(q[0])+','+F(q[1])+'" fill="none" stroke="'+OR+'" stroke-width="3" stroke-linecap="round"/><path d="M'+F(a1[0])+','+F(a1[1])+' L'+F(q[0])+','+F(q[1])+' L'+F(a2[0])+','+F(a2[1])+'" fill="none" stroke="'+OR+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'}
+
+  /* ---- kompasroos (eenvoudig) ---- */
+  function rose(c,R){let s='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+R+'" fill="rgba(238,246,255,.7)" stroke="'+INK+'" stroke-width="2"/>';
+    for(let a=0;a<360;a+=10){const L=a%30===0?11:6;s+=ln(pb(c,a,R),pb(c,a,R-L),INK,a%30===0?1.5:.8)}
+    for(let a=0;a<360;a+=30)s+=tx(pb(c,a,R-23),a,'hp-s');
+    return s}
+
+  /* ---- klok ---- */
+  function clock(c,R,h,m,on){let s='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+R+'" fill="#fff" stroke="'+INK+'" stroke-width="3"/>';
+    for(let i=1;i<=12;i++)s+=tx(pb(c,i*30,R-15),i,'hp-s');
+    const ha=(h%12)*30+m*.5,ma=m*6;
+    if(on){const d=((ma-ha)+360)%360,st=d<=180?ha:ma,sp=d<=180?d:360-d,p=pb(c,st,28),q=pb(c,st+sp,28);
+      s+='<path d="M'+F(p[0])+','+F(p[1])+' A28 28 0 0 1 '+F(q[0])+','+F(q[1])+'" fill="none" stroke="'+OR+'" stroke-width="4" stroke-linecap="round"/>'}
+    return s+ln(c,pb(c,ha,R*.5),BLUE,6)+ln(c,pb(c,ma,R*.76),RO,3.5)+dot(c,4.5,INK)}
+  const CK=(h,m,on,alt)=>svg('0 0 200 200',clock([100,100],92,h,m,on),alt,150);
+
+  const P={};
+
+  /* hoek vergelijken met de rechte hoek van je geodriehoek of papier */
+  P.pap=()=>{const V=[52,124];
+    const one=(th,title,res,cls)=>{
+      const tri='<polygon points="'+V+' '+(V[0]+122)+','+V[1]+' '+V[0]+','+(V[1]-118)+'" fill="rgba(255,197,51,.34)" stroke="'+YEL+'" stroke-width="2" stroke-dasharray="6 4"/>';
+      const b=tri+sq(V,0,90,15)+ln(V,[V[0]+128,V[1]],BLUE,4)+ln(V,pt(V,th,76),BLUE,4)+arc(V,0,th,34,OR,3)+dot(V,4.5,INK);
+      return row(svg('0 0 190 140',b,'Een hoek en een geodriehoek',190),'<b>'+title+'</b><br>De hoek is '+W(cls,res)+'.')};
+    return '<p class="hcap">De gele driehoek is je geodriehoek. Een papiertje met een hoek mag ook. Leg de <b>rechte hoek</b> van je geodriehoek in de hoek, <b>hoekpunt op hoekpunt</b>.</p>'
+      +one(90,'Past precies','recht','r')+one(52,'Past erin (kleiner)','scherp','s')+one(128,'Steekt eruit (groter)','stomp','t')};
+
+  /* een hoek meten in 4 stappen */
+  P.meet4=()=>{const c=[150,148],R=104;
+    let s=rose(c,R)+ln(c,pb(c,0,R+6),BLUE,5)+ln(c,pb(c,40,R+6),BLUE,5)+arc2(c,4,36,52)+dot(c,5,RO,'#fff')+dot(pb(c,40,R-3),6,'#ffc533','#b35f00')
+      +num([c[0]+24,c[1]+26],1)+num(pb(c,-24,64),2)+num(pb(c,20,52),3)+num(pb(c,40,R+26),4);
+    return svg('0 0 300 290',s,'Een kompasroos op een hoek, met vier stappen',300)
+      +'<ol class="h4"><li>Het <b>midden</b> van de roos komt op het <b>hoekpunt</b>.</li><li>De lijn van <b>0°</b> ligt op één been.</li><li>Draai <b>met de klok mee</b> naar het andere been.</li><li><b>Lees</b> het getal af bij het andere been.</li></ol>'
+      +'<p class="hcap">Staat het andere been bij een getal <b>boven 180°</b>? Dan lag 0° op het verkeerde been. Draai de roos om en leg 0° op het andere been.</p>'};
+
+  /* getal aflezen */
+  P.lees=()=>{const c=[150,140],R=104;
+    const s=rose(c,R)+ln(c,pb(c,0,R+6),'#8aa3bd',4)+ln(c,pb(c,110,R+6),BLUE,5)+dot(c,5,RO,'#fff')+dot(pb(c,110,R-3),6,'#ffc533','#b35f00')+tx(pb(c,110,R+24),'?','hp-q');
+    return svg('0 0 300 280',s,'Kompasroos: de blauwe lijn wijst naar een getal',300)
+      +'<ol class="h4"><li>Volg het been tot de <b>rand</b> van de kompasroos.</li><li>Lees het <b>getal</b> bij de lijn.</li><li>Zit het been tussen twee getallen? <b>Tel de streepjes</b> vanaf het laatste getal.</li></ol>'};
+
+  /* de O (90°) als grens tussen scherp en stomp */
+  P.roos90=()=>{const c=[150,140],R=104;
+    const s=rose(c,R)
+      +'<path d="M'+c+' L'+pb(c,0,R)+' A'+R+' '+R+' 0 0 1 '+pb(c,90,R)+' Z" fill="rgba(255,197,51,.4)"/>'
+      +'<path d="M'+c+' L'+pb(c,90,R)+' A'+R+' '+R+' 0 0 1 '+pb(c,180,R)+' Z" fill="rgba(42,111,219,.22)"/>'
+      +ln(c,pb(c,0,R),INK,3)+ln(c,pb(c,90,R),RO,3,' stroke-dasharray="7 5"')+dot(c,5,RO,'#fff')
+      +tx(pb(c,45,50),'scherp','hp-t')+tx(pb(c,135,50),'stomp','hp-t')+tx(pb(c,90,R+17),'90°','hp-t');
+    return svg('0 0 300 280',s,'Kompasroos met scherp en stomp',300)
+      +'<p class="hcap">Het been ligt <b>boven</b> de lijn naar 90°? Dan is de hoek <b>scherp</b>.<br>Precies <b>op</b> die lijn? Dan is de hoek <b>recht</b>.<br><b>Onder</b> die lijn? Dan is de hoek <b>stomp</b>.</p>'};
+
+  /* benen verlengen */
+  P.verleng=()=>{const V=[30,128],e=pt(V,100,112);
+    const s='<path d="M'+(V[0]+112)+','+V[1]+' A112 112 0 0 0 '+F(e[0])+','+F(e[1])+'" fill="none" stroke="'+SOFT+'" stroke-width="2" stroke-dasharray="3 4"/>'
+      +ln(V,pt(V,0,176),OR,4,' stroke-dasharray="7 6"')+ln(V,pt(V,50,160),OR,4,' stroke-dasharray="7 6"')
+      +ln(V,pt(V,0,60),BLUE,5)+ln(V,pt(V,50,60),BLUE,5)+arc(V,0,50,26,RO,3)+dot(V,4.5,INK)
+      +tx([150,24],'rand van de kompasroos','hp-s','start');
+    return svg('0 0 280 150',s,'Een hoek met korte benen en verlengde benen',280)
+      +'<p class="hcap"><b style="color:'+BLUE+'">Blauw</b>: de benen uit je boek (te kort).<br>De stippellijn is de rand van je kompasroos.<br><b style="color:'+OR+'">Oranje</b>: wat je er met je liniaal bij tekent.<br>De hoek blijft <b>even groot</b>.</p>'};
+
+  /* scherp / recht / stomp op een lijn van 0° tot 180° */
+  P.lijn180=()=>{const x0=24,x1=276,k=(x1-x0)/180,X=a=>x0+a*k,y=100;
+    const ic=(cx,th,sg)=>{const V=[cx+(th>90?16:-16),y-12];return ln(V,pt(V,0,40),BLUE,3.5)+ln(V,pt(V,th,40),BLUE,3.5)+(sg?sq(V,0,90,12):arc(V,0,th,16,OR,2.5))+dot(V,3.5,INK)};
+    const s='<rect x="'+X(0)+'" y="'+y+'" width="'+(90*k)+'" height="28" fill="rgba(255,197,51,.5)"/><rect x="'+X(90)+'" y="'+y+'" width="'+(90*k)+'" height="28" fill="rgba(42,111,219,.28)"/>'
+      +[0,90,180].map(a=>ln([X(a),y-3],[X(a),y+34],INK,2.5)+tx([X(a),y+48],a+'°','hp-t')).join('')
+      +tx([X(45),y+14],'scherp','hp-t')+tx([X(135),y+14],'stomp','hp-t')+tx([X(90),y+66],'recht','hp-t')
+      +ic(X(45),50)+ic(X(90),90,1)+ic(X(135),128);
+    return svg('0 0 300 176',s,'Scherp, recht en stomp op een lijn van 0 tot 180 graden',300)
+      +'<p class="hcap"><b>Scherp</b>: tussen 0° en 90°.<br><b>Recht</b>: precies 90°.<br><b>Stomp</b>: tussen 90° en 180°.</p>'};
+
+  /* windroos met alleen letters */
+  P.windroos=()=>{const c=[140,128],R=84;let s='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+R+'" fill="rgba(238,246,255,.7)" stroke="'+INK+'" stroke-width="2"/>';
+    ['N','NO','O','ZO','Z','ZW','W','NW'].forEach((n,i)=>{const a=i*45,main=i%2===0;s+=ln(c,pb(c,a,R),main?INK:'#8aa3bd',main?2.5:1.5)+tx(pb(c,a,R+17),n,main?'hp-t':'hp-s')});
+    s+=arc2(c,8,82,40)+dot(c,4.5,RO,'#fff');
+    return svg('0 0 280 256',s,'Een windroos met N, NO, O, ZO, Z, ZW, W en NW',280)
+      +'<p class="hcap">Je draait <b>met de klok mee</b>: N, NO, O, ZO, Z, ZW, W, NW.<br>Van N naar O is een <b>kwart slag</b>. NO ligt precies <b>halverwege</b> N en O.</p>'};
+
+  /* hoekpunt en benen */
+  P.hoekpunt=()=>{const V=[56,118];
+    const s=ln(V,pt(V,0,190),BLUE,5)+ln(V,pt(V,42,170),BLUE,5)+arc(V,0,42,40,OR,3)+dot(V,7,RO,'#fff')
+      +tx([V[0]-8,V[1]+22],'hoekpunt','hp-t','start')+tx([V[0]+150,V[1]+18],'been','hp-t')+tx([V[0]+146,V[1]-96],'been','hp-t')+tx([V[0]+50,V[1]-12],'boogje','hp-s','start');
+    return svg('0 0 260 150',s,'Een hoek met hoekpunt, twee benen en een boogje',260)
+      +'<p class="hcap">Het <b>hoekpunt</b> is het punt waar de twee <b>benen</b> elkaar raken. Het <b>boogje</b> laat zien welke hoek bedoeld is.</p>'};
+
+  /* klokken */
+  P.klok=()=>CK(4,0,0,'Een klok op vier uur')
+    +'<p class="hcap"><b style="color:'+BLUE+'">Blauw</b>: de korte wijzer wijst het <b>uur</b> aan.<br><b style="color:'+RO+'">Rood</b>: de lange wijzer wijst de <b>minuten</b> aan.<br>Staat de lange wijzer op de 12? Dan is het een <b>heel uur</b>.</p>';
+  P.klokslag=()=>'<div class="h2c">'+CK(2,0,0,'Klok op twee uur')+CK(8,0,0,'Klok op acht uur')+'</div>'
+    +'<p class="hcap">Voorbeeld: de korte wijzer draait een <b>halve slag</b> van 2 naar 8.<br>Een halve slag is <b>6 uur</b> verder. Een hele slag is 12 uur.<br>Gaat het voorbij de 12? Dan begin je weer bij 1.</p>';
+  P.klokhoek=()=>'<div class="h2c">'+CK(4,0,1,'Klok met een boogje tussen de wijzers')+CK(10,10,1,'Klok met een boogje tussen de wijzers')+'</div>'
+    +'<p class="hcap">Het <b>boogje</b> zit tussen de twee wijzers. Dat is de hoek.<br>Staan de wijzers <b>dicht bij elkaar</b>? Dan is de hoek klein.<br>Staan ze <b>ver uit elkaar</b>? Dan is de hoek groot.</p>';
+  P.klokdubbel=()=>'<div class="h2c">'+CK(1,0,1,'Klok op één uur')+CK(2,0,1,'Klok op twee uur')+'</div>'
+    +'<p class="hcap">Voorbeeld: bij <b>1 uur</b> zit er <b>1 stap</b> tussen de wijzers (12 → 1).<br>Twee keer zo groot is <b>2 stappen</b>: dan staat de korte wijzer op de 2.<br>Tel zo ook bij jouw klok de stappen van de 12 tot de korte wijzer.</p>';
+
+  /* overtrekpapier */
+  P.overtrek=()=>{const V=[40,124];
+    const one=(tA,tB,title,res,cls)=>{
+      const A='<path d="M'+V+' L'+pt(V,0,122)+' A122 122 0 0 0 '+pt(V,tA,122)+' Z" fill="rgba(255,197,51,.36)" stroke="'+YEL+'" stroke-width="2" stroke-dasharray="6 4"/>';
+      const b=A+ln(V,pt(V,0,130),BLUE,4)+ln(V,pt(V,tB,104),BLUE,4)+dot(V,4.5,INK);
+      return row(svg('0 0 190 140',b,'Een hoek en een stuk overtrekpapier',190),'<b>'+title+'</b><br>∠B is '+W(cls,res)+' dan ∠A.')};
+    return '<ol class="h4"><li>Trek ∠A over op overtrekpapier (het gele stuk).</li><li>Leg het op ∠B: <b>hoekpunt op hoekpunt</b>, <b>één been op één been</b>.</li><li>Kijk naar het <b>andere been</b> van ∠B.</li></ol>'
+      +one(72,40,'Ligt in het papier','kleiner','s')+one(50,100,'Steekt eruit','groter','t')};
+
+  /* tekentje voor een rechte hoek */
+  P.teken=()=>{const A=[34,100],B=[206,28];
+    const s=ln(A,pt(A,0,70),BLUE,4)+ln(A,pt(A,90,70),BLUE,4)+sq(A,0,90,18)+dot(A,4,INK)
+      +ln(B,pt(B,180,70),BLUE,4)+ln(B,pt(B,270,70),BLUE,4)+sq(B,180,270,18)+dot(B,4,INK);
+    return svg('0 0 260 120',s,'Twee rechte hoeken met het tekentje',260)
+      +'<p class="hcap">Het tekentje is een klein hoekje <b>in de hoek</b>, tegen het hoekpunt aan.<br><span class="sg">⌞</span> de benen gaan naar boven en naar rechts.<br><span class="sg">⌝</span> de benen gaan naar beneden en naar links.</p>'};
+
+  /* loodrecht */
+  P.loodrecht=()=>{const c=[120,64];
+    const s=ln([20,c[1]],[220,c[1]],BLUE,4)+ln([c[0],6],[c[0],122],BLUE,4)+sq(c,0,90,16);
+    return svg('0 0 240 128',s,'Twee loodrechte lijnen',240)
+      +'<p class="hcap"><b>Loodrecht</b> betekent: de lijnen maken een <b>rechte hoek</b> (90°), net als de hoek van een bladzijde.</p>'};
+
+  /* hoek verdeeld in twee hoeken */
+  P.som=()=>{const V=[40,124];
+    const s=ln(V,pt(V,0,180),BLUE,4)+ln(V,pt(V,34,140),INK,3,' stroke-dasharray="6 5"')+ln(V,pt(V,78,108),BLUE,4)+arc(V,0,34,56,OR,3)+arc(V,34,78,56,RO,3)+arc(V,0,78,92,INK,2.5)+dot(V,4.5,INK)
+      +tx(pt(V,17,76),'E₁','hp-t')+tx(pt(V,56,76),'E₂','hp-t')+tx(pt(V,40,114),'E','hp-t');
+    return svg('0 0 260 140',s,'Hoek E is verdeeld in hoek E1 en hoek E2',260)
+      +'<p class="hcap">∠E₁ en ∠E₂ zijn samen één grote hoek ∠E.<br>Meet <b>allebei</b> en <b>tel op</b>:<br>∠E₁ + ∠E₂ = ∠E</p>'};
+
+  return P})();
+
+/* ---------- videodeurbel: plattegrond met kijkhoek en afstand ---------- */
+const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
+const f1=n=>(+n).toFixed(1);
+const fm=x=>String(Math.round(x*10)/10).replace('.',',');
+const cls=d=>Math.abs(d-90)<.5?'recht':d<90?'scherp':'stomp';
+const ADJ={recht:'rechte',scherp:'scherpe',stomp:'stompe'};
+const O3=()=>[O('scherp','Scherp'),O('recht','Recht'),O('stomp','Stomp')];
+const C={INK:'#17324d',BLUE:'#2a6fdb',RO:'#d6336c',OR:'#e8870a',GR:'#2f9e44',SOFT:'#8aa3bd',GRIJS:'#6b7a8c'};
+/* plattegrond: 1 m = K pixels. B = de deurbel. t = richting in graden: 0 = rechts, 90 = recht naar voren (omlaag), 180 = links */
+const PW=320,PH=200,PK=26,PB=[160,34];
+const PT=(B,t,L)=>[B[0]+L*Math.cos(rad(t)),B[1]+L*Math.sin(rad(t))];
+const P2=p=>f1(p[0])+','+f1(p[1]);
+const LN=(p,q,st,w,ex)=>'<line x1="'+f1(p[0])+'" y1="'+f1(p[1])+'" x2="'+f1(q[0])+'" y2="'+f1(q[1])+'" stroke="'+st+'" stroke-width="'+(w||3)+'" stroke-linecap="round"'+(ex||'')+'/>';
+const TX=(p,t,col,cl)=>'<text class="'+(cl||'bub')+'" text-anchor="middle" dominant-baseline="middle" x="'+f1(p[0])+'" y="'+f1(p[1])+'"'+(col?' style="fill:'+col+'"':'')+'>'+t+'</text>';
+/* kan de deurbel b (a = kijkhoek, r = meter) persoon p (x, y in meter) zien? */
+const hoekVan=p=>Math.abs(deg(Math.atan2(p.x,p.y)));
+const waarom=(b,p)=>hoekVan(p)>b.a/2+1e-9?'kant':Math.hypot(p.x,p.y)>b.r+1e-9?'ver':'ok';
+const ziet=(b,p)=>waarom(b,p)==='ok';
+/* een kijkhoek als taartpunt */
+function sector(B,K,b){const h=b.a/2,t1=90-h,t2=90+h,R=b.r*K,p1=PT(B,t1,R),p2=PT(B,t2,R),col=b.col||C.BLUE;let s='';
+  if(b.fill!==false)s+='<path d="M'+P2(B)+' L'+P2(p1)+' A'+f1(R)+' '+f1(R)+' 0 '+(b.a>180?1:0)+' 1 '+P2(p2)+' Z" fill="'+(b.fc||col)+'" fill-opacity="'+(b.op||.17)+'"/>';
+  if(b.verder){const L=600;s+=LN(p1,PT(B,t1,L),col,2,' stroke-dasharray="4 6" stroke-opacity=".6"')+LN(p2,PT(B,t2,L),col,2,' stroke-dasharray="4 6" stroke-opacity=".6"')}
+  if(b.legs!==false)s+=LN(B,p1,col,b.w||3)+LN(B,p2,col,b.w||3);
+  if(b.arc!==false)s+='<path d="M'+P2(p1)+' A'+f1(R)+' '+f1(R)+' 0 '+(b.a>180?1:0)+' 1 '+P2(p2)+'" fill="none" stroke="'+col+'" stroke-width="2.5"'+(b.dash===false?'':' stroke-dasharray="7 5"')+'/>';
+  if(b.alab||b.mark){const r0=18,q1=PT(B,t1,r0),q2=PT(B,t2,r0);
+    s+=Math.abs(b.a-90)<.5?'<path d="M'+P2(PT(B,t1,14))+' L'+P2([PT(B,t1,14)[0]+PT(B,t2,14)[0]-B[0],PT(B,t1,14)[1]+PT(B,t2,14)[1]-B[1]])+' L'+P2(PT(B,t2,14))+'" fill="none" stroke="'+C.RO+'" stroke-width="2.5"/>'
+      :'<path d="M'+P2(q1)+' A'+r0+' '+r0+' 0 0 1 '+P2(q2)+'" fill="none" stroke="'+C.RO+'" stroke-width="2.5"/>';
+    if(b.alab)s+=TX(PT(B,90,b.a>150?33:36),b.alab===true?b.a+'°':b.alab,C.RO)}
+  if(b.rlab){const t=90-Math.min(h*.55,48),q=PT(B,t,R+14);s+=TX(q,b.rlab===true?fm(b.r)+' m':b.rlab,col)}
+  if(b.name){const q=PT(B,90+(b.nt||0)*h,Math.max(R*(b.nr||.62),40));s+=TX(q,b.name,col)}
+  return s}
+/* een persoon (van bovenaf): rondje met een letter */
+function persoon(B,K,p){const c=[B[0]+p.x*K,B[1]+p.y*K];let s='<g'+(p.tap?' class="vdp" data-p="'+p.i+'" role="button" tabindex="0" aria-label="Persoon '+p.n+'" style="cursor:pointer"':'')+'>';
+  if(p.tap)s+='<circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="20" fill="#fff" fill-opacity=".01"/>';
+  if(p.mark)s+='<circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="16" fill="none" stroke="'+(p.mark==='ok'?C.GR:p.mark==='sel'?C.OR:C.RO)+'" stroke-width="3.5"'+(p.mark==='sel'?' stroke-dasharray="4 3"':'')+'/>';
+  s+='<circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="11" fill="'+(p.col||C.OR)+'" stroke="#fff" stroke-width="2.5"/>'+TX([c[0],c[1]+.5],p.n,'#fff','hp-n')+'</g>';
+  return s}
+/* de hele plattegrond */
+function plan(o){o=o||{};const W=o.W||PW,H=o.H||PH,K=o.K||PK,B=o.B||[W/2,PB[1]];let s='';
+  s+='<rect x="0" y="'+B[1]+'" width="'+W+'" height="'+(H-B[1])+'" fill="#f6f9fd"/>';
+  if(o.grid){let g='';for(let x=B[0]%K;x<=W;x+=K)g+='M'+f1(x)+','+B[1]+'V'+H;for(let y=B[1]+K;y<=H;y+=K)g+='M0,'+f1(y)+'H'+W;s+='<path d="'+g+'" stroke="#c9d8ea" stroke-width="1"/>'}
+  (o.bells||[]).forEach(b=>{if(b.under)s+=b.under});
+  (o.bells||[]).forEach(b=>{s+=sector(b.at||B,K,b)});
+  if(o.extra)s+=o.extra;
+  const doors=o.doors||[B[0]];s+='<rect x="0" y="0" width="'+W+'" height="'+B[1]+'" fill="#e3e9f1"/>';
+  const DX=d=>Array.isArray(d)?d[0]:d;
+  doors.forEach(d=>{const x=DX(d);s+='<rect x="'+(x-24)+'" y="'+(B[1]-25)+'" width="48" height="25" rx="2" fill="#cbd6e3" stroke="#8aa3bd" stroke-width="1.5"/>'+(Array.isArray(d)?TX([x,B[1]-13],d[1],d[2]||C.INK,'lt'):TX([x,B[1]-13],o.lab||'deur',C.INK,'rn'))});
+  (o.tags||[]).forEach(t=>{s+=TX([t[0],t[1]],t[2],t[3]||C.SOFT,'lt')});
+  s+='<line x1="0" y1="'+B[1]+'" x2="'+W+'" y2="'+B[1]+'" stroke="'+C.BLUE+'" stroke-width="2.5"/>';
+  (o.ppl||[]).forEach((p,i)=>{s+=persoon(B,K,Object.assign({i},p))});
+  if(o.top)s+=o.top;
+  doors.forEach(d=>{s+='<circle cx="'+DX(d)+'" cy="'+B[1]+'" r="5" fill="'+C.INK+'" stroke="#fff" stroke-width="2"/>'});
+  return '<svg class="fig'+(o.cl?' '+o.cl:'')+'"'+(o.id?' id="'+o.id+'"':'')+' viewBox="0 0 '+W+' '+H+'" style="max-width:'+(o.max||340)+'px" role="img" aria-label="'+(o.aria||'Plattegrond van bovenaf: een deur met een videodeurbel en de kijkhoek')+'">'+s+'</svg>'}
+const FIGC=svg=>'<div class="center">'+svg+'</div>';
+/* een losse persoon maken: kind = 'ok' (te zien), 'ver' (te ver weg) of 'kant' (naast de kijkhoek) */
+function persOf(b,kind,others){others=others||[];const h=b.a/2,mx=(PW/2-16)/PK,my=(PH-PB[1]-16)/PK;
+  /* bij de getallen (kijkhoek en afstand) zetten we geen persoon */
+  const phi=Math.min(h*.55,48),L=(b.r*PK+14)/PK,keep=[{x:0,y:1.35},{x:L*Math.sin(rad(phi)),y:L*Math.cos(rad(phi))}];
+  for(let i=0;i<600;i++){let d,t;
+    if(kind==='ok'){d=b.r*(.35+.5*Math.random());t=(Math.random()*2-1)*Math.max(h-10,4)}
+    else if(kind==='ver'){d=b.r+.8+Math.random()*1.3;t=(Math.random()*2-1)*Math.min(h-10,50)}
+    else{if(h>76)return null;d=Math.min(b.r*(.45+.45*Math.random()),4.6);t=(Math.random()<.5?-1:1)*(h+10+Math.random()*(82-h-10))}
+    const p={x:Math.round(d*Math.sin(rad(t))*10)/10,y:Math.round(d*Math.cos(rad(t))*10)/10};
+    if(p.y<.5||Math.abs(p.x)>mx||p.y>my)continue;
+    if(waarom(b,p)!==kind)continue;
+    const dd=Math.hypot(p.x,p.y),tt=hoekVan(p);
+    /* duidelijk binnen of buiten: niet op een been of op de boog */
+    if(kind==='ok'&&(dd>b.r-.6||dd*Math.sin(rad(h-tt))<.6))continue;
+    if(kind==='ver'&&(dd<b.r+.8||dd*Math.sin(rad(h-tt))<.6))continue;
+    if(kind==='kant'&&dd*Math.sin(rad(tt-h))<.7)continue;
+    if(keep.some(q=>Math.abs(q.x-p.x)<1.4&&Math.abs(q.y-p.y)<.85))continue;
+    if(others.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<1.1))continue;
+    return p}
+  return null}
+/* hoeveel hokjes van 1 bij 1 meter liggen (met het midden) in het gebied? */
+function hokjes(b){let n=0;for(let x=-8;x<8;x++)for(let y=0;y<8;y++){const p={x:x+.5,y:y+.5};if(ziet(b,p))n++}return n}
+/* ---------- plaatjes bij "Laat zien" (alleen voor deze les) ---------- */
+Object.assign(HP,{
+  kijkhoek:()=>FIGC(plan({bells:[{a:120,r:4,alab:true}],max:300,aria:'Een deurbel met een kijkhoek van 120 graden'}))+'<p class="hcap">De hoek begint bij de <b>deurbel</b>: dat is het hoekpunt.<br>Het getal met het rondje (°) bij de deurbel is de <b>kijkhoek</b>. Hier is dat 120°.</p>',
+  afstand:()=>FIGC(plan({bells:[{a:120,r:4,rlab:true}],max:300,aria:'Een deurbel die 4 meter ver kijkt'}))+'<p class="hcap">De <b>boog</b> laat zien hoe ver de deurbel kijkt.<br>Het getal met <b>m</b> (meter) bij de boog is de afstand. Hier is dat 4 m.</p>',
+  gebied:()=>{const b={a:100,r:3.5,op:.45,fc:'#9aa5b1',col:C.INK,dash:false};
+    return FIGC(plan({bells:[b],max:300,aria:'Het gebied tussen de twee benen en binnen de boog is gekleurd'}))+'<p class="hcap">Kleur alleen het stuk <b>tussen de twee benen</b> én <b>binnen de boog</b>.<br>Het lijkt op een punt van een taart.</p>'},
+  geo120:()=>'<p class="hcap">Zo teken je een hoek van <b>120°</b>. Bij jou is het getal anders.</p>'+geoFig({a:120,st:2,one:true,max:300,aria:'Een geodriehoek op het rode been met een stip bij 120 graden'})+'<p class="hcap">❶ Het midden (0) ligt op de deurbel. ❷ De lange rand ligt op het rode been. ❸ Tel vanaf de 0 die <b>op het rode been</b> ligt. Zet een stip bij 120.</p>'+geoFig({a:120,st:3,max:300,aria:'Het tweede been door de stip: een hoek van 120 graden'})+'<p class="hcap">❹ Haal de geodriehoek weg. Trek een lijn van de deurbel door de stip.</p>',
+  passer:()=>passerFig(5)+'<p class="hcap">Zet de punt van de passer op de <b>0</b> van je geodriehoek. Zet het potlood op de <b>5</b>. Nu staat de passer op 5 cm.<br>Zet daarna de punt op de <b>deurbel</b> en draai de boog van het ene been naar het andere been.</p>'
+});
+/* ---------- geodriehoek op een been ---------- */
+/* a = kijkhoek die je tekent. Het rode been gaat linksaf naar beneden. st: 0 = alleen been, 1 = geodriehoek erop, 2 = twee stippen, 3 = tweede been */
+function geoFig(o){const a=o.a,g=(180-a)/2,W=320,H=222,B=[160,82],L=132,rho=72;
+  const u=[-Math.cos(rad(g)),Math.sin(rad(g))],n=[Math.sin(rad(g)),Math.cos(rad(g))];
+  const at=(phi,r)=>[B[0]+r*(Math.cos(rad(phi))*u[0]+Math.sin(rad(phi))*n[0]),B[1]+r*(Math.cos(rad(phi))*u[1]+Math.sin(rad(phi))*n[1])];
+  const leg1=[B[0]+u[0]*190,B[1]+u[1]*190],dir2=at(a,1),leg2=[B[0]+(dir2[0]-B[0])*190,B[1]+(dir2[1]-B[1])*190];
+  let s='<rect x="0" y="'+B[1]+'" width="'+W+'" height="'+(H-B[1])+'" fill="#f6f9fd"/><rect x="0" y="0" width="'+W+'" height="'+B[1]+'" fill="#e3e9f1"/>'+TX([B[0]-62,B[1]-14],'videodeurbel',C.INK,'rn')+'<line x1="0" y1="'+B[1]+'" x2="'+W+'" y2="'+B[1]+'" stroke="'+C.BLUE+'" stroke-width="2.5"/>';
+  s+=LN(B,leg1,C.RO,3.5);
+  if(o.st>=3){s+=LN(B,leg2,C.RO,3.5);const r0=26,q1=at(0,r0),q2=at(a,r0);s+='<path d="M'+P2(q1)+' A'+r0+' '+r0+' 0 0 '+(u[0]*n[1]-u[1]*n[0]>0?1:0)+' '+P2(q2)+'" fill="none" stroke="'+C.OR+'" stroke-width="3"/>'+TX(at(a/2,44),a+'°',C.OR)}
+  if(o.st>=1&&o.st<3||o.hint){const A=[B[0]+u[0]*L,B[1]+u[1]*L],Bq=[B[0]-u[0]*L,B[1]-u[1]*L],T=[B[0]+n[0]*L,B[1]+n[1]*L];
+    let gg='<polygon points="'+P2(A)+' '+P2(Bq)+' '+P2(T)+'" fill="rgba(255,197,51,.30)" stroke="#b88600" stroke-width="2" stroke-linejoin="round"/>';
+    const sw=(u[0]*n[1]-u[1]*n[0]>0?1:0),a0=at(0,rho),a1=at(180,rho);
+    gg+='<path d="M'+P2(a0)+' A'+rho+' '+rho+' 0 0 '+sw+' '+P2(a1)+'" fill="none" stroke="#b88600" stroke-width="1.2" stroke-opacity=".7"/>';
+    const LAB=[0,90,180,a,180-a];
+    for(let phi=0;phi<=180;phi+=10){const big=LAB.includes(phi);gg+=LN(at(phi,rho),at(phi,rho-(big?10:5)),'#8a6a00',big?1.8:1)}
+    [...new Set(LAB)].forEach(phi=>{gg+=TX(at(phi,rho+11),String(phi),'#4a3800','rn')+TX(at(phi,rho-20),String(180-phi),'#8a6a00','rn')});
+    gg+=TX(at(90,20),'0','#4a3800','rn');
+    s+='<g'+(o.hint&&o.st>=3?' opacity=".55"':'')+'>'+gg+'</g>'}
+  if(o.st===2&&o.one){const pa=at(a,rho);s+='<circle cx="'+f1(pa[0])+'" cy="'+f1(pa[1])+'" r="6.5" fill="'+C.BLUE+'" stroke="#fff" stroke-width="2"/>'}
+  else if(o.st===2){const pa=at(a,rho),pb=at(180-a,rho),ab=o.ab||['A','B'];
+    const stip=(p,k,l)=>'<g'+(o.tap?' class="vdp" data-s="'+k+'" role="button" tabindex="0" aria-label="Stip '+l+'" style="cursor:pointer"':'')+'>'+(o.tap?'<circle cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="18" fill="#fff" fill-opacity=".01"/>':'')+'<circle cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="6.5" fill="'+C.BLUE+'" stroke="#fff" stroke-width="2"/></g>';
+    s+=stip(pa,'a',ab[0])+stip(pb,'b',ab[1])+TX(at(a,rho+34),ab[0],C.BLUE)+TX(at(180-a,rho+34),ab[1],C.BLUE)}
+  if(o.st>=3&&o.dot!==false){const pa=at(a,rho);s+='<circle cx="'+f1(pa[0])+'" cy="'+f1(pa[1])+'" r="5" fill="'+C.BLUE+'" stroke="#fff" stroke-width="2"/>'}
+  s+='<circle cx="'+B[0]+'" cy="'+B[1]+'" r="5" fill="'+C.INK+'" stroke="#fff" stroke-width="2"/>';
+  return FIGC('<svg class="fig" viewBox="0 0 '+W+' '+H+'" style="max-width:'+(o.max||340)+'px" role="img" aria-label="'+(o.aria||'Een rood been met een geodriehoek erop')+'">'+s+'</svg>')}
+/* ---------- passer op de geodriehoek ---------- */
+function passerFig(cm,o){o=o||{};const W=320,H=150,x0=40,k=30,y=112;
+  let s='<rect x="'+(x0-14)+'" y="'+y+'" width="'+(k*8+28)+'" height="30" rx="4" fill="rgba(255,197,51,.30)" stroke="#b88600" stroke-width="2"/>';
+  for(let i=0;i<=16;i++){const x=x0+i*k/2;s+=LN([x,y],[x,y+(i%2?7:12)],'#8a6a00',i%2?1:1.6);if(!(i%2))s+=TX([x,y+21],String(i/2),'#5c4600','rn')}
+  const P=[x0,y-2],Q=[x0+cm*k,y-2],top=[(P[0]+Q[0])/2,Math.max(18,y-62-cm*4)];
+  s+=LN(top,P,'#5b6b7d',5)+LN(top,Q,'#5b6b7d',5)+'<circle cx="'+f1(top[0])+'" cy="'+f1(top[1])+'" r="7" fill="#5b6b7d"/>'+LN([top[0],top[1]-6],[top[0],top[1]-16],'#5b6b7d',4);
+  s+='<path d="M'+f1(P[0]-3)+','+f1(P[1]-10)+' L'+f1(P[0])+','+f1(P[1]+1)+' L'+f1(P[0]+3)+','+f1(P[1]-10)+'Z" fill="#17324d"/>';
+  s+='<rect x="'+f1(Q[0]-4)+'" y="'+f1(Q[1]-16)+'" width="8" height="13" fill="#f2c14e" stroke="#8a6a00"/><path d="M'+f1(Q[0]-4)+','+f1(Q[1]-3)+' L'+f1(Q[0])+','+f1(Q[1]+2)+' L'+f1(Q[0]+4)+','+f1(Q[1]-3)+'Z" fill="#17324d"/>';
+  s+=TX([(P[0]+Q[0])/2,y-12],fm(cm)+' cm',C.BLUE);
+  return FIGC('<svg class="fig" viewBox="0 0 '+W+' '+H+'" style="max-width:'+(o.max||320)+'px" role="img" aria-label="Een passer die '+fm(cm)+' centimeter open staat op een geodriehoek">'+s+'</svg>')}
+
+/* ---------- knoppen om mee te spelen ---------- */
+/* tik of Enter op een stukje van een tekening */
+function tapG(el,fn){el.onclick=fn;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}}}
+const OKN=x=>'<div class="fb ok">'+x+'</div>',NON=x=>'<div class="fb tip">'+x+'</div>';
+/* 1. de kijkhoek groter en kleiner maken */
+function wHoek(box){let a=120;
+  const paint=()=>{$('#hf',box).innerHTML=FIGC(plan({bells:[{a,r:4,alab:true}],aria:'Een deurbel met een kijkhoek van '+a+' graden'}));
+    $('#hv',box).innerHTML='De kijkhoek is <span class="kw">'+a+'°</span>';
+    $('#hx',box).textContent=a>=160?'Heel breed: de deurbel ziet bijna tot aan de muur.':a<=70?'Smal: de deurbel ziet alleen recht voor de deur.':'Hoe groter de kijkhoek, hoe breder de deurbel kijkt.';
+    $('#hs',box).value=a;$$('[data-g]',box).forEach(x=>x.classList.toggle('sel',+x.dataset.g===a))};
+  box.innerHTML='<div id="hf"></div><div class="verd" id="hv"></div><p class="note center" id="hx" style="margin:0"></p><input class="slider" id="hs" type="range" min="40" max="180" step="5" value="'+a+'" aria-label="Maak de kijkhoek groter of kleiner">'+chipsH([60,90,120,150],-1,'data-g',x=>x+'°');
+  $('#hs',box).oninput=e=>{a=+e.target.value;paint()};$$('[data-g]',box).forEach(x=>x.onclick=()=>{sfx('tap');a=+x.dataset.g;paint()});paint()}
+/* 2. hoe ver kijkt de deurbel? */
+function wVer(box){let r=2.5;const P={x:0,y:4,n:'P',col:C.OR};
+  const paint=()=>{const b={a:120,r,rlab:true},ok=ziet(b,P);
+    $('#vf',box).innerHTML=FIGC(plan({bells:[b],ppl:[Object.assign({mark:ok?'ok':'no'},P)],aria:'Een deurbel die '+fm(r)+' meter ver kijkt. Bezorger P staat 4 meter voor de deur.'}));
+    $('#vv',box).innerHTML='De deurbel kijkt <span class="kw">'+fm(r)+' m</span> ver.';
+    $('#vx',box).innerHTML='Bezorger <b>P</b> staat 4 m voor de deur.<br>'+(r===4?'✔ <b>Net wel!</b> De boog komt precies tot P. 4 m is de grootste afstand.':ok?'✔ De deurbel ziet P.':'✘ De deurbel ziet P niet. P staat te ver weg.');
+    $('#vs',box).value=r};
+  box.innerHTML='<div id="vf"></div><div class="verd" id="vv"></div><div class="say" id="vx"></div><input class="slider" id="vs" type="range" min="1" max="6" step="0.5" value="'+r+'" aria-label="Hoe ver kijkt de deurbel?">';
+  $('#vs',box).oninput=e=>{r=+e.target.value;paint()};paint()}
+/* 3. ziet de deurbel deze persoon? eerst raden, dan kijken */
+function wWie(box){let b,ppl,sel=-1,res={},goed=0;
+  const nieuw=()=>{for(let k=0;k<50;k++){b={a:pick([100,110,120,130]),r:pick([3,3.5,4])};ppl=[];shuffle(['ok','ok','ver','kant']).forEach(t=>{const p=persOf(b,t,ppl);if(p)ppl.push(p)});if(ppl.length===4)break}
+    ppl.forEach((p,i)=>{p.n='ABCD'[i];p.k=waarom(b,p)});sel=-1;res={};goed=0;paint()};
+  const uitleg=p=>p.k==='ok'?p.n+' staat binnen de kijkhoek én binnen de boog. De deurbel ziet '+p.n+'.':p.k==='ver'?p.n+' staat te ver weg, buiten de boog. De deurbel ziet '+p.n+' niet.':p.n+' staat naast de kijkhoek. De deurbel ziet '+p.n+' niet.';
+  function paint(msg){const n=Object.keys(res).length,klaar=n===ppl.length;
+    const P=ppl.map((p,i)=>Object.assign({},p,{tap:!klaar&&res[i]==null,mark:res[i]!=null?(p.k==='ok'?'ok':'no'):(i===sel?'sel':null)}));
+    let h=FIGC(plan({bells:[{a:b.a,r:b.r,alab:true,rlab:true}],ppl:P,aria:'Een deurbel en vier personen: A, B, C en D'}));
+    if(msg)h+=msg;
+    if(klaar)h+='<div class="say"><b>Klaar!</b> Je had '+goed+' van de '+ppl.length+' goed.</div><div class="row" style="justify-content:center"><button class="btn" id="wn" type="button">Nieuwe deurbel</button></div>';
+    else if(sel<0)h+='<div class="say">Tik op een persoon.</div>'+chipsH(ppl.map((p,i)=>i).filter(i=>res[i]==null),-1,'data-q',i=>ppl[i].n);
+    else h+='<div class="say">Ziet de deurbel persoon <b>'+ppl[sel].n+'</b>?</div><div class="row" style="justify-content:center"><button class="btn alt" type="button" data-j="1">Ja</button><button class="btn alt" type="button" data-j="0">Nee</button></div>';
+    box.innerHTML=h;
+    $$('.vdp',box).forEach(g=>tapG(g,()=>{sfx('tap');sel=+g.dataset.p;paint()}));
+    $$('[data-q]',box).forEach(x=>x.onclick=()=>{sfx('tap');sel=+x.dataset.q;paint()});
+    $$('[data-j]',box).forEach(x=>x.onclick=()=>{const p=ppl[sel],ja=x.dataset.j==='1',ok=ja===(p.k==='ok');if(ok)goed++;res[sel]=ja;sfx(ok?'ok':'no');sel=-1;
+      paint(ok?OKN('<b>Goed!</b> '+uitleg(p)):NON('<b>Niet goed.</b> '+uitleg(p)))});
+    if(klaar)$('#wn',box).onclick=()=>{sfx('tap');nieuw()}}
+  nieuw()}
+/* 4. scherp, recht of stomp */
+function wSoort(box){let a=60;
+  const paint=()=>{const c=cls(a);$('#sf',box).innerHTML=FIGC(plan({bells:[{a,r:3,alab:true}],aria:'Een kijkhoek van '+a+' graden'}));
+    $('#sv',box).innerHTML='De kijkhoek is <span class="kw">'+a+'°</span>. Dat is een <b>'+ADJ[c]+' hoek</b>.';
+    $('#sx',box).textContent=c==='scherp'?'Kleiner dan 90°.':c==='stomp'?'Groter dan 90°.':'Precies 90°. Het teken is een vierkantje.';
+    $('#ss',box).value=a;$$('[data-g]',box).forEach(x=>x.classList.toggle('sel',+x.dataset.g===a))};
+  box.innerHTML='<div id="sf"></div><div class="verd" id="sv"></div><p class="note center" id="sx" style="margin:0"></p><input class="slider" id="ss" type="range" min="20" max="175" step="5" value="'+a+'" aria-label="Maak de kijkhoek groter of kleiner">'+chipsH([45,90,135],-1,'data-g',x=>x+'°');
+  $('#ss',box).oninput=e=>{a=+e.target.value;paint()};$$('[data-g]',box).forEach(x=>x.onclick=()=>{sfx('tap');a=+x.dataset.g;paint()});paint()}
+/* 5. zoek de verschillen tussen twee deurbellen */
+const NAMEN=[['Sam','Noor'],['Bo','Lina'],['Daan','Fatima'],['Mo','Iris'],['Tim','Sara']];
+const HOEKEN=[100,110,120,130,140,150,160];
+function paar(kind){const nm=pick(NAMEN),a1=pick(HOEKEN),r1=pick([2,3,4]);let a2=a1,r2=r1;
+  if(kind!=='ver')a2=pick(HOEKEN.filter(x=>Math.abs(x-a1)>=20));if(kind!=='hoek')r2=pick([2,3,4,5].filter(x=>x!==r1));
+  return [{n:nm[0],a:a1,r:r1},{n:nm[1],a:a2,r:r2}]}
+function wVgl(box){let A,B2,kies,klaar,vorig='';
+  const nieuw=()=>{let k;do{k=pick(['hoek','ver','beide'])}while(k===vorig);vorig=k;[A,B2]=paar(k);kies={hoek:false,ver:false};klaar=false;paint()};
+  function paint(){const fig=(X,col)=>'<div style="flex:1 1 230px;min-width:0"><p class="center" style="margin:4px 0 0;font-weight:700;color:'+col+'">De deurbel van '+X.n+'</p>'+FIGC(plan({bells:[{a:X.a,r:X.r,alab:true,rlab:true,col}],max:280,aria:'De deurbel van '+X.n+': kijkhoek '+X.a+' graden, afstand '+fm(X.r)+' meter'}))+'</div>';
+    const dh=A.a!==B2.a,dv=A.r!==B2.r;
+    let h='<div style="display:flex;flex-wrap:wrap;gap:6px">'+fig(A,C.BLUE)+fig(B2,C.RO)+'</div>';
+    h+='<div class="say">Wat is <b>anders</b>? Tik op alles wat anders is. Tik daarna op Controleer.</div>';
+    h+='<div class="chips">'+[['hoek','De kijkhoek'],['ver','De afstand']].map(k=>'<button type="button" class="c2'+(kies[k[0]]?' sel':'')+'" data-k="'+k[0]+'" aria-pressed="'+kies[k[0]]+'"'+(klaar?' disabled':'')+'>'+k[1]+'</button>').join('')+'</div>';
+    if(klaar){const ok=kies.hoek===dh&&kies.ver===dv;
+      const t='De kijkhoek is '+(dh?'<b>anders</b>: '+A.a+'° en '+B2.a+'°.':'hetzelfde: '+A.a+'°.')+'<br>De afstand is '+(dv?'<b>anders</b>: '+fm(A.r)+' m en '+fm(B2.r)+' m.':'hetzelfde: '+fm(A.r)+' m.');
+      h+=(ok?OKN('<b>Goed!</b><br>'+t):NON('<b>Kijk nog eens.</b><br>'+t))+'<div class="row" style="justify-content:center"><button class="btn" id="vn" type="button">Nieuwe deurbellen</button></div>'}
+    else h+='<div class="row" style="justify-content:center"><button class="btn" id="vgc" type="button">Controleer</button></div>';
+    box.innerHTML=h;
+    if(!klaar){$$('[data-k]',box).forEach(x=>x.onclick=()=>{sfx('tap');kies[x.dataset.k]=!kies[x.dataset.k];paint()});
+      $('#vgc',box).onclick=()=>{klaar=true;sfx(kies.hoek===dh&&kies.ver===dv?'ok':'no');paint()}}
+    else $('#vn',box).onclick=()=>{sfx('tap');nieuw()}}
+  nieuw()}
+/* 6. het tweede been tekenen met de geodriehoek */
+const TEK=[120,135,150];
+function wTeken(box){let i=0,st=0,ab=['A','B'],msg='';
+  const STB=['Leg de geodriehoek neer','Zet de stip','','Nog een keer'];
+  function paint(){const a=TEK[i];
+    const tx=['Het rode been is al getekend. De deurbel is het hoekpunt. Jij tekent een kijkhoek van <b>'+a+'°</b>.',
+      'Leg het midden (0) van je geodriehoek op de deurbel. De lange rand ligt precies op het rode been.',
+      'Waar zet je de stip voor <b>'+a+'°</b>? Tel vanaf de 0 die op het rode been ligt.',
+      'Haal de geodriehoek weg. Trek een lijn van de deurbel door de stip. Nu heb je een kijkhoek van <b>'+a+'°</b>.'][st];
+    let h='<p class="note center" style="margin:0">Kies een kijkhoek</p>'+chipsH(TEK,a,'data-t',x=>x+'°')+geoFig({a,st,ab,tap:st===2,aria:'Een rood been'+(st===1?' met een geodriehoek erop':st===2?' met een geodriehoek en twee stippen':st===3?' en een tweede been: een kijkhoek van '+a+' graden':'')})+(msg||'')+'<div class="say">'+tx+'</div>';
+    if(st===2)h+='<div class="row" style="justify-content:center">'+['a','b'].map(k=>'<button class="btn alt" type="button" data-s="'+k+'">Stip '+(k==='a'?ab[0]:ab[1])+'</button>').join('')+'</div>';
+    else h+='<div class="row" style="justify-content:center"><button class="btn" id="tn" type="button">'+STB[st]+'</button></div>';
+    box.innerHTML=h;
+    $$('[data-t]',box).forEach(x=>x.onclick=()=>{sfx('tap');i=TEK.indexOf(+x.dataset.t);st=0;msg='';paint()});
+    const kies=k=>{if(k==='a'){sfx('ok');st=3;msg=OKN('<b>Goed!</b> '+a+'° is stomp. De hoek staat wijd open.')}else{sfx('no');msg=NON('<b>Kijk nog eens.</b> Bij deze stip wordt de hoek <b>'+(180-a)+'°</b>. Die hoek is scherp. Je wilt '+a+'°: een stompe hoek. Tel vanaf de 0 op het rode been.')}paint()};
+    $$('[data-s]',box).forEach(x=>{if(x.tagName==='BUTTON')x.onclick=()=>kies(x.dataset.s);else tapG(x,()=>kies(x.dataset.s))});
+    const nx=$('#tn',box);if(nx)nx.onclick=()=>{sfx('tap');msg='';if(st>=3){st=0;i=(i+1)%TEK.length}else{st++;if(st===2)ab=shuffle(['A','B'])}paint()}}
+  paint()}
+/* 7. de boog tekenen met de passer */
+function wPasser(box){let t={a:120,r:4},cm=2,klaar=false;
+  const nieuw=()=>{let n;do{n={a:pick([110,120,130,140]),r:pick([3,4,5])}}while(n.r===t.r);t=n;cm=2;klaar=false;opbouw()};
+  const fig=()=>{const ok=klaar&&cm===t.r,bells=[{a:t.a,r:8,fill:false,arc:false}];if(klaar)bells.push({a:t.a,r:cm,legs:false,dash:false,op:.18,col:ok?C.GR:C.OR});
+    $('#pf',box).innerHTML=FIGC(plan({bells,aria:'Een kijkhoek met twee benen'+(klaar?' en een boog van '+fm(cm)+' centimeter':'')}))};
+  const knop=()=>{const ok=cm===t.r;$('#pb',box).innerHTML=!klaar?'<div class="row" style="justify-content:center"><button class="btn" id="ptk" type="button">Teken de boog</button></div>'
+      :(ok?OKN('<b>Goed!</b> De boog is '+fm(cm)+' cm. Dat is '+fm(cm)+' m in het echt.'):NON('Je boog is '+fm(cm)+' cm. Dat is '+fm(cm)+' m in het echt. De deurbel kijkt '+t.r+' m ver. Zet de passer op '+t.r+' cm.'))
+       +'<div class="row" style="justify-content:center">'+(ok?'<button class="btn" id="pn" type="button">Nieuwe deurbel</button>':'<button class="btn" id="pa" type="button">Probeer opnieuw</button>')+'</div>';
+    $('#ps',box).disabled=klaar;
+    if(!klaar)$('#ptk',box).onclick=()=>{klaar=true;sfx(cm===t.r?'ok':'no');fig();knop()};
+    else if(ok)$('#pn',box).onclick=()=>{sfx('tap');nieuw()};else $('#pa',box).onclick=()=>{sfx('tap');klaar=false;fig();knop()}};
+  function opbouw(){box.innerHTML='<div class="say">De deurbel kijkt <b>'+t.r+' m</b> ver. Op de tekening is <b>1 m precies 1 cm</b>.</div><div id="pf"></div><div id="pp">'+passerFig(cm)+'</div>'
+      +'<input class="slider" id="ps" type="range" min="1" max="6" step="0.5" value="'+cm+'" aria-label="Zet de passer verder open of dichter"><div id="pb"></div>';
+    $('#ps',box).oninput=e=>{cm=+e.target.value;$('#pp',box).innerHTML=passerFig(cm)};fig();knop()}
+  opbouw()}
+/* 8. welk stuk ziet de deurbel? */
+function wKleur(box){let t,nr,keuze=null,vorig=0;
+  const nieuw=()=>{let a;do{a=pick([90,100,110,120,130])}while(a===vorig);vorig=a;t={a,r:pick([2.5,3,3.5])};nr=shuffle([1,2,3]);keuze=null;paint()};
+  function paint(){const h2=t.a/2,R=t.r*PK,B=PB,fin=keuze==='in',reg={in:nr[0],uit:nr[1],kant:nr[2]};
+    const bells=[{a:t.a,r:12,fill:false,arc:false,col:C.INK,w:3},{a:t.a,r:t.r,legs:false,dash:false,col:C.INK,fc:fin?C.RO:'#fff',op:fin?.4:.01}];
+    const tag=(p,n,k)=>'<g class="vdp" data-r="'+k+'" role="button" tabindex="0" aria-label="Stuk '+n+'" style="cursor:pointer"><circle cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="15" fill="#fff" stroke="'+(keuze===k?(k==='in'?C.GR:C.RO):C.BLUE)+'" stroke-width="3"/>'+TX([p[0],p[1]+.5],String(n),C.BLUE,'lt')+'</g>';
+    const pin=PT(B,90,R*.55),puit=PT(B,90,Math.min(R+34,PH-B[1]-18)),pk=PT(B,(90-h2)/2,110);
+    const top=tag(pin,reg.in,'in')+tag(puit,reg.uit,'uit')+tag(pk,reg.kant,'kant');
+    let h=FIGC(plan({bells,top,aria:'Een kijkhoek met een boog. Er zijn drie stukken: 1, 2 en 3.'}));
+    if(keuze)h+=fin?OKN('<b>Goed!</b> Dit stuk ligt tussen de twee benen én binnen de boog. Dat ziet de deurbel.'):NON(keuze==='uit'?'<b>Niet goed.</b> Dat stuk ligt wel tussen de benen, maar buiten de boog. Daar is het te ver weg.':'<b>Niet goed.</b> Dat stuk ligt niet tussen de twee benen. Daar kijkt de deurbel niet.');
+    if(fin)h+='<div class="row" style="justify-content:center"><button class="btn" id="kn" type="button">Nieuwe tekening</button></div>';
+    else h+='<div class="say">Welk stuk ziet de deurbel? Tik op 1, 2 of 3.</div><div class="row" style="justify-content:center">'+[1,2,3].map(n=>{const k=Object.keys(reg).find(x=>reg[x]===n);return '<button class="btn alt" type="button" data-r="'+k+'">Stuk '+n+'</button>'}).join('')+'</div>';
+    box.innerHTML=h;
+    const kies=k=>{if(fin)return;keuze=k;sfx(k==='in'?'ok':'no');paint()};
+    $$('[data-r]',box).forEach(x=>{if(x.tagName==='BUTTON')x.onclick=()=>kies(x.dataset.r);else tapG(x,()=>kies(x.dataset.r))});
+    const kn=$('#kn',box);if(kn)kn.onclick=()=>{sfx('tap');nieuw()}}
+  nieuw()}
+/* 9. hokjes tellen: hoe groot is het gebied? */
+function cellen(b,col){let s='';for(let x=-7;x<7;x++)for(let y=0;y<7;y++){if(ziet(b,{x:x+.5,y:y+.5}))s+='<rect x="'+f1(PB[0]+x*PK+1.5)+'" y="'+f1(PB[1]+y*PK+1.5)+'" width="'+(PK-3)+'" height="'+(PK-3)+'" rx="3" fill="'+col+'" fill-opacity=".22"/>'}return s}
+function wHokjes(box){let a=120,r=3;
+  const paint=()=>{const b={a,r,alab:true,rlab:true,op:.1};b.under=cellen(b,C.BLUE);
+    $('#gf',box).innerHTML=FIGC(plan({grid:true,bells:[b],aria:'Een kijkhoek van '+a+' graden en '+fm(r)+' meter op een rooster met hokjes'}));
+    $('#gv',box).innerHTML='Ongeveer <span class="kw">'+hokjes(b)+' hokjes</span>';
+    $('#ga',box).value=a;$('#gr',box).value=r;$('#gat',box).textContent=a+'°';$('#grt',box).textContent=fm(r)+' m'};
+  box.innerHTML='<div id="gf"></div><div class="verd" id="gv"></div><p class="note center" style="margin:0">Een hokje is 1 m bij 1 m. Tel een hokje als het midden in het gebied ligt.</p>'
+    +'<p style="margin:8px 0 0"><b>Kijkhoek: <span id="gat"></span></b></p><input class="slider" id="ga" type="range" min="40" max="180" step="10" value="'+a+'" aria-label="Kijkhoek">'
+    +'<p style="margin:4px 0 0"><b>Afstand: <span id="grt"></span></b></p><input class="slider" id="gr" type="range" min="1" max="5" step="0.5" value="'+r+'" aria-label="Afstand">';
+  $('#ga',box).oninput=e=>{a=+e.target.value;paint()};$('#gr',box).oninput=e=>{r=+e.target.value;paint()};paint()}
+/* 10. wie ziet het meest? eerst kiezen, dan kijken */
+const PAREN=[[{n:'Sam',a:170,r:2},{n:'Noor',a:110,r:4}],[{n:'Bo',a:150,r:3},{n:'Lina',a:90,r:3}],[{n:'Mo',a:90,r:5},{n:'Iris',a:160,r:3}],[{n:'Daan',a:120,r:2.5},{n:'Fatima',a:120,r:4}]];
+function wMeest(box){let i=0,keuze=null;
+  function paint(){const P=PAREN[i],X=P[0],Y=P[1],bx={a:X.a,r:X.r,col:C.BLUE,op:.12},by={a:Y.a,r:Y.r,col:C.RO,op:.12},nx=hokjes(bx),ny=hokjes(by),win=nx>ny?0:1;
+    let h='<div class="say"><b style="color:'+C.BLUE+'">'+X.n+'</b>: kijkhoek '+X.a+'°, afstand '+fm(X.r)+' m.<br><b style="color:'+C.RO+'">'+Y.n+'</b>: kijkhoek '+Y.a+'°, afstand '+fm(Y.r)+' m.</div>';
+    if(keuze==null){h+='<div class="say">Wie ziet het grootste gebied? Wat denk jij?</div><div class="row" style="justify-content:center">'+P.map((p,k)=>'<button class="btn alt" type="button" data-m="'+k+'">'+p.n+'</button>').join('')+'</div>'}
+    else{bx.under=cellen(bx,C.BLUE);by.under=cellen(by,C.RO);
+      h+=FIGC(plan({grid:true,bells:[bx,by],aria:'Twee gebieden op een rooster: blauw van '+X.n+' en rood van '+Y.n}));
+      h+='<p class="center" style="margin:0"><b style="color:'+C.BLUE+'">'+X.n+': ongeveer '+nx+' hokjes</b> · <b style="color:'+C.RO+'">'+Y.n+': ongeveer '+ny+' hokjes</b></p>';
+      h+=(keuze===win?OKN('<b>Goed!</b> '+P[win].n+' ziet het grootste gebied.'):NON('<b>Kijk naar de hokjes.</b> '+P[win].n+' ziet het grootste gebied.'))+'<div class="row" style="justify-content:center"><button class="btn" id="mn" type="button">Nieuwe deurbellen</button></div>'}
+    box.innerHTML=h;
+    $$('[data-m]',box).forEach(x=>x.onclick=()=>{keuze=+x.dataset.m;sfx(keuze===win?'ok':'no');paint()});
+    const mn=$('#mn',box);if(mn)mn.onclick=()=>{sfx('tap');i=(i+1)%PAREN.length;keuze=null;paint()}}
+  paint()}
+/* 11. voordeel of nadeel? en 12. mag dat? (kaartjes één voor één) */
+const VN=[['Je ziet op je telefoon wie er voor de deur staat.','v'],['Je kunt met de bezorger praten, ook als je niet thuis bent.','v'],['Een inbreker ziet de camera. Misschien loopt hij dan door.','v'],['De beelden kunnen helpen om een dief te vinden.','v'],['Een videodeurbel kost geld.','n'],['Mensen op straat worden gefilmd. Ze willen dat misschien niet.','n'],['Je hebt wifi en een app nodig.','n'],['Soms moet je de batterij opladen.','n']];
+const MAG=[['De camera filmt alleen je eigen voordeur en je eigen tuin.','w','Dat mag. Je filmt alleen wat van jou is.'],['De camera filmt de hele stoep en de straat.','n','Dat mag niet. Je mag de straat niet filmen.'],['De camera filmt de voordeur van de buren.','n','Dat mag niet. Het huis van de buren is niet van jou.'],['De camera filmt mensen die over straat lopen.','n','Dat mag niet. Je mag de straat niet filmen.'],['Je draait de camera zo, dat hij alleen je eigen pad ziet.','w','Dat mag. Zo film je de straat niet.']];
+function kaartjes(box,list,knop,uit){let i=0,goed=0,ant=null;
+  function paint(){if(i>=list.length){box.innerHTML='<div class="say"><b>Klaar!</b> Je had '+goed+' van de '+list.length+' goed.</div><div class="row" style="justify-content:center"><button class="btn" id="ko" type="button">Opnieuw</button></div>';$('#ko',box).onclick=()=>{sfx('tap');list=shuffle(list.slice());i=0;goed=0;ant=null;paint()};return}
+    const k=list[i];let h='<p class="note center" style="margin:0">Kaartje '+(i+1)+' van '+list.length+'</p><div class="say" style="font-size:1.15rem"><b>'+k[0]+'</b></div>';
+    if(ant==null)h+='<div class="row" style="justify-content:center">'+knop.map(b=>'<button class="btn alt" type="button" data-a="'+b[0]+'">'+b[1]+'</button>').join('')+'</div>';
+    else{const ok=ant===k[1];h+=(ok?OKN('<b>Goed!</b> '+uit(k)):NON('<b>Niet goed.</b> '+uit(k)))+'<div class="row" style="justify-content:center"><button class="btn" id="kv" type="button">'+(i<list.length-1?'Volgende kaartje':'Klaar')+'</button></div>'}
+    box.innerHTML=h;
+    $$('[data-a]',box).forEach(x=>x.onclick=()=>{ant=x.dataset.a;if(ant===k[1])goed++;sfx(ant===k[1]?'ok':'no');paint()});
+    const kv=$('#kv',box);if(kv)kv.onclick=()=>{sfx('tap');i++;ant=null;paint()}}
+  list=shuffle(list.slice());paint()}
+function wVN(box){const v=shuffle(VN.filter(x=>x[1]==='v')).slice(0,3),n=shuffle(VN.filter(x=>x[1]==='n')).slice(0,3);
+  kaartjes(box,v.concat(n),[['v','\u{1F44D} Voordeel'],['n','\u{1F44E} Nadeel']],k=>k[1]==='v'?'Dit is iets goeds: een voordeel.':'Dit is niet fijn: een nadeel.')}
+function wMag(box){kaartjes(box,MAG,[['w','✔ Mag wel'],['n','✘ Mag niet']],k=>k[2])}
+const WID={hoek:wHoek,ver:wVer,wie:wWie,soort:wSoort,vgl:wVgl,teken:wTeken,passer:wPasser,kleur:wKleur,hokjes:wHokjes,meest:wMeest,vn:wVN,mag:wMag};
+
+/* ---------- vragen ---------- */
+const AS=[100,110,120,130,135,140,150,160,170];
+function degOpts(ans,cand){const s=[ans];shuffle(cand.filter(x=>x>0&&x<=180&&x!==ans)).forEach(x=>{if(s.length<4&&!s.includes(x))s.push(x)});return shuffle(s).map(v=>O(String(v),v+'°'))}
+function mOpts(ans,cand){const s=[ans];shuffle(cand.filter(x=>x>0&&x!==ans)).forEach(x=>{if(s.length<4&&!s.includes(x))s.push(x)});return shuffle(s).map(v=>O(String(v),fm(v)+' m'))}
+const ZIE_OPT=()=>[O('ok','Ja, hij staat in het gebied'),O('ver','Nee, hij staat te ver weg'),O('kant','Nee, hij staat naast de kijkhoek')];
+const ZIE_TIP={ok:'De persoon staat binnen de twee benen én binnen de boog. Dan ziet de deurbel hem.',ver:'De persoon staat wel tussen de benen, maar verder weg dan de boog. Dan ziet de deurbel hem niet.',kant:'De persoon staat niet tussen de twee benen. Dan ziet de deurbel hem niet.'};
+const ZIE_SHOW={ok:'Ja, in het gebied',ver:'Nee, te ver weg',kant:'Nee, naast de kijkhoek'};
+/* twee deurbellen naast elkaar aan één muur (voor vergelijken) */
+function tweeFig(X,Y,o,K){o=o||{};K=K||26;const bx=Object.assign({at:[84,PB[1]],col:C.BLUE},X,o),by=Object.assign({at:[236,PB[1]],col:C.RO},Y,o),R=Math.max(X.r,Y.r)*K;
+  return FIGC(plan({K,H:Math.round(PB[1]+R+14),doors:[[84,'A',C.BLUE],[236,'B',C.RO]],bells:[bx,by],aria:'Twee deurbellen naast elkaar: A en B'}))}
+const VOOR=VN.filter(x=>x[1]==='v').map(x=>x[0]),NA=VN.filter(x=>x[1]==='n').map(x=>x[0]);
+const M={
+ /* onderdeel 1 */
+ kh:()=>{const a=pick(AS),r=pick([2,3,4,5]);return{key:'kh'+a+'-'+r,type:'mc',text:'Hoe groot is de kijkhoek van deze deurbel?',fig:FIGC(plan({bells:[{a,r,alab:true,rlab:true}]})),opts:degOpts(a,[180-a,a+10,a-10,a+20,a-20]),ans:String(a),tip:'De kijkhoek staat bij de deurbel. Het is het getal met het rondje (°).',show:a+'°'}},
+ af:()=>{const a=pick(AS),r=pick([2,2.5,3,4,5]);return{key:'af'+a+'-'+r,type:'mc',text:'Hoe ver kan deze deurbel kijken?',say:'Hoe ver kan deze deurbel kijken? Kies het aantal meter.',fig:FIGC(plan({bells:[{a,r,alab:true,rlab:true}]})),opts:mOpts(r,[r+1,r-1,r+2,r*2,r-.5]),ans:String(r),tip:'Kijk bij de boog. Daar staat het getal met m (meter).',show:fm(r)+' m'}},
+ zie:()=>{const k=pick(['ok','ver','kant']),b={a:k==='kant'?pick([90,100,110,120]):pick([100,120,140,160]),r:k==='ver'?pick([2,2.5,3]):pick([3,3.5,4])},p=persOf(b,k);if(!p)return null;
+   return{key:'zi'+k+b.a+b.r+p.x+p.y,type:'mc',text:'Ziet de deurbel persoon P?',fig:FIGC(plan({bells:[{a:b.a,r:b.r,alab:true,rlab:true}],ppl:[{x:p.x,y:p.y,n:'P'}]})),opts:ZIE_OPT(),ans:k,tip:ZIE_TIP[k],show:ZIE_SHOW[k]}},
+ wie:()=>{const b={a:pick([100,110,120,130]),r:pick([3,3.5,4])},wel=Math.random()<.5,kinds=wel?['ok',pick(['ver','kant']),pick(['ver','kant'])]:['ok','ok',pick(['ver','kant'])],ppl=[];
+   for(const k of shuffle(kinds)){const p=persOf(b,k,ppl);if(!p)return null;p.k=k;ppl.push(p)}
+   ppl.forEach((p,i)=>p.n='ABC'[i]);const one=ppl.find(p=>wel?p.k==='ok':p.k!=='ok');
+   return{key:'wi'+(wel?1:0)+b.a+b.r+ppl.map(p=>p.x+'/'+p.y).join(),type:'mc',text:wel?'Welke persoon ziet de deurbel?':'Welke persoon ziet de deurbel <b>niet</b>?',fig:FIGC(plan({bells:[{a:b.a,r:b.r,alab:true,rlab:true}],ppl})),opts:ppl.map(p=>O(p.n,'Persoon '+p.n)),ans:one.n,tip:wel?'De deurbel ziet alleen wie binnen de twee benen én binnen de boog staat.':'Zoek de persoon die buiten de boog staat, of naast de kijkhoek.',show:'Persoon '+one.n}},
+ ver:()=>{const R=pick([2,3,4,5]),D=pick([R-1,R+1,R,R-.5,R+.5,R+2].filter(x=>x>=1)),ja=D<=R;return{key:'ve'+R+'-'+D,type:'mc',two:true,text:'Een deurbel kijkt '+R+' m ver. Een bezorger staat '+fm(D)+' m recht voor de deur. Ziet de deurbel de bezorger?',say:'Een deurbel kijkt '+R+' meter ver. Een bezorger staat '+fm(D)+' meter recht voor de deur. Ziet de deurbel de bezorger?',opts:[O('ja','Ja'),O('nee','Nee')],ans:ja?'ja':'nee',tip:D===R?'Precies '+R+' m: dat is de grootste afstand. De deurbel ziet hem nog net.':ja?fm(D)+' m is minder ver dan '+R+' m. De bezorger staat binnen de boog.':fm(D)+' m is verder dan '+R+' m. De bezorger staat buiten de boog.',show:ja?'Ja':'Nee'}},
+ /* onderdeel 2 */
+ soort:()=>{const a=pick([30,45,60,75,90,105,120,135,150,166,170]),c=cls(a);return{key:'so'+a,type:'mc',text:'Een deurbel heeft een kijkhoek van '+a+'°. Is dat een scherpe, rechte of stompe hoek?',opts:O3(),ans:c,tip:'Kleiner dan 90° is scherp. Precies 90° is recht. Groter dan 90° is stomp.',show:c}},
+ soortf:()=>{const a=pick([40,55,70,90,90,115,135,160]),c=cls(a);return{key:'sf'+a,type:'mc',text:'Kijk naar de kijkhoek. Is hij scherp, recht of stomp?',fig:FIGC(plan({bells:[{a,r:3,mark:true}]})),opts:O3(),ans:c,tip:'Vergelijk met een rechte hoek (90°), zoals de hoek van een blad papier. Past hij erin? Dan is hij scherp. Steekt hij eruit? Dan is hij stomp.',show:c}},
+ groot:()=>{let a1,a2;do{a1=pick([60,80,100,120,140,160]);a2=pick([60,80,100,120,140,160])}while(Math.abs(a1-a2)<30);const ans=a1>a2?'A':'B';
+   return{key:'gr'+a1+'-'+a2,type:'mc',two:true,text:'Welke deurbel heeft de grootste kijkhoek?',fig:tweeFig({a:a1,r:2.3},{a:a2,r:2.3},{mark:true}),opts:[O('A','Deurbel A'),O('B','Deurbel B')],ans,tip:'De grootste kijkhoek staat het wijdst open. Die deurbel kijkt het breedst.',show:'Deurbel '+ans}},
+ verder:()=>{let k=pick(['A','B','beide','geen']),R1,R2,D;
+   const uit=()=>{const a=D<=R1,b=D<=R2;return a&&b?'beide':a?'A':b?'B':'geen'};
+   for(let i=0;i<99;i++){R1=pick([2,3,4,5]);R2=pick([2,3,4,5].filter(x=>x!==R1));D=pick([1,1.5,2.5,3.5,4.5,6]);if(uit()===k)break}
+   k=uit();const t={A:'Alleen A',B:'Alleen B',beide:'Allebei',geen:'Geen van beide'};
+   return{key:'vd'+R1+R2+D,type:'mc',text:'Deurbel A kijkt '+R1+' m ver. Deurbel B kijkt '+R2+' m ver. Een bezorger staat '+fm(D)+' m recht voor de deur. Welke deurbel ziet hem?',say:'Deurbel A kijkt '+R1+' meter ver. Deurbel B kijkt '+R2+' meter ver. Een bezorger staat '+fm(D)+' meter recht voor de deur. Welke deurbel ziet hem?',opts:['A','B','beide','geen'].map(x=>O(x,t[x])),ans:k,tip:'Vergelijk '+fm(D)+' m met '+R1+' m en met '+R2+' m. Staat hij niet verder weg dan de afstand? Dan ziet de deurbel hem.',show:t[k]}},
+ verschil:()=>{const k=pick(['hoek','ver','beide']),P=paar(k),t={hoek:'Alleen de kijkhoek',ver:'Alleen de afstand',beide:'De kijkhoek én de afstand'};
+   return{key:'vs'+P.map(p=>p.a+'-'+p.r).join('/'),type:'mc',text:'Wat is anders bij deze twee deurbellen?<br><span style="color:'+C.BLUE+'">'+P[0].n+': kijkhoek '+P[0].a+'°, afstand '+P[0].r+' m.</span><br><span style="color:'+C.RO+'">'+P[1].n+': kijkhoek '+P[1].a+'°, afstand '+P[1].r+' m.</span>',
+     say:'Wat is anders bij deze twee deurbellen? '+P[0].n+': kijkhoek '+P[0].a+' graden, afstand '+P[0].r+' meter. '+P[1].n+': kijkhoek '+P[1].a+' graden, afstand '+P[1].r+' meter.',opts:['hoek','ver','beide'].map(x=>O(x,t[x])).concat([O('niets','Niets')]),ans:k,tip:'Vergelijk eerst de twee kijkhoeken. Vergelijk daarna de twee afstanden.',show:t[k]}},
+ /* onderdeel 3 */
+ straal:()=>{const R=pick([2,3,4,5,6]);return{key:'st'+R,type:'num',text:'Een deurbel kijkt '+R+' m ver. Op je tekening is 1 m precies 1 cm. Hoe groot maak je de boog met je passer?',say:'Een deurbel kijkt '+R+' meter ver. Op je tekening is 1 meter precies 1 centimeter. Hoe groot maak je de boog met je passer?',unit:'cm',ex:'3',ans:R,tip:'1 m in het echt is 1 cm op de tekening. Dus '+R+' m is '+R+' cm.',show:R+' cm'}},
+ schaal:()=>{const N=pick([2,3,4,5,6]);return{key:'sc'+N,type:'mc',text:'Je passer staat op '+N+' cm. Op de tekening is 1 cm precies 1 m. Hoe ver kijkt de deurbel in het echt?',say:'Je passer staat op '+N+' centimeter. Op de tekening is 1 centimeter precies 1 meter. Hoe ver kijkt de deurbel in het echt?',opts:shuffle([O('a',N+' m'),O('b',N+' cm'),O('c',(N*10)+' m'),O('d',(N+1)+' m')]),ans:'a',tip:'1 cm op de tekening is 1 m in het echt. Dus '+N+' cm is '+N+' m.',show:N+' m'}},
+ punt:()=>({key:'pu',type:'mc',text:'Je tekent de boog met je passer. Waar zet je de punt van de passer?',opts:shuffle([O('goed','Op de deurbel: het hoekpunt'),O('a','Aan het eind van een been'),O('b','Midden in het gebied'),O('c','Op de muur, naast de deur')]),ans:'goed',tip:'De boog moet overal even ver van de deurbel zijn. Daarom zet je de punt op de deurbel.',show:'op de deurbel'}),
+ stip:()=>{const a=pick([110,120,130,135,140,150]),ab=shuffle(['A','B']);return{key:'sp'+a+ab[0],type:'mc',two:true,text:'Je tekent een kijkhoek van '+a+'°. Bij welke stip trek je het tweede been?',fig:geoFig({a,st:2,ab}),opts:[O(ab[0],'Stip '+ab[0]),O(ab[1],'Stip '+ab[1])].sort((x,y)=>x.v<y.v?-1:1),ans:ab[0],tip:'Tel vanaf de 0 die op het rode been ligt. '+a+'° is een stompe hoek: de hoek staat wijd open.',show:'Stip '+ab[0]}},
+ volg:()=>({key:'vg',type:'order',text:'Zet de stappen in de goede volgorde. Tik ze één voor één aan.',cards:['Leg het midden van je geodriehoek op de deurbel','Zet een stip bij het goede getal','Trek een lijn van de deurbel door de stip','Teken met de passer de boog'].map((h,i)=>({h,r:i})),tip:'Eerst de geodriehoek neerleggen. Dan de stip. Dan het tweede been. Als laatste de boog.',show:'geodriehoek, stip, been, boog'}),
+ /* onderdeel 4 */
+ meest:()=>{let X,Y;for(let i=0;i<99;i++){X={a:pick([90,110,130,150,170]),r:pick([2,2.5,3,3.5,4])};Y={a:pick([90,110,130,150,170]),r:pick([2,2.5,3,3.5,4])};const p=X.a*X.r*X.r,q=Y.a*Y.r*Y.r;if(Math.max(p,q)/Math.min(p,q)>=1.6)break}
+   const ans=X.a*X.r*X.r>Y.a*Y.r*Y.r?'A':'B';
+   return{key:'me'+X.a+X.r+Y.a+Y.r,type:'mc',two:true,text:'Welke deurbel ziet het grootste gebied?<br><span style="color:'+C.BLUE+'">A: kijkhoek '+X.a+'°, afstand '+fm(X.r)+' m.</span><br><span style="color:'+C.RO+'">B: kijkhoek '+Y.a+'°, afstand '+fm(Y.r)+' m.</span>',
+     say:'Welke deurbel ziet het grootste gebied? A: kijkhoek '+X.a+' graden, afstand '+fm(X.r)+' meter. B: kijkhoek '+Y.a+' graden, afstand '+fm(Y.r)+' meter.',
+     fig:tweeFig({a:X.a,r:X.r},{a:Y.a,r:Y.r},{op:.22},16),opts:[O('A','Deurbel A'),O('B','Deurbel B')],ans,tip:'Kijk naar de kijkhoek én naar de afstand. Welk gebied is het grootst?',show:'Deurbel '+ans}},
+ meest2:()=>{const k=pick(['hoek','ver','zelfde']);let X,Y;
+   if(k==='hoek'){const r=pick([2,3,4]),a=shuffle([90,110,130,150,170]);X={a:a[0],r};Y={a:a[1],r}}
+   else if(k==='ver'){const a=pick([90,120,150]),r=shuffle([2,3,4,5]);X={a,r:r[0]};Y={a,r:r[1]}}
+   else{const a=pick([100,120,140]),r=pick([2,3,4]);X={a,r};Y={a,r}}
+   const ans=k==='zelfde'?'gelijk':X.a*X.r*X.r>Y.a*Y.r*Y.r?'A':'B';
+   return{key:'m2'+X.a+X.r+Y.a+Y.r,type:'mc',text:'Deurbel A: kijkhoek '+X.a+'°, afstand '+X.r+' m.<br>Deurbel B: kijkhoek '+Y.a+'°, afstand '+Y.r+' m.<br>Welke deurbel ziet het grootste gebied?',say:'Deurbel A: kijkhoek '+X.a+' graden, afstand '+X.r+' meter. Deurbel B: kijkhoek '+Y.a+' graden, afstand '+Y.r+' meter. Welke deurbel ziet het grootste gebied?',opts:[O('A','Deurbel A'),O('B','Deurbel B'),O('gelijk','Ze zijn even groot')],ans,
+     tip:k==='hoek'?'De afstand is hetzelfde. De grootste kijkhoek geeft het breedste gebied.':k==='ver'?'De kijkhoek is hetzelfde. De grootste afstand geeft het langste gebied.':'De kijkhoek en de afstand zijn hetzelfde. Dan zijn de gebieden even groot.',show:ans==='gelijk'?'even groot':'Deurbel '+ans}},
+ voor:()=>{const g=pick(VOOR),f=shuffle(NA).slice(0,2);return{key:'vo'+VOOR.indexOf(g)+f.map(x=>NA.indexOf(x)).join(),type:'mc',text:'Wat is een <b>voordeel</b> van een videodeurbel?',opts:shuffle([O('goed',g)].concat(f.map((x,i)=>O('f'+i,x)))),ans:'goed',tip:'Een voordeel is iets goeds. De andere zinnen zijn nadelen.',show:g}},
+ na:()=>{const g=pick(NA),f=shuffle(VOOR).slice(0,2);return{key:'na'+NA.indexOf(g)+f.map(x=>VOOR.indexOf(x)).join(),type:'mc',text:'Wat is een <b>nadeel</b> van een videodeurbel?',opts:shuffle([O('goed',g)].concat(f.map((x,i)=>O('f'+i,x)))),ans:'goed',tip:'Een nadeel is iets wat niet fijn is. De andere zinnen zijn voordelen.',show:g}},
+ wet:()=>{const v=pick([0,1,2]);
+   if(v===0)return{key:'we0',type:'mc',text:'Wat staat in je boek over de wet voor videodeurbellen?',opts:shuffle([O('goed','Je mag de straat niet filmen.'),O('a','Je mag de hele straat filmen.'),O('b','Je mag alleen \'s nachts filmen.'),O('c','Een videodeurbel is verboden.')]),ans:'goed',tip:'Voor een videodeurbel gelden de regels van een beveiligingscamera. Je mag de straat niet filmen.',show:'Je mag de straat niet filmen.'};
+   if(v===1)return{key:'we1',type:'mc',text:'De videodeurbel van Tim filmt de hele straat. Mag dat?',opts:shuffle([O('goed','Nee, je mag de straat niet filmen.'),O('a','Ja, dat mag altijd.'),O('b','Ja, als het licht is.')]),ans:'goed',tip:'Je mag met een videodeurbel de straat niet filmen.',show:'Nee'};
+   return{key:'we2',type:'mc',text:'Welke videodeurbel mag?',opts:shuffle([O('goed','Een deurbel die alleen je eigen voordeur filmt'),O('a','Een deurbel die de hele straat filmt'),O('b','Een deurbel die de voordeur van de buren filmt')]),ans:'goed',tip:'Je mag alleen filmen wat van jou is. De straat en het huis van de buren zijn niet van jou.',show:'alleen je eigen voordeur'}}
+};
+const mk=pl=>()=>build(pl,t=>M[t]());
+
+/* ---------- de les ---------- */
+const META={title:'5.6 De videodeurbel',intro:'Wiskunde is overal: ook bij een videodeurbel. Speel eerst met de knoppen. Maak daarna de opdrachten uit je boek stap voor stap. Aan het eind doe je een snelle toets.'};
+const PAD='Hoofdstuk 5 Hoeken · 5.6 Wiskunde is overal';
+const FIGINTRO=()=>FIGC(plan({bells:[{a:120,r:4}],ppl:[{x:.8,y:2.2,n:'A'}],tags:[[40,17,'huis'],[40,186,'straat']],aria:'Plattegrond van bovenaf. Boven het huis met de deur, onder de straat. Persoon A staat voor de deur.'}));
+const LV=[
+ {t:'Wat ziet de deurbel?',sub:'Kijkhoek en afstand',n:5,gen:mk(['kh','af','zie','wie','ver']),steps:[
+  {h:'Een deurbel met een camera',txt:'Een videodeurbel heeft een camera. Op je telefoon zie je wie er voor de deur staat.\nDeze tekening is van bovenaf: boven het huis, onder de straat.',fig:FIGINTRO},
+  {h:'De kijkhoek',txt:'De deurbel ziet alles binnen de <b>kijkhoek</b>.\nHet hoekpunt van de kijkhoek is de deurbel. Schuif en kijk.',w:'hoek'},
+  {h:'Hoe ver kijkt hij?',txt:'De deurbel kijkt niet heel ver. De <b>boog</b> laat zien hoe ver hij kijkt.\nSchuif en kijk naar bezorger P.',w:'ver'},
+  {h:'Ziet de deurbel jou?',txt:'De deurbel ziet je als je <b>tussen de twee benen</b> én <b>binnen de boog</b> staat.\nTik op een persoon. Wat denk jij?',w:'wie'}]},
+ {t:'Twee deurbellen',sub:'Scherp of stomp? Wat is anders?',n:5,gen:mk(['soort','soortf','groot','verder','verschil']),steps:[
+  {h:'Scherp, recht of stomp?',txt:'Scherp: kleiner dan 90°. Recht: precies 90°. Stomp: groter dan 90°.\nSchuif de kijkhoek en kijk.',w:'soort'},
+  {h:'Zoek de verschillen',txt:'Een verschil is iets wat <b>niet hetzelfde</b> is. Kijk naar de getallen bij de twee deurbellen.\nTik op wat anders is.',w:'vgl'}]},
+ {t:'Een kijkhoek tekenen',sub:'Geodriehoek en passer',n:5,gen:mk(['straal','schaal','punt','stip','volg']),steps:[
+  {h:'Het tweede been',txt:'Eén been is al getekend. Jij tekent het tweede been met je geodriehoek.\nTik steeds op de knop.',w:'teken'},
+  {h:'De boog met de passer',txt:'Met een passer teken je een boog. Op de tekening is 1 m precies 1 cm.\nZet de passer open en teken de boog.',w:'passer'},
+  {h:'Welk stuk kleur je?',txt:'De deurbel ziet alleen het stuk tussen de benen én binnen de boog.\nTik op het goede stuk.',w:'kleur'}]},
+ {t:'Welke ziet het meest?',sub:'Vergelijken, voordelen en de wet',n:5,gen:mk(['meest','meest2','voor','na','wet']),steps:[
+  {h:'Hoe groot is het gebied?',txt:'Een grotere kijkhoek maakt het gebied breder. Een grotere afstand maakt het gebied langer.\nSchuif en tel de hokjes.',w:'hokjes'},
+  {h:'Wie ziet het meest?',txt:'Kijk naar de kijkhoek én naar de afstand. Wat denk jij?\nKies en kijk dan naar de hokjes.',w:'meest'},
+  {h:'Voordeel of nadeel?',txt:'Een voordeel is iets goeds. Een nadeel is iets wat niet fijn is.\nTik op voordeel of nadeel.',w:'vn'},
+  {h:'Wat zegt de wet?',txt:'Voor een videodeurbel gelden de regels van een beveiligingscamera: je mag de straat niet filmen.\nMag het of mag het niet? Tik.',w:'mag'}]}
+];
+const NQ=LV.reduce((a,l)=>a+(l.n||5),0);
+/* snelle toets: 10 vragen door elkaar uit alle onderdelen */
+const TPLAN=[[0,'kh'],[0,'zie'],[0,'wie'],[1,'soort'],[1,'verschil'],[1,'verder'],[2,'straal'],[2,'stip'],[3,'meest'],[3,'wet']];
+const TOETS=()=>build(TPLAN,e=>{const q=M[e[1]]();if(q)q.part=e[0];return q});
+/* ---------- opdrachten uit het boek: stap voor stap met hulp ---------- */
+/* stap = {t: wat je doet, z: zo doe je dat, p: plaatje (Laat zien), s: wat je opschrijft} */
+const BK={page:'5.6',pnm:'De videodeurbel'};
+const BOOK=[
+ Object.assign({id:'37',nr:'37',img:'par5-6-opdracht-37.png',title:'De kijkhoek en de afstand',
+  doel:'Je kijkt naar de linker tekening. Je leest af hoe groot de kijkhoek is en hoe ver de deurbel van Kiran kijkt.',need:['potlood'],steps:[
+  {t:'Lees de tekst boven opdracht 37.',z:'Kijk naar de linker tekening. Die is van bovenaf getekend. Bovenaan zie je de deur met de deurbel.'},
+  {t:'a: Zoek het getal bij de deurbel.',z:'De kijkhoek begint bij de deurbel. Daar staat een getal met een rondje (°). Dat getal is de kijkhoek.',p:'kijkhoek',s:'…°'},
+  {t:'b: Zoek het getal bij de boog.',z:'De boog laat zien hoe ver de deurbel kijkt. Bij de boog staat een getal met m (meter). Staat de bezorger verder weg? Dan ziet de deurbel hem niet.',p:'afstand',s:'… m'}]},BK),
+ Object.assign({id:'38',nr:'38',img:'par5-6-opdracht-38.png',title:'De deurbel van Elena',
+  doel:'Elena heeft een andere videodeurbel. Je zegt of de kijkhoek scherp of stomp is. Daarna zoek je twee verschillen met de deurbel van Kiran.',need:['potlood'],steps:[
+  {t:'Zoek de kijkhoek in de tekening van Elena.',z:'Het getal staat bij de deurbel. Het heeft een rondje (°).'},
+  {t:'a: Is die kijkhoek scherp of stomp?',z:'Is het getal kleiner dan 90°? Dan is de hoek scherp. Is het getal groter dan 90°? Dan is de hoek stomp.',p:'lijn180',s:'een … hoek'},
+  {t:'b: Leg de twee tekeningen naast elkaar.',z:'Kijk naar de tekening van Kiran bij opdracht 37. En naar de tekening van Elena bij opdracht 38.'},
+  {t:'Zoek de getallen die anders zijn.',z:'Zoek alle getallen in de twee tekeningen. Is een getal anders? Dan is dat een verschil. Schrijf ook op wat dat getal betekent.',s:'De … is anders. De … is ook anders.'}]},BK),
+ Object.assign({id:'39',nr:'39',img:'par5-6-opdracht-39.png',title:'Kijkhoeken tekenen',
+  doel:'Je kleurt wat de deurbel van Kiran ziet. Daarna teken je de kijkhoek van Elena en kleur je wat haar deurbel ziet.',need:['geodriehoek','passer','potlood','rood'],steps:[
+  {t:'a: Kleur grijs wat de deurbel van Kiran ziet.',z:'Kijk naar de zwarte lijnen. Kleur met je potlood alleen het stuk tussen de twee zwarte benen én binnen de zwarte boog.',p:'gebied'},
+  {t:'b: Leg je geodriehoek op het rode been.',z:'In je boek is één been al rood. Leg het midden (0) van je geodriehoek op de deurbel. De lange rand ligt precies op het rode been.',p:'geo120'},
+  {t:'Zet een stip bij 135°.',z:'Tel vanaf de 0 die op het rode been ligt. 135° is een stompe hoek: de hoek staat wijd open. Wordt je hoek klein en spits? Dan kijk je naar de verkeerde rij getallen.'},
+  {t:'Teken het tweede been.',z:'Haal de geodriehoek weg. Trek met je geodriehoek een rode lijn van de deurbel door je stip. Trek de lijn door tot de rand.'},
+  {t:'c: Zet je passer op 5 cm.',z:'Zet de punt van de passer op de 0 van je geodriehoek. Zet het potlood op de 5.',p:'passer'},
+  {t:'Teken de boog.',z:'Zet de punt van de passer op de deurbel. Draai de boog van het ene rode been naar het andere rode been.'},
+  {t:'d: Kleur rood wat de deurbel van Elena ziet.',z:'Kleur het stuk tussen de twee rode benen én binnen de boog van 5 cm.',p:'gebied'},
+  {t:'e: Vergelijk het grijze en het rode stuk.',z:'Welk stuk is het grootst? Kijk welk stuk meer van de straat bedekt.',s:'Met de deurbel van … zie je het grootste gebied.'}]},BK),
+ Object.assign({id:'40',nr:'40',img:'par5-6-opdracht-40.png',title:'Voordelen, nadelen en de wet',
+  doel:'Je bedenkt een voordeel en een nadeel van een videodeurbel. Daarna lees je over de wet. Je schrijft op wat jij ervan vindt.',need:['potlood'],steps:[
+  {t:'a: Schrijf een voordeel op.',z:'Een voordeel is iets goeds. Wat is fijn aan een videodeurbel? Denk aan iemand die aanbelt als jij niet thuis bent.',s:'Een voordeel is: …'},
+  {t:'b: Schrijf een nadeel op.',z:'Een nadeel is iets wat niet fijn is. Denk aan geld. Of aan mensen die voorbij lopen.',s:'Een nadeel is: …'},
+  {t:'c: Lees het blauwe blok over de wet.',z:'Voor een videodeurbel gelden de regels van een beveiligingscamera. Je mag de straat dus niet filmen.'},
+  {t:'Wat vind jij van die regel?',z:'Er is geen fout antwoord. Zeg of je de regel goed vindt of niet. Geef ook een reden. Begin met: omdat …',s:'Ik vind het … , omdat …'}]},BK)
+];
+
+const mascot=()=>'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffc533" stroke="#c98f00" stroke-width="4"/><path d="M28 72 L28 30 L72 72 Z" fill="#fff" stroke="#17324d" stroke-width="4" stroke-linejoin="round"/><path d="M28 60 L40 60 L40 72" fill="none" stroke="#d6336c" stroke-width="3.5"/></svg>';
+function totalPts(){return Object.keys(DB.lv).reduce((a,k)=>{const v=DB.lv[k]||{},l=LV[k],n=l?(l.n||5):0;let p=v.pts||0;if(v.qn&&n&&v.qn!==n)p=Math.round(p/v.qn*n);return a+p},0)}
+function topbar(show){$('#bar').hidden=!show;if(!show)return;$('#av').innerHTML=mascot();$('#nm').textContent=DB.name;
+  $('#pt').textContent=S.mode==='toets'?('Toets: '+S.pts+' van '+S.qs.length):S.mode==='quiz'?('Punten: '+S.pts+' van '+S.qs.length):(totalPts()+' van '+NQ+' punten');
+  $('#ts').textContent=DB.sound?'\u{1F3B5} Geluid aan':'\u{1F515} Geluid uit'}
+function renderVP(){const box=$('#vp');loadVoices();const cur=bestVoice();let h='<h2>Kies een stem</h2>';
+  if(!VOICES.length)h+='<div class="say">Op dit apparaat is geen Nederlandse stem gevonden. Daarom wordt er niet voorgelezen. Installeer een Nederlandse stem in de instellingen van je apparaat (bij Spraak), of gebruik Microsoft Edge of Google Chrome.</div>';
+  else{h+='<p class="note">Tik op een stem om hem te horen. De stem die je kiest blijft bewaard.</p><div class="opts">'+VOICES.slice().sort((a,b)=>vScore(b)-vScore(a)).map((v,i)=>'<button class="opt'+(cur&&cur.name===v.name?' ok':'')+'" type="button" data-vn="'+esc(v.name)+'">'+esc(v.name)+' ('+esc(v.lang)+')'+(i===0?' · aanbevolen':'')+'</button>').join('')+'</div><p><b>Snelheid</b></p><div class="chips">'+[['Langzaam',.75],['Normaal',.9],['Snel',1.05]].map(x=>'<button type="button" class="c2'+((DB.rate||.9)===x[1]?' sel':'')+'" data-rt="'+x[1]+'">'+x[0]+'</button>').join('')+'</div>'}
+  h+='<div class="row"><button class="btn alt small" id="vc" type="button">Sluiten</button></div>';box.innerHTML=h;
+  $$('[data-vn]',box).forEach(b=>b.onclick=()=>{DB.voiceName=b.dataset.vn;save();speak('Hallo '+DB.name+'. Dit is de stem die je kiest.');renderVP()});
+  $$('[data-rt]',box).forEach(b=>b.onclick=()=>{DB.rate=+b.dataset.rt;save();speak('Dit is de snelheid die je kiest.');renderVP()});
+  $('#vc').onclick=()=>{box.hidden=true}}
+$('#tp').onclick=()=>{const v=$('#vp');v.hidden=!v.hidden;if(!v.hidden)renderVP()};
+$('#ts').onclick=()=>{DB.sound=!DB.sound;save();topbar(true)};
+function setProg(p){const g=$('#pg');g.hidden=p==null;if(p!=null)$('i',g).style.width=p+'%'}
+const fmtT=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' min';
+const starsOf=(p,n)=>{const r=p/(n||5);return r>=.9?3:r>=.7?2:r>=.5?1:0};
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+
+/* ---------- getal uit een invulvak: 12,5 of 12.5 of € 12,50 ---------- */
+function numVal(t){t=String(t||'').replace(/[€\s]/g,'').replace(/^\+/,'');if(!t)return null;const c=(t.match(/[.,]/g)||[]).length;if(c>1)return null;t=t.replace(',','.');if(!/^-?\d*\.?\d+$|^-?\d+\.$/.test(t))return null;return parseFloat(t)}
+/* ---------- onderkant: Menu, Vorige, Volgende ---------- */
+function navHtml(){return '<div class="nav"><button class="btn alt" id="bMenu" type="button">Menu</button><button class="btn alt" id="bPrev" type="button">← Vorige</button><button class="btn" id="bMain" type="button">Volgende →</button></div>'}
+function setMain(label,fn,off,good){const x=$('#bMain');x.textContent=label;x.disabled=!!off;x.className='btn'+(good?' good':'');x.onclick=off?null:fn}
+function wireNav(prev,ask){const m=$('#bMenu'),p=$('#bPrev');p.disabled=!prev;p.onclick=prev?()=>{sfx('tap');prev()}:null;
+  m.onclick=()=>{if(ask&&ask()&&!m.dataset.arm){m.dataset.arm='1';m.textContent='Zeker weten?';setTimeout(()=>{if(m.isConnected){delete m.dataset.arm;m.textContent='Menu'}},3500);return}menu()}}
+const inQ=()=>S.mode==='quiz'||S.mode==='toets';
+const askMenu=()=>inQ()&&S.log.length>0&&!S.fin;
+function leaveQ(){if(inQ()&&S.locked&&S.snap&&$('#ans')){S.snap[S.i]=stage.innerHTML}}
+function qNext(){leaveQ();S.i<S.qs.length-1?(S.i++,showQ()):(S.mode==='toets'?toetsDone():finish())}
+function qPrev(){leaveQ();if(S.i>0){S.i--;showQ()}else if(S.mode==='toets')toetsIntro();else explain(S.lv,LV[S.lv].steps.length-1)}
+const KNOP_OK=['Goed zo!','Super!','Knap gedaan!','Helemaal goed!'];
+/* ---------- schermen ---------- */
+function nameScreen(){topbar(false);setProg(null);
+  stage.innerHTML='<div class="card"><h1>'+META.title+'</h1><p>'+META.intro+'</p><label for="nmi"><b>Schrijf hier je naam</b></label><div class="row"><input class="nm" id="nmi" maxlength="30" autocomplete="off"></div><div class="row"><button class="btn" id="go" type="button">Beginnen</button></div><p class="note" id="er" hidden>Schrijf eerst je naam.</p></div>';
+  const go=()=>{const v=$('#nmi').value.trim();if(v.length<2){$('#er').hidden=false;return}DB.name=v;save();menu()};
+  $('#go').onclick=go;$('#nmi').onkeydown=e=>{if(e.key==='Enter')go()}}
+function menu(){S.lv=null;S.mode='';S.keep=false;S.fin=false;stopSpeech();topbar(true);setProg(null);window.scrollTo(0,0);
+  const done=LV.every((_,i)=>DB.lv[i]&&DB.lv[i].done),T=DB.toets;
+  let h='<div class="card"><h1>Hoi '+esc(DB.name)+'!</h1><p>Kies een onderdeel. Eerst speel je met de uitleg. Dan maak je vragen.</p>'+(done?'<div class="fb ok">Alle onderdelen klaar! '+totalPts()+' van '+NQ+' punten.</div>':'')+'<div class="lv">';
+  LV.forEach((l,i)=>{const r=DB.lv[i];h+='<button class="lvb'+(r&&r.done?' done':'')+'" data-i="'+i+'" type="button"><span class="lvn">'+(i+1)+'</span><span><b>'+l.t+'</b><small>'+l.sub+'</small></span><span class="st">'+(r&&r.done?starTxt(starsOf(r.pts,r.qn||l.n||5))+'<small>'+r.pts+' van '+(r.qn||l.n||5)+'</small>':'')+'</span></button>'});
+  const nb=Object.keys(DB.book).length;
+  if(BOOK.length)h+='<button class="lvb bk" id="bk" type="button"><span class="lvn">\u{1F4D6}</span><span><b>Opdrachten uit je boek</b><small>Stap voor stap · '+nb+' van '+BOOK.length+' klaar</small></span></button>';
+  h+='<button class="lvb tt'+(T?' done':'')+'" id="tt" type="button"><span class="lvn">\u{26A1}</span><span><b>Snelle toets</b><small>Hoeveel procent weet jij?'+(T?' · laatste: '+T.last+'%':'')+'</small></span><span class="st">'+(T?T.best+'%':'')+'</span></button></div>';
+  h+='<div class="row"><button class="btn alt small" id="rs" type="button">Opnieuw beginnen</button><span class="note" id="rsn"></span></div></div>';
+  stage.innerHTML=h;$$('.lvb[data-i]').forEach(b=>b.onclick=()=>explain(+b.dataset.i,0));if(BOOK.length)$('#bk').onclick=bookMenu;$('#tt').onclick=toetsIntro;
+  let armed=0;$('#rs').onclick=function(){if(!armed){armed=1;$('#rsn').textContent='Zeker weten? Tik nog een keer. Je punten en je naam worden gewist.';setTimeout(()=>{armed=0;$('#rsn').textContent=''},4000)}else{DB={name:'',lv:{},book:{},toets:null,voice:DB.voice,sound:DB.sound,rate:DB.rate,voiceName:DB.voiceName};save();nameScreen()}}}
+function explain(i,k){S.lv=i;S.mode='';stopSpeech();topbar(true);setProg(null);const L=LV[i],st=L.steps[k];
+  const paras=st.txt.split('\n').map(p=>'<div class="say">'+p+'</div>').join('');
+  stage.innerHTML='<div class="card"><div class="qhead"><span>Onderdeel '+(i+1)+': '+L.t+'</span><span>'+(k+1)+' van '+L.steps.length+'</span></div><h2>'+st.h+'</h2>'+paras+(st.fig?'<div>'+st.fig()+'</div>':'')+(st.w?'<div class="wd" id="wd"></div>':'')+'<div class="row"><span id="lis"></span></div>'+navHtml()+'</div>';
+  if(st.w)WID[st.w]($('#wd'),st.o);
+  $('#lis').appendChild(listenBtn(say(st.h+'. '+st.txt.replace(/\n/g,' '))));
+  wireNav(k?()=>explain(i,k-1):null,null);
+  setMain(k<L.steps.length-1?'Volgende →':'Naar de vragen →',()=>{if(k<L.steps.length-1)explain(i,k+1);else if(S.keep&&S.lv===i&&!S.fin){showQ()}else startQuiz(i)});
+  window.scrollTo(0,0)}
+/* ----- vragen ----- */
+function startQuiz(i){S={lv:i,i:0,tries:0,pts:0,qs:LV[i].gen(),locked:false,log:[],mode:'quiz',t0:0,seq:[],snap:[],keep:true,saved:false,fin:false,one:false};showQ()}
+function progress(){const L=S.qs.length;if(L>20)return '<div class="center" style="margin:4px 0 10px;font-weight:700">Vraag '+(S.i+1)+' van '+L+' · '+S.log.filter(x=>x.pts).length+' meteen goed</div>';let h='';for(let i=0;i<L;i++){h+='<i style="display:inline-block;width:20px;height:20px;margin:0 2px;border-radius:50%;border:3px solid '+(i<S.log.length?(S.log[i].pts?'#4aa83a':'#e8883a'):(i===S.i?'var(--blue)':'var(--line)'))+';background:'+(i<S.log.length?(S.log[i].pts?'#7ed36a':'#ffb066'):'#fff')+'"></i>'}return '<div class="center" style="margin:4px 0 10px">'+h+'</div>'}
+function showQ(){stopSpeech();window.scrollTo(0,0);S.fin=false;topbar(true);const q=S.qs[S.i],n=S.qs.length,tt=S.mode==='toets';setProg(S.i/n*100);
+  const lastLab=S.i===n-1?'Klaar ▶':'Volgende →';
+  if(S.snap[S.i]){stage.innerHTML=S.snap[S.i];S.locked=true;$('#lis').innerHTML='';$('#lis').appendChild(listenBtn(q.say||say(q.text)));wireNav(qPrev,askMenu);setMain(lastLab,qNext,false,true);return}
+  S.t0=Date.now();S.tries=0;S.locked=false;S.seq=[];
+  let h='<div class="card"><div class="qhead"><span>'+(tt?'⚡ Snelle toets':LV[S.lv].t)+'</span><span>Vraag '+(S.i+1)+' van '+n+'</span></div>'+progress();
+  if(q.fig)h+=q.fig;
+  h+='<div class="q">'+q.text+'</div><div id="ans">';
+  if(q.type==='mc')h+='<div class="opts'+(q.two?' two':'')+(q.four?' four':'')+'">'+q.opts.map(o=>'<button class="opt" type="button" data-v="'+esc(o.v)+'">'+o.h+'</button>').join('')+'</div>';
+  else if(q.type==='order'){const cs=shuffle(q.cards.map((c,i)=>i));h+='<div class="opts'+(q.cols?' c3':'')+'" id="ord">'+cs.map(i=>'<button class="opt" type="button" data-v="'+i+'">'+q.cards[i].h+'<span class="nb" hidden></span></button>').join('')+'</div>'}
+  else if(q.type==='custom')h+='<div id="cq"></div>';
+  else if(q.type==='num')h+='<div class="numq">'+(q.pre?'<span class="nu">'+q.pre+'</span>':'')+'<input id="numin" class="numin" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Jouw antwoord">'+(q.unit?'<span class="nu">'+q.unit+'</span>':'')+'<button class="btn" id="chk2" type="button">Controleer</button></div>';
+  h+='</div><div id="fbk" role="status" aria-live="polite"></div><div class="row"><span id="lis"></span></div>'+navHtml()+'</div>';
+  stage.innerHTML=h;$('#lis').appendChild(listenBtn(q.say||say(q.text)));
+  wireNav(qPrev,askMenu);setMain(lastLab,qNext,true);
+  if(q.type==='mc')$$('.opt').forEach(b=>b.onclick=()=>judge(b.dataset.v===q.ans,b));
+  else if(q.type==='custom')q.mount($('#cq'),(ok,msg)=>judge(ok,null,msg));
+  else if(q.type==='num'){const inp=$('#numin'),go=()=>{if(S.locked)return;const v=numVal(inp.value);if(v==null){fb('tip','Typ een getal. Bijvoorbeeld '+(q.ex||'12,5')+'.');inp.focus();return}inp.setAttribute('value',inp.value);const raw=inp.value.replace(/[€\s]/g,''),dot=Number.isInteger(q.ans)&&Math.abs(q.ans)>=1000&&/^-?\d{1,3}\.\d{3}$/.test(raw)&&Math.abs(v*1000-q.ans)<1e-6;judge(Math.abs(v-q.ans)<(q.tol||1e-9)||dot,null,q.msg?q.msg(v):null);if(!S.locked){inp.select()}};$('#chk2').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
+  else if(q.type==='order')$$('#ord > button').forEach(b=>b.onclick=()=>{if(S.locked||S.seq.includes(+b.dataset.v))return;sfx('tap');S.seq.push(+b.dataset.v);const nb=$('.nb',b);nb.hidden=false;nb.textContent=S.seq.length;b.classList.add('sel');
+    if(S.seq.length===q.cards.length){const ok=S.seq.every((v,i)=>q.cards[v].r===i);if(ok)judge(true);else{judge(false,null,'Nog niet goed. De volgorde klopt niet.'+(S.one?'':' Begin opnieuw.'));if(!S.locked){S.seq=[];$$('#ord > button').forEach(x=>{x.classList.remove('sel');$('.nb',x).hidden=true})}}}})}
+function fb(k,t){$('#fbk').innerHTML='<div class="fb '+k+'">'+t+'</div>'}
+function judge(ok,btn,msg){if(S.locked)return;const q=S.qs[S.i];
+  if(ok){S.locked=true;sfx('ok');const aw=S.tries===0?1:0,sec=Math.round((Date.now()-S.t0)/1000);S.pts+=aw;S.log.push({pts:aw,sec,part:q.part,tag:q.tag});topbar(true);if(btn)btn.classList.add('ok');
+    fb('ok',pick(KNOP_OK)+(S.one?'':' '+(aw?'+1 punt':'Geen punt, want het was niet de eerste keer goed.')));endQ()}
+  else{if(S.one)S.tries=2;S.tries++;sfx('no');if(btn){btn.classList.add('no');btn.disabled=true}
+    if(S.tries===1)fb('no',msg||'Nog niet goed. Probeer het nog een keer.');
+    else if(S.tries===2)$('#fbk').innerHTML='<div class="fb no">'+(msg||'Nog niet goed.')+'</div><div class="fb tip">'+q.tip+'</div>';
+    else{S.locked=true;const sec=Math.round((Date.now()-S.t0)/1000);S.log.push({pts:0,sec,part:q.part,tag:q.tag});
+      if(q.type==='mc')$$('.opt').forEach(b=>{if(b.dataset.v===q.ans)b.classList.add('ok')});
+      if(q.type==='order'){const o=q.cards.map((c,i)=>i).sort((a,b)=>q.cards[a].r-q.cards[b].r);$$('#ord > button').forEach(b=>{const nb=$('.nb',b);nb.hidden=false;nb.textContent=o.indexOf(+b.dataset.v)+1})}
+      if(q.reveal)q.reveal($('#cq'));
+      $('#fbk').innerHTML='<div class="fb no">Het goede antwoord is: '+q.show+'</div>'+(S.one?'':'<div class="fb tip">'+q.tip+'</div>');endQ()}}}
+function endQ(){$$('.opt').forEach(b=>b.disabled=true);if($('#numin')){$('#numin').disabled=true;$('#chk2').disabled=true}setMain(S.i===S.qs.length-1?'Klaar ▶':'Volgende →',qNext,false,true);$('#bMain').focus()}
+function finish(){setProg(100);window.scrollTo(0,0);const i=S.lv,p=S.pts,n=S.qs.length,old=DB.lv[i]||{};
+  const tot=S.log.reduce((a,x)=>a+x.sec,0);
+  if(!S.saved){S.saved=true;DB.lv[i]={done:true,pts:(old.qn!=null&&old.qn!==n)?p:Math.max(old.pts||0,p),last:p,time:tot,n:(old.n||0)+1,qn:n};const tg={};S.log.forEach(x=>{if(x.tag!=null){const t=tg[x.tag]||(tg[x.tag]=[0,0]);t[1]++;if(!x.pts)t[0]++}});if(Object.keys(tg).length)DB.lv[i].tags=tg;save()}
+  S.mode='';S.fin=true;topbar(true);sfx('win');
+  const s=starsOf(p,n),r=p/n,all=LV.every((_,j)=>DB.lv[j]&&DB.lv[j].done);
+  let h='<div class="card center"><h1>Onderdeel '+(i+1)+' klaar!</h1><div class="stars">'+starTxt(s)+'</div><p class="big">'+p+' van '+n+' meteen goed</p><p>'+(r>=.9?'Fantastisch!':r>=.7?'Heel goed gedaan!':r>=.5?'Goed bezig. Probeer nog een keer voor meer sterren.':'Blijf oefenen, dan wordt het steeds makkelijker.')+'</p>';
+  if(all)h+='<div class="fb ok">Alle '+LV.length+' onderdelen klaar! '+totalPts()+' van '+NQ+' punten.</div>';
+  if(LV[i].after)h+=LV[i].after(DB.lv[i]);h+='<div class="row" style="justify-content:center"><button class="btn alt" id="ag" type="button">Nog een keer</button></div>'+navHtml()+'</div>';
+  stage.innerHTML=h;$('#ag').onclick=()=>startQuiz(i);
+  wireNav(()=>{S.i=n-1;S.mode='quiz';showQ()},null);
+  if(i<LV.length-1)setMain('Volgende →',()=>explain(i+1,0));else if(BOOK.length)setMain('Naar het boek ▶',bookMenu);else setMain('Naar de toets ▶',toetsIntro,false,true)}
+/* ----- opdrachten uit het boek: alleen stappen ----- */
+/* bladzijde = getal; staat de bladzijde niet vast, dan een paragraaf als tekst ('5.6') */
+const isPg=p=>typeof p==='number',pgLab=p=>isPg(p)?'Bladzijde '+p:'Paragraaf '+p;
+function bookMenu(){if(!BOOK.length){toetsIntro();return}S.mode='';S.keep=false;S.fin=false;stopSpeech();topbar(true);setProg(null);window.scrollTo(0,0);
+  const pages=[...new Set(BOOK.map(b=>b.page))];
+  let h='<div class="card"><h1>Opdrachten uit je boek</h1><div class="where">Pak je boek. Zoek <b>'+PAD+'</b>. Kies de opdracht waar je mee bezig bent.</div>';
+  pages.forEach(pg=>{h+='<h3>'+pgLab(pg)+'</h3><div class="lv">'+BOOK.filter(b=>b.page===pg).map(b=>'<button class="lvb bk" data-id="'+b.id+'" type="button"><span class="lvn" style="font-size:.95rem">'+b.nr+'</span><span><b>Opdracht '+b.nr+'</b><small>'+b.title+'</small></span><span class="st">'+(DB.book[b.id]?'✓':'')+'</span></button>').join('')+'</div>'});
+  h+=navHtml()+'</div>';
+  stage.innerHTML=h;$$('.lvb[data-id]').forEach(b=>b.onclick=()=>bookEx(b.dataset.id));
+  wireNav(()=>{S.lv=LV.length-1;explain(LV.length-1,LV[LV.length-1].steps.length-1)},null);setMain('Eerste opdracht →',()=>bookEx(BOOK[0].id))}
+const NEED={geodriehoek:'\u{1F4D0} geodriehoek',kompasroos:'\u{1F9ED} kompasroos',potlood:'\u270F\uFE0F potlood',liniaal:'\u{1F4CF} liniaal',overtrekpapier:'\u{1F4C4} overtrekpapier',rood:'\u{1F58D}\uFE0F rood potlood',schrift:'\u{1F4D3} je schrift',passer:'\u2B55 passer'};
+const stOf=s=>typeof s==='string'?{t:s}:s;
+function stepHtml(s,i){const z=s.z?'<div class="zo"><b>Zo doe je dat:</b> '+s.z+'</div>':'',w=s.s?'<div class="sch"><b>Schrijf op:</b> '+s.s+'</div>':'',p=s.p&&HP[s.p]?'<button class="btn alt small show" type="button" data-p="'+s.p+'">\u{1F440} Laat zien</button><div class="pic" hidden></div>':'';
+  return '<div class="bstp" data-k="'+i+'"><div class="sh" role="button" tabindex="0" aria-pressed="false"><span class="n">'+(i+1)+'</span><b class="st">'+s.t+'</b></div>'+((z||w||p)?'<div class="bd">'+z+w+p+'</div>':'')+'</div>'}
+function bookEx(id){stopSpeech();topbar(true);setProg(null);S.mode='';const B=BOOK.find(x=>x.id===id),ix=BOOK.indexOf(B),isL=ix===BOOK.length-1,file=B.img?'boek/'+B.img:'boek/p'+B.page+'-opdracht-'+B.nr+'.png',ST=B.steps.map(stOf);
+  stage.innerHTML='<div class="card"><div class="badges"><span class="badge">'+pgLab(B.page)+'</span><span class="badge o">Opdracht '+B.nr+'</span></div><h2>'+B.title+'</h2>'
+   +'<div class="where">Pak je boek. '+(isPg(B.page)?'Sla open <b>bladzijde '+B.page+'</b>':'Zoek <b>paragraaf '+B.page+(B.pnm?' '+B.pnm:'')+'</b>')+' en zoek <b>opdracht '+B.nr+'</b>.</div>'
+   +'<a href="'+file+'" target="_blank" rel="noopener"><img class="bk" src="'+file+'" alt="Opdracht '+B.nr+' uit je boek'+(isPg(B.page)?', bladzijde '+B.page:'')+'"></a><p class="note center" style="margin:0">Tik op de afbeelding om groter te zien.</p>'
+   +'<h3>Wat moet je doen?</h3>'+(B.doel?'<p class="doel">'+B.doel+'</p>':'')
+   +(B.need?'<div class="need"><b>Pak:</b> '+B.need.map(n=>'<span class="nd">'+(NEED[n]||n)+'</span>').join('')+'</div>':'')
+   +'<h3>Stap voor stap</h3><p class="note" style="margin:0 0 6px">Tik op het rondje als je een stap gedaan hebt.</p><div id="sts">'+ST.map(stepHtml).join('')+'</div><div id="sd"></div>'
+   +'<div class="row"><span id="lis"></span></div>'+navHtml()+'</div>';
+  $('#lis').appendChild(listenBtn(say('Opdracht '+B.nr+'. '+B.title+'. '+(B.doel||'')+' '+ST.map((s,i)=>'Stap '+(i+1)+'. '+s.t+'. '+(s.z?'Zo doe je dat. '+s.z+' ':'')+(s.s?'Schrijf op. '+s.s:'')).join(' '))));
+  const upd=()=>{const n=$$('#sts .bstp.done').length;$('#sd').innerHTML=n===ST.length?'<div class="fb ok">Opdracht '+B.nr+' klaar! Goed gedaan.</div>':'';if(n===ST.length&&!DB.book[B.id]){DB.book[B.id]=1;save();sfx('win')}};
+  $$('#sts .bstp').forEach(el=>{const sh=$('.sh',el),tg=()=>{sfx('tap');const d=el.classList.toggle('done');sh.setAttribute('aria-pressed',d?'true':'false');$('.n',sh).textContent=d?'\u2713':(+el.dataset.k+1);upd()};
+    sh.onclick=tg;sh.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};
+    const b=$('.show',el);if(b){const pc=$('.pic',el);b.onclick=()=>{sfx('tap');if(pc.hidden){if(!pc.innerHTML)pc.innerHTML=HP[b.dataset.p]();pc.hidden=false;b.textContent='\u{1F648} Verberg plaatje'}else{pc.hidden=true;b.textContent='\u{1F440} Laat zien'}}}});
+  wireNav(()=>ix>0?bookEx(BOOK[ix-1].id):bookMenu(),null);
+  setMain(isL?'Naar de toets \u25B6':'Volgende opdracht \u2192',()=>{if(!DB.book[B.id]){DB.book[B.id]=1;save()}isL?toetsIntro():bookEx(BOOK[ix+1].id)},false,isL);
+  window.scrollTo(0,0)}
+/* ----- snelle toets ----- */
+function toetsIntro(){S.mode='';S.keep=false;S.fin=false;stopSpeech();topbar(true);setProg(null);window.scrollTo(0,0);const T=DB.toets;
+  stage.innerHTML='<div class="card center"><h1>⚡ Snelle toets</h1><p class="big">10 vragen</p><p>Je hebt 1 kans per vraag. Aan het eind zie je hoeveel procent je weet van deze les.</p>'+(T?'<div class="fb ok">Laatste keer: <b>'+T.last+'%</b> · Beste: <b>'+T.best+'%</b></div>':'')+navHtml()+'</div>';
+  wireNav(()=>BOOK.length?bookEx(BOOK[BOOK.length-1].id):explain(LV.length-1,LV[LV.length-1].steps.length-1),null);setMain(T?'Toets opnieuw ▶':'Start de toets ▶',startToets,false,true)}
+function startToets(){S={lv:null,i:0,tries:0,pts:0,qs:TOETS(),locked:false,log:[],mode:'toets',t0:0,seq:[],snap:[],keep:false,saved:false,fin:false,one:true};showQ()}
+function toetsDone(){setProg(100);window.scrollTo(0,0);const n=S.qs.length,p=S.pts,pct=Math.round(p/n*100),old=DB.toets||{};
+  if(!S.saved){S.saved=true;DB.toets={last:pct,best:Math.max(old.best||0,pct),n:(old.n||0)+1};save()}
+  S.mode='';S.fin=true;topbar(true);sfx('win');
+  const kl=pct>=90?'good':pct>=60?'mid':'low',msg=pct>=90?'Wauw! Je weet bijna alles van deze les.':pct>=70?'Goed! Je weet de meeste dingen.':pct>=50?'Je bent op weg. Oefen de onderdelen hieronder nog een keer.':'Nog even oefenen. Doe de onderdelen hieronder nog een keer.';
+  const miss={};S.log.forEach(x=>{if(x.part!=null&&!x.pts)miss[x.part]=(miss[x.part]||0)+1});
+  const weak=Object.keys(miss).map(Number).sort((a,b)=>a-b);
+  let h='<div class="card center"><h1>Jouw resultaat</h1><div class="pct '+kl+'">'+pct+'%</div><p class="big">'+p+' van '+n+' goed</p><p>'+msg+'</p>';
+  if(weak.length)h+='<div style="text-align:left"><h3>Oefen nog een keer</h3><div class="lv">'+weak.map(j=>'<button class="lvb" data-w="'+j+'" type="button"><span class="lvn">'+(j+1)+'</span><span><b>'+LV[j].t+'</b><small>'+miss[j]+' fout</small></span></button>').join('')+'</div></div>';
+  else h+='<div class="fb ok">Alles goed! Je hoeft niets meer te oefenen.</div>';
+  h+='<div class="row" style="justify-content:center"><button class="btn alt" id="ag" type="button">Toets opnieuw</button></div>'+navHtml()+'</div>';
+  stage.innerHTML=h;$('#ag').onclick=startToets;$$('[data-w]').forEach(b=>b.onclick=()=>explain(+b.dataset.w,0));
+  wireNav(()=>{S.i=n-1;S.mode='toets';showQ()},null);setMain('Naar het menu ▶',menu,false,true)}
+window.BR={S:()=>S,LV,BOOK,M,WID,TOETS};
+if(DB.name)menu();else nameScreen();
+
+</script></body></html>

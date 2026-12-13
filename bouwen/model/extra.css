@@ -38,3 +38,11 @@
 .h4 li::before{content:counter(h);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;display:grid;place-items:center}
 .hp-t{font:700 13px Lexend,sans-serif;fill:#17324d}.hp-s{font:600 10.5px Lexend,sans-serif;fill:#4b6580}.hp-n{font:700 13px Lexend,sans-serif;fill:#fff}.hp-q{font:800 22px Lexend,sans-serif;fill:#b35f00}
 .sg{display:inline-block;font-size:1.7em;line-height:.8;font-weight:700;color:#d6336c;min-width:1.1em;text-align:center;vertical-align:-.1em}
+/* invulvak voor een getal (ook voor wiskundelessen) */
+.numq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.numin{font:700 1.5rem Lexend,sans-serif;width:150px;max-width:60vw;padding:8px 10px;border:3px solid var(--line);border-radius:14px;text-align:center;color:var(--ink);background:#fff}
+.numin:focus{outline:3px solid var(--blue);outline-offset:1px}
+.numin:disabled{background:#fffaf4;color:var(--ink)}
+.nu{font:700 1.3rem Lexend,sans-serif}
+/* menu met grote letters op een smal scherm: sterren onder de tekst, dan past alles */
+@media (max-width:400px){html.lh-g1 .lvb,html.lh-g2 .lvb{flex-wrap:wrap;row-gap:4px}html.lh-g1 .lvb>span:not(.lvn):not(.st),html.lh-g2 .lvb>span:not(.lvn):not(.st){flex:1 1 0;min-width:0}html.lh-g1 .lvb .st,html.lh-g2 .lvb .st{flex-basis:100%;margin-left:56px;text-align:left}html.lh-g1 .lvb .st small,html.lh-g2 .lvb .st small{display:inline;margin-left:8px}}
