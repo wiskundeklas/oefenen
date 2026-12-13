@@ -13,7 +13,7 @@ const TT={1:a=>'Tafel van 1: het antwoord is het getal zelf. '+a+' × 1 = '+a+'.
  10:a=>'Tafel van 10: zet een <b>0</b> achter het getal. '+a+' × 10 = '+10*a+'.'};
 /* tafelblad: alle tafels. Tik op een tafel: dan zie je de sommen groot */
 function wBlad(box){let sel=0,hide=false,open=new Set();
-  const paint=()=>{let h='<div class="tblad" aria-label="Tafelblad met de tafels van 1 tot en met 10"><div class="tr hd" aria-hidden="true"><span class="tc x">×</span>'+TAF.map(a=>'<span class="tc">'+a+'</span>').join('')+'</div>';
+  const paint=()=>{let h='<div class="tblad" aria-label="Tafelblad met de tafels van 1 tot en met 10"><div class="tr thd" aria-hidden="true"><span class="tc x">×</span>'+TAF.map(a=>'<span class="tc">'+a+'</span>').join('')+'</div>';
     TAF.forEach(t=>{h+='<button type="button" class="tr'+(t===sel?' on':'')+'" data-t="'+t+'" aria-pressed="'+(t===sel)+'" aria-label="Tafel van '+t+'"><span class="tc x">'+t+'</span>'+TAF.map(a=>'<span class="tc">'+a*t+'</span>').join('')+'</button>'});
     h+='</div>';
     if(sel)h+='<p class="center" style="margin:10px 0 2px"><b>Tafel van '+sel+'</b></p><div class="tafl">'+TAF.map(a=>{const v=!hide||open.has(a);return '<button type="button" data-a="'+a+'"'+(v?'':' class="hid"')+'><span>'+a+' × '+sel+' =</span><b>'+(v?a*sel:'?')+'</b></button>'}).join('')+'</div>'

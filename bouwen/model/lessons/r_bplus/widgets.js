@@ -1,6 +1,8 @@
-/* ---------- knoppen om mee te spelen: breuken optellen ---------- */
+/* ---------- knoppen om mee te spelen: breuken plus ---------- */
+const FILM=b=>filmW(b,{id:'_QSmg2zIZxE',title:'Rekenen – Breuken, plus en min',credit:'Filmpje: "Rekenen – Breuken, plus en min" van WisWereld (CC BY).'});
 const WID={
-  gelijk:b=>frStep(b,[[frPlan(1,5,2,5,'+'),'Gelijke noemers.'],[frPlan(2,8,4,8,'+'),'Daarna vereenvoudigen.'],[frPlan(3,4,3,4,'+'),'Meer dan 1 hele.']]),
-  ongelijk:b=>frStep(b,[[frPlan(1,3,1,2,'+'),''],[frPlan(2,5,3,10,'+'),''],[frPlan(6,15,4,5,'+'),'Een grotere som.']]),
-  helen:b=>frStep(b,[[mixPlan(1,1,4,2,2,4,'+'),''],[mixPlan(1,3,4,2,2,4,'+'),'Meer dan 1 hele bij de breuken.'],[mixPlan(2,1,2,1,1,4,'+'),'Verschillende noemers.']]),
-  film:b=>filmW(b,{id:'_QSmg2zIZxE',title:'Rekenen – Breuken, plus en min',credit:'Filmpje: "Rekenen – Breuken, plus en min" van WisWereld (CC BY).'})};
+  gelijk:b=>frStep(b,[[frPlan(1,5,3,5,'+'),''],[frPlan(2,7,3,7,'+'),''],[frPlan(3,8,4,8,'+'),'']]),
+  past:b=>frStep(b,[[frPlan(1,3,1,6,'+'),''],[frPlan(1,4,3,8,'+'),''],[frPlan(2,5,3,10,'+'),'']]),
+  rest:b=>frStep(b,[[frPlan(1,3,1,5,'+'),''],[frPlan(1,4,1,3,'+'),''],[frPlan(1,3,1,7,'+'),'']]),
+  gemengd:b=>frStep(b,[[mixPlan(1,2,5,4,1,5,'+'),'Dezelfde noemer.'],[mixPlan(6,1,4,2,2,4,'+'),'Dezelfde noemer.'],[mixPlan(2,1,8,3,1,4,'+'),'Andere noemers, geen rest.'],[mixPlan(8,1,3,2,1,6,'+'),'Andere noemers, geen rest.'],[mixPlan(2,1,3,1,1,2,'+'),'Andere noemers, met rest.']]),
+  film:FILM};

@@ -1,5 +1,5 @@
 /* ---------- de les ---------- */
-const META={title:'Kommagetallen min',intro:'Je leert kommagetallen aftrekken onder elkaar. Zet komma onder komma, het grootste getal boven. Soms moet je lenen, ook over de komma heen.'};
+const META={title:'Kommagetallen min',intro:'Je leert min met kommagetallen, onder elkaar. Zet komma onder komma, het grootste getal boven. Soms moet je lenen, ook over de komma heen.'};
 const LV=[
  {t:'Komma onder komma',sub:'Het grootste getal boven',n:10,gen:mk(['kk_onderM','kk_nul2','kk_groot','dm0','kk_waar','kk_onderM','dm0','kk_geheelM','kk_nul2','dm0']),steps:[
   {h:'Komma onder komma',txt:'Zet kommagetallen altijd komma onder komma.\nBij min staat het grootste getal boven.\nTik op Volgende.',w:'komma'}]},

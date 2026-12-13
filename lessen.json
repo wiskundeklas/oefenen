@@ -55,11 +55,6 @@
    "note": "Hoofdstuk 5 Hoeken · klokken en hoeken om mee te spelen, boekopdrachten stap voor stap en een snelle toets",
    "url": "hoeken.html"
   },
-  "breuken": {
-   "title": "Breuken",
-   "note": "Wat is een breuk? Plus en min met gelijke en verschillende noemers. Uitleg en 60 vragen.",
-   "url": "rekenles-breuken.html"
-  },
   "rss": {
    "title": "5.2 Recht, scherp en stomp",
    "note": "Hoofdstuk 5 Hoeken · rechte, scherpe en stompe hoeken, boekopdrachten stap voor stap en een snelle toets",
@@ -91,13 +86,13 @@
    "url": "rekenles-breuken-vereenvoudigen.html"
   },
   "breukenplus": {
-   "title": "Breuken optellen",
-   "note": "In 3 stappen: noemers gelijk maken, tellers optellen, vereenvoudigen. Ook met helen. Uitleg en 30 vragen.",
+   "title": "Breuken plus",
+   "note": "Dezelfde noemer, andere noemers (geen rest of met rest) en gemengde breuken. In duidelijke stappen. Uitleg en 30 vragen.",
    "url": "rekenles-breuken-plus.html"
   },
   "breukenmin": {
-   "title": "Breuken aftrekken",
-   "note": "In 3 stappen: noemers gelijk maken, tellers aftrekken, vereenvoudigen. Ook een hele inwisselen. Uitleg en 30 vragen.",
+   "title": "Breuken min",
+   "note": "Dezelfde noemer, andere noemers (geen rest of met rest) en gemengde breuken, ook een hele inwisselen. Uitleg en 30 vragen.",
    "url": "rekenles-breuken-min.html"
   },
   "kommagetallen": {
@@ -174,6 +169,16 @@
    "title": "Tafels",
    "note": "Het tafelblad en 60 tafelsommen door elkaar. Daarna extra oefenen met de tafels die nog moeilijk zijn.",
    "url": "rekenles-tafels.html"
+  },
+  "breukwat": {
+   "title": "Wat is een breuk?",
+   "note": "Zelf een pizza of reep in stukken snijden, stukken kleuren en snoepjes eerlijk verdelen. Teller en noemer. Spelletjes en 30 vragen.",
+   "url": "rekenles-breuken-wat.html"
+  },
+  "breukverg": {
+   "title": "Breuken vergelijken",
+   "note": "Welke breuk is het meest? Met dezelfde noemer, met dezelfde teller en met andere noemers. Uitleg en 30 vragen.",
+   "url": "rekenles-breuken-vergelijken.html"
   }
  },
  "columns": {
@@ -201,7 +206,8 @@
    "kommakeer",
    "kommadelen",
    "decimalen",
-   "breuken",
+   "breukwat",
+   "breukverg",
    "vereenvoudigen",
    "breukenplus",
    "breukenmin",

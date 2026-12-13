@@ -3,7 +3,7 @@ const META={title:'Tabellen en grafieken',intro:'Je leest tabellen, staafgrafiek
 const LV=[
  {t:'Tabellen lezen',sub:'Zoek de rij en de kolom',n:5,gen:mk(['cel','meeste','totaal','verschilT','rooster']),steps:[
   {h:'Een tabel lezen',txt:'Een rij gaat van links naar rechts. Een kolom gaat van boven naar beneden.\nWaar de rij en de kolom elkaar raken, staat het antwoord.\nKies een sport en een klas.',w:'tab'},
-  {h:'Rekenen met een tabel',txt:'Je kunt getallen uit een tabel optellen of aftrekken.\nTik op een knop en kijk.',w:'tabsom'}]},
+  {h:'Rekenen met een tabel',txt:'Met getallen uit een tabel kun je plus en min rekenen.\nTik op een knop en kijk.',w:'tabsom'}]},
  {t:'Staafgrafieken',sub:'Hoe hoger, hoe meer',n:5,gen:mk(['staaf','hoogste','verschilS','schaalS','samenS']),steps:[
   {h:'Een staafgrafiek lezen',txt:'Hoe hoger de staaf, hoe meer.\nGa vanaf de top van de staaf naar links. Lees het getal af.\nTik op een fruit.',w:'staaf'},
   {h:'Let op de schaal',txt:'Kijk eerst hoeveel één hokje is: 2, 5 of 10?\nStopt de staaf tussen twee lijnen? Dan zit het getal ertussen.\nKies een schaal.',w:'schaal'}]},

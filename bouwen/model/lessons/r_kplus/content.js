@@ -1,5 +1,5 @@
 /* ---------- de les ---------- */
-const META={title:'Kommagetallen plus',intro:'Je leert kommagetallen optellen onder elkaar. Het belangrijkste: zet komma onder komma. Daarna reken je zoals altijd, van rechts naar links.'};
+const META={title:'Kommagetallen plus',intro:'Je leert plus met kommagetallen, onder elkaar. Het belangrijkste: zet komma onder komma. Daarna reken je zoals altijd, van rechts naar links.'};
 const LV=[
  {t:'Komma onder komma',sub:'Het belangrijkste moment',n:10,gen:mk(['kk_onder','kk_nul','kk_onder','kk_waar','kk_som','kk_geheel','kk_onder','kk_som','kk_nul','kk_som']),steps:[
   {h:'Komma onder komma',txt:'Zet kommagetallen altijd komma onder komma.\nDan staan de eenheden onder de eenheden. En de tienden onder de tienden.\nTik op Volgende.',w:'komma'}]},

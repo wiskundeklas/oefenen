@@ -47,7 +47,7 @@ const WIS=[[3.6,5],[7.25,10],[12.8,20],[4.35,5],[16.5,20],[23.75,50]];
 function wisSteps(p,P){const L=[e0(p)],A=[];let c=p;if(Math.abs(c-Math.round(c))>1e-9){const n=Math.ceil(c);A.push('+ '+e0(r2(n-c)));L.push(e0(n));c=n}if(c<P){A.push('+ '+e0(P-c));L.push(e0(P))}return {L,A,tot:r2(P-p)}}
 function wWissel(box){let i=0,st=0;
   const paint=()=>{const [p,P]=WIS[i],W=wisSteps(p,P),n=W.A.length,sh=Math.min(st,n);
-    box.innerHTML='<p class="center" style="margin:4px 0">Je koopt iets van <b>'+e0(p)+'</b>. Je betaalt met <b>'+e0(P)+'</b>.</p>'+jumpSvg(W.L.slice(0,sh+1).concat(Array(n-sh).fill('')),W.A.map((a,j)=>j<sh?a:null),{aria:'Optellen van de prijs naar wat je betaalt'})
+    box.innerHTML='<p class="center" style="margin:4px 0">Je koopt iets van <b>'+e0(p)+'</b>. Je betaalt met <b>'+e0(P)+'</b>.</p>'+jumpSvg(W.L.slice(0,sh+1).concat(Array(n-sh).fill('')),W.A.map((a,j)=>j<sh?a:null),{aria:'Aanvullen van de prijs naar wat je betaalt'})
      +'<div class="say">'+(st===0?'Begin bij de prijs: '+e0(p)+'. Tel op tot '+e0(P)+'.':st<n?'Eerst naar een heel bedrag: '+W.A[0]+'.':'Samen: '+W.A.map(x=>x.slice(2)).join(' + ')+' = <b>'+e0(W.tot)+' wisselgeld</b>.')+'</div>'
      +'<div class="row" style="justify-content:center"><button class="btn" id="wb" type="button">'+(st<n?'Volgende sprong':'Nieuwe aankoop')+'</button></div>';
     $('#wb',box).onclick=()=>{sfx('tap');if(st<n)st++;else{st=0;i=(i+1)%WIS.length}paint()}};

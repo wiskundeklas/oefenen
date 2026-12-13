@@ -125,8 +125,46 @@ table.vt{border-collapse:separate;border-spacing:0;margin:6px auto}.vt th{text-a
 .tblad{display:grid;gap:2px;margin:6px auto;max-width:440px}
 .tblad .tr{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;border-radius:8px}
 .tblad .tc{display:flex;align-items:center;justify-content:center;min-height:1.9em;border-radius:6px;background:#fffaf4;border:1px solid var(--line);font:700 clamp(11px,3.3vw,16px)/1 Lexend,sans-serif;letter-spacing:normal}
-.tblad .tc.x{background:#fff1e0;color:#d9620b;font-weight:800}.tblad .hd .tc{background:#fff1e0;color:#d9620b}
+.tblad .tc.x{background:#fff1e0;color:#d9620b;font-weight:800}.tblad .thd .tc{background:#fff1e0;color:#d9620b}
 .tblad .tr.on .tc{background:#fff3bf;border-color:#f2c94c}.tblad .tr.on .tc.x{background:#f2c94c;color:#3a2412}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
 .tchips span{font:700 .95rem Lexend,sans-serif;padding:.3rem .6rem;border-radius:10px;border:2px solid var(--line);background:#fff}
 .tchips span.ok{background:#e6f6ee;border-color:#1a9a62}.tchips span.no{background:#fff1e0;border-color:#e8870a}
+/* breuken: pizza, reep, groepjes, zelf een breuk maken, snoepjes verdelen, vergelijken */
+.fig.pz{max-width:220px}.fig.pz.sm{max-width:120px}.fig.rp{max-width:340px;margin:6px auto}.fig.grp{margin:6px auto}
+.fig .pc{cursor:pointer;outline:none}.fig .pc:hover{opacity:.9}.fig .pc:focus-visible{stroke:#1769d2;stroke-width:5}
+.opt .fig.pz{max-width:100px;margin:0 auto}
+.kfig{margin:4px 0}.kcnt{margin:4px 0;font-weight:600}
+.bwrow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0}
+.bwrow .bigv{margin:0;font-size:2.4rem}
+.bwlab{display:flex;flex-direction:column;gap:6px;font-size:.95rem;max-width:240px}
+.dv{font-size:1.1rem;font-weight:700;color:#1769d2;margin-top:6px}
+.fmul{font-size:.82em;white-space:nowrap}.fmul b{color:#e8590c;font-weight:800}
+.bouw{display:grid;grid-template-columns:auto 3rem auto auto;align-items:center;justify-content:center;gap:4px 8px;margin:8px 0}
+.bouw .bv{font:800 2.2rem Lexend,sans-serif;text-align:center}
+.bouw .bl{grid-column:1/4;height:0;border-top:4px solid var(--ink);margin:2px 6px}
+.bouw small{color:var(--muted);font-size:.9rem}
+.bouw .btn{min-width:46px;min-height:46px;padding:0 .5rem;font-size:1.4rem;line-height:1}
+.snp-stapel{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:20px;margin:6px 0 10px}
+.snp-c{display:inline-block;width:16px;height:16px;border-radius:50%;background:#e8590c;box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}
+.snp-borden{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin:6px 0}
+.snp-bord{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border:2px solid var(--line);border-radius:22px;background:#fffaf4;font:600 .9rem Lexend,sans-serif;color:var(--ink);cursor:pointer;min-height:96px}
+.snp-bord:disabled{cursor:default}
+.snp-in{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:14px}
+.snp-in .snp-c{width:12px;height:12px}
+.snp-bord b{font-size:1.2rem}
+.vgl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:6px 0}
+.vgl .vs{font:800 2.2rem Lexend,sans-serif;color:#1769d2;text-align:center;min-width:1.4ch}
+.vgl .vc{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.vgl .vc .bigv{margin:2px 0}
+/* breuken: stappenbalk, noemer gemarkeerd, plaatje met pijlen */
+.stapbalk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;list-style:none;padding:0;margin:4px 0 10px}
+.stapbalk li{display:flex;align-items:center;gap:5px;padding:.25rem .6rem .25rem .3rem;border-radius:999px;border:2px solid var(--line);background:#fff;color:#8a7a6a;font:600 .8rem Lexend,sans-serif}
+.stapbalk li b{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:#f1ebe3;color:#3a2412;font-size:.85rem}
+.stapbalk li.on{background:#e8590c;border-color:#e8590c;color:#fff}.stapbalk li.on b{background:#fff;color:#e8590c}
+.stapbalk li.done{background:#e6f6ee;border-color:#1a9a62;color:#1a6a42}.stapbalk li.done b{background:#1a9a62;color:#fff}
+.stapbalk li.skip{opacity:.55;text-decoration:line-through}
+.frc i.nmh{background:#fff3bf;border-radius:8px;box-shadow:0 0 0 3px #f2c94c;margin-top:3px}
+.pijlen{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:2px 0 6px}
+.fig.pijl{max-width:220px;margin:0}
+.pijl text{font-family:Lexend,sans-serif;text-anchor:middle;stroke:none}.pijl .pjg{font-size:30px;font-weight:800;fill:#3a2412}.pijl .pjk{font-size:18px;font-weight:800;fill:#e8590c}

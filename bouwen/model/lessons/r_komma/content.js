@@ -12,7 +12,7 @@ const LV=[
   {h:'Van 0 tot 1',txt:'Van 0 tot 1 zijn 10 stapjes van 0,1.\nPrecies in het midden ligt 0,5.\nSchuif de pijl.',w:'lijn'},
   {h:'Inzoomen',txt:'Tussen 2,3 en 2,4 liggen nog meer getallen: 2,31 tot en met 2,39.\nZoom in en kijk.',w:'zoom'},
   {h:'Op volgorde zetten',txt:'Kijk eerst voor de komma. Dan naar de tienden.\nTik de getallen aan van klein naar groot.',w:'orde'}]},
- {t:'Rekenen met kommagetallen',sub:'Aanvullen, optellen en de helft',n:5,gen:mk(['aan1','aanheel','plus','plusgeld','helft']),steps:[
+ {t:'Rekenen met kommagetallen',sub:'Aanvullen, plus en de helft',n:5,gen:mk(['aan1','aanheel','plus','plusgeld','helft']),steps:[
   {h:'Aanvullen tot 1',txt:'0,3 + 0,7 = 1. Samen zijn het 10 tienden.\nSchuif en kijk hoeveel je nog nodig hebt.',w:'aanvul'},
   {h:'Komma onder komma',txt:'Zet de komma\'s onder elkaar. Mist er een cijfer? Zet er een 0.\nTel eerst de honderdsten, dan de tienden, dan de hele getallen.',w:'onder'},
   {h:'De helft',txt:'De helft van 3,4 is 1,7. Want 1,7 + 1,7 = 3,4.\nKies een getal en kijk.',w:'helft'}]}
