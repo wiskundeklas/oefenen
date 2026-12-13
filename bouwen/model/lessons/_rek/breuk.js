@@ -6,15 +6,18 @@ const frSay=(a,b)=>{if(b===2)return a===1?'een half':a+' halve';const w=FRN[b]?F
 const mixSay=(w,a,b)=>(w?w+(a?' en ':''):'')+(a?frSay(a,b):'')||'0';
 /* gemengd getal als html */
 const mixH=(w,a,b)=>(w?'<span class="whl">'+w+'</span>':'')+(a?frH(a,b):'')||'0';
-/* gelijknamig maken (zo legt de docent het uit): deel de grootste noemer door de kleinste.
-   Komt er een heel getal uit? Dan alleen de breuk met de kleine noemer boven en onder × dat getal.
-   Is er een rest? Dan elke breuk boven en onder × de noemer van de andere breuk. */
+/* gelijknamig maken (zo wil de docent het, 13 december): één regel, zonder delen en zonder rest.
+   Past de kleine noemer in de grote (kijk in de tafel: 3, 6)? Dan alleen de breuk met de kleine noemer boven en onder × hetzelfde getal.
+   Past hij niet? Dan de noemers keer elkaar: elke breuk boven en onder × de noemer van de andere breuk. */
 function gelijk(b1,b2){const big=Math.max(b1,b2),sm=Math.min(b1,b2);if(b1===b2)return {N:b1,fit:true,big,sm,q:1,r:0};
   const q=Math.floor(big/sm),r=big%sm;return r?{N:b1*b2,fit:false,big,sm,q,r}:{N:big,fit:true,big,sm,q,r}}
-const deelH=G=>G.big+'&nbsp;:&nbsp;'+G.sm+'&nbsp;=&nbsp;'+G.q+(G.r?'&nbsp;rest&nbsp;'+G.r:'');
+/* de tafel van de kleine noemer tot je bij de grote bent: 3, 6 */
+const tafelRij=G=>{const a=[];for(let v=G.sm;;v+=G.sm){a.push(v);if(v>=G.big)break}return a.join(', ')};
+const pastH=G=>'tafel van '+G.sm+': '+tafelRij(G)+(G.fit?' → '+G.big+' zit erin':' → '+G.big+' zit er niet in');
+const pastTxt=G=>'Past de kleine noemer '+G.sm+' in de grote noemer '+G.big+'? Kijk in de tafel van '+G.sm+': '+tafelRij(G)+'. '+(G.fit?'Ja: '+G.q+' × '+G.sm+' = '+G.big+'.':'Nee, '+G.big+' zit er niet in.');
 function gelijkTxt(b1,b2){if(b1===b2)return 'De noemers zijn al gelijk.';const G=gelijk(b1,b2);
-  return 'Deel de grote noemer door de kleine: '+deelH(G)+'. '+(G.fit?'Geen rest. Doe de breuk met noemer '+G.sm+' boven en onder × '+G.q+'.'
-    :'Er is een rest. Doe elke breuk boven en onder × de noemer van de andere breuk.')+' De nieuwe noemer is <b>'+G.N+'</b>.'}
+  return pastTxt(G)+' '+(G.fit?'Doe de breuk met noemer '+G.sm+' boven en onder × '+G.q+'. De nieuwe noemer is <b>'+G.N+'</b>.'
+    :'Doe de noemers keer elkaar: '+b1+' × '+b2+' = <b>'+G.N+'</b>. Doe elke breuk boven en onder × de noemer van de andere breuk.')}
 /* noemer gemarkeerd (stap 1: kijk alleen naar de noemers) */
 const frN=(a,b)=>'<span class="frc"><i>'+a+'</i><i class="nmh">'+b+'</i></span>';
 const mixN=(w,a,b)=>(w?'<span class="whl">'+w+'</span>':'')+(a?frN(a,b):'')||'0';
@@ -26,7 +29,7 @@ function pijlSvg(a,b,k){const kop=(x,y,dx,dy)=>{const L=Math.hypot(dx,dy),ux=dx/
 /* stappenbalk boven de uitleg */
 const stapBalk=(L,cur,skip)=>'<ol class="stapbalk" aria-label="Stappen">'+L.map((l,j)=>{const n=j+1;return '<li class="'+(skip&&n===2?'skip':n<cur?'done':n===cur?'on':'')+'"'+(n===cur?' aria-current="step"':'')+'><b>'+n+'</b> '+l+(skip&&n===2?' (niet nodig)':'')+'</li>'}).join('')+'</ol>';
 const pijlen=(a1,b1,a2,b2,G)=>{const N=G.N;return '<div class="pijlen">'+(G.fit?(N/b1>1?pijlSvg(a1,b1,N/b1):pijlSvg(a2,b2,N/b2)):pijlSvg(a1,b1,b2)+pijlSvg(a2,b2,b1))+'</div>'};
-const maakTxt=(a1,b1,a2,b2,G)=>G.fit?'Doe de breuk met de kleine noemer '+G.sm+' boven en onder × '+G.q+'. De andere breuk blijft hetzelfde.':'Doe '+frH(a1,b1)+' boven en onder × '+b2+'. Doe '+frH(a2,b2)+' boven en onder × '+b1+'.';
+const maakTxt=(a1,b1,a2,b2,G)=>G.fit?'Ja, hij past erin. Doe dan alleen de breuk met de kleine noemer '+G.sm+' boven en onder × '+G.q+'. De andere breuk blijft hetzelfde.':'Nee, hij past er niet in. Doe dan de noemers keer elkaar: '+b1+' × '+b2+' = '+(b1*b2)+'. Doe '+frH(a1,b1)+' boven en onder × '+b2+'. Doe '+frH(a2,b2)+' boven en onder × '+b1+'.';
 /* 1/3 = (1 × 2)/(3 × 2) = 2/6 */
 const frMul=(a,b,k)=>'<span class="fmul">'+frH(a,b)+' = '+frH(a+'<b> × '+k+'</b>',b+'<b> × '+k+'</b>')+' = '+frH(a*k,b*k)+'</span>';
 const korter=(n,d)=>{const g=ggd(n,d);return n&&g>1&&n<d?' Je mag het korter maken: '+frH(n,d)+' = '+frH(n/g,d/g)+'. Dat hoeft niet.':''};
@@ -43,7 +46,7 @@ const LBL=op=>['Noemers gelijk?','Gelijk maken',(op==='+'?'Plus':'Min')+' met de
 function frPlan(a1,b1,a2,b2,op){const G=gelijk(b1,b2),N=G.N,x=a1*N/b1,y=a2*N/b2,pl=op==='+',s=pl?x+y:x-y,g=ggd(s,N),F=frH,opH=pl?' + ':' − ',W=pl?'plus':'min',st=[],skip=b1===b2;
   const bars=(p,q,r,t)=>frow(F(p,q),barS(q,fill(p,FC.o)))+frow(F(r,t),barS(t,fill(r,FC.b))),f0=bars(a1,b1,a2,b2),sum0=F(a1,b1)+opH+F(a2,b2),sumN=frN(a1,b1)+opH+frN(a2,b2);
   st.push({stap:1,sum:sumN,fig:f0,txt:'<b>Stap 1</b>: kijk alleen naar de noemers (onder): '+b1+' en '+b2+'. '+(skip?'Die zijn gelijk. Stap 2 is niet nodig.':'Die zijn niet gelijk.')});
-  if(!skip){st.push({stap:2,sum:sumN+'<div class="dv">'+deelH(G)+(G.r?' → rest':' → geen rest')+'</div>',fig:f0,txt:'<b>Stap 2</b>: maak de noemers gelijk. Deel de grote noemer door de kleine: '+deelH(G)+'. '+(G.r?'Er is een rest.':'Geen rest.')});
+  if(!skip){st.push({stap:2,sum:sumN+'<div class="dv">'+pastH(G)+'</div>',fig:f0,txt:'<b>Stap 2</b>: maak de noemers gelijk. '+pastTxt(G)});
     st.push({stap:2,sum:pijlen(a1,b1,a2,b2,G)+F(x,N)+opH+F(y,N),fig:bars(x,N,y,N),txt:maakTxt(a1,b1,a2,b2,G)+' Nu zijn de noemers gelijk: '+N+'.'})}
   const r2=pl?barS(N,fill(x,FC.o).concat(fill(y,FC.b))):barS(N,fill(x,FC.o).map((c,i)=>i>=x-y?{c,x:true}:c));
   st.push({stap:3,sum:F(x,N)+opH+F(y,N)+' = '+F(s,N),fig:frow(F(s,N),r2),txt:'<b>Stap 3</b>: doe '+W+' met de tellers: '+x+opH+y+' = '+s+'. De noemer blijft '+N+'.'});
@@ -55,7 +58,7 @@ function frPlan(a1,b1,a2,b2,op){const G=gelijk(b1,b2),N=G.N,x=a1*N/b1,y=a2*N/b2,
 /* stappen bij plus of min met een heel getal ervoor (gemengde breuken) */
 function mixPlan(w1,a1,b1,w2,a2,b2,op){const G=gelijk(b1,b2),N=G.N,x=a1*N/b1,y=a2*N/b2,F=frH,pl=op==='+',opH=pl?' + ':' − ',st=[],skip=b1===b2,sum0=mixH(w1,a1,b1)+opH+mixH(w2,a2,b2),sumN=mixN(w1,a1,b1)+opH+mixN(w2,a2,b2),L=['Noemers gelijk?','Gelijk maken',(pl?'Plus':'Min')+': hele getallen en tellers'];
   st.push({stap:1,sum:sumN,txt:'<b>Stap 1</b>: kijk alleen naar de noemers (onder): '+b1+' en '+b2+'. '+(skip?'Die zijn gelijk. Stap 2 is niet nodig.':'Die zijn niet gelijk.')});
-  if(!skip){st.push({stap:2,sum:sumN+'<div class="dv">'+deelH(G)+(G.r?' → rest':' → geen rest')+'</div>',txt:'<b>Stap 2</b>: maak de noemers gelijk. Deel de grote noemer door de kleine: '+deelH(G)+'. '+(G.r?'Er is een rest.':'Geen rest.')});
+  if(!skip){st.push({stap:2,sum:sumN+'<div class="dv">'+pastH(G)+'</div>',txt:'<b>Stap 2</b>: maak de noemers gelijk. '+pastTxt(G)});
     st.push({stap:2,sum:pijlen(a1,b1,a2,b2,G)+mixH(w1,x,N)+opH+mixH(w2,y,N),txt:maakTxt(a1,b1,a2,b2,G)+' De hele getallen blijven hetzelfde.'})}
   if(pl){const Wt=w1+w2,s=x+y;let Wf=Wt,sf=s;
     st.push({stap:3,sum:mixH(w1,x,N)+' + '+mixH(w2,y,N)+' = '+mixH(Wt,s,N),txt:'<b>Stap 3</b>: doe plus met de hele getallen: '+w1+' + '+w2+' = '+Wt+'. Doe plus met de tellers: '+x+' + '+y+' = '+s+'. De noemer blijft '+N+'.'});
@@ -93,7 +96,7 @@ function frQ(o){const A=o.ans,T=(A.w||0)+A.n/A.d;let B=null;
     reveal(){put(A.w,A.n||'',A.n?A.d:'');if(B)$$('input',B).forEach(x=>x.disabled=true)},
     solve(g){if(!B)return;if(g)put(A.w,A.n||'',A.n?A.d:'');else put(A.w,(A.n||0)+1,A.d);$('button',B).click()}}}
 /* ---------- hulp voor vragen ---------- */
-/* noemers die in elkaar passen (6 : 3 = 2) en noemers met een rest (7 : 3 = 2 rest 1). Geen paren als 4 en 6: dan wordt de noemer te groot. */
+/* noemers waarbij de kleine in de grote past (3 en 6) en noemers die je keer elkaar doet (3 en 5). Geen paren als 4 en 6: dan wordt de noemer te groot. */
 const PFIT=[[2,4],[2,6],[3,6],[4,8],[2,8],[5,10],[3,9],[2,10],[4,12],[3,12]],PREST=[[2,3],[2,5],[3,4],[3,5],[2,7],[3,7],[4,5]],BPAIRS=PFIT.concat(PREST);
 const frTip=P=>P.st.map(s=>s.txt.replace(/(<br>)?Klaar!.*$/,'')).filter(Boolean).join(' ');
 const sumH=(a1,b1,a2,b2,op)=>frH(a1,b1)+(op==='+'?' + ':' − ')+frH(a2,b2);
@@ -142,7 +145,7 @@ const tekenW=t=>t==='<'?'is minder dan':t==='>'?'is meer dan':'is even veel als'
 function cmpPlan(a1,b1,a2,b2){const G=gelijk(b1,b2),N=G.N,x=a1*N/b1,y=a2*N/b2,F=frH,st=[],T=teken(x,y),sumN=frN(a1,b1)+' ? '+frN(a2,b2);
   const bars=(p,q,r,t)=>frow(F(p,q),barS(q,fill(p,FC.o)))+frow(F(r,t),barS(t,fill(r,FC.b))),f0=bars(a1,b1,a2,b2);
   st.push({stap:1,sum:sumN,fig:f0,txt:'<b>Stap 1</b>: kijk alleen naar de noemers: '+b1+' en '+b2+'. Die zijn niet gelijk. Dan kun je de stukken niet zomaar tellen.'});
-  st.push({stap:2,sum:sumN+'<div class="dv">'+deelH(G)+(G.r?' → rest':' → geen rest')+'</div>',fig:f0,txt:'<b>Stap 2</b>: maak de noemers gelijk. Deel de grote noemer door de kleine: '+deelH(G)+'. '+(G.r?'Er is een rest.':'Geen rest.')});
+  st.push({stap:2,sum:sumN+'<div class="dv">'+pastH(G)+'</div>',fig:f0,txt:'<b>Stap 2</b>: maak de noemers gelijk. '+pastTxt(G)});
   st.push({stap:2,sum:pijlen(a1,b1,a2,b2,G)+F(x,N)+' ? '+F(y,N),fig:bars(x,N,y,N),txt:maakTxt(a1,b1,a2,b2,G)+' Nu zijn de noemers gelijk: '+N+'.'});
   st.push({stap:3,sum:F(x,N)+' '+tekenH(T)+' '+F(y,N),fig:bars(x,N,y,N),txt:'<b>Stap 3</b>: vergelijk de tellers: '+x+' en '+y+'. Dus '+F(a1,b1)+' '+tekenW(T)+' '+F(a2,b2)+'.'});
   return {st,labels:['Noemers gelijk?','Gelijk maken','Vergelijk de tellers'],skip:false,T,x,y,N}}
@@ -156,15 +159,16 @@ function paar(L,op){const p=pick(L),sw=pick([0,1]),b1=p[sw],b2=p[1-sw],a1=ri(1,b
 const opW=op=>op==='+'?'plus':'min';
 function bqs(op){const P=op==='+',twee=(b)=>{let a1,a2;if(P){a1=ri(1,b-2);a2=ri(1,b-1-a1)}else{a1=ri(2,b-1);a2=ri(1,a1-1)}return [a1,a2]};
   return {
-  p_deel:()=>{const Q=paar(PFIT,op);if(!Q)return null;const [a1,b1,a2,b2]=Q,G=gelijk(b1,b2);return numQ({key:'pd'+Q.join('.'),text:'<div class="bigv frs">'+sumH(a1,b1,a2,b2,op)+'</div>Deel de grote noemer door de kleine. Hoeveel is '+G.big+' : '+G.sm+'?',say:sumSay(a1,b1,a2,b2,op)+'. Deel de grote noemer door de kleine. Hoeveel is '+G.big+' gedeeld door '+G.sm+'?',ans:G.q,ex:'2',tip:'Hoe vaak past '+G.sm+' in '+G.big+'? Tel: '+Array.from({length:G.q},(_,i)=>G.sm*(i+1)).join(', ')+'. Dus '+G.big+' : '+G.sm+' = '+G.q+'.'})},
+  p_past:()=>{const Q=paar(PFIT,op);if(!Q)return null;const [a1,b1,a2,b2]=Q,G=gelijk(b1,b2);return numQ({key:'pp'+Q.join('.'),text:'<div class="bigv frs">'+sumH(a1,b1,a2,b2,op)+'</div>De kleine noemer '+G.sm+' past in de grote noemer '+G.big+'. Hoeveel keer '+G.sm+' is '+G.big+'?',say:sumSay(a1,b1,a2,b2,op)+'. De kleine noemer '+G.sm+' past in de grote noemer '+G.big+'. Hoeveel keer '+G.sm+' is '+G.big+'?',ans:G.q,ex:'2',tip:'Tel in de tafel van '+G.sm+': '+tafelRij(G)+'. Dat is '+G.q+' keer. Dus '+G.q+' × '+G.sm+' = '+G.big+'.'})},
   p_welke:()=>{const Q=paar(PFIT,op);if(!Q)return null;const [a1,b1,a2,b2]=Q,G=gelijk(b1,b2),k=b1===G.sm?[a1,b1]:[a2,b2],g=b1===G.sm?[a2,b2]:[a1,b1];
-    return mcT({key:'pw'+Q.join('.'),text:'<div class="bigv frs">'+sumH(a1,b1,a2,b2,op)+'</div>'+G.big+' : '+G.sm+' = '+G.q+'. Geen rest. Welke breuk doe je boven en onder × '+G.q+'?',say:sumSay(a1,b1,a2,b2,op)+'. '+G.big+' gedeeld door '+G.sm+' is '+G.q+'. Welke breuk doe je boven en onder keer '+G.q+'?',ans:frH(k[0],k[1])+' (noemer '+G.sm+')',wr:[frH(g[0],g[1])+' (noemer '+G.big+')','Allebei'],tip:'Alleen de breuk met de kleine noemer '+G.sm+'. Na × '+G.q+' is die noemer ook '+G.big+'. De andere breuk heeft al noemer '+G.big+'.'})},
-  p_conv:()=>{const p=pick(PFIT),b=p[0],N=p[1],a=ri(1,b-1);if(ggd(a,b)>1)return null;const k=N/b;return frQ({key:'pc'+a+'.'+b+'.'+N,text:'Schrijf '+frH(a,b)+' met de noemer '+N+'.',say:'Schrijf '+frSay(a,b)+' met de noemer '+N+'.',ans:{w:0,n:a*k,d:N},exact:true,tip:N+' : '+b+' = '+k+'. Doe boven en onder × '+k+': '+frMul(a,b,k)+'.'})},
+    return mcT({key:'pw'+Q.join('.'),text:'<div class="bigv frs">'+sumH(a1,b1,a2,b2,op)+'</div>'+G.sm+' past in '+G.big+': '+G.q+' × '+G.sm+' = '+G.big+'. Welke breuk doe je boven en onder × '+G.q+'?',say:sumSay(a1,b1,a2,b2,op)+'. '+G.sm+' past in '+G.big+'. '+G.q+' keer '+G.sm+' is '+G.big+'. Welke breuk doe je boven en onder keer '+G.q+'?',ans:frH(k[0],k[1])+' (noemer '+G.sm+')',wr:[frH(g[0],g[1])+' (noemer '+G.big+')','Allebei'],tip:'Alleen de breuk met de kleine noemer '+G.sm+'. Na × '+G.q+' is die noemer ook '+G.big+'. De andere breuk heeft al noemer '+G.big+'.'})},
+  p_conv:()=>{const p=pick(PFIT),b=p[0],N=p[1],a=ri(1,b-1);if(ggd(a,b)>1)return null;const k=N/b;return frQ({key:'pc'+a+'.'+b+'.'+N,text:'Schrijf '+frH(a,b)+' met de noemer '+N+'.',say:'Schrijf '+frSay(a,b)+' met de noemer '+N+'.',ans:{w:0,n:a*k,d:N},exact:true,tip:b+' past in '+N+': '+k+' × '+b+' = '+N+'. Doe boven en onder × '+k+': '+frMul(a,b,k)+'.'})},
   p_mul:()=>{const p=pick(PFIT),b=p[0],N=p[1],a=ri(1,b-1);if(ggd(a,b)>1)return null;const k=N/b;return numQ({key:'pm'+a+'.'+b+'.'+N,text:'Welk getal moet op de plek van het vraagteken?<div class="bigv frs">'+frH(a,b)+' = '+frH('?',N)+'</div>',say:frSay(a,b)+' is hoeveel '+(FRN[N]?FRN[N][0]:'gedeeld door '+N)+'?',ans:a*k,ex:'4',tip:'Onder: '+b+' × '+k+' = '+N+'. Dus boven ook × '+k+': '+a+' × '+k+' = '+a*k+'.'})},
   p_som:()=>{const Q=paar(PFIT,op);return Q?fsQ('ps'+Q.join('.'),Q[0],Q[1],Q[2],Q[3],op):null},
-  k_rest:()=>{const Q=paar(PREST,op);if(!Q)return null;const [a1,b1,a2,b2]=Q,G=gelijk(b1,b2);return mcT({key:'kr'+Q.join('.'),text:'<div class="bigv frs">'+sumH(a1,b1,a2,b2,op)+'</div>'+G.big+' : '+G.sm+' = '+G.q+' rest '+G.r+'. Er is een rest. Wat doe je?',say:sumSay(a1,b1,a2,b2,op)+'. '+G.big+' gedeeld door '+G.sm+' is '+G.q+' rest '+G.r+'. Wat doe je?',ans:'Elke breuk boven en onder × de noemer van de andere breuk.',wr:['Alleen de breuk met noemer '+G.sm+' boven en onder × '+G.q+'.',(P?'Plus':'Min')+' met de noemers: '+b1+' '+op+' '+b2+'.','Niets. Je doet meteen '+(P?'plus':'min')+' met de tellers.'],tip:'Er is een rest. Doe '+frH(a1,b1)+' boven en onder × '+b2+'. Doe '+frH(a2,b2)+' boven en onder × '+b1+'.'})},
-  k_N:()=>{const Q=paar(PREST,op);if(!Q)return null;const [a1,b1,a2,b2]=Q;return numQ({key:'kn'+Q.join('.'),text:'<div class="bigv frs">'+sumH(a1,b1,a2,b2,op)+'</div>Er is een rest. Wat wordt de nieuwe noemer?',say:sumSay(a1,b1,a2,b2,op)+'. Er is een rest. Wat wordt de nieuwe noemer?',ans:b1*b2,ex:'12',tip:'Je doet elke breuk keer de noemer van de andere. Dan wordt de noemer '+b1+' × '+b2+' = '+b1*b2+'.'})},
-  k_conv:()=>{const p=pick(PREST),sw=pick([0,1]),b=p[sw],o=p[1-sw],a=ri(1,b-1);if(ggd(a,b)>1)return null;return frQ({key:'kc'+a+'.'+b+'.'+o,text:'Je rekent met '+frH(a,b)+' en een breuk met noemer '+o+'. Er is een rest. Hoe schrijf je '+frH(a,b)+' nu?',say:'Je rekent met '+frSay(a,b)+' en een breuk met noemer '+o+'. Er is een rest. Hoe schrijf je '+frSay(a,b)+' nu?',ans:{w:0,n:a*o,d:b*o},exact:true,tip:'Doe '+frH(a,b)+' boven en onder × '+o+', de noemer van de andere breuk: '+frMul(a,b,o)+'.'})},
+  k_past:()=>{const Q=paar(pick([PFIT,PREST,PREST]),op);if(!Q)return null;const [a1,b1,a2,b2]=Q,G=gelijk(b1,b2);return mcT({key:'kp'+Q.join('.'),two:true,text:'<div class="bigv frs">'+sumH(a1,b1,a2,b2,op)+'</div>Past de kleine noemer '+G.sm+' in de grote noemer '+G.big+'?',say:sumSay(a1,b1,a2,b2,op)+'. Past de kleine noemer '+G.sm+' in de grote noemer '+G.big+'?',ans:G.fit?'Ja, hij past erin':'Nee, hij past er niet in',wr:[G.fit?'Nee, hij past er niet in':'Ja, hij past erin'],tip:'Kijk in de tafel van '+G.sm+': '+tafelRij(G)+'. '+(G.fit?'Daar zit '+G.big+' in.':'Daar zit '+G.big+' niet in.')})},
+  k_wat:()=>{const Q=paar(PREST,op);if(!Q)return null;const [a1,b1,a2,b2]=Q,G=gelijk(b1,b2);return mcT({key:'kw'+Q.join('.'),text:'<div class="bigv frs">'+sumH(a1,b1,a2,b2,op)+'</div>De kleine noemer '+G.sm+' past niet in de grote noemer '+G.big+'. Wat doe je?',say:sumSay(a1,b1,a2,b2,op)+'. De kleine noemer '+G.sm+' past niet in de grote noemer '+G.big+'. Wat doe je?',ans:'De noemers keer elkaar: '+b1+' × '+b2+' = '+b1*b2+'. Elke breuk boven en onder × de noemer van de andere.',wr:['Alleen de breuk met noemer '+G.sm+' boven en onder × '+(G.q+1)+'.',(P?'Plus':'Min')+' met de noemers: '+b1+' '+op+' '+b2+'.','Niets. Je doet meteen '+(P?'plus':'min')+' met de tellers.'],tip:'Past de kleine noemer er niet in? Doe dan de noemers keer elkaar: '+b1+' × '+b2+' = '+b1*b2+'. Doe '+frH(a1,b1)+' boven en onder × '+b2+' en '+frH(a2,b2)+' boven en onder × '+b1+'.'})},
+  k_N:()=>{const Q=paar(PREST,op);if(!Q)return null;const [a1,b1,a2,b2]=Q;return numQ({key:'kn'+Q.join('.'),text:'<div class="bigv frs">'+sumH(a1,b1,a2,b2,op)+'</div>De kleine noemer past er niet in. Wat wordt de nieuwe noemer?',say:sumSay(a1,b1,a2,b2,op)+'. De kleine noemer past er niet in. Wat wordt de nieuwe noemer?',ans:b1*b2,ex:'12',tip:'Doe de noemers keer elkaar: '+b1+' × '+b2+' = '+b1*b2+'.'})},
+  k_conv:()=>{const p=pick(PREST),sw=pick([0,1]),b=p[sw],o=p[1-sw],a=ri(1,b-1);if(ggd(a,b)>1)return null;return frQ({key:'kc'+a+'.'+b+'.'+o,text:'Je rekent met '+frH(a,b)+' en een breuk met noemer '+o+'. Je doet de noemers keer elkaar. Hoe schrijf je '+frH(a,b)+' nu?',say:'Je rekent met '+frSay(a,b)+' en een breuk met noemer '+o+'. Je doet de noemers keer elkaar. Hoe schrijf je '+frSay(a,b)+' nu?',ans:{w:0,n:a*o,d:b*o},exact:true,tip:'Doe '+frH(a,b)+' boven en onder × '+o+', de noemer van de andere breuk: '+frMul(a,b,o)+'.'})},
   k_som:()=>{const Q=paar(PREST,op);return Q?fsQ('ks'+Q.join('.'),Q[0],Q[1],Q[2],Q[3],op):null},
   h_heel:()=>{const b=pick([3,4,5,6,8]),w1=ri(3,8),w2=ri(1,P?5:w1-1),[a1,a2]=twee(b),r=P?w1+w2:w1-w2;
     return numQ({key:'hh'+[w1,a1,w2,a2,b].join('.'),text:'<div class="bigv frs">'+mixH(w1,a1,b)+' '+op+' '+mixH(w2,a2,b)+'</div>Eerst de hele getallen. Hoeveel is '+w1+' '+op+' '+w2+'?',say:mixSay(w1,a1,b)+' '+opW(op)+' '+mixSay(w2,a2,b)+'. Eerst de hele getallen. Hoeveel is '+w1+' '+opW(op)+' '+w2+'?',ans:r,ex:'5',tip:'De hele getallen staan groot voor de breuken: '+w1+' en '+w2+'. '+w1+' '+op+' '+w2+' = '+r+'.'})},
