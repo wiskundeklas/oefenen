@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recept Make-over</title>
-<meta name="claude:search" content="Leerlingwebsite voor de kookles met een startpagina en vier lessen over gezond en duurzaam eten en het aanpassen van een recept. Elke les heeft lesdoelen, een korte uitleg, een oefening met directe feedback, een opdracht voor het werkboekje en een exitvraag. Oefeningen: quiz, sorteerspel, impactspel, stellingen, een make-overplanner voor vier gerechten en een reflectiehulp. Witte kaarten met ronde hoeken op een lichtblauwe achtergrond, blauwe knoppen en een eigen kleur per les.">
+<meta name="claude:search" content="Leerlingwebsite voor de kookles met een startpagina en vier lessen over gezond en duurzaam eten en het aanpassen van een recept. Elke les heeft lesdoelen, een korte uitleg, een oefening met directe feedback, een opdracht voor het werkboekje en een exitvraag. Oefeningen: quiz, sorteerspel, impactspel, stellingen, een make-overplanner voor vier gerechten en een reflectiehulp. Les 3 en 4 hebben ook een werkblad, een presentatie voor het digibord met timers en een docentenblad. Leerlingen leveren hun antwoorden in als pdf of via hun eigen mail. Witte kaarten met ronde hoeken op een lichtblauwe achtergrond, blauwe knoppen en een eigen kleur per les.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
@@ -136,12 +136,199 @@ p{margin:0}
 /* voet */
 footer{margin-top:24px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px;font-size:.9rem;color:var(--soft);display:grid;gap:8px}
 footer a{overflow-wrap:anywhere}footer ul{margin:0;padding-left:18px;display:grid;gap:6px}
+/* ===== Toegevoegd: werkblad, presentatie, docentenblad (les 3 en 4) en inleveren ===== */
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.nextles{gap:10px;flex-wrap:wrap}
+.nextles a.ghost{background:#fff;color:var(--lc);border:2px solid var(--lc);box-shadow:none}
+.btn-link{display:inline-flex;align-items:center;justify-content:center;justify-self:start;min-height:50px;padding:0 20px;border-radius:14px;background:var(--lc);color:#fff;font-weight:600;text-decoration:none;box-shadow:0 3px 0 var(--lcd)}
+.btn-link:hover{background:var(--lcd)}
+/* tabbladen per les */
+.lestabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+@media(min-width:560px){.lestabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lestabs button{border-radius:999px;text-align:center;min-height:48px;padding:8px 10px;color:var(--ink)}
+.lestabs button[aria-selected="true"]{background:var(--lc);border-color:var(--lc);color:#fff;box-shadow:0 3px 0 var(--lcd)}
+/* werkblad */
+.ws-who{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+@media(min-width:600px){.ws-who{grid-template-columns:2fr 1fr 1fr}}
+.fld{display:grid;gap:4px}
+.fld>span:first-child{font-weight:600;font-size:.95rem}
+.ws input[type="text"],.ws textarea,.inl input[type="text"],.inl input[type="email"]{width:100%;font-size:1rem;padding:12px;border:3px solid var(--line);border-radius:14px;background:#fff;min-height:50px}
+.ws textarea{min-height:100px;resize:vertical}
+.ws input[type="text"]:focus,.ws textarea:focus,.inl input:focus{border-color:var(--lc)}
+.two-col{display:grid;gap:10px}
+@media(min-width:560px){.two-col{grid-template-columns:1fr 1fr}}
+.irows,.srows{display:grid;gap:14px}
+.irow{display:grid;gap:8px}
+@media(min-width:620px){.irow{grid-template-columns:1fr auto;align-items:end}}
+.srow{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills input,.rate input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.pills label{border:2px solid var(--line);border-radius:999px;background:#fff;padding:8px 16px;min-height:46px;min-width:46px;display:inline-flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer}
+.pills input:checked+label{background:var(--lc);border-color:var(--lc);color:#fff}
+.pills input:checked+label.pr{background:var(--oops);border-color:var(--oops);color:#fff}
+.pills input:checked+label.po{background:#e67e22;border-color:#e67e22;color:var(--ink)}
+.pills input:checked+label.pg{background:var(--good);border-color:var(--good);color:#fff}
+.pills input:focus-visible+label,.rate input:focus-visible+label{outline:3px solid var(--yel);outline-offset:3px;box-shadow:0 0 0 6px var(--ink)}
+.cbs{display:grid;gap:8px}
+.cb{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer;min-height:44px}
+.cb input{width:26px;height:26px;accent-color:var(--lc);flex:none;margin:0}
+.rate{display:inline-flex;gap:2px}
+.rate label{font-size:1.9rem;line-height:1;color:var(--line);cursor:pointer;min-width:44px;min-height:46px;display:inline-grid;place-items:center}
+.rate[data-v="1"] label:nth-of-type(-n+1),.rate[data-v="2"] label:nth-of-type(-n+2),.rate[data-v="3"] label:nth-of-type(-n+3){color:#c98a00}
+.pk-rows{display:grid;gap:10px}
+.pk-row{border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px}
+.pk-n{font-weight:700;color:var(--lc)}
+.pk-scores{display:flex;flex-wrap:wrap;gap:4px 22px}
+.sg{display:grid}
+.sg-l{font-weight:600;font-size:.9rem;color:var(--soft)}
+@media(min-width:620px){.pk-row{grid-template-columns:1fr 1fr;align-items:end;column-gap:14px}.pk-row .pk-n{grid-column:1/-1}}
+.wz{list-style:none;margin:0;padding:0!important;display:grid;gap:10px!important}
+@media(min-width:620px){.wz{grid-template-columns:1fr 1fr}}
+.wz li{border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:4px;align-content:start}
+.wz .sw,.swap .sw{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.wz .from,.swap .from{text-decoration:line-through;color:var(--soft)}
+.wz .arr,.swap .arr{color:var(--lc);font-weight:700}
+.wz .to,.swap .to{font-weight:700;background:#fff0b3;border-radius:6px;padding:0 6px}
+.wz li p:not(.sw){font-size:.95rem}
+.note-warn{background:#fff6d9;border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.rb{list-style:none;margin:0;padding:0!important;display:grid;gap:10px!important;counter-reset:rb}
+.rb li{counter-increment:rb;border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:4px}
+.rb .rb-n{font-weight:700;color:var(--lc)}
+.rb .rb-n::before{content:counter(rb) ". "}
+/* docentenblad */
+.doc-meta{color:var(--soft);font-weight:600}
+.lesplan{list-style:none;margin:0;padding:0!important;display:grid;gap:0!important}
+.lesplan>li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px 0;border-top:2px solid var(--line)}
+.lesplan>li:first-child{border-top:0;padding-top:0}
+.lesplan li>div{display:grid;gap:2px}
+.lp-t{font-weight:700;color:var(--lc)}
+.lp-ph{font-weight:700}
+.lp-ref{display:inline-block;font-size:.8rem;font-weight:600;border-radius:999px;background:#f1f7ff;border:2px solid var(--line);padding:0 8px;margin-left:6px;vertical-align:2px}
+@media(max-width:460px){.lesplan>li{grid-template-columns:1fr;gap:4px}}
+/* dia's */
+.deck{display:grid;gap:14px;counter-reset:dia}
+.slide{counter-increment:dia;position:relative;background:#fff;color:var(--ink);border:2px solid var(--line);border-top:10px solid var(--lc);border-radius:20px;padding:1.7em 1.2em 1.3em;display:grid;gap:.75em;align-content:start;font-size:clamp(16px,.5vw + 13px,18px);line-height:1.4}
+.slide::after{content:"Dia " counter(dia);position:absolute;top:8px;right:14px;font-size:13px;font-weight:600;color:var(--soft)}
+.slide p,.slide ul,.slide ol,.slide h3,.slide figure{margin:0}
+.slide ul,.slide ol{padding:0;list-style:none}
+.s-kicker{justify-self:start;background:var(--lc);color:#fff;border-radius:999px;padding:.15em .8em;font-weight:700;font-size:.8em}
+.s-h{font-weight:700;font-size:1.9em;line-height:1.1;color:var(--ink)}
+.s-lead{font-size:1.1em;max-width:44ch}
+.s-sub{font-weight:700;margin-bottom:.4em!important}
+.s-grid{display:grid;gap:1em;align-items:start}
+.s-stack{display:grid;gap:.6em}
+@media(min-width:620px){.s-grid.two{grid-template-columns:1fr 1fr}.s-grid.title{grid-template-columns:1fr auto;align-items:center}.s-steps{grid-template-columns:1fr 1fr}}
+.s-qr{display:grid;gap:.4em;justify-items:center}
+.s-qr .qr{width:7.5em;height:7.5em;display:block;border:2px solid var(--line);border-radius:12px}
+.s-qr figcaption{font-size:.8em;font-weight:600;text-align:center;max-width:11em}
+.s-checks,.s-dots,.s-nums,.s-refl,.s-quiz{display:grid;gap:.55em}
+.s-checks li,.s-dots li,.s-nums li,.s-refl li{display:grid;grid-template-columns:1.5em 1fr;gap:.55em;align-items:start}
+.s-checks li::before{content:"✓";width:1.35em;height:1.35em;border:2px solid var(--lc);border-radius:.35em;color:var(--lc);display:grid;place-items:center;font-weight:700;line-height:1;font-size:.95em}
+.s-dots li::before{content:"";width:.6em;height:.6em;border-radius:50%;background:var(--lc);margin:.42em 0 0 .3em}
+.s-nums{counter-reset:n}
+.s-nums li{counter-increment:n}
+.s-nums li::before{content:counter(n);width:1.45em;height:1.45em;border-radius:50%;background:var(--lc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9em}
+.s-quiz{counter-reset:q}
+.s-quiz li{counter-increment:q;display:grid;grid-template-columns:1.5em 1fr;gap:.2em .55em}
+.s-quiz li::before{content:counter(q);width:1.45em;height:1.45em;border-radius:50%;background:var(--lc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9em;grid-row:span 2}
+.s-quiz .q{font-weight:700}
+.s-quiz .a{background:var(--goodbg);border-radius:.5em;padding:.25em .6em;font-size:.92em}
+.s-call{background:#f1f7ff;border-left:5px solid var(--lc);border-radius:10px;padding:.55em .85em;font-weight:600;font-size:1.05em}
+.swap{border:2px solid var(--line);border-radius:16px;padding:.7em .9em;display:grid;gap:.35em;align-content:start}
+.swap .sw{font-size:1.08em}
+.s-steps{display:grid;gap:.6em}
+.s-steps li{border:2px solid var(--line);border-radius:16px;padding:.55em .7em .65em;display:grid;grid-template-columns:auto 1fr;gap:.1em .6em;align-items:start}
+.s-steps .n{width:1.6em;height:1.6em;border-radius:50%;background:var(--lc);color:#fff;display:grid;place-items:center;font-weight:700;grid-row:span 2}
+.s-steps .nm{font-weight:700}
+.s-steps .tx{font-size:.92em;grid-column:2}
+.s-crit{display:grid;counter-reset:c}
+.s-crit li{counter-increment:c;display:grid;grid-template-columns:1.5em 1fr;gap:.1em .55em;padding:.4em 0;border-bottom:2px solid var(--line);align-items:baseline}
+.s-crit li:first-child{border-top:2px solid var(--line)}
+.s-crit li::before{content:counter(c);font-weight:700;color:var(--lc);grid-row:span 2}
+.s-crit li span{grid-column:2}
+@media(min-width:620px){.s-crit li{grid-template-columns:1.5em 8.5em 1fr}.s-crit li::before{grid-row:auto}.s-crit li span{grid-column:auto}}
+.s-stars{display:flex;flex-wrap:wrap;gap:.3em 1em;font-weight:600;margin-top:.5em!important}
+.s-stars span{white-space:nowrap}
+.s-stars b{color:#c98a00;font-weight:400}
+.s-refl .ic{font-size:1.25em;line-height:1;color:#c98a00}
+.s-recap{display:flex;flex-wrap:wrap;gap:.5em}
+.s-recap li{border:2px solid var(--line);border-radius:999px;padding:.25em .8em .25em .3em;display:flex;align-items:center;gap:.5em;font-weight:600}
+.s-recap li span{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;color:#fff;font-weight:700}
+.s-recap li:nth-child(1) span{background:var(--c1)}
+.s-recap li:nth-child(2) span{background:var(--c2)}
+.s-recap li:nth-child(3) span{background:var(--c3)}
+.s-recap li:nth-child(4) span{background:var(--c4)}
+/* timer */
+.timer{border:2px solid var(--line);border-radius:16px;padding:.6em .85em .75em;display:grid;gap:.45em;justify-items:start;align-content:start}
+.timer .t-label{font-weight:600;font-size:.9em}
+.timer .t-digits{font-weight:700;font-size:3.6em;line-height:1;font-variant-numeric:tabular-nums}
+.timer.running .t-digits{color:var(--good)}
+.timer.done .t-digits{color:var(--oops)}
+.timer .t-btns{display:flex;gap:.45em}
+.timer button{font-size:.85em;min-height:2.6em;padding:.3em .9em;text-align:center;border-radius:.7em}
+.timer .t-btns button:first-child{background:var(--lc);border-color:var(--lc);color:#fff}
+.timer.small{grid-template-columns:auto auto;align-items:center;justify-content:start;column-gap:1em}
+.timer.small .t-digits{font-size:2.2em}
+/* presenteren op het digibord */
+.presenter{position:fixed;inset:0;z-index:100;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#0f2236}
+.stage-wrap{display:grid;place-items:center;min-height:0;padding:8px 8px 0}
+.stage{width:min(calc(100vw - 16px),calc((100vh - 76px)*16/9));aspect-ratio:16/9;container-type:size}
+@supports(height:100dvh){.stage{width:min(calc(100vw - 16px),calc((100dvh - 76px)*16/9))}}
+.stage .deck{display:block;height:100%}
+.stage .slide{display:none;height:100%;font-size:18px;font-size:2.2cqw;padding:5cqh 5.5cqw 4.5cqh;border:0;border-top:2.4cqh solid var(--lc);border-radius:1.2cqw;gap:.7em;overflow:hidden;align-content:start}
+.stage .slide.current{display:grid}
+.stage .slide.title-slide{align-content:center}
+.stage .slide::after{display:none}
+.stage .s-grid.two{grid-template-columns:1fr 1fr}
+.stage .s-grid.title{grid-template-columns:1fr auto;align-items:center}
+.stage .s-steps{grid-template-columns:repeat(3,1fr)}
+.stage .s-crit li{grid-template-columns:1.5em 8.5em 1fr}
+.stage .s-crit li::before{grid-row:auto}
+.stage .s-crit li span{grid-column:auto}
+.stage .s-qr .qr{width:9.5em;height:9.5em}
+.stage .frag{opacity:0;transition:opacity .3s ease}
+.stage .frag.shown{opacity:1}
+.presenter-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 12px}
+.presenter-bar button{background:#1b3654;color:#fff;border-color:#35557a;min-height:44px;padding:8px 14px;text-align:center}
+.presenter-bar button:hover{background:#244669;border-color:#4b6f99}
+.presenter-bar button[disabled]{opacity:.4}
+.presenter-count{color:#fff;font-weight:600;min-width:8.5em;text-align:center}
+html.no-scroll{overflow:hidden}
+/* inleveren */
+.inl{display:grid;gap:12px}
+.ans-sheet{display:grid;gap:12px}
+.ans-sheet h4{margin:0;font-size:1.05rem}
+.ans-block{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:6px}
+.ans-block dl{margin:0;display:grid;gap:6px}
+.ans-block dt{font-weight:600;color:var(--soft);font-size:.9rem}
+.ans-block dd{margin:0;white-space:pre-wrap}
+.ans-meta{font-weight:600}
+.ans-empty{color:var(--soft)}
+@media print{
+  @page{margin:12mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff}
+  .topnav,footer,.lestabs,.nextles,.no-print,.presenter,.label-head{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .part:not(.no-print){display:block!important;border:1px solid #9bb7d4;border-radius:12px;margin-bottom:10px}
+  .part>*+*{margin-top:8px}
+  .part>h3,.ans-block h4{break-after:avoid}
+  .pk-row,.wz li,.rb li,.lesplan>li,.slide,.ans-block,.irow,.srow,.fld,.cbs,.pills,.example,.note-warn{break-inside:avoid}
+  .deck,.pk-rows,.wz,.rb,.irows,.srows,.ans-sheet{display:block!important}
+  .deck>*+*,.pk-rows>*+*,.wz>*+*,.rb>*+*,.irows>*+*,.srows>*+*,.ans-sheet>*+*{margin-top:8px}
+  .ws input[type="text"],.ws textarea{border-width:1px}
+}
 </style>
 </head>
 <body>
 <nav class="topnav" aria-label="Lessen">
   <ul>
-    <li><a href="../#groen" class="t0 tm" aria-label="Hoofdmenu WiskundeKlas"><span aria-hidden="true">⌂</span><span class="lw">Menu</span></a></li>
+    <li>
+<a href="../#groen" class="t0 tm" aria-label="Hoofdmenu WiskundeKlas">
+<span aria-hidden="true">⌂</span>
+<span class="lw">Menu</span>
+</a>
+</li>
     <li><a href="#start" class="t0">Start</a></li>
     <li><a href="#les-1" class="t1"><span class="lw">Les</span> <b>1</b></a></li>
     <li><a href="#les-2" class="t2"><span class="lw">Les</span> <b>2</b></a></li>
@@ -174,9 +361,18 @@ footer a{overflow-wrap:anywhere}footer ul{margin:0;padding-left:18px;display:gri
   <ul class="lescards">
     <li><a href="#les-1" class="k1"><span class="nr">1</span><span class="tt">Gezond?</span><span class="ds">Schijf van Vijf, etiket lezen, quiz en sorteerspel</span></a></li>
     <li><a href="#les-2" class="k2"><span class="nr">2</span><span class="tt">Duurzaam?</span><span class="ds">Grote of kleine impact, seizoen, verspilling</span></a></li>
-    <li><a href="#les-3" class="k3"><span class="nr">3</span><span class="tt">Recept aanpassen</span><span class="ds">Zes stappen en de make-overplanner</span></a></li>
-    <li><a href="#les-4" class="k4"><span class="nr">4</span><span class="tt">Koken en terugkijken</span><span class="ds">Proefpanel, waar of niet waar, reflectie</span></a></li>
+    <li><a href="#les-3" class="k3"><span class="nr">3</span><span class="tt">Recept aanpassen</span><span class="ds">Zes stappen, make-overplanner, werkblad en presentatie</span></a></li>
+    <li><a href="#les-4" class="k4"><span class="nr">4</span><span class="tt">Koken en terugkijken</span><span class="ds">Proefpanel, reflectie, werkblad en presentatie</span></a></li>
   </ul>
+  <div class="goal">
+    <h3>Klaar met een les?</h3>
+    <p>Lever je antwoorden in bij je docent: als pdf of via je mail.</p>
+    <a class="btn-link" href="#inleveren">Lever je antwoorden in →</a>
+  </div>
+  <div class="goal">
+    <h3>Voor de docent</h3>
+    <p>Bij les 3 en les 4 vind je bovenaan vier tabbladen: de les, een werkblad, de presentatie voor het digibord en een docentenblad met het lesplan.</p>
+  </div>
 </section>
 
 <!-- LES 1 -->
@@ -227,7 +423,7 @@ footer a{overflow-wrap:anywhere}footer ul{margin:0;padding-left:18px;display:gri
     <h3>Exitvraag</h3>
     <div class="exit" data-q="Noem drie kenmerken van gezonde voeding." data-a="Bijvoorbeeld: weinig zout. Weinig suiker en weinig verzadigd vet. Veel vezels, zoals in volkoren producten. Je mag ook noemen: genoeg groente en fruit."></div>
   </div>
-  <div class="nextles"><a href="#les-2">Naar les 2 →</a></div>
+  <div class="nextles"><a class="ghost" href="#inleveren">Lever je antwoorden in</a><a href="#les-2">Naar les 2 →</a></div>
 </section>
 
 <!-- LES 2 -->
@@ -280,7 +476,7 @@ footer a{overflow-wrap:anywhere}footer ul{margin:0;padding-left:18px;display:gri
     <h3>Exitvraag</h3>
     <div class="exit" data-q="Noem drie kenmerken van duurzame voeding." data-a="Bijvoorbeeld: weinig vlees en kaas, meer peulvruchten. Groente en fruit van het seizoen uit de volle grond. Geen eten weggooien."></div>
   </div>
-  <div class="nextles"><a href="#les-3">Naar les 3 →</a></div>
+  <div class="nextles"><a class="ghost" href="#inleveren">Lever je antwoorden in</a><a href="#les-3">Naar les 3 →</a></div>
 </section>
 
 <!-- LES 3 -->
@@ -289,6 +485,13 @@ footer a{overflow-wrap:anywhere}footer ul{margin:0;padding-left:18px;display:gri
     <span class="num">Les 3</span>
     <h2 id="h-les3" tabindex="-1">Recept aanpassen</h2>
   </div>
+  <div class="lestabs" role="tablist" aria-label="Onderdelen van les 3">
+    <button type="button" role="tab" id="tab-les-3-les" aria-controls="les-3-les" aria-selected="true">Les</button>
+    <button type="button" role="tab" id="tab-les-3-werkblad" aria-controls="les-3-werkblad" aria-selected="false" tabindex="-1">Werkblad</button>
+    <button type="button" role="tab" id="tab-les-3-presentatie" aria-controls="les-3-presentatie" aria-selected="false" tabindex="-1">Presentatie</button>
+    <button type="button" role="tab" id="tab-les-3-docent" aria-controls="les-3-docent" aria-selected="false" tabindex="-1">Docent</button>
+  </div>
+  <div class="tabview" role="tabpanel" id="les-3-les" aria-labelledby="tab-les-3-les">
   <div class="part">
     <h3>Dit leer je vandaag</h3>
     <ul>
@@ -339,13 +542,373 @@ footer a{overflow-wrap:anywhere}footer ul{margin:0;padding-left:18px;display:gri
     <div class="werk">
       <span class="pg">Pagina 3: Mijn make-overplan</span>
       <p>Schrijf jullie gerecht en vervangingen op. Schrijf bij elke vervanging: gezonder, want … en duurzamer, want … Vraag feedback aan een ander kookteam. Maak daarna je boodschappenlijst.</p>
+      <p>Op de computer? Gebruik het tabblad Werkblad bovenaan deze les.</p>
     </div>
   </div>
   <div class="part">
     <h3>Exitvraag</h3>
     <div class="exit" data-q="Maak de zin af: Mijn vervanging is … omdat …" data-a="Bijvoorbeeld: Mijn vervanging is linzen in plaats van de helft van het gehakt, omdat ik dan minder rood vlees en meer vezels eet, en omdat linzen een veel kleinere impact hebben dan vlees. Check: heb jij een argument voor gezondheid én voor duurzaamheid?"></div>
   </div>
-  <div class="nextles"><a href="#les-4">Naar les 4 →</a></div>
+  <div class="nextles"><a class="ghost" href="#inleveren">Lever je antwoorden in</a><a href="#les-4">Naar les 4 →</a></div>
+  </div>
+  <div class="tabview" role="tabpanel" id="les-3-werkblad" aria-labelledby="tab-les-3-werkblad" hidden>
+    <div class="ws" id="ws3">
+      <div class="part">
+        <h3>Werkblad: mijn make-overplan</h3>
+        <p>Vul dit in tijdens de les. De website bewaart niets. Klaar? Print je werkblad of lever je antwoorden in.</p>
+        <div class="ws-who">
+          <label class="fld"><span>Naam</span><input type="text" name="who.naam" autocomplete="off"></label>
+          <label class="fld"><span>Klas</span><input type="text" name="who.klas" autocomplete="off"></label>
+          <label class="fld"><span>Kookteam</span><input type="text" name="who.team" autocomplete="off"></label>
+        </div>
+        <div class="fld"><span id="l-gerecht">Ons gerecht</span>
+          <div class="pills" role="radiogroup" aria-labelledby="l-gerecht">
+            <input type="radio" name="who.gerecht" id="g-pizza" value="Pizza"><label for="g-pizza">Pizza</label>
+            <input type="radio" name="who.gerecht" id="g-burger" value="Hamburger"><label for="g-burger">Hamburger</label>
+            <input type="radio" name="who.gerecht" id="g-pasta" value="Pasta bolognese"><label for="g-pasta">Pasta bolognese</label>
+            <input type="radio" name="who.gerecht" id="g-pannenkoek" value="Pannenkoeken"><label for="g-pannenkoek">Pannenkoeken</label>
+          </div>
+        </div>
+      </div>
+      <div class="part">
+        <h3>Stap 1 · Informeren</h3>
+        <p>Schrijf de ingrediënten van jullie recept op. Kleur ze: <b>rood</b> = kan beter, <b>oranje</b> = kan iets beter, <b>groen</b> = prima.</p>
+        <div class="irows" data-rows="ing" data-n="6"></div>
+      </div>
+      <div class="part">
+        <h3>Stap 2 · Plannen</h3>
+        <p>Welke alternatieven vinden jullie? Gebruik de vervangingswijzer hieronder, of de make-overplanner bij het tabblad Les.</p>
+        <label class="fld"><span>Onze ideeën</span><textarea name="les3.ideeen" rows="3"></textarea></label>
+      </div>
+      <div class="part">
+        <h3>Stap 3 · Beslissen</h3>
+        <p>Kies jouw eigen vervanging. Schrijf op waarom die beter is.</p>
+        <div class="two-col">
+          <label class="fld"><span>Ik vervang …</span><input type="text" name="les3.van" autocomplete="off"></label>
+          <label class="fld"><span>door …</span><input type="text" name="les3.door" autocomplete="off"></label>
+        </div>
+        <label class="fld"><span>Dit is gezonder, want …</span><input type="text" name="les3.gezond" autocomplete="off"></label>
+        <label class="fld"><span>Dit is duurzamer, want …</span><input type="text" name="les3.duurzaam" autocomplete="off"></label>
+        <div class="cbs" role="group" aria-label="Check van ons plan">
+          <label class="cb"><input type="checkbox" name="les3.chk1"><span>Minimaal één vervanging is gezonder.</span></label>
+          <label class="cb"><input type="checkbox" name="les3.chk2"><span>Minimaal één vervanging is duurzamer.</span></label>
+          <label class="cb"><input type="checkbox" name="les3.chk3"><span>Bij elke vervanging staat een argument.</span></label>
+        </div>
+      </div>
+      <div class="part">
+        <h3>Stap 4 · Uitproberen</h3>
+        <label class="fld"><span>Wat hebben jullie getest in de proefronde?</span><input type="text" name="les3.test" autocomplete="off"></label>
+        <div class="fld"><span id="l-les3-smaak">Smaak: 1 = niet lekker, 5 = heel lekker</span><div data-pills="les3.smaak" data-scale="5" data-labelledby="l-les3-smaak"></div></div>
+        <label class="fld"><span>Wat vonden jullie ervan?</span><input type="text" name="les3.vond" autocomplete="off"></label>
+      </div>
+      <div class="part">
+        <h3>Stap 5 · Controleren</h3>
+        <label class="fld"><span>Feedback van team</span><input type="text" name="les3.fbteam" autocomplete="off"></label>
+        <div class="two-col">
+          <label class="fld"><span>Top 1</span><input type="text" name="les3.top1" autocomplete="off"></label>
+          <label class="fld"><span>Top 2</span><input type="text" name="les3.top2" autocomplete="off"></label>
+        </div>
+        <label class="fld"><span>Tip</span><input type="text" name="les3.tip" autocomplete="off"></label>
+        <label class="fld"><span>Dit passen wij aan</span><input type="text" name="les3.aanpassen" autocomplete="off"></label>
+      </div>
+      <div class="part">
+        <h3>Stap 6 · Boodschappenlijst</h3>
+        <div class="srows" data-rows="shop" data-n="6"></div>
+      </div>
+      <div class="part">
+        <h3>Exitkaart</h3>
+        <div class="fld"><span id="l-les3-duid">Hoe duidelijk was deze les? 1 = onduidelijk, 5 = heel duidelijk</span><div data-pills="les3.duidelijk" data-scale="5" data-labelledby="l-les3-duid"></div></div>
+        <label class="fld"><span>Mijn vervanging is … omdat …</span><input type="text" name="les3.exit" autocomplete="off"></label>
+        <div class="two-col">
+          <label class="fld"><span>Dit ging goed</span><input type="text" name="les3.goed" autocomplete="off"></label>
+          <label class="fld"><span>Dit kan beter</span><input type="text" name="les3.beter" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="part no-print">
+        <h3>Klaar?</h3>
+        <div class="btn-row">
+          <button type="button" class="btn-main" data-print>Print werkblad</button>
+          <a class="btn-link" href="#inleveren">Lever je antwoorden in</a>
+          <button type="button" data-clear="ws3">Wis dit werkblad</button>
+        </div>
+        <p class="status" data-status aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="part">
+      <h3>Vervangingswijzer</h3>
+      <p>Kies een vervanging. Gebruik daarna de zinnen onder de wijzer.</p>
+      <ul class="wz">
+        <li><p class="sw"><span class="from">rundergehakt</span><span class="arr" aria-hidden="true">→</span><span class="sr">wordt</span><span class="to">half gehakt, half linzen of bonen</span></p>
+          <p><b>Gezonder:</b> minder rood vlees en meer vezels.</p><p><b>Duurzamer:</b> linzen en bonen zijn veel beter voor het klimaat dan vlees.</p></li>
+        <li><p class="sw"><span class="from">een runderburger</span><span class="arr" aria-hidden="true">→</span><span class="sr">wordt</span><span class="to">een burger van bonen of linzen</span></p>
+          <p><b>Gezonder:</b> minder rood vlees.</p><p><b>Duurzamer:</b> plantaardig eten is beter voor het klimaat.</p></li>
+        <li><p class="sw"><span class="from">salami of ham</span><span class="arr" aria-hidden="true">→</span><span class="sr">wordt</span><span class="to">groente van het seizoen</span></p>
+          <p><b>Gezonder:</b> minder zout en vet.</p><p><b>Duurzamer:</b> groente van het seizoen is goed voor het klimaat.</p></li>
+        <li><p class="sw"><span class="from">veel kaas</span><span class="arr" aria-hidden="true">→</span><span class="sr">wordt</span><span class="to">de helft van de kaas</span></p>
+          <p><b>Gezonder:</b> minder zout en vet.</p><p><b>Duurzamer:</b> kaas heeft per kilo een grote impact op het klimaat.</p></li>
+        <li><p class="sw"><span class="from">witte bloem of witte pasta</span><span class="arr" aria-hidden="true">→</span><span class="sr">wordt</span><span class="to">(half) volkoren</span></p>
+          <p><b>Gezonder:</b> meer vezels.</p></li>
+        <li><p class="sw"><span class="from">stroop of poedersuiker</span><span class="arr" aria-hidden="true">→</span><span class="sr">wordt</span><span class="to">fruit van het seizoen</span></p>
+          <p><b>Gezonder:</b> minder suiker.</p><p><b>Duurzamer:</b> fruit van het seizoen is goed voor het klimaat.</p></li>
+        <li><p class="sw"><span class="from">frisdrank</span><span class="arr" aria-hidden="true">→</span><span class="sr">wordt</span><span class="to">kraanwater</span></p>
+          <p><b>Gezonder:</b> geen suiker.</p><p><b>Duurzamer:</b> geen fles of blik nodig.</p></li>
+        <li><p class="sw"><span class="from">boter om te bakken</span><span class="arr" aria-hidden="true">→</span><span class="sr">wordt</span><span class="to">vloeibare margarine of olie</span></p>
+          <p><b>Gezonder:</b> minder verzadigd vet.</p><p><b>Duurzamer:</b> plantaardig is meestal beter voor het klimaat dan dierlijk.</p></li>
+        <li><p class="sw"><span class="from">restjes weggooien</span><span class="arr" aria-hidden="true">→</span><span class="sr">wordt</span><span class="to">restjes gebruiken, bijvoorbeeld in soep, saus of een wrap</span></p>
+          <p><b>Duurzamer:</b> je gooit minder eten weg.</p></li>
+      </ul>
+      <div class="example">
+        <p><b>Zinnen die je kunt gebruiken</b></p>
+        <p>Dit is gezonder, want er zit minder zout, suiker of vet in.</p>
+        <p>Dit is gezonder, want er zitten meer vezels in.</p>
+        <p>Dit is duurzamer, want plantaardig eten is beter voor het klimaat dan vlees.</p>
+        <p>Dit is duurzamer, want het komt uit het seizoen.</p>
+        <p>Dit is duurzamer, want we gooien minder weg.</p>
+      </div>
+      <div class="note-warn">
+        <p><b>Let op</b></p>
+        <p>Een vegaburger is niet altijd gezond. Kies er een met minder dan 1,1 gram zout per 100 gram.</p>
+        <p>Uit Nederland is niet altijd beter. Kijk ook naar het seizoen.</p>
+        <p>Allergisch voor noten, pinda, soja of gluten? Overleg eerst met je docent.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabview" role="tabpanel" id="les-3-presentatie" aria-labelledby="tab-les-3-presentatie" hidden>
+    <div class="part no-print">
+      <h3>Presentatie voor het digibord</h3>
+      <p>Klik op ‘Presenteer’. Volgende dia: pijltje naar rechts, spatie of klik. Stoppen: Esc.</p>
+      <div class="btn-row"><button type="button" class="btn-main" data-present="deck3">Presenteer</button></div>
+      <p class="status">Leerling? Je kunt de dia’s hieronder rustig nalezen.</p>
+    </div>
+    <div class="deck l3" id="deck3" data-name="Les 3, recept aanpassen">
+      <article class="slide title-slide">
+        <div class="s-grid title">
+          <div class="s-stack">
+            <p class="s-kicker">Les 3 · Kookles</p>
+            <h3 class="s-h">Recept aanpassen</h3>
+            <p class="s-lead">Vandaag maakt jullie team een plan. Jullie gerecht wordt gezonder én duurzamer.</p>
+          </div>
+          <figure class="s-qr"><svg class="qr" viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR-code naar de website Recept make-over" shape-rendering="crispEdges"><rect width="41" height="41" fill="#fff"/><path d="M4 4h7v1h-7zM13 4h1v1h-1zM20 4h5v1h-5zM27 4h2v1h-2zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h2v1h-2zM15 5h2v1h-2zM18 5h2v1h-2zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h3v1h-3zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h2v1h-2zM27 6h2v1h-2zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM17 7h6v1h-6zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h5v1h-5zM27 8h1v1h-1zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM17 9h1v1h-1zM19 9h3v1h-3zM24 9h2v1h-2zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM16 11h1v1h-1zM20 11h1v1h-1zM23 11h4v1h-4zM4 12h5v1h-5zM10 12h5v1h-5zM16 12h2v1h-2zM21 12h1v1h-1zM23 12h1v1h-1zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM33 12h1v1h-1zM35 12h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM13 13h1v1h-1zM17 13h1v1h-1zM20 13h1v1h-1zM23 13h2v1h-2zM27 13h1v1h-1zM30 13h1v1h-1zM34 13h3v1h-3zM7 14h1v1h-1zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h8v1h-8zM26 14h1v1h-1zM28 14h2v1h-2zM31 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h3v1h-3zM19 15h2v1h-2zM22 15h2v1h-2zM25 15h2v1h-2zM28 15h2v1h-2zM34 15h1v1h-1zM4 16h2v1h-2zM8 16h6v1h-6zM15 16h1v1h-1zM17 16h2v1h-2zM21 16h1v1h-1zM24 16h1v1h-1zM27 16h3v1h-3zM31 16h3v1h-3zM4 17h1v1h-1zM11 17h4v1h-4zM16 17h2v1h-2zM22 17h3v1h-3zM27 17h1v1h-1zM30 17h1v1h-1zM35 17h2v1h-2zM4 18h1v1h-1zM6 18h2v1h-2zM10 18h2v1h-2zM13 18h1v1h-1zM19 18h2v1h-2zM24 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM30 18h3v1h-3zM35 18h1v1h-1zM4 19h1v1h-1zM6 19h3v1h-3zM13 19h2v1h-2zM16 19h1v1h-1zM19 19h2v1h-2zM23 19h4v1h-4zM29 19h2v1h-2zM32 19h1v1h-1zM34 19h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h3v1h-3zM14 20h1v1h-1zM16 20h4v1h-4zM21 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM31 20h2v1h-2zM35 20h1v1h-1zM6 21h4v1h-4zM11 21h2v1h-2zM18 21h1v1h-1zM20 21h1v1h-1zM22 21h3v1h-3zM27 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM35 21h2v1h-2zM6 22h1v1h-1zM9 22h2v1h-2zM13 22h4v1h-4zM18 22h5v1h-5zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h2v1h-2zM33 22h1v1h-1zM35 22h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM12 23h4v1h-4zM23 23h4v1h-4zM28 23h1v1h-1zM34 23h1v1h-1zM4 24h5v1h-5zM10 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h2v1h-2zM21 24h1v1h-1zM23 24h1v1h-1zM26 24h4v1h-4zM32 24h1v1h-1zM35 24h1v1h-1zM4 25h1v1h-1zM7 25h2v1h-2zM11 25h2v1h-2zM16 25h2v1h-2zM20 25h1v1h-1zM22 25h2v1h-2zM25 25h1v1h-1zM27 25h1v1h-1zM30 25h1v1h-1zM33 25h1v1h-1zM35 25h2v1h-2zM4 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM18 26h3v1h-3zM25 26h2v1h-2zM32 26h2v1h-2zM35 26h1v1h-1zM4 27h1v1h-1zM6 27h3v1h-3zM12 27h2v1h-2zM16 27h1v1h-1zM18 27h2v1h-2zM23 27h5v1h-5zM29 27h1v1h-1zM31 27h4v1h-4zM4 28h1v1h-1zM7 28h1v1h-1zM10 28h3v1h-3zM14 28h1v1h-1zM16 28h4v1h-4zM21 28h1v1h-1zM23 28h1v1h-1zM26 28h1v1h-1zM28 28h6v1h-6zM36 28h1v1h-1zM12 29h3v1h-3zM17 29h1v1h-1zM20 29h1v1h-1zM23 29h3v1h-3zM28 29h1v1h-1zM32 29h3v1h-3zM36 29h1v1h-1zM4 30h7v1h-7zM12 30h1v1h-1zM15 30h2v1h-2zM18 30h3v1h-3zM22 30h1v1h-1zM24 30h1v1h-1zM26 30h3v1h-3zM30 30h1v1h-1zM32 30h2v1h-2zM35 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM19 31h2v1h-2zM22 31h1v1h-1zM24 31h2v1h-2zM27 31h2v1h-2zM32 31h3v1h-3zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM12 32h1v1h-1zM14 32h2v1h-2zM21 32h1v1h-1zM26 32h1v1h-1zM28 32h5v1h-5zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM12 33h1v1h-1zM16 33h2v1h-2zM20 33h1v1h-1zM23 33h3v1h-3zM29 33h1v1h-1zM31 33h2v1h-2zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM12 34h1v1h-1zM14 34h1v1h-1zM17 34h4v1h-4zM25 34h3v1h-3zM29 34h2v1h-2zM33 34h3v1h-3zM4 35h1v1h-1zM10 35h1v1h-1zM12 35h1v1h-1zM14 35h1v1h-1zM16 35h2v1h-2zM19 35h2v1h-2zM22 35h5v1h-5zM32 35h3v1h-3zM4 36h7v1h-7zM12 36h2v1h-2zM16 36h1v1h-1zM18 36h1v1h-1zM21 36h3v1h-3zM26 36h1v1h-1zM28 36h4v1h-4zM33 36h1v1h-1zM35 36h1v1h-1z" fill="#15211a"/></svg><figcaption>Scan: website met werkblad</figcaption></figure>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Terugblik</p>
+        <h3 class="s-h">Flitsquiz</h3>
+        <p class="s-lead">Schrijf je antwoord op je wisbordje.</p>
+        <ol class="s-quiz">
+          <li><p class="q">Noem één kenmerk van gezonde voeding.</p>
+            <p class="a frag">Bijvoorbeeld: veel groente en fruit, volkoren, en weinig zout, suiker en verzadigd vet.</p></li>
+          <li><p class="q">Noem één kenmerk van duurzame voeding.</p>
+            <p class="a frag">Bijvoorbeeld: meer plantaardig en minder vlees, groente van het seizoen, en niets weggooien.</p></li>
+          <li><p class="q">Waar of niet waar? Eten uit Nederland is altijd beter voor het klimaat.</p>
+            <p class="a frag">Niet waar. Wát je eet, telt meer dan waar het vandaan komt. Let wel op het seizoen.</p></li>
+        </ol>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Lesdoel</p>
+        <h3 class="s-h">Jullie make-overplan</h3>
+        <p class="s-lead">Aan het eind van de les heeft jullie team een plan om het recept aan te passen. Het plan is af als:</p>
+        <ul class="s-checks">
+          <li><span>minimaal één vervanging <b>gezonder</b> is;</span></li>
+          <li><span>minimaal één vervanging <b>duurzamer</b> is (één vervanging mag allebei zijn);</span></li>
+          <li><span>bij elke vervanging een <b>argument</b> staat.</span></li>
+        </ul>
+        <p class="s-call">Iedereen kiest zelf één vervanging en kan die uitleggen.</p>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Voorbeeld</p>
+        <h3 class="s-h">Tosti-make-over</h3>
+        <div class="s-grid two">
+          <div class="swap">
+            <p class="sw"><span class="from">wit brood</span><span class="arr" aria-hidden="true">→</span><span class="sr">wordt</span><span class="to">volkorenbrood</span></p>
+            <p><b>Gezonder,</b> want er zitten meer vezels in.</p>
+          </div>
+          <div class="swap">
+            <p class="sw"><span class="from">ham</span><span class="arr" aria-hidden="true">→</span><span class="sr">wordt</span><span class="to">tomaat en paprika</span></p>
+            <p><b>Gezonder,</b> want meer groente en minder zout en vet.</p>
+            <p><b>Duurzamer,</b> want groente is beter voor het klimaat dan vlees.</p>
+          </div>
+        </div>
+        <p class="s-call frag">Denk mee: tomaat en paprika in december? Die komen vaak uit een verwarmde kas. Kies in de winter liever prei of champignons.</p>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Zo werk je</p>
+        <h3 class="s-h">Zes stappen</h3>
+        <ol class="s-steps">
+          <li><span class="n">1</span><span class="nm">Informeren</span><span class="tx">Kleur de ingrediënten rood, oranje of groen.</span></li>
+          <li><span class="n">2</span><span class="nm">Plannen</span><span class="tx">Zoek alternatieven met de vervangingswijzer.</span></li>
+          <li><span class="n">3</span><span class="nm">Beslissen</span><span class="tx">Kies je vervanging en schrijf je argumenten op.</span></li>
+          <li><span class="n">4</span><span class="nm">Uitproberen</span><span class="tx">Maak een klein proefje en proef.</span></li>
+          <li><span class="n">5</span><span class="nm">Controleren</span><span class="tx">Vraag een ander team om twee tops en een tip.</span></li>
+          <li><span class="n">6</span><span class="nm">Boodschappenlijst</span><span class="tx">Schrijf op wat jullie nodig hebben.</span></li>
+        </ol>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Stap 4</p>
+        <h3 class="s-h">Proefronde</h3>
+        <div class="s-grid two">
+          <div class="timer" data-min="20">
+            <p class="t-label">Tijd voor de proefronde</p>
+            <p class="t-digits" role="timer">20:00</p>
+            <div class="t-btns"><button type="button" data-act="go">Start</button><button type="button" data-act="reset">Opnieuw</button></div>
+          </div>
+          <ul class="s-dots">
+            <li><span>Handen wassen, haren vast, schort aan.</span></li>
+            <li><span>Allergisch voor noten, pinda, soja of gluten? Zeg het eerst.</span></li>
+            <li><span>Maak een klein proefje, zoals één eetlepel.</span></li>
+            <li><span>Proef met een schone lepel.</span></li>
+            <li><span>Geef een smaakscore van 1 tot 5.</span></li>
+          </ul>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Stap 5</p>
+        <h3 class="s-h">Twee tops en een tip</h3>
+        <p class="s-lead">Wissel jullie plan met een buurteam. Kijk naar hun plan:</p>
+        <div class="s-grid two">
+          <ul class="s-checks">
+            <li><span>Is minimaal één vervanging gezonder?</span></li>
+            <li><span>Is minimaal één vervanging duurzamer?</span></li>
+            <li><span>Staat er bij elke vervanging een argument?</span></li>
+          </ul>
+          <div class="s-stack">
+            <p><b>Top:</b> … is goed, want …</p>
+            <p><b>Top:</b> … vind ik sterk, omdat …</p>
+            <p><b>Tip:</b> misschien kunnen jullie …</p>
+          </div>
+        </div>
+        <div class="timer small" data-min="15">
+          <p class="t-digits" role="timer">15:00</p>
+          <div class="t-btns"><button type="button" data-act="go">Start</button><button type="button" data-act="reset">Opnieuw</button></div>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Afsluiten</p>
+        <h3 class="s-h">Exitkaart</h3>
+        <ol class="s-nums">
+          <li><span>Hoe duidelijk was deze les? Geef een cijfer van 1 tot 5.</span></li>
+          <li><span>Mijn vervanging is … omdat …</span></li>
+          <li><span>Dit ging goed: … Dit kan beter: …</span></li>
+        </ol>
+        <p class="s-call">Volgende les koken jullie je plan!</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="tabview" role="tabpanel" id="les-3-docent" aria-labelledby="tab-les-3-docent" hidden>
+    <div class="part">
+      <h3>Docentenblad les 3: recept aanpassen</h3>
+      <p class="doc-meta">100 minuten · kookteams van 3 of 4 leerlingen · model van de volledige handeling (leittekst)</p>
+    </div>
+    <div class="part">
+      <h3>Lesdoelen</h3>
+      <p>Aan het eind van de les kan de leerling:</p>
+      <ul>
+        <li>een bestaand recept analyseren (LD 4);</li>
+        <li>minimaal één ingrediënt vervangen door een gezonder alternatief en minimaal één door een duurzamer alternatief; één vervanging mag allebei zijn (LD 3 en 4);</li>
+        <li>de keuzes onderbouwen met minimaal één argument voor gezondheid en één voor duurzaamheid (LD 5);</li>
+        <li>feedback geven en verwerken, en één sterk punt en één verbeterpunt noemen (LD 6).</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Voorbereiding</h3>
+      <ul>
+        <li>Print het werkblad en de vervangingswijzer, of laat leerlingen op deze website werken.</li>
+        <li>Leg de recepten klaar: pizza, hamburgers, pasta bolognese en pannenkoeken.</li>
+        <li>Zet keukenmateriaal en proefingrediënten klaar, zoals linzen uit blik, gehakt, volkorenmeel, volkoren pasta en seizoensgroente.</li>
+        <li>Vraag na wie allergieën heeft. Let vooral op noten, pinda, soja en gluten.</li>
+        <li>Open deze website op het digibord: les 3, tabblad Presentatie, knop ‘Presenteer’.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Lesverloop</h3>
+      <ol class="lesplan">
+        <li><p class="lp-t">0–10 min</p><div>
+          <p class="lp-ph">Terugblik en lesdoel <span class="lp-ref">dia 1–3</span></p>
+          <p><b>Docent:</b> stelt drie flitsvragen: een kenmerk van gezonde voeding, een kenmerk van duurzame voeding en een misverstand. Noemt het lesdoel en zet de criteria op het bord.</p>
+          <p><b>Leerlingen:</b> beantwoorden de vragen op wisbordjes.</p></div></li>
+        <li><p class="lp-t">10–15 min</p><div>
+          <p class="lp-ph">Uitleg en voorbeeld <span class="lp-ref">dia 4–5</span></p>
+          <p><b>Docent:</b> laat de tosti-make-over zien en denkt hardop: ‘Waarom kies ik dit?’ Legt de zes stappen van het werkblad uit.</p>
+          <p><b>Leerlingen:</b> kijken mee en stellen vragen.</p></div></li>
+        <li><p class="lp-t">15–35 min</p><div>
+          <p class="lp-ph">Informeren en plannen <span class="lp-ref">stap 1 en 2</span></p>
+          <p><b>Docent:</b> loopt rond en stelt vragen, zoals ‘Waarom is dit gezonder?’ en ‘Is dit nu in het seizoen?’. Helpt teams die vastlopen.</p>
+          <p><b>Leerlingen:</b> kleuren de ingrediënten rood, oranje of groen en zoeken alternatieven met de vervangingswijzer of de make-overplanner. Elke leerling kiest een eigen vervanging.</p></div></li>
+        <li><p class="lp-t">35–40 min</p><div>
+          <p class="lp-ph">Beslissen <span class="lp-ref">stap 3</span></p>
+          <p><b>Docent:</b> herinnert aan de criteria.</p>
+          <p><b>Leerlingen:</b> schrijven hun vervanging op met de argumenten: ‘Dit is gezonder, want …’ en ‘Dit is duurzamer, want …’.</p></div></li>
+        <li><p class="lp-t">40–60 min</p><div>
+          <p class="lp-ph">Uitvoeren: proefronde <span class="lp-ref">dia 6, stap 4</span></p>
+          <p><b>Docent:</b> geeft de proefingrediënten uit en let op hygiëne en veiligheid.</p>
+          <p><b>Leerlingen:</b> maken een klein proefje van hun belangrijkste vervanging, bijvoorbeeld een eetlepel linzen-gehaktmix of een klein volkorenpannenkoekje. Ze proeven en geven een smaakscore.</p></div></li>
+        <li><p class="lp-t">60–75 min</p><div>
+          <p class="lp-ph">Controleren <span class="lp-ref">dia 7, stap 5</span></p>
+          <p><b>Docent:</b> koppelt teams aan elkaar en let erop dat de feedback concreet en vriendelijk is.</p>
+          <p><b>Leerlingen:</b> geven een buurteam twee tops en een tip. Ze passen hun eigen plan aan op basis van de feedback en de smaakscore.</p></div></li>
+        <li><p class="lp-t">75–85 min</p><div>
+          <p class="lp-ph">Boodschappenlijst <span class="lp-ref">stap 6</span></p>
+          <p><b>Docent:</b> controleert de hoeveelheden en neemt de lijsten in.</p>
+          <p><b>Leerlingen:</b> vullen de boodschappenlijst in voor hun gerecht.</p></div></li>
+        <li><p class="lp-t">85–95 min</p><div>
+          <p class="lp-ph">Opruimen</p>
+          <p><b>Docent:</b> controleert de keukenblokken.</p>
+          <p><b>Leerlingen:</b> ruimen de proefronde op.</p></div></li>
+        <li><p class="lp-t">95–100 min</p><div>
+          <p class="lp-ph">Evalueren <span class="lp-ref">dia 8</span></p>
+          <p><b>Docent:</b> blikt vooruit op les 4: ‘Volgende les koken jullie je plan.’</p>
+          <p><b>Leerlingen:</b> vullen de exitkaart in en leveren hun antwoorden in.</p></div></li>
+      </ol>
+    </div>
+    <div class="part">
+      <h3>Coachen tijdens het werk</h3>
+      <p>Je bent vooral coach. Gebruik de drie feedbackvragen: ‘Wat wil je bereiken?’, ‘Hoe gaat het nu?’ en ‘Wat is je volgende stap?’. Goede vragen zijn ook:</p>
+      <ul>
+        <li>‘Waarom is dit gezonder? Wat staat er op het etiket?’</li>
+        <li>‘Wat doet deze keuze voor het klimaat?’</li>
+        <li>‘Is deze groente nu in het seizoen?’</li>
+        <li>‘Hoe smaakt het? Wat zou je de volgende keer anders doen?’</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Verschillen tussen leerlingen</h3>
+      <ul>
+        <li><b>Moeite?</b> De leerling gebruikt de zinnen van de vervangingswijzer, zoals ‘Dit is gezonder, want …’. Begeleid deze leerlingen als eerste.</li>
+        <li><b>Snel klaar?</b> De leerling kiest een tweede vervanging of bedenkt een recept voor de restjes.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Let op</h3>
+      <ul>
+        <li>Elke leerling kiest een eigen vervanging.</li>
+        <li>Let op allergieën bij de proefronde.</li>
+        <li>Houd de tijd in de gaten: na de proefronde moet er worden opgeruimd.</li>
+        <li>De gewone keukenregels gelden, ook tijdens de proefronde.</li>
+        <li>Bespreek keuzes zonder oordeel over wat er thuis gegeten wordt.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Leren voor Duurzame Ontwikkeling</h3>
+      <ul>
+        <li><b>Kern 2, waarden en kritisch denken:</b> afwegen tussen gezondheid, duurzaamheid, smaak en prijs.</li>
+        <li><b>Kern 3, samenwerking:</b> samen beslissen in het kookteam en elkaar feedback geven.</li>
+        <li><b>Kern 4, handelen:</b> zelf uitproberen in de proefronde.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Evaluatie en antwoorden</h3>
+      <p>Het make-overplan, de feedback van het buurteam en de exitkaart laten zien hoe ver leerlingen zijn. Het plan telt mee als bewijs bij de beoordeling in les 4.</p>
+      <p>Leerlingen leveren hun antwoorden in via ‘Lever je antwoorden in’: als pdf of via hun eigen mail. De website bewaart en verstuurt zelf niets.</p>
+    </div>
+    <div class="part">
+      <h3>Na de les</h3>
+      <p>Bestel de ingrediënten van de boodschappenlijsten meteen, zodat ze er in les 4 zijn. Peulvruchten uit blik of pot, seizoensgroente en volkoren producten passen binnen het normale budget.</p>
+      <p class="status">Meer achtergrond staat in de docentenhandleiding: paragraaf 4.4 en hoofdstuk 5.</p>
+      <div class="btn-row no-print"><button type="button" class="btn-main" data-print>Print docentenblad</button></div>
+    </div>
+  </div>
 </section>
 
 <!-- LES 4 -->
@@ -354,6 +917,13 @@ footer a{overflow-wrap:anywhere}footer ul{margin:0;padding-left:18px;display:gri
     <span class="num">Les 4</span>
     <h2 id="h-les4" tabindex="-1">Koken en terugkijken</h2>
   </div>
+  <div class="lestabs" role="tablist" aria-label="Onderdelen van les 4">
+    <button type="button" role="tab" id="tab-les-4-les" aria-controls="les-4-les" aria-selected="true">Les</button>
+    <button type="button" role="tab" id="tab-les-4-werkblad" aria-controls="les-4-werkblad" aria-selected="false" tabindex="-1">Werkblad</button>
+    <button type="button" role="tab" id="tab-les-4-presentatie" aria-controls="les-4-presentatie" aria-selected="false" tabindex="-1">Presentatie</button>
+    <button type="button" role="tab" id="tab-les-4-docent" aria-controls="les-4-docent" aria-selected="false" tabindex="-1">Docent</button>
+  </div>
+  <div class="tabview" role="tabpanel" id="les-4-les" aria-labelledby="tab-les-4-les">
   <div class="part">
     <h3>Dit leer je vandaag</h3>
     <ul>
@@ -417,17 +987,360 @@ footer a{overflow-wrap:anywhere}footer ul{margin:0;padding-left:18px;display:gri
     <div class="werk">
       <span class="pg">Koken, proeven en terugkijken</span>
       <p>Kook jullie make-over. Laat het proefpanel jullie gerecht beoordelen. Schrijf daarna je reflectie in je werkboekje.</p>
+      <p>Op de computer? Gebruik het tabblad Werkblad bovenaan deze les.</p>
     </div>
   </div>
   <div class="part">
     <h3>Exitvraag</h3>
     <p>Maak je reflectie in je werkboekje af: een sterk punt, een verbeterpunt en een voorbeeld. Gebruik de hulp hierboven.</p>
   </div>
+  <div class="nextles"><a href="#inleveren">Lever je antwoorden in →</a></div>
+  </div>
+  <div class="tabview" role="tabpanel" id="les-4-werkblad" aria-labelledby="tab-les-4-werkblad" hidden>
+    <div class="ws" id="ws4">
+      <div class="part">
+        <h3>Werkblad: proeven en terugkijken</h3>
+        <p>Vul dit in tijdens het proefpanel en daarna. De website bewaart niets. Klaar? Print je werkblad of lever je antwoorden in.</p>
+        <div class="ws-who">
+          <label class="fld"><span>Naam</span><input type="text" name="who.naam" autocomplete="off"></label>
+          <label class="fld"><span>Klas</span><input type="text" name="who.klas" autocomplete="off"></label>
+          <label class="fld"><span>Kookteam</span><input type="text" name="who.team" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="part">
+        <h3>Ons gerecht</h3>
+        <label class="fld"><span>Naam van ons gerecht</span><input type="text" name="les4.gerecht" autocomplete="off"></label>
+        <label class="fld"><span>Onze vervangingen</span><input type="text" name="les4.verv" autocomplete="off"></label>
+      </div>
+      <div class="part">
+        <h3>Proefkaart</h3>
+        <p>Proef de gerechten van de andere teams. Geef sterren: 1 ster = matig, 2 sterren = goed, 3 sterren = heel goed.</p>
+        <div class="pk-rows" data-rows="pk" data-n="6"></div>
+      </div>
+      <div class="part">
+        <h3>Wat zei het proefpanel?</h3>
+        <p>Hoeveel sterren kreeg jullie gerecht?</p>
+        <div class="pk-scores">
+          <div class="sg"><span class="sg-l">Smaak</span><span data-stars="les4.ps" data-label="Ons gerecht: smaak"></span></div>
+          <div class="sg"><span class="sg-l">Gezond</span><span data-stars="les4.pg" data-label="Ons gerecht: gezond"></span></div>
+          <div class="sg"><span class="sg-l">Duurzaam</span><span data-stars="les4.pd" data-label="Ons gerecht: duurzaam"></span></div>
+        </div>
+      </div>
+      <div class="part">
+        <h3>Twee sterren en een wens</h3>
+        <label class="fld"><span>Ster 1: dit ging goed</span><input type="text" name="les4.ster1" autocomplete="off"></label>
+        <label class="fld"><span>Voorbeeld uit de les</span><input type="text" name="les4.vb1" autocomplete="off"></label>
+        <label class="fld"><span>Ster 2: dit ging ook goed</span><input type="text" name="les4.ster2" autocomplete="off"></label>
+        <label class="fld"><span>Wens: dit doe ik volgende keer anders</span><input type="text" name="les4.wens" autocomplete="off"></label>
+        <label class="fld"><span>Voorbeeld uit de les</span><input type="text" name="les4.vb2" autocomplete="off"></label>
+      </div>
+      <div class="part">
+        <h3>Wat neem ik mee naar huis?</h3>
+        <p>Maak de zin af: thuis zou ik … vervangen door …, omdat …</p>
+        <div class="two-col">
+          <label class="fld"><span>Thuis zou ik … vervangen</span><input type="text" name="les4.thuis1" autocomplete="off"></label>
+          <label class="fld"><span>door …</span><input type="text" name="les4.thuis2" autocomplete="off"></label>
+        </div>
+        <label class="fld"><span>omdat …</span><input type="text" name="les4.thuis3" autocomplete="off"></label>
+      </div>
+      <div class="part no-print">
+        <h3>Klaar?</h3>
+        <div class="btn-row">
+          <button type="button" class="btn-main" data-print>Print werkblad</button>
+          <a class="btn-link" href="#inleveren">Lever je antwoorden in</a>
+          <button type="button" data-clear="ws4">Wis dit werkblad</button>
+        </div>
+        <p class="status" data-status aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="part">
+      <h3>Zo word je beoordeeld</h3>
+      <p>Je docent kijkt naar vijf dingen. Zijn ze alle vijf minimaal voldoende? Dan heb je het gehaald.</p>
+      <ol class="rb">
+        <li><p class="rb-n">Vervangingen</p>
+          <p><b>Voldoende:</b> minimaal één vervanging is gezonder en één is duurzamer. Eén vervanging mag allebei zijn.</p>
+          <p><b>Goed:</b> twee of meer vervangingen die gezonder én duurzamer zijn en goed bij het gerecht passen.</p></li>
+        <li><p class="rb-n">Argumenten</p>
+          <p><b>Voldoende:</b> je geeft één goed argument voor gezond en één voor duurzaam.</p>
+          <p><b>Goed:</b> je geeft meer goede argumenten, met een feit uit de lessen: het etiket, het seizoen of de Schijf van Vijf.</p></li>
+        <li><p class="rb-n">Vergelijken</p>
+          <p><b>Voldoende:</b> je weet welke ingrediënten minder gezond of minder duurzaam waren, en je vergelijkt ze met het alternatief.</p>
+          <p><b>Goed:</b> je legt ook uit wat je hebt afgewogen, zoals smaak, prijs of seizoen.</p></li>
+        <li><p class="rb-n">Koken</p>
+          <p><b>Voldoende:</b> je kookt zelf, volgens plan, schoon en op tijd.</p>
+          <p><b>Goed:</b> je werkt netjes, gebruikt restjes slim en helpt je team.</p></li>
+        <li><p class="rb-n">Terugkijken</p>
+          <p><b>Voldoende:</b> je noemt een sterk punt en een verbeterpunt, met een voorbeeld uit de les.</p>
+          <p><b>Goed:</b> je maakt ook een plan voor thuis of voor de volgende kookles.</p></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="tabview" role="tabpanel" id="les-4-presentatie" aria-labelledby="tab-les-4-presentatie" hidden>
+    <div class="part no-print">
+      <h3>Presentatie voor het digibord</h3>
+      <p>Klik op ‘Presenteer’. Volgende dia: pijltje naar rechts, spatie of klik. Stoppen: Esc.</p>
+      <div class="btn-row"><button type="button" class="btn-main" data-present="deck4">Presenteer</button></div>
+      <p class="status">Leerling? Je kunt de dia’s hieronder rustig nalezen.</p>
+    </div>
+    <div class="deck l4" id="deck4" data-name="Les 4, koken en terugkijken">
+      <article class="slide title-slide">
+        <div class="s-grid title">
+          <div class="s-stack">
+            <p class="s-kicker">Les 4 · Kookles</p>
+            <h3 class="s-h">Koken en terugkijken</h3>
+            <p class="s-lead">Vandaag koken jullie je make-over. Je legt je keuze uit en je proeft elkaars gerechten.</p>
+          </div>
+          <figure class="s-qr"><svg class="qr" viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR-code naar de website Recept make-over" shape-rendering="crispEdges"><rect width="41" height="41" fill="#fff"/><path d="M4 4h7v1h-7zM13 4h1v1h-1zM20 4h5v1h-5zM27 4h2v1h-2zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h2v1h-2zM15 5h2v1h-2zM18 5h2v1h-2zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h3v1h-3zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h2v1h-2zM27 6h2v1h-2zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM17 7h6v1h-6zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h5v1h-5zM27 8h1v1h-1zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM17 9h1v1h-1zM19 9h3v1h-3zM24 9h2v1h-2zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM16 11h1v1h-1zM20 11h1v1h-1zM23 11h4v1h-4zM4 12h5v1h-5zM10 12h5v1h-5zM16 12h2v1h-2zM21 12h1v1h-1zM23 12h1v1h-1zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM33 12h1v1h-1zM35 12h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM13 13h1v1h-1zM17 13h1v1h-1zM20 13h1v1h-1zM23 13h2v1h-2zM27 13h1v1h-1zM30 13h1v1h-1zM34 13h3v1h-3zM7 14h1v1h-1zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h8v1h-8zM26 14h1v1h-1zM28 14h2v1h-2zM31 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h3v1h-3zM19 15h2v1h-2zM22 15h2v1h-2zM25 15h2v1h-2zM28 15h2v1h-2zM34 15h1v1h-1zM4 16h2v1h-2zM8 16h6v1h-6zM15 16h1v1h-1zM17 16h2v1h-2zM21 16h1v1h-1zM24 16h1v1h-1zM27 16h3v1h-3zM31 16h3v1h-3zM4 17h1v1h-1zM11 17h4v1h-4zM16 17h2v1h-2zM22 17h3v1h-3zM27 17h1v1h-1zM30 17h1v1h-1zM35 17h2v1h-2zM4 18h1v1h-1zM6 18h2v1h-2zM10 18h2v1h-2zM13 18h1v1h-1zM19 18h2v1h-2zM24 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM30 18h3v1h-3zM35 18h1v1h-1zM4 19h1v1h-1zM6 19h3v1h-3zM13 19h2v1h-2zM16 19h1v1h-1zM19 19h2v1h-2zM23 19h4v1h-4zM29 19h2v1h-2zM32 19h1v1h-1zM34 19h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h3v1h-3zM14 20h1v1h-1zM16 20h4v1h-4zM21 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM31 20h2v1h-2zM35 20h1v1h-1zM6 21h4v1h-4zM11 21h2v1h-2zM18 21h1v1h-1zM20 21h1v1h-1zM22 21h3v1h-3zM27 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM35 21h2v1h-2zM6 22h1v1h-1zM9 22h2v1h-2zM13 22h4v1h-4zM18 22h5v1h-5zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h2v1h-2zM33 22h1v1h-1zM35 22h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM12 23h4v1h-4zM23 23h4v1h-4zM28 23h1v1h-1zM34 23h1v1h-1zM4 24h5v1h-5zM10 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h2v1h-2zM21 24h1v1h-1zM23 24h1v1h-1zM26 24h4v1h-4zM32 24h1v1h-1zM35 24h1v1h-1zM4 25h1v1h-1zM7 25h2v1h-2zM11 25h2v1h-2zM16 25h2v1h-2zM20 25h1v1h-1zM22 25h2v1h-2zM25 25h1v1h-1zM27 25h1v1h-1zM30 25h1v1h-1zM33 25h1v1h-1zM35 25h2v1h-2zM4 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM18 26h3v1h-3zM25 26h2v1h-2zM32 26h2v1h-2zM35 26h1v1h-1zM4 27h1v1h-1zM6 27h3v1h-3zM12 27h2v1h-2zM16 27h1v1h-1zM18 27h2v1h-2zM23 27h5v1h-5zM29 27h1v1h-1zM31 27h4v1h-4zM4 28h1v1h-1zM7 28h1v1h-1zM10 28h3v1h-3zM14 28h1v1h-1zM16 28h4v1h-4zM21 28h1v1h-1zM23 28h1v1h-1zM26 28h1v1h-1zM28 28h6v1h-6zM36 28h1v1h-1zM12 29h3v1h-3zM17 29h1v1h-1zM20 29h1v1h-1zM23 29h3v1h-3zM28 29h1v1h-1zM32 29h3v1h-3zM36 29h1v1h-1zM4 30h7v1h-7zM12 30h1v1h-1zM15 30h2v1h-2zM18 30h3v1h-3zM22 30h1v1h-1zM24 30h1v1h-1zM26 30h3v1h-3zM30 30h1v1h-1zM32 30h2v1h-2zM35 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM19 31h2v1h-2zM22 31h1v1h-1zM24 31h2v1h-2zM27 31h2v1h-2zM32 31h3v1h-3zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM12 32h1v1h-1zM14 32h2v1h-2zM21 32h1v1h-1zM26 32h1v1h-1zM28 32h5v1h-5zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM12 33h1v1h-1zM16 33h2v1h-2zM20 33h1v1h-1zM23 33h3v1h-3zM29 33h1v1h-1zM31 33h2v1h-2zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM12 34h1v1h-1zM14 34h1v1h-1zM17 34h4v1h-4zM25 34h3v1h-3zM29 34h2v1h-2zM33 34h3v1h-3zM4 35h1v1h-1zM10 35h1v1h-1zM12 35h1v1h-1zM14 35h1v1h-1zM16 35h2v1h-2zM19 35h2v1h-2zM22 35h5v1h-5zM32 35h3v1h-3zM4 36h7v1h-7zM12 36h2v1h-2zM16 36h1v1h-1zM18 36h1v1h-1zM21 36h3v1h-3zM26 36h1v1h-1zM28 36h4v1h-4zM33 36h1v1h-1zM35 36h1v1h-1z" fill="#15211a"/></svg><figcaption>Scan: website met werkblad</figcaption></figure>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Lesdoel</p>
+        <h3 class="s-h">Vandaag</h3>
+        <p class="s-lead">Aan het eind van de les:</p>
+        <ul class="s-checks">
+          <li><span>heb je jullie aangepaste recept zelf gekookt, volgens jullie plan;</span></li>
+          <li><span>kun je uitleggen waarom jouw vervanging gezonder en duurzamer is;</span></li>
+          <li><span>heb je de gerechten geproefd en beoordeeld;</span></li>
+          <li><span>weet je wat goed ging en wat beter kan.</span></li>
+        </ul>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Beoordeling</p>
+        <h3 class="s-h">Zo word je beoordeeld</h3>
+        <ol class="s-crit">
+          <li><b>Vervangingen</b><span>Minimaal één is gezonder en één is duurzamer.</span></li>
+          <li><b>Argumenten</b><span>Een goed argument voor gezond én voor duurzaam.</span></li>
+          <li><b>Vergelijken</b><span>Je weet wat er aan het oude recept minder goed was.</span></li>
+          <li><b>Koken</b><span>Je kookt zelf, volgens plan, schoon en op tijd.</span></li>
+          <li><b>Terugkijken</b><span>Een sterk punt, een verbeterpunt en een voorbeeld.</span></li>
+        </ol>
+        <p class="s-call">Alles minimaal voldoende? Dan heb je het gehaald.</p>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Voor we beginnen</p>
+        <h3 class="s-h">Keukenregels en taken</h3>
+        <div class="s-grid two">
+          <div>
+            <p class="s-sub">Keukenregels</p>
+            <ul class="s-dots">
+              <li><span>Handen wassen, haren vast, schort aan.</span></li>
+              <li><span>Aparte snijplank voor vlees en voor groente.</span></li>
+              <li><span>Leg messen veilig neer.</span></li>
+              <li><span>Ruim op terwijl je kookt.</span></li>
+            </ul>
+          </div>
+          <div>
+            <p class="s-sub">Taken</p>
+            <ul class="s-dots">
+              <li><span>Lees samen jullie plan.</span></li>
+              <li><span>Verdeel de taken: wie doet wat?</span></li>
+              <li><span>Iedereen maakt zijn eigen vervanging.</span></li>
+              <li><span>Eén persoon let op de tijd.</span></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Koken</p>
+        <h3 class="s-h">50 minuten koken</h3>
+        <div class="s-grid two">
+          <div class="timer" data-min="50">
+            <p class="t-label">Kooktijd</p>
+            <p class="t-digits" role="timer">50:00</p>
+            <div class="t-btns"><button type="button" data-act="go">Start</button><button type="button" data-act="reset">Opnieuw</button></div>
+          </div>
+          <div>
+            <p class="s-sub">De docent komt langs. Jij beantwoordt drie vragen:</p>
+            <ol class="s-nums">
+              <li><span>Wat heb jij vervangen?</span></li>
+              <li><span>Waarom is dat gezonder?</span></li>
+              <li><span>Waarom is dat duurzamer?</span></li>
+            </ol>
+          </div>
+        </div>
+        <p class="s-call">Schrijf op wat er overblijft. Wat doen jullie met de restjes?</p>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Proefpanel</p>
+        <h3 class="s-h">Zo werkt het</h3>
+        <div class="s-grid two">
+          <div>
+            <p class="s-sub">Jullie team: 1 minuut</p>
+            <ul class="s-dots">
+              <li><span>de naam van jullie gerecht;</span></li>
+              <li><span>wat jullie hebben vervangen;</span></li>
+              <li><span>waarom dat gezonder en duurzamer is.</span></li>
+            </ul>
+          </div>
+          <div>
+            <p class="s-sub">Proeven</p>
+            <ul class="s-dots">
+              <li><span>Proef met een schoon lepeltje.</span></li>
+              <li><span>Geef sterren op je proefkaart voor smaak, gezond en duurzaam.</span></li>
+              <li><span>Schrijf één tip op.</span></li>
+            </ul>
+            <p class="s-stars"><span><b>★</b> matig</span><span><b>★★</b> goed</span><span><b>★★★</b> heel goed</span></p>
+          </div>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Terugkijken</p>
+        <h3 class="s-h">Twee sterren en een wens</h3>
+        <ul class="s-refl">
+          <li><span class="ic" aria-hidden="true">★</span><span><b>Ster 1:</b> dit ging goed … Geef een voorbeeld uit de les.</span></li>
+          <li><span class="ic" aria-hidden="true">★</span><span><b>Ster 2:</b> dit ging ook goed …</span></li>
+          <li><span class="ic" aria-hidden="true">☆</span><span><b>Wens:</b> dit doe ik volgende keer anders … Geef een voorbeeld.</span></li>
+        </ul>
+        <p class="s-call">Thuis zou ik … vervangen door …, omdat …</p>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Afsluiten</p>
+        <h3 class="s-h">Goed gedaan, chefs!</h3>
+        <p class="s-lead">Dit hebben jullie in vier lessen gedaan:</p>
+        <ol class="s-recap">
+          <li><span>1</span>Gezond?</li>
+          <li><span>2</span>Duurzaam?</li>
+          <li><span>3</span>Recept aanpassen</li>
+          <li><span>4</span>Koken en terugkijken</li>
+        </ol>
+        <ul class="s-dots">
+          <li><span>Ruim je keukenblok op. Restjes neem je mee of bewaar je.</span></li>
+          <li><span>Vul het evaluatieformulier in. Je docent geeft het op papier of laat een QR-code zien.</span></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+
+  <div class="tabview" role="tabpanel" id="les-4-docent" aria-labelledby="tab-les-4-docent" hidden>
+    <div class="part">
+      <h3>Docentenblad les 4: koken en eindresultaat</h3>
+      <p class="doc-meta">100 minuten · kookteams van 3 of 4 leerlingen · model van de volledige handeling: uitvoeren, controleren en evalueren</p>
+    </div>
+    <div class="part">
+      <h3>Lesdoelen</h3>
+      <p>Aan het eind van de les kan de leerling:</p>
+      <ul>
+        <li>zelfstandig het aangepaste recept bereiden volgens het plan (LD 4 en 7);</li>
+        <li>de vervangingen onderbouwen met minimaal één argument voor gezondheid en één voor duurzaamheid (LD 5 en 7);</li>
+        <li>het gerecht beoordelen op gezondheid, duurzaamheid en smaak (LD 7);</li>
+        <li>terugkijken op de eigen keuzes met een sterk punt, een verbeterpunt en een voorbeeld (LD 6).</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Voorbereiding</h3>
+      <ul>
+        <li>Controleer of de bestelde ingrediënten er zijn.</li>
+        <li>Leg per team het recept en het make-overplan klaar.</li>
+        <li>Print voor elke leerling de rubric (bijlage 5) en het evaluatieformulier (bijlage 6).</li>
+        <li>Zet borden en lepeltjes klaar om te proeven, en bakjes voor restjes.</li>
+        <li>Open deze website op het digibord: les 4, tabblad Presentatie, knop ‘Presenteer’.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Lesverloop</h3>
+      <ol class="lesplan">
+        <li><p class="lp-t">0–10 min</p><div>
+          <p class="lp-ph">Start <span class="lp-ref">dia 1–4</span></p>
+          <p><b>Docent:</b> noemt het lesdoel, bespreekt de criteria van de rubric in leerlingtaal en herhaalt de keukenregels.</p>
+          <p><b>Leerlingen:</b> lezen hun plan en verdelen de taken in het team.</p></div></li>
+        <li><p class="lp-t">10–60 min</p><div>
+          <p class="lp-ph">Uitvoeren: koken <span class="lp-ref">dia 5</span></p>
+          <p><b>Docent:</b> observeert met de rubric en houdt met elk team een kort beoordelingsgesprek.</p>
+          <p><b>Leerlingen:</b> koken zelfstandig het aangepaste recept. Ze noteren wat er overblijft en wat ze met de restjes doen.</p></div></li>
+        <li><p class="lp-t">60–75 min</p><div>
+          <p class="lp-ph">Controleren: proefpanel <span class="lp-ref">dia 6</span></p>
+          <p><b>Docent:</b> leidt het proefpanel en let op de tijd: elk team presenteert één minuut.</p>
+          <p><b>Leerlingen:</b> presenteren hun gerecht: de naam, de vervangingen en de argumenten. Ze proeven elkaars gerechten en vullen de proefkaart in.</p></div></li>
+        <li><p class="lp-t">75–85 min</p><div>
+          <p class="lp-ph">Evalueren: reflectie <span class="lp-ref">dia 7</span></p>
+          <p><b>Docent:</b> loopt rond en helpt met vragen als ‘Wat ging goed?’ en ‘Wat zou je thuis anders doen?’.</p>
+          <p><b>Leerlingen:</b> vullen twee sterren en een wens in, met een voorbeeld uit de les, en schrijven op wat ze mee naar huis nemen.</p></div></li>
+        <li><p class="lp-t">85–95 min</p><div>
+          <p class="lp-ph">Opruimen</p>
+          <p><b>Docent:</b> controleert de keukenblokken en de restjes.</p>
+          <p><b>Leerlingen:</b> ruimen op en bewaren de restjes of nemen ze mee.</p></div></li>
+        <li><p class="lp-t">95–100 min</p><div>
+          <p class="lp-ph">Afsluiting <span class="lp-ref">dia 8</span></p>
+          <p><b>Docent:</b> blikt terug op de vier lessen en deelt het evaluatieformulier uit.</p>
+          <p><b>Leerlingen:</b> vullen het evaluatieformulier in en leveren hun antwoorden in.</p></div></li>
+      </ol>
+    </div>
+    <div class="part">
+      <h3>Kort beoordelingsgesprek</h3>
+      <p>Houd tijdens het koken met elk team een gesprek van twee à drie minuten. Elke leerling beantwoordt drie vragen: ‘Wat heb jij vervangen?’, ‘Waarom is dat gezonder?’ en ‘Waarom is dat duurzamer?’.</p>
+      <p>Bij acht kookteams kost dat samen ongeveer 24 minuten. Dat past binnen de kooktijd van 50 minuten. Vul de rubric direct na elk gesprek in.</p>
+    </div>
+    <div class="part">
+      <h3>Let op</h3>
+      <ul>
+        <li>Geef tijdens het koken alleen hulp bij veiligheid. Leerlingen werken zelfstandig: dit is het niveau ‘does’.</li>
+        <li>Zorg dat elke leerling in het gesprek zelf aan het woord komt.</li>
+        <li>Let op allergieën bij het proefpanel.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Leren voor Duurzame Ontwikkeling</h3>
+      <ul>
+        <li><b>Kern 4, handelen:</b> het recept echt koken.</li>
+        <li><b>Kern 3, samenwerking:</b> het proefpanel.</li>
+        <li><b>Kern 2 en 5, afwegen en samenhang:</b> smaak, gezondheid en duurzaamheid tegen elkaar afwegen, en restjes slim gebruiken.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Beoordeling en evaluatie</h3>
+      <p>Beoordeel met de rubric (bijlage 5). Gebruik daarvoor het make-overplan, je observatie, het korte gesprek en de reflectie. Zijn alle criteria minimaal voldoende? Dan is het hoofddoel behaald. Zo niet, dan volgt een korte herkansing in de volgende kookles.</p>
+      <p>Leerlingen leveren hun antwoorden in via ‘Lever je antwoorden in’: als pdf of via hun eigen mail. Na de les vullen ze het evaluatieformulier in (bijlage 6).</p>
+      <p class="status">Meer achtergrond staat in de docentenhandleiding: paragraaf 4.5 en hoofdstuk 5.</p>
+      <div class="btn-row no-print"><button type="button" class="btn-main" data-print>Print docentenblad</button></div>
+    </div>
+  </div>
 </section>
+<!-- INLEVEREN -->
+<section id="inleveren" class="view label" aria-labelledby="h-inl" hidden>
+  <div class="label-head">
+    <span class="num">Klaar?</span>
+    <h2 id="h-inl" tabindex="-1">Lever je antwoorden in</h2>
+  </div>
+  <div class="part no-print">
+    <h3>Zo lever je in</h3>
+    <ol>
+      <li>Vul je naam en klas in.</li>
+      <li>Kijk of je antwoorden kloppen.</li>
+      <li>Download een pdf, of mail je antwoorden naar je docent.</li>
+    </ol>
+    <p class="status">De website bewaart niets. Lever je antwoorden dus in voordat je deze pagina sluit.</p>
+    <div class="inl">
+      <div class="two-col">
+        <label class="fld"><span>Naam</span><input type="text" name="who.naam" autocomplete="off"></label>
+        <label class="fld"><span>Klas</span><input type="text" name="who.klas" autocomplete="off"></label>
+      </div>
+      <label class="fld"><span>E-mailadres van je docent</span><input type="email" id="inl-mail" autocomplete="off" placeholder="naam@school.nl"></label>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-main" id="inl-pdf">Download als pdf</button>
+      <a class="btn-link" id="inl-mailto" href="mailto:">Mail naar je docent</a>
+      <button type="button" id="inl-copy">Kopieer</button>
+    </div>
+    <p class="status" id="inl-status" aria-live="polite"></p>
+    <p class="status">Pdf maken: kies bij ‘Printer’ voor ‘Opslaan als pdf’. Stuur de pdf daarna naar je docent. Mailen lukt niet? Kopieer je antwoorden en plak ze in een mail of in Teams.</p>
+  </div>
+  <div class="part">
+    <h3>Mijn antwoorden</h3>
+    <div class="ans-sheet" id="ans-sheet"></div>
+  </div>
+  <div class="part no-print">
+    <h3>Klaar op een computer van school?</h3>
+    <p>Wis dan je antwoorden, zodat de volgende leerling ze niet ziet.</p>
+    <div class="btn-row"><button type="button" id="inl-clear">Wis al mijn antwoorden</button></div>
+    <p class="status" id="inl-clear-status" aria-live="polite"></p>
+  </div>
+</section>
+
 
 </main>
 <footer>
-  <p>Hoort bij het leertraject <i>Gezonde en duurzame receptaanpassing</i>, VMBO 3 Kader Groen, De Meerwaarde. Je hebt geen account nodig. Deze website bewaart niets en verstuurt niets: schrijf je antwoorden ook in je werkboekje.</p>
+  <p>Hoort bij het leertraject <i>Gezonde en duurzame receptaanpassing</i>, VMBO 3 Kader Groen, De Meerwaarde. Je hebt geen account nodig. Deze website bewaart niets en verstuurt zelf niets. Lever je antwoorden in via ‘Lever je antwoorden in’: als pdf of via je eigen mail.</p>
   <p><b>Bronnen</b></p>
   <ul>
     <li>Voedingscentrum (2026). Aanbevolen hoeveelheden Schijf van Vijf voor meiden en jongens. <a href="https://webshop.voedingscentrum.nl/wp-content/uploads/2026/04/Meiden.pdf">https://webshop.voedingscentrum.nl/wp-content/uploads/2026/04/Meiden.pdf</a></li>
@@ -446,9 +1359,10 @@ footer a{overflow-wrap:anywhere}footer ul{margin:0;padding-left:18px;display:gri
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 
   /* ---------- Navigatie: één les per scherm ---------- */
-  const VIEWS = ["start", "les-1", "les-2", "les-3", "les-4"];
+  const VIEWS = ["start", "les-1", "les-2", "les-3", "les-4", "inleveren"];
   function show(focus) {
-    const id = VIEWS.indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : "start";
+    const base = location.hash.slice(1).replace(/-(werkblad|presentatie|docent)$/, "");
+    const id = VIEWS.indexOf(base) >= 0 ? base : "start";
     VIEWS.forEach(v => { document.getElementById(v).hidden = v !== id; });
     document.querySelectorAll(".topnav a").forEach(a => {
       if (a.getAttribute("href") === "#" + id) { a.setAttribute("aria-current", "page"); } else { a.removeAttribute("aria-current"); }
@@ -713,6 +1627,479 @@ footer a{overflow-wrap:anywhere}footer ul{margin:0;padding-left:18px;display:gri
 
   show(false);
 }
+</script>
+<div class="presenter" id="presenter" role="dialog" aria-modal="true" aria-label="Presentatie" hidden>
+  <div class="stage-wrap"><div class="stage" id="stage"></div></div>
+  <div class="presenter-bar">
+    <button type="button" id="pr-prev">← Vorige</button>
+    <p class="presenter-count" id="pr-count" aria-live="polite"></p>
+    <button type="button" id="pr-next">Volgende →</button>
+    <button type="button" id="pr-fs">Volledig scherm</button>
+    <button type="button" id="pr-close">Stoppen</button>
+  </div>
+</div>
+
+<script>
+/* Werkbladen, presentatie, docentenblad en inleveren (les 3 en 4). Deze website bewaart niets en verstuurt zelf niets. */
+(function () {
+  "use strict";
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; });
+  }
+  function byName(name) { return document.querySelector("[name=\"" + name + "\"]"); }
+  function val(name) { var el = byName(name); return el ? String(el.value || "").trim() : ""; }
+  function radio(name) { var el = document.querySelector("input[name=\"" + name + "\"]:checked"); return el ? el.value : ""; }
+  function isChecked(name) { var el = byName(name); return !!(el && el.checked); }
+
+  /* ---------- Werkbladen opbouwen ---------- */
+  function pills(name, idBase, opts, aria) {
+    var h = "<div class=\"pills\" role=\"radiogroup\" " + aria + ">";
+    opts.forEach(function (o, k) {
+      var id = idBase + "-" + k;
+      h += "<input type=\"radio\" name=\"" + name + "\" id=\"" + id + "\" value=\"" + esc(o.v) + "\">" +
+        "<label for=\"" + id + "\"" + (o.c ? " class=\"" + o.c + "\"" : "") + ">" + esc(o.t) + "</label>";
+    });
+    return h + "</div>";
+  }
+  function stars(name, idBase, label) {
+    var h = "<span class=\"rate\" role=\"radiogroup\" aria-label=\"" + esc(label) + "\" data-v=\"0\">";
+    for (var k = 1; k <= 3; k++) {
+      var id = idBase + "-" + k;
+      h += "<input type=\"radio\" name=\"" + name + "\" id=\"" + id + "\" value=\"" + k + "\">" +
+        "<label for=\"" + id + "\"><span aria-hidden=\"true\">★</span><span class=\"sr\">" + k + (k === 1 ? " ster" : " sterren") + "</span></label>";
+    }
+    return h + "</span>";
+  }
+  var KLEUR = [{ v: "rood", t: "Rood", c: "pr" }, { v: "oranje", t: "Oranje", c: "po" }, { v: "groen", t: "Groen", c: "pg" }];
+  var ROWS = {
+    ing: function (k) {
+      return "<div class=\"irow\"><label class=\"fld\"><span>Ingrediënt " + k + "</span><input type=\"text\" name=\"les3.ing" + k + "\" autocomplete=\"off\"></label>" +
+        pills("les3.kl" + k, "les3-kl" + k, KLEUR, "aria-label=\"Kleur van ingrediënt " + k + "\"") + "</div>";
+    },
+    shop: function (k) {
+      return "<div class=\"srow\"><label class=\"fld\"><span>Ingrediënt</span><input type=\"text\" name=\"les3.bl" + k + "\" autocomplete=\"off\"></label>" +
+        "<label class=\"fld\"><span>Hoeveelheid</span><input type=\"text\" name=\"les3.bh" + k + "\" autocomplete=\"off\"></label></div>";
+    },
+    pk: function (k) {
+      var b = "les4.pk" + k, id = "les4-pk" + k;
+      return "<div class=\"pk-row\"><p class=\"pk-n\">Gerecht " + k + "</p>" +
+        "<label class=\"fld\"><span>Van team</span><input type=\"text\" name=\"" + b + "team\" autocomplete=\"off\"></label>" +
+        "<div class=\"pk-scores\">" +
+          "<div class=\"sg\"><span class=\"sg-l\">Smaak</span>" + stars(b + "s", id + "s", "Gerecht " + k + ": smaak") + "</div>" +
+          "<div class=\"sg\"><span class=\"sg-l\">Gezond</span>" + stars(b + "g", id + "g", "Gerecht " + k + ": gezond") + "</div>" +
+          "<div class=\"sg\"><span class=\"sg-l\">Duurzaam</span>" + stars(b + "d", id + "d", "Gerecht " + k + ": duurzaam") + "</div>" +
+        "</div>" +
+        "<label class=\"fld\"><span>Mijn tip</span><input type=\"text\" name=\"" + b + "tip\" autocomplete=\"off\"></label></div>";
+    }
+  };
+  each(document.querySelectorAll("[data-rows]"), function (box) {
+    var fn = ROWS[box.getAttribute("data-rows")], n = Number(box.getAttribute("data-n")), h = "";
+    for (var k = 1; k <= n; k++) { h += fn(k); }
+    box.innerHTML = h;
+  });
+  each(document.querySelectorAll("[data-pills]"), function (box) {
+    var name = box.getAttribute("data-pills"), n = Number(box.getAttribute("data-scale")), opts = [];
+    for (var k = 1; k <= n; k++) { opts.push({ v: String(k), t: String(k) }); }
+    box.outerHTML = pills(name, name.replace(".", "-"), opts, "aria-labelledby=\"" + box.getAttribute("data-labelledby") + "\"");
+  });
+  each(document.querySelectorAll("[data-stars]"), function (box) {
+    var name = box.getAttribute("data-stars");
+    box.outerHTML = stars(name, name.replace(".", "-"), box.getAttribute("data-label"));
+  });
+  function paintRates() {
+    each(document.querySelectorAll(".rate"), function (g) {
+      var c = g.querySelector("input:checked");
+      g.setAttribute("data-v", c ? c.value : "0");
+    });
+  }
+
+  /* Naam, klas en kookteam staan op meer plekken: houd ze gelijk. */
+  document.addEventListener("input", function (ev) {
+    var f = ev.target;
+    if (!f || !f.name || f.name.indexOf("who.") !== 0 || f.type !== "text") { return; }
+    each(document.querySelectorAll("input[name=\"" + f.name + "\"]"), function (o) { if (o !== f) { o.value = f.value; } });
+  });
+  document.addEventListener("change", function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest(".rate")) { paintRates(); }
+  });
+
+  function clearFields(scope, keepWho) {
+    each(scope.querySelectorAll("input, textarea"), function (f) {
+      if (keepWho && f.name && f.name.indexOf("who.") === 0) { return; }
+      if (f.type === "radio" || f.type === "checkbox") { f.checked = false; } else if (f.type !== "button") { f.value = ""; }
+    });
+    paintRates();
+  }
+  /* Wissen gaat in twee stappen, zodat niemand per ongeluk alles kwijtraakt. */
+  function twoStep(btn, label, statusEl, action) {
+    if (btn.getAttribute("data-armed") !== "1") {
+      btn.setAttribute("data-armed", "1");
+      btn.textContent = "Zeker weten? Klik nog een keer";
+      setTimeout(function () {
+        if (btn.getAttribute("data-armed") === "1") { btn.removeAttribute("data-armed"); btn.textContent = label; }
+      }, 5000);
+      return;
+    }
+    btn.removeAttribute("data-armed");
+    btn.textContent = label;
+    action();
+    if (statusEl) { statusEl.textContent = "Gewist."; }
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-clear]");
+    if (!b) { return; }
+    var ws = document.getElementById(b.getAttribute("data-clear"));
+    var st = b.closest(".part").querySelector("[data-status]");
+    twoStep(b, "Wis dit werkblad", st, function () { clearFields(ws, true); });
+  });
+
+  /* ---------- Printen ---------- */
+  function doPrint() { try { window.print(); } catch (e) { /* printen mag hier niet */ } }
+  document.addEventListener("click", function (ev) {
+    if (ev.target.closest("[data-print]")) { doPrint(); }
+  });
+
+  /* ---------- Tabbladen in les 3 en 4 ---------- */
+  function selectTab(btn, focus, keepHash) {
+    if (!btn) { return; }
+    var list = btn.closest("[role=tablist]");
+    each(list.querySelectorAll("[role=tab]"), function (t) {
+      var on = t === btn;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      var p = document.getElementById(t.getAttribute("aria-controls"));
+      if (p) { p.hidden = !on; }
+    });
+    if (focus) { btn.focus(); }
+    if (!keepHash) {
+      var id = btn.getAttribute("aria-controls");
+      var hash = /-les$/.test(id) ? id.replace(/-les$/, "") : id;
+      try { history.replaceState(null, "", "#" + hash); } catch (e) { /* geen adresbalk */ }
+    }
+  }
+  each(document.querySelectorAll(".lestabs"), function (list) {
+    list.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[role=tab]");
+      if (b) { selectTab(b, false); }
+    });
+    list.addEventListener("keydown", function (ev) {
+      var tabs = Array.prototype.slice.call(list.querySelectorAll("[role=tab]"));
+      var i = tabs.indexOf(document.activeElement);
+      if (i < 0) { return; }
+      var j = null;
+      if (ev.key === "ArrowRight") { j = (i + 1) % tabs.length; }
+      else if (ev.key === "ArrowLeft") { j = (i - 1 + tabs.length) % tabs.length; }
+      else if (ev.key === "Home") { j = 0; }
+      else if (ev.key === "End") { j = tabs.length - 1; }
+      if (j !== null) { ev.preventDefault(); selectTab(tabs[j], true); }
+    });
+  });
+  function syncFromHash() {
+    var h = (window.location.hash || "").slice(1);
+    if (/^les-[34]-(werkblad|presentatie|docent)$/.test(h)) { selectTab(document.getElementById("tab-" + h), false, true); }
+    else if (/^les-[34]$/.test(h)) { selectTab(document.getElementById("tab-" + h + "-les"), false, true); }
+    if (h === "inleveren") { renderAnswers(); }
+  }
+  window.addEventListener("hashchange", syncFromHash);
+
+  /* ---------- Timers op de dia's ---------- */
+  var TIMERS = [];
+  function fmt(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+  function paintTimer(t) {
+    var over = t.left <= 0;
+    t.d.textContent = fmt(t.left);
+    t.el.classList.toggle("done", over);
+    t.el.classList.toggle("running", t.run);
+    t.go.textContent = t.run ? "Pauze" : over ? "Tijd is om" : (t.left < t.total ? "Verder" : "Start");
+    t.go.disabled = over;
+  }
+  each(document.querySelectorAll(".timer"), function (el) {
+    var total = Number(el.getAttribute("data-min")) * 60;
+    var t = { el: el, total: total, left: total, run: false, end: 0, d: el.querySelector(".t-digits"), go: el.querySelector("[data-act=go]") };
+    el.timerState = t;
+    TIMERS.push(t);
+    paintTimer(t);
+  });
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest(".timer [data-act]");
+    if (!b) { return; }
+    var t = b.closest(".timer").timerState;
+    if (b.getAttribute("data-act") === "reset") { t.run = false; t.left = t.total; }
+    else if (t.run) { t.left = (t.end - Date.now()) / 1000; t.run = false; }
+    else if (t.left > 0) { t.end = Date.now() + t.left * 1000; t.run = true; }
+    paintTimer(t);
+  });
+  setInterval(function () {
+    TIMERS.forEach(function (t) {
+      if (!t.run) { return; }
+      t.left = (t.end - Date.now()) / 1000;
+      if (t.left <= 0) { t.left = 0; t.run = false; }
+      paintTimer(t);
+    });
+  }, 250);
+
+  /* ---------- Presenteren op het digibord ---------- */
+  var pr = document.getElementById("presenter");
+  var stage = document.getElementById("stage");
+  var countEl = document.getElementById("pr-count");
+  var prevBtn = document.getElementById("pr-prev");
+  var nextBtn = document.getElementById("pr-next");
+  var fsBtn = document.getElementById("pr-fs");
+  var P = null;
+  function fullscreenOn() {
+    try {
+      if (pr.requestFullscreen) { var r = pr.requestFullscreen(); if (r && r.catch) { r.catch(function () {}); } }
+    } catch (e) { /* volledig scherm mag hier niet */ }
+  }
+  function toggleFs() {
+    try { if (document.fullscreenElement) { document.exitFullscreen(); } else { fullscreenOn(); } } catch (e) { /* niets */ }
+  }
+  function paintShow() {
+    P.slides.forEach(function (s, k) { s.classList.toggle("current", k === P.i); });
+    countEl.textContent = "Dia " + (P.i + 1) + " van " + P.slides.length;
+    prevBtn.disabled = P.i === 0;
+    nextBtn.disabled = P.i === P.slides.length - 1 && !P.slides[P.i].querySelector(".frag:not(.shown)");
+  }
+  function showAllFrags(k) { each(P.slides[k].querySelectorAll(".frag"), function (x) { x.classList.add("shown"); }); }
+  function next() {
+    var f = P.slides[P.i].querySelector(".frag:not(.shown)");
+    if (f) { f.classList.add("shown"); paintShow(); return; }
+    if (P.i < P.slides.length - 1) { P.i += 1; paintShow(); }
+  }
+  function prev() { if (P.i > 0) { P.i -= 1; showAllFrags(P.i); paintShow(); } }
+  function openShow(deckId, opener) {
+    var deck = document.getElementById(deckId);
+    if (!deck || P) { return; }
+    var home = document.createComment("deck");
+    deck.parentNode.insertBefore(home, deck);
+    stage.appendChild(deck);
+    P = { deck: deck, home: home, slides: Array.prototype.slice.call(deck.querySelectorAll(".slide")), i: 0, opener: opener };
+    P.slides.forEach(function (s) { each(s.querySelectorAll(".frag"), function (f) { f.classList.remove("shown"); }); });
+    pr.setAttribute("aria-label", "Presentatie: " + (deck.getAttribute("data-name") || ""));
+    pr.hidden = false;
+    document.documentElement.classList.add("no-scroll");
+    paintShow();
+    nextBtn.focus();
+    fullscreenOn();
+  }
+  function closeShow() {
+    if (!P) { return; }
+    try { if (document.fullscreenElement) { document.exitFullscreen(); } } catch (e) { /* niets */ }
+    P.slides.forEach(function (s) { s.classList.remove("current"); });
+    P.home.parentNode.insertBefore(P.deck, P.home);
+    P.home.parentNode.removeChild(P.home);
+    pr.hidden = true;
+    document.documentElement.classList.remove("no-scroll");
+    var o = P.opener;
+    P = null;
+    if (o) { o.focus(); }
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-present]");
+    if (b) { openShow(b.getAttribute("data-present"), b); }
+  });
+  prevBtn.addEventListener("click", function () { if (P) { prev(); } });
+  nextBtn.addEventListener("click", function () { if (P) { next(); } });
+  fsBtn.addEventListener("click", toggleFs);
+  document.getElementById("pr-close").addEventListener("click", closeShow);
+  document.addEventListener("fullscreenchange", function () {
+    fsBtn.textContent = document.fullscreenElement ? "Klein scherm" : "Volledig scherm";
+  });
+  stage.addEventListener("click", function (ev) {
+    if (!P || ev.target.closest("button, a, input, label")) { return; }
+    next();
+  });
+  var touchX = null;
+  stage.addEventListener("touchstart", function (ev) { touchX = ev.touches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", function (ev) {
+    if (touchX === null || !P) { return; }
+    var dx = ev.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) { if (dx < 0) { next(); } else { prev(); } }
+  });
+  function trapTab(ev) {
+    var list = Array.prototype.slice.call(pr.querySelectorAll("button:not([disabled])")).filter(function (x) { return x.offsetParent !== null; });
+    if (!list.length) { return; }
+    var first = list[0], last = list[list.length - 1];
+    if (!pr.contains(document.activeElement)) { ev.preventDefault(); first.focus(); }
+    else if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+  }
+  document.addEventListener("keydown", function (ev) {
+    if (!P) { return; }
+    var k = ev.key;
+    var onCtl = ev.target && ev.target.closest && ev.target.closest("button, input, textarea");
+    if (k === "Escape") { ev.preventDefault(); closeShow(); return; }
+    if (k === "Tab") { trapTab(ev); return; }
+    if ((k === " " || k === "Enter") && onCtl) { return; }
+    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") { ev.preventDefault(); next(); }
+    else if (k === "ArrowLeft" || k === "PageUp") { ev.preventDefault(); prev(); }
+    else if (k === "Home") { ev.preventDefault(); P.i = 0; paintShow(); }
+    else if (k === "End") { ev.preventDefault(); P.i = P.slides.length - 1; showAllFrags(P.i); paintShow(); }
+    else if (k === "f" || k === "F") { toggleFs(); }
+  });
+
+  /* ---------- Antwoorden inleveren: pdf, mail of kopiëren ---------- */
+  function collect() {
+    var blocks = [];
+    each(document.querySelectorAll(".exit[data-q]"), function (box) {
+      var t = box.querySelector("textarea");
+      var a = t ? t.value.trim() : "";
+      if (!a) { return; }
+      var sec = box.closest("section");
+      blocks.push({ title: "Les " + (sec ? sec.id.replace("les-", "") : "") + " · Exitvraag", rows: [[box.getAttribute("data-q"), a]] });
+    });
+
+    var r = [], lines, k;
+    var g = radio("who.gerecht");
+    if (g) { r.push(["Ons gerecht", g]); }
+    lines = [];
+    for (k = 1; k <= 6; k++) { var ing = val("les3.ing" + k), kl = radio("les3.kl" + k); if (ing) { lines.push(ing + (kl ? " (" + kl + ")" : "")); } }
+    if (lines.length) { r.push(["Stap 1 · Informeren", lines.join("\n")]); }
+    if (val("les3.ideeen")) { r.push(["Stap 2 · Plannen", val("les3.ideeen")]); }
+    lines = [];
+    if (val("les3.van") || val("les3.door")) { lines.push("Ik vervang " + (val("les3.van") || "…") + " door " + (val("les3.door") || "…") + "."); }
+    if (val("les3.gezond")) { lines.push("Dit is gezonder, want " + val("les3.gezond")); }
+    if (val("les3.duurzaam")) { lines.push("Dit is duurzamer, want " + val("les3.duurzaam")); }
+    var chk = [];
+    if (isChecked("les3.chk1")) { chk.push("minimaal één vervanging is gezonder"); }
+    if (isChecked("les3.chk2")) { chk.push("minimaal één vervanging is duurzamer"); }
+    if (isChecked("les3.chk3")) { chk.push("bij elke vervanging staat een argument"); }
+    if (chk.length) { lines.push("Check: " + chk.join("; ") + "."); }
+    if (lines.length) { r.push(["Stap 3 · Beslissen", lines.join("\n")]); }
+    lines = [];
+    if (val("les3.test")) { lines.push("Getest: " + val("les3.test")); }
+    if (radio("les3.smaak")) { lines.push("Smaak: " + radio("les3.smaak") + " van 5"); }
+    if (val("les3.vond")) { lines.push("Wat vonden we ervan: " + val("les3.vond")); }
+    if (lines.length) { r.push(["Stap 4 · Uitproberen", lines.join("\n")]); }
+    lines = [];
+    if (val("les3.fbteam")) { lines.push("Feedback van team " + val("les3.fbteam")); }
+    [["les3.top1", "Top 1"], ["les3.top2", "Top 2"], ["les3.tip", "Tip"], ["les3.aanpassen", "Dit passen wij aan"]].forEach(function (p) {
+      if (val(p[0])) { lines.push(p[1] + ": " + val(p[0])); }
+    });
+    if (lines.length) { r.push(["Stap 5 · Controleren", lines.join("\n")]); }
+    lines = [];
+    for (k = 1; k <= 6; k++) { var bl = val("les3.bl" + k), bh = val("les3.bh" + k); if (bl || bh) { lines.push((bl || "…") + (bh ? " – " + bh : "")); } }
+    if (lines.length) { r.push(["Stap 6 · Boodschappenlijst", lines.join("\n")]); }
+    lines = [];
+    if (radio("les3.duidelijk")) { lines.push("Hoe duidelijk was de les: " + radio("les3.duidelijk") + " van 5"); }
+    if (val("les3.exit")) { lines.push("Mijn vervanging is … omdat …: " + val("les3.exit")); }
+    if (val("les3.goed")) { lines.push("Dit ging goed: " + val("les3.goed")); }
+    if (val("les3.beter")) { lines.push("Dit kan beter: " + val("les3.beter")); }
+    if (lines.length) { r.push(["Exitkaart", lines.join("\n")]); }
+    var card = document.getElementById("card-out");
+    if (card && card.textContent.indexOf("Ik vervang") >= 0) { r.push(["Make-overplanner", card.textContent.trim()]); }
+    if (r.length) { blocks.push({ title: "Les 3 · Werkblad: mijn make-overplan", rows: r }); }
+
+    r = [];
+    if (val("les4.gerecht")) { r.push(["Ons gerecht", val("les4.gerecht")]); }
+    if (val("les4.verv")) { r.push(["Onze vervangingen", val("les4.verv")]); }
+    lines = [];
+    for (k = 1; k <= 6; k++) {
+      var b = "les4.pk" + k, team = val(b + "team"), s = radio(b + "s"), gz = radio(b + "g"), dz = radio(b + "d"), tip = val(b + "tip");
+      if (team || s || gz || dz || tip) {
+        lines.push("Gerecht " + k + (team ? " (team " + team + ")" : "") + ": smaak " + (s || "–") + ", gezond " + (gz || "–") + ", duurzaam " + (dz || "–") + " sterren" + (tip ? ". Tip: " + tip : ""));
+      }
+    }
+    if (lines.length) { r.push(["Proefkaart", lines.join("\n")]); }
+    if (radio("les4.ps") || radio("les4.pg") || radio("les4.pd")) {
+      r.push(["Wat zei het proefpanel?", "Smaak " + (radio("les4.ps") || "–") + ", gezond " + (radio("les4.pg") || "–") + ", duurzaam " + (radio("les4.pd") || "–") + " sterren"]);
+    }
+    lines = [];
+    if (val("les4.ster1")) { lines.push("Ster 1: " + val("les4.ster1") + (val("les4.vb1") ? " (voorbeeld: " + val("les4.vb1") + ")" : "")); }
+    if (val("les4.ster2")) { lines.push("Ster 2: " + val("les4.ster2")); }
+    if (val("les4.wens")) { lines.push("Wens: " + val("les4.wens") + (val("les4.vb2") ? " (voorbeeld: " + val("les4.vb2") + ")" : "")); }
+    if (lines.length) { r.push(["Twee sterren en een wens", lines.join("\n")]); }
+    if (val("les4.thuis1") || val("les4.thuis2") || val("les4.thuis3")) {
+      r.push(["Wat neem ik mee naar huis?", "Thuis zou ik " + (val("les4.thuis1") || "…") + " vervangen door " + (val("les4.thuis2") || "…") + ", omdat " + (val("les4.thuis3") || "…") + "."]);
+    }
+    if (r.length) { blocks.push({ title: "Les 4 · Werkblad: proeven en terugkijken", rows: r }); }
+
+    function idv(id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+    if (idv("r-s1") || idv("r-s2") || idv("r-w") || idv("r-a") || idv("r-b") || idv("r-c")) {
+      r = [];
+      if (idv("r-s1")) { r.push(["Ster 1", idv("r-s1")]); }
+      if (idv("r-s2")) { r.push(["Ster 2", idv("r-s2")]); }
+      if (idv("r-w")) { r.push(["Wens", idv("r-w")]); }
+      if (idv("r-a") || idv("r-b") || idv("r-c")) { r.push(["Thuis", "Thuis zou ik " + (idv("r-a") || "…") + " vervangen door " + (idv("r-b") || "…") + ", omdat " + (idv("r-c") || "…") + "."]); }
+      blocks.push({ title: "Les 4 · Mijn reflectie", rows: r });
+    }
+    return blocks;
+  }
+  var answerText = "";
+  function renderAnswers() {
+    var sheet = document.getElementById("ans-sheet");
+    if (!sheet) { return; }
+    var naamEl = document.querySelector("#inleveren [name=\"who.naam\"]"), klasEl = document.querySelector("#inleveren [name=\"who.klas\"]");
+    var naam = naamEl ? naamEl.value.trim() : "", klas = klasEl ? klasEl.value.trim() : "";
+    var datum = new Date().toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+    var blocks = collect();
+    var html = "<p class=\"ans-meta\">Naam: " + esc(naam || "…") + " · Klas: " + esc(klas || "…") + " · " + esc(datum) + "</p>";
+    if (!blocks.length) { html += "<p class=\"ans-empty\">Je hebt nog niets ingevuld. Vul eerst een exitvraag of een werkblad in.</p>"; }
+    blocks.forEach(function (b) {
+      html += "<div class=\"ans-block\"><h4>" + esc(b.title) + "</h4><dl>" +
+        b.rows.map(function (row) { return "<dt>" + esc(row[0]) + "</dt><dd>" + esc(row[1]) + "</dd>"; }).join("") + "</dl></div>";
+    });
+    sheet.innerHTML = html;
+    var out = ["Antwoorden Recept make-over", "Naam: " + (naam || "…") + " · Klas: " + (klas || "…") + " · " + datum];
+    blocks.forEach(function (b) {
+      out.push("", b.title.toUpperCase());
+      b.rows.forEach(function (row) { out.push(row[0] + ":", row[1]); });
+    });
+    answerText = out.join("\n");
+    var to = (document.getElementById("inl-mail") || {}).value || "";
+    var body = answerText.length > 1800 ? answerText.slice(0, 1800) + "\n\n(Ingekort. Stuur ook de pdf mee.)" : answerText;
+    var subject = "Antwoorden Recept make-over" + (naam ? " – " + naam : "") + (klas ? " (" + klas + ")" : "");
+    var link = document.getElementById("inl-mailto");
+    if (link) {
+      link.href = "mailto:" + encodeURIComponent(to.trim()).replace(/%40/g, "@") + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    }
+  }
+  var renderTimer = null;
+  function queueRender() { clearTimeout(renderTimer); renderTimer = setTimeout(renderAnswers, 150); }
+  document.addEventListener("input", queueRender);
+  document.addEventListener("change", queueRender);
+  document.addEventListener("click", function (ev) { if (ev.target.closest("#ingr, #plan-reset, #dish-pick")) { queueRender(); } });
+
+  var pdfBtn = document.getElementById("inl-pdf");
+  if (pdfBtn) {
+    pdfBtn.addEventListener("click", function () { renderAnswers(); doPrint(); });
+    document.getElementById("inl-copy").addEventListener("click", function () {
+      renderAnswers();
+      var status = document.getElementById("inl-status");
+      function fallback() {
+        var range = document.createRange();
+        range.selectNodeContents(document.getElementById("ans-sheet"));
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        status.textContent = "Kopiëren lukte niet vanzelf. Je antwoorden zijn geselecteerd: kopieer ze zelf.";
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(answerText).then(function () { status.textContent = "Gekopieerd. Plak je antwoorden in een mail of in Teams."; }, fallback);
+        } else { fallback(); }
+      } catch (e) { fallback(); }
+    });
+    document.getElementById("inl-mailto").addEventListener("click", function () {
+      renderAnswers();
+      document.getElementById("inl-status").textContent = "Je mailprogramma gaat open. Opent er niets? Kopieer je antwoorden en plak ze in een mail.";
+    });
+    var clearBtn = document.getElementById("inl-clear");
+    clearBtn.addEventListener("click", function () {
+      twoStep(clearBtn, "Wis al mijn antwoorden", document.getElementById("inl-clear-status"), function () {
+        each(document.querySelectorAll(".ws, #inleveren .inl, .exit, #refl"), function (scope) { clearFields(scope, false); });
+        var refl = document.getElementById("refl");
+        if (refl) { refl.dispatchEvent(new Event("input", { bubbles: true })); }
+        var reset = document.getElementById("plan-reset");
+        if (reset) { reset.click(); }
+        renderAnswers();
+      });
+    });
+  }
+
+  syncFromHash();
+  renderAnswers();
+})();
 </script>
 </body>
 </html>
