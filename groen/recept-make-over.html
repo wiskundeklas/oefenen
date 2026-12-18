@@ -161,6 +161,11 @@ footer a{overflow-wrap:anywhere}footer ul{margin:0;padding-left:18px;display:gri
 .irow{display:grid;gap:8px}
 @media(min-width:620px){.irow{grid-template-columns:1fr auto;align-items:end}}
 .srow{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.irow .wide{grid-column:1/-1}
+.ed-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:end}
+.ed-l{font-weight:600;font-size:.95rem;align-self:center}
+.st-q{font-weight:600}
+@media(min-width:620px){.pk-row .st-q{grid-column:1/-1}}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pills input,.rate input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .pills label{border:2px solid var(--line);border-radius:999px;background:#fff;padding:8px 16px;min-height:46px;min-width:46px;display:inline-flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer}
@@ -359,8 +364,8 @@ html.no-scroll{overflow:hidden}
   </div>
   <h3 class="start-h">Kies je les</h3>
   <ul class="lescards">
-    <li><a href="#les-1" class="k1"><span class="nr">1</span><span class="tt">Gezond?</span><span class="ds">Schijf van Vijf, etiket lezen, quiz en sorteerspel</span></a></li>
-    <li><a href="#les-2" class="k2"><span class="nr">2</span><span class="tt">Duurzaam?</span><span class="ds">Grote of kleine impact, seizoen, verspilling</span></a></li>
+    <li><a href="#les-1" class="k1"><span class="nr">1</span><span class="tt">Gezond?</span><span class="ds">Schijf van Vijf, etiket lezen, quiz, werkblad en presentatie</span></a></li>
+    <li><a href="#les-2" class="k2"><span class="nr">2</span><span class="tt">Duurzaam?</span><span class="ds">Impact, seizoen, verspilling, werkblad en presentatie</span></a></li>
     <li><a href="#les-3" class="k3"><span class="nr">3</span><span class="tt">Recept aanpassen</span><span class="ds">Zes stappen, make-overplanner, werkblad en presentatie</span></a></li>
     <li><a href="#les-4" class="k4"><span class="nr">4</span><span class="tt">Koken en terugkijken</span><span class="ds">Proefpanel, reflectie, werkblad en presentatie</span></a></li>
   </ul>
@@ -371,7 +376,7 @@ html.no-scroll{overflow:hidden}
   </div>
   <div class="goal">
     <h3>Voor de docent</h3>
-    <p>Bij les 3 en les 4 vind je bovenaan vier tabbladen: de les, een werkblad, de presentatie voor het digibord en een docentenblad met het lesplan.</p>
+    <p>Bij elke les vind je bovenaan vier tabbladen: de les, een werkblad, de presentatie voor het digibord en een docentenblad met het lesplan van 100 minuten.</p>
   </div>
 </section>
 
@@ -381,6 +386,13 @@ html.no-scroll{overflow:hidden}
     <span class="num">Les 1</span>
     <h2 id="h-les1" tabindex="-1">Gezond?</h2>
   </div>
+  <div class="lestabs" role="tablist" aria-label="Onderdelen van les 1">
+    <button type="button" role="tab" id="tab-les-1-les" aria-controls="les-1-les" aria-selected="true">Les</button>
+    <button type="button" role="tab" id="tab-les-1-werkblad" aria-controls="les-1-werkblad" aria-selected="false" tabindex="-1">Werkblad</button>
+    <button type="button" role="tab" id="tab-les-1-presentatie" aria-controls="les-1-presentatie" aria-selected="false" tabindex="-1">Presentatie</button>
+    <button type="button" role="tab" id="tab-les-1-docent" aria-controls="les-1-docent" aria-selected="false" tabindex="-1">Docent</button>
+  </div>
+  <div class="tabview" role="tabpanel" id="les-1-les" aria-labelledby="tab-les-1-les">
   <div class="part">
     <h3>Dit leer je vandaag</h3>
     <ul>
@@ -417,6 +429,7 @@ html.no-scroll{overflow:hidden}
     <div class="werk">
       <span class="pg">Pagina 1: Gezond?</span>
       <p>Werk pagina 1 uit met je kookteam. Vergelijk twee producten met het etiket. Kijk per 100 gram naar zout, suiker, verzadigd vet en vezels.</p>
+      <p>Op de computer? Gebruik het tabblad Werkblad bovenaan deze les.</p>
     </div>
   </div>
   <div class="part">
@@ -424,6 +437,291 @@ html.no-scroll{overflow:hidden}
     <div class="exit" data-q="Noem drie kenmerken van gezonde voeding." data-a="Bijvoorbeeld: weinig zout. Weinig suiker en weinig verzadigd vet. Veel vezels, zoals in volkoren producten. Je mag ook noemen: genoeg groente en fruit."></div>
   </div>
   <div class="nextles"><a class="ghost" href="#inleveren">Lever je antwoorden in</a><a href="#les-2">Naar les 2 →</a></div>
+  </div>
+  <div class="tabview" role="tabpanel" id="les-1-werkblad" aria-labelledby="tab-les-1-werkblad" hidden>
+    <div class="ws" id="ws1">
+      <div class="part">
+        <h3>Werkblad: gezond?</h3>
+        <p>Vul dit in tijdens de les. Er wordt niet gekookt in deze les. De website bewaart niets. Klaar? Print je werkblad of lever je antwoorden in.</p>
+        <div class="ws-who">
+          <label class="fld"><span>Naam</span><input type="text" name="who.naam" autocomplete="off"></label>
+          <label class="fld"><span>Klas</span><input type="text" name="who.klas" autocomplete="off"></label>
+          <label class="fld"><span>Kookteam</span><input type="text" name="who.team" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="part">
+        <h3>Opdracht 1 · Drie kenmerken</h3>
+        <p>Schrijf drie kenmerken van gezonde voeding op.</p>
+        <label class="fld"><span>Kenmerk 1</span><input type="text" name="les1.k1" autocomplete="off"></label>
+        <label class="fld"><span>Kenmerk 2</span><input type="text" name="les1.k2" autocomplete="off"></label>
+        <label class="fld"><span>Kenmerk 3</span><input type="text" name="les1.k3" autocomplete="off"></label>
+      </div>
+      <div class="part">
+        <h3>Opdracht 2 · Etiket-detective</h3>
+        <p>Vergelijk twee producten. Kijk in de tabel met voedingswaarden, per 100 gram.</p>
+        <div class="ed-grid">
+          <span></span>
+          <label class="fld"><span>Product A</span><input type="text" name="les1.pA" autocomplete="off"></label>
+          <label class="fld"><span>Product B</span><input type="text" name="les1.pB" autocomplete="off"></label>
+          <span class="ed-l">Zout (gram)</span>
+          <input type="text" name="les1.aZout" inputmode="decimal" aria-label="Zout in product A, gram per 100 gram" autocomplete="off">
+          <input type="text" name="les1.bZout" inputmode="decimal" aria-label="Zout in product B, gram per 100 gram" autocomplete="off">
+          <span class="ed-l">Suiker (gram)</span>
+          <input type="text" name="les1.aSuiker" inputmode="decimal" aria-label="Suiker in product A, gram per 100 gram" autocomplete="off">
+          <input type="text" name="les1.bSuiker" inputmode="decimal" aria-label="Suiker in product B, gram per 100 gram" autocomplete="off">
+          <span class="ed-l">Verzadigd vet (gram)</span>
+          <input type="text" name="les1.aVet" inputmode="decimal" aria-label="Verzadigd vet in product A, gram per 100 gram" autocomplete="off">
+          <input type="text" name="les1.bVet" inputmode="decimal" aria-label="Verzadigd vet in product B, gram per 100 gram" autocomplete="off">
+          <span class="ed-l">Vezels (gram)</span>
+          <input type="text" name="les1.aVezels" inputmode="decimal" aria-label="Vezels in product A, gram per 100 gram" autocomplete="off">
+          <input type="text" name="les1.bVezels" inputmode="decimal" aria-label="Vezels in product B, gram per 100 gram" autocomplete="off">
+        </div>
+        <div class="two-col">
+          <label class="fld"><span>Welk product is gezonder?</span><input type="text" name="les1.beste" autocomplete="off"></label>
+          <label class="fld"><span>Waarom?</span><input type="text" name="les1.waarom" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="part">
+        <h3>Opdracht 3 · Ons recept</h3>
+        <p>Schrijf de ingrediënten van jullie recept op. Kies <b>gezond</b> of <b>minder gezond</b>, en schrijf op waarom.</p>
+        <div class="irows" data-rows="ing1" data-n="6"></div>
+      </div>
+      <div class="part">
+        <h3>Exitkaart</h3>
+        <div class="fld"><span id="l-les1-duid">Hoe duidelijk was deze les? 1 = onduidelijk, 5 = heel duidelijk</span><div data-pills="les1.duidelijk" data-scale="5" data-labelledby="l-les1-duid"></div></div>
+        <div class="two-col">
+          <label class="fld"><span>Dit ging goed</span><input type="text" name="les1.goed" autocomplete="off"></label>
+          <label class="fld"><span>Dit kan beter</span><input type="text" name="les1.beter" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="part no-print">
+        <h3>Klaar?</h3>
+        <div class="btn-row">
+          <button type="button" class="btn-main" data-print>Print werkblad</button>
+          <a class="btn-link" href="#inleveren">Lever je antwoorden in</a>
+          <button type="button" data-clear="ws1">Wis dit werkblad</button>
+        </div>
+        <p class="status" data-status aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabview" role="tabpanel" id="les-1-presentatie" aria-labelledby="tab-les-1-presentatie" hidden>
+    <div class="part no-print">
+      <h3>Presentatie voor het digibord</h3>
+      <p>Klik op ‘Presenteer’. Volgende dia: pijltje naar rechts, spatie of klik. Stoppen: Esc.</p>
+      <div class="btn-row"><button type="button" class="btn-main" data-present="deck1">Presenteer</button></div>
+      <p class="status">Leerling? Je kunt de dia’s hieronder rustig nalezen.</p>
+    </div>
+    <div class="deck l1" id="deck1" data-name="Les 1, gezond?">
+      <article class="slide title-slide">
+        <div class="s-grid title">
+          <div class="s-stack">
+            <p class="s-kicker">Les 1 · Kookles</p>
+            <h3 class="s-h">Gezond?</h3>
+            <p class="s-lead">Vandaag ontdek je wat gezond eten is. En je kijkt naar het recept van jullie team.</p>
+          </div>
+          <figure class="s-qr"><svg class="qr" viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR-code naar de website Recept make-over" shape-rendering="crispEdges"><rect width="41" height="41" fill="#fff"/><path d="M4 4h7v1h-7zM13 4h1v1h-1zM20 4h5v1h-5zM27 4h2v1h-2zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h2v1h-2zM15 5h2v1h-2zM18 5h2v1h-2zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h3v1h-3zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h2v1h-2zM27 6h2v1h-2zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM17 7h6v1h-6zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h5v1h-5zM27 8h1v1h-1zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM17 9h1v1h-1zM19 9h3v1h-3zM24 9h2v1h-2zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM16 11h1v1h-1zM20 11h1v1h-1zM23 11h4v1h-4zM4 12h5v1h-5zM10 12h5v1h-5zM16 12h2v1h-2zM21 12h1v1h-1zM23 12h1v1h-1zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM33 12h1v1h-1zM35 12h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM13 13h1v1h-1zM17 13h1v1h-1zM20 13h1v1h-1zM23 13h2v1h-2zM27 13h1v1h-1zM30 13h1v1h-1zM34 13h3v1h-3zM7 14h1v1h-1zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h8v1h-8zM26 14h1v1h-1zM28 14h2v1h-2zM31 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h3v1h-3zM19 15h2v1h-2zM22 15h2v1h-2zM25 15h2v1h-2zM28 15h2v1h-2zM34 15h1v1h-1zM4 16h2v1h-2zM8 16h6v1h-6zM15 16h1v1h-1zM17 16h2v1h-2zM21 16h1v1h-1zM24 16h1v1h-1zM27 16h3v1h-3zM31 16h3v1h-3zM4 17h1v1h-1zM11 17h4v1h-4zM16 17h2v1h-2zM22 17h3v1h-3zM27 17h1v1h-1zM30 17h1v1h-1zM35 17h2v1h-2zM4 18h1v1h-1zM6 18h2v1h-2zM10 18h2v1h-2zM13 18h1v1h-1zM19 18h2v1h-2zM24 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM30 18h3v1h-3zM35 18h1v1h-1zM4 19h1v1h-1zM6 19h3v1h-3zM13 19h2v1h-2zM16 19h1v1h-1zM19 19h2v1h-2zM23 19h4v1h-4zM29 19h2v1h-2zM32 19h1v1h-1zM34 19h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h3v1h-3zM14 20h1v1h-1zM16 20h4v1h-4zM21 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM31 20h2v1h-2zM35 20h1v1h-1zM6 21h4v1h-4zM11 21h2v1h-2zM18 21h1v1h-1zM20 21h1v1h-1zM22 21h3v1h-3zM27 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM35 21h2v1h-2zM6 22h1v1h-1zM9 22h2v1h-2zM13 22h4v1h-4zM18 22h5v1h-5zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h2v1h-2zM33 22h1v1h-1zM35 22h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM12 23h4v1h-4zM23 23h4v1h-4zM28 23h1v1h-1zM34 23h1v1h-1zM4 24h5v1h-5zM10 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h2v1h-2zM21 24h1v1h-1zM23 24h1v1h-1zM26 24h4v1h-4zM32 24h1v1h-1zM35 24h1v1h-1zM4 25h1v1h-1zM7 25h2v1h-2zM11 25h2v1h-2zM16 25h2v1h-2zM20 25h1v1h-1zM22 25h2v1h-2zM25 25h1v1h-1zM27 25h1v1h-1zM30 25h1v1h-1zM33 25h1v1h-1zM35 25h2v1h-2zM4 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM18 26h3v1h-3zM25 26h2v1h-2zM32 26h2v1h-2zM35 26h1v1h-1zM4 27h1v1h-1zM6 27h3v1h-3zM12 27h2v1h-2zM16 27h1v1h-1zM18 27h2v1h-2zM23 27h5v1h-5zM29 27h1v1h-1zM31 27h4v1h-4zM4 28h1v1h-1zM7 28h1v1h-1zM10 28h3v1h-3zM14 28h1v1h-1zM16 28h4v1h-4zM21 28h1v1h-1zM23 28h1v1h-1zM26 28h1v1h-1zM28 28h6v1h-6zM36 28h1v1h-1zM12 29h3v1h-3zM17 29h1v1h-1zM20 29h1v1h-1zM23 29h3v1h-3zM28 29h1v1h-1zM32 29h3v1h-3zM36 29h1v1h-1zM4 30h7v1h-7zM12 30h1v1h-1zM15 30h2v1h-2zM18 30h3v1h-3zM22 30h1v1h-1zM24 30h1v1h-1zM26 30h3v1h-3zM30 30h1v1h-1zM32 30h2v1h-2zM35 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM19 31h2v1h-2zM22 31h1v1h-1zM24 31h2v1h-2zM27 31h2v1h-2zM32 31h3v1h-3zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM12 32h1v1h-1zM14 32h2v1h-2zM21 32h1v1h-1zM26 32h1v1h-1zM28 32h5v1h-5zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM12 33h1v1h-1zM16 33h2v1h-2zM20 33h1v1h-1zM23 33h3v1h-3zM29 33h1v1h-1zM31 33h2v1h-2zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM12 34h1v1h-1zM14 34h1v1h-1zM17 34h4v1h-4zM25 34h3v1h-3zM29 34h2v1h-2zM33 34h3v1h-3zM4 35h1v1h-1zM10 35h1v1h-1zM12 35h1v1h-1zM14 35h1v1h-1zM16 35h2v1h-2zM19 35h2v1h-2zM22 35h5v1h-5zM32 35h3v1h-3zM4 36h7v1h-7zM12 36h2v1h-2zM16 36h1v1h-1zM18 36h1v1h-1zM21 36h3v1h-3zM26 36h1v1h-1zM28 36h4v1h-4zM33 36h1v1h-1zM35 36h1v1h-1z" fill="#15211a"/></svg><figcaption>Scan: website met werkblad</figcaption></figure>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Start</p>
+        <h3 class="s-h">Jouw lievelingsgerecht</h3>
+        <p class="s-lead">Schrijf je lievelingsgerecht op een post-it. Plak hem op het bord.</p>
+        <p class="s-call">Is jouw lievelingsgerecht gezond? Aan het eind van de les weet je het.</p>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Lesdoel</p>
+        <h3 class="s-h">Dit leer je vandaag</h3>
+        <p class="s-lead">Aan het eind van de les kun je:</p>
+        <ul class="s-checks">
+          <li><span>drie kenmerken van gezonde voeding noemen;</span></li>
+          <li><span>die kenmerken herkennen in een recept;</span></li>
+          <li><span>twee producten vergelijken met het etiket.</span></li>
+        </ul>
+        <p class="s-call">In alle vier de lessen werk je in een vast kookteam.</p>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Uitleg</p>
+        <h3 class="s-h">De Schijf van Vijf</h3>
+        <p class="s-lead">De Schijf van Vijf laat zien wat gezond eten is.</p>
+        <div class="s-grid two">
+          <div>
+            <p class="s-sub">Niet in de Schijf</p>
+            <ul class="s-dots">
+              <li><span>veel zout</span></li>
+              <li><span>veel suiker</span></li>
+              <li><span>veel verzadigd vet</span></li>
+              <li><span>weinig vezels</span></li>
+            </ul>
+          </div>
+          <div>
+            <p class="s-sub">Advies voor jou (13 tot en met 17 jaar)</p>
+            <ul class="s-dots">
+              <li><span>250 gram groente per dag</span></li>
+              <li><span>200 gram fruit per dag</span></li>
+              <li><span>250 gram peulvruchten per week</span></li>
+              <li><span>maximaal 100 gram rood vlees per week</span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="s-call">Niet in de Schijf betekent niet ‘verboden’, maar ‘af en toe’.</p>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Opdracht 1</p>
+        <h3 class="s-h">In of uit de Schijf?</h3>
+        <div class="s-grid two">
+          <div class="timer" data-min="15">
+            <p class="t-label">Sorteerspel</p>
+            <p class="t-digits" role="timer">15:00</p>
+            <div class="t-btns"><button type="button" data-act="go">Start</button><button type="button" data-act="reset">Opnieuw</button></div>
+          </div>
+          <ol class="s-nums">
+            <li><span>Werk met je buurman.</span></li>
+            <li><span>Sorteer de verpakkingen: in de Schijf of niet in de Schijf.</span></li>
+            <li><span>Leg bij elk product uit waarom.</span></li>
+          </ol>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Opdracht 2</p>
+        <h3 class="s-h">Etiket-detective</h3>
+        <div class="s-grid two">
+          <div class="timer" data-min="20">
+            <p class="t-label">Etiket-detective</p>
+            <p class="t-digits" role="timer">20:00</p>
+            <div class="t-btns"><button type="button" data-act="go">Start</button><button type="button" data-act="reset">Opnieuw</button></div>
+          </div>
+          <ol class="s-nums">
+            <li><span>Pak twee verpakkingen.</span></li>
+            <li><span>Zoek de tabel met voedingswaarden.</span></li>
+            <li><span>Vergelijk per 100 gram: zout, suiker, verzadigd vet en vezels.</span></li>
+            <li><span>Welk product is gezonder? Schrijf op waarom.</span></li>
+          </ol>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Opdracht 3</p>
+        <h3 class="s-h">Receptcheck in je kookteam</h3>
+        <div class="s-grid two">
+          <div class="timer" data-min="25">
+            <p class="t-label">Receptcheck</p>
+            <p class="t-digits" role="timer">25:00</p>
+            <div class="t-btns"><button type="button" data-act="go">Start</button><button type="button" data-act="reset">Opnieuw</button></div>
+          </div>
+          <ol class="s-nums">
+            <li><span>Kies jullie gerecht: pizza, hamburger, pasta bolognese of pannenkoeken.</span></li>
+            <li><span>Schrijf de ingrediënten op.</span></li>
+            <li><span>Kies bij elk ingrediënt: gezond of minder gezond.</span></li>
+            <li><span>Schrijf op waarom.</span></li>
+          </ol>
+        </div>
+        <p class="s-call">Daarna bespreken we samen: wat viel jullie op?</p>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Afsluiten</p>
+        <h3 class="s-h">Exitkaart</h3>
+        <ol class="s-nums">
+          <li><span>Noem drie kenmerken van gezonde voeding.</span></li>
+          <li><span>Hoe duidelijk was deze les? Geef een cijfer van 1 tot 5.</span></li>
+          <li><span>Lever je antwoorden in.</span></li>
+        </ol>
+        <p class="s-call">Volgende les: wat is duurzaam eten?</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="tabview" role="tabpanel" id="les-1-docent" aria-labelledby="tab-les-1-docent" hidden>
+    <div class="part">
+      <h3>Docentenblad les 1: gezonde voeding herkennen</h3>
+      <p class="doc-meta">100 minuten · in het lokaal, er wordt niet gekookt · directe instructie</p>
+    </div>
+    <div class="part">
+      <h3>Lesdoelen</h3>
+      <p>Aan het eind van de les kan de leerling:</p>
+      <ul>
+        <li>minimaal drie kenmerken van gezonde voeding noemen en uitleggen waarom ze gezond zijn (LD 1);</li>
+        <li>deze kenmerken herkennen in de ingrediënten van een recept (LD 1);</li>
+        <li>twee producten vergelijken op gezondheid met behulp van het etiket (LD 3);</li>
+        <li>één sterk punt en één verbeterpunt van de eigen aanpak noemen (LD 6).</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Voorbereiding</h3>
+      <ul>
+        <li>Verzamel ongeveer twintig lege verpakkingen met etiket, zoals pastasaus, diepvriespizza, hamburgers, linzen, witte en volkoren pasta, kaas en frisdrank.</li>
+        <li>Leg post-its klaar, en de recepten van pizza, hamburgers, pasta bolognese en pannenkoeken.</li>
+        <li>Print het werkblad, of laat leerlingen op deze website werken.</li>
+        <li>Maak kookteams van drie of vier leerlingen, één team per keukenblok. Die teams blijven de hele lessenreeks hetzelfde.</li>
+        <li>Open deze website op het digibord: les 1, tabblad Presentatie, knop ‘Presenteer’.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Lesverloop</h3>
+      <ol class="lesplan">
+        <li><p class="lp-t">0–10 min</p><div>
+          <p class="lp-ph">Start en lesdoel <span class="lp-ref">dia 1–3</span></p>
+          <p><b>Docent:</b> laat leerlingen hun lievelingsgerecht op een post-it schrijven en op het bord plakken. Legt het leertraject, het lesdoel en het werkblad uit.</p>
+          <p><b>Leerlingen:</b> schrijven hun lievelingsgerecht op en luisteren naar het lesdoel.</p></div></li>
+        <li><p class="lp-t">10–25 min</p><div>
+          <p class="lp-ph">Uitleg Schijf van Vijf <span class="lp-ref">dia 4</span></p>
+          <p><b>Docent:</b> legt uit wat de Schijf van Vijf is, en dat producten met te veel zout, suiker of verzadigd vet of met weinig vezels er niet in staan. Noemt de adviezen voor 13- tot 17-jarigen.</p>
+          <p><b>Leerlingen:</b> luisteren, stellen vragen en kijken naar de post-its: welk gerecht is gezond?</p></div></li>
+        <li><p class="lp-t">25–40 min</p><div>
+          <p class="lp-ph">Sorteerspel <span class="lp-ref">dia 5</span></p>
+          <p><b>Docent:</b> begeleidt het sorteerspel en bespreekt de uitkomsten.</p>
+          <p><b>Leerlingen:</b> sorteren in tweetallen echte verpakkingen: in de Schijf of niet in de Schijf. Ze leggen uit waarom.</p></div></li>
+        <li><p class="lp-t">40–60 min</p><div>
+          <p class="lp-ph">Etiket-detective <span class="lp-ref">dia 6, opdracht 2</span></p>
+          <p><b>Docent:</b> laat zien waar op het etiket de waarden per 100 gram staan. Loopt rond en helpt.</p>
+          <p><b>Leerlingen:</b> vergelijken twee producten op zout, suiker, verzadigd vet en vezels, en kiezen het gezondste product.</p></div></li>
+        <li><p class="lp-t">60–85 min</p><div>
+          <p class="lp-ph">Kookteams en receptcheck <span class="lp-ref">dia 7, opdracht 3</span></p>
+          <p><b>Docent:</b> maakt de kookteams en deelt de recepten uit. Stelt vragen als ‘Waarom is dit minder gezond?’.</p>
+          <p><b>Leerlingen:</b> kiezen een gerecht en geven in het recept aan welke ingrediënten gezond en minder gezond zijn.</p></div></li>
+        <li><p class="lp-t">85–95 min</p><div>
+          <p class="lp-ph">Nabespreking</p>
+          <p><b>Docent:</b> vraagt een paar teams wat hun opviel, en vat samen wat gezond eten is.</p>
+          <p><b>Leerlingen:</b> vertellen wat ze in hun recept hebben gevonden.</p></div></li>
+        <li><p class="lp-t">95–100 min</p><div>
+          <p class="lp-ph">Exitkaart <span class="lp-ref">dia 8</span></p>
+          <p><b>Docent:</b> blikt vooruit op les 2.</p>
+          <p><b>Leerlingen:</b> beantwoorden de exitvraag ‘Noem drie kenmerken van gezonde voeding’ en leveren hun antwoorden in.</p></div></li>
+      </ol>
+    </div>
+    <div class="part">
+      <h3>Instructies</h3>
+      <ul>
+        <li>Houd de uitleg korter dan 15 minuten.</li>
+        <li>Laat bij de etiket-detective zien waar de waarden per 100 gram staan.</li>
+        <li>Zeg erbij dat ‘niet in de Schijf’ niet ‘verboden’ betekent, maar ‘af en toe’.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Uit de praktijk</h3>
+      <p>Leerlingen vinden het leuk om dingen in een recept te veranderen. Toch kiezen ze vaak eerst voor wat ze lekker vinden. Neem dan even de tijd voor een gesprek: wat doet ongezond eten op de lange termijn met je lichaam? Zo’n gesprek werkt beter dan een verbod.</p>
+    </div>
+    <div class="part">
+      <h3>Let op</h3>
+      <ul>
+        <li>Veel leerlingen eten thuis vaak producten buiten de Schijf van Vijf. Blijf positief en praat over ‘vaker’ en ‘minder vaak’.</li>
+        <li>Vraag na wie allergieën heeft. Let vooral op noten, pinda, soja en gluten.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Leren voor Duurzame Ontwikkeling</h3>
+      <ul>
+        <li><b>Kern 1, leerlinggericht:</b> leerlingen kiezen hun eigen gerecht.</li>
+        <li><b>Kern 6, onderzoekende houding:</b> leerlingen onderzoeken echte etiketten.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Evaluatie</h3>
+      <p>Kijk mee bij het sorteerspel. Gebruik het werkblad ‘Gezond?’ en de exitvraag. Leerlingen leveren hun antwoorden in via ‘Lever je antwoorden in’.</p>
+      <p class="status">Meer achtergrond staat in de docentenhandleiding: paragraaf 4.2 en hoofdstuk 5.</p>
+      <div class="btn-row no-print"><button type="button" class="btn-main" data-print>Print docentenblad</button></div>
+    </div>
+  </div>
 </section>
 
 <!-- LES 2 -->
@@ -432,6 +730,13 @@ html.no-scroll{overflow:hidden}
     <span class="num">Les 2</span>
     <h2 id="h-les2" tabindex="-1">Duurzaam?</h2>
   </div>
+  <div class="lestabs" role="tablist" aria-label="Onderdelen van les 2">
+    <button type="button" role="tab" id="tab-les-2-les" aria-controls="les-2-les" aria-selected="true">Les</button>
+    <button type="button" role="tab" id="tab-les-2-werkblad" aria-controls="les-2-werkblad" aria-selected="false" tabindex="-1">Werkblad</button>
+    <button type="button" role="tab" id="tab-les-2-presentatie" aria-controls="les-2-presentatie" aria-selected="false" tabindex="-1">Presentatie</button>
+    <button type="button" role="tab" id="tab-les-2-docent" aria-controls="les-2-docent" aria-selected="false" tabindex="-1">Docent</button>
+  </div>
+  <div class="tabview" role="tabpanel" id="les-2-les" aria-labelledby="tab-les-2-les">
   <div class="part">
     <h3>Dit leer je vandaag</h3>
     <ul>
@@ -470,6 +775,7 @@ html.no-scroll{overflow:hidden}
     <div class="werk">
       <span class="pg">Pagina 2: Duurzaam?</span>
       <p>Doe de etiket-detective en het ingrediëntenduel. Vergelijk twee ingrediënten op gezondheid én duurzaamheid. Schrijf op welke jij kiest en waarom.</p>
+      <p>Op de computer? Gebruik het tabblad Werkblad bovenaan deze les.</p>
     </div>
   </div>
   <div class="part">
@@ -477,6 +783,293 @@ html.no-scroll{overflow:hidden}
     <div class="exit" data-q="Noem drie kenmerken van duurzame voeding." data-a="Bijvoorbeeld: weinig vlees en kaas, meer peulvruchten. Groente en fruit van het seizoen uit de volle grond. Geen eten weggooien."></div>
   </div>
   <div class="nextles"><a class="ghost" href="#inleveren">Lever je antwoorden in</a><a href="#les-3">Naar les 3 →</a></div>
+  </div>
+  <div class="tabview" role="tabpanel" id="les-2-werkblad" aria-labelledby="tab-les-2-werkblad" hidden>
+    <div class="ws" id="ws2">
+      <div class="part">
+        <h3>Werkblad: duurzaam?</h3>
+        <p>Vul dit in tijdens de les. Er wordt niet gekookt in deze les. De website bewaart niets. Klaar? Print je werkblad of lever je antwoorden in.</p>
+        <div class="ws-who">
+          <label class="fld"><span>Naam</span><input type="text" name="who.naam" autocomplete="off"></label>
+          <label class="fld"><span>Klas</span><input type="text" name="who.klas" autocomplete="off"></label>
+          <label class="fld"><span>Kookteam</span><input type="text" name="who.team" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="part">
+        <h3>Opdracht 1 · Drie kenmerken</h3>
+        <p>Schrijf drie kenmerken van duurzame voeding op.</p>
+        <label class="fld"><span>Kenmerk 1</span><input type="text" name="les2.k1" autocomplete="off"></label>
+        <label class="fld"><span>Kenmerk 2</span><input type="text" name="les2.k2" autocomplete="off"></label>
+        <label class="fld"><span>Kenmerk 3</span><input type="text" name="les2.k3" autocomplete="off"></label>
+      </div>
+      <div class="part">
+        <h3>Opdracht 2 · Etiket-detective 2</h3>
+        <p>Onderzoek drie producten. Kijk op het etiket en in de seizoenskalender.</p>
+        <div class="pk-rows" data-rows="ed2" data-n="3"></div>
+      </div>
+      <div class="part">
+        <h3>Opdracht 3 · Mijn mening</h3>
+        <p>Ben je het eens of oneens? Schrijf erbij waarom. Er zijn geen foute meningen, wel sterke en zwakke argumenten.</p>
+        <div class="pk-rows" data-rows="mening" data-n="4"></div>
+      </div>
+      <div class="part">
+        <h3>Opdracht 4 · Ingrediëntenduel</h3>
+        <p>Kies een ingrediënt uit jullie recept en een alternatief. Wie wint er per onderdeel?</p>
+        <div class="two-col">
+          <label class="fld"><span>Ingrediënt uit ons recept</span><input type="text" name="les2.ing" autocomplete="off"></label>
+          <label class="fld"><span>Alternatief</span><input type="text" name="les2.alt" autocomplete="off"></label>
+        </div>
+        <div class="pk-rows" data-rows="duel" data-n="4"></div>
+        <div class="two-col">
+          <label class="fld"><span>De winnaar is …</span><input type="text" name="les2.winnaar" autocomplete="off"></label>
+          <label class="fld"><span>want …</span><input type="text" name="les2.want" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="part">
+        <h3>Exitkaart</h3>
+        <div class="fld"><span id="l-les2-duid">Hoe duidelijk was deze les? 1 = onduidelijk, 5 = heel duidelijk</span><div data-pills="les2.duidelijk" data-scale="5" data-labelledby="l-les2-duid"></div></div>
+        <div class="two-col">
+          <label class="fld"><span>Dit ging goed</span><input type="text" name="les2.goed" autocomplete="off"></label>
+          <label class="fld"><span>Dit kan beter</span><input type="text" name="les2.beter" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="part no-print">
+        <h3>Klaar?</h3>
+        <div class="btn-row">
+          <button type="button" class="btn-main" data-print>Print werkblad</button>
+          <a class="btn-link" href="#inleveren">Lever je antwoorden in</a>
+          <button type="button" data-clear="ws2">Wis dit werkblad</button>
+        </div>
+        <p class="status" data-status aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabview" role="tabpanel" id="les-2-presentatie" aria-labelledby="tab-les-2-presentatie" hidden>
+    <div class="part no-print">
+      <h3>Presentatie voor het digibord</h3>
+      <p>Klik op ‘Presenteer’. Volgende dia: pijltje naar rechts, spatie of klik. Stoppen: Esc.</p>
+      <div class="btn-row"><button type="button" class="btn-main" data-present="deck2">Presenteer</button></div>
+      <p class="status">Leerling? Je kunt de dia’s hieronder rustig nalezen.</p>
+    </div>
+    <div class="deck l2" id="deck2" data-name="Les 2, duurzaam?">
+      <article class="slide title-slide">
+        <div class="s-grid title">
+          <div class="s-stack">
+            <p class="s-kicker">Les 2 · Kookles</p>
+            <h3 class="s-h">Duurzaam?</h3>
+            <p class="s-lead">Vandaag ontdek je wat duurzaam eten is: eten met een kleine impact op het klimaat.</p>
+          </div>
+          <figure class="s-qr"><svg class="qr" viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR-code naar de website Recept make-over" shape-rendering="crispEdges"><rect width="41" height="41" fill="#fff"/><path d="M4 4h7v1h-7zM13 4h1v1h-1zM20 4h5v1h-5zM27 4h2v1h-2zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h2v1h-2zM15 5h2v1h-2zM18 5h2v1h-2zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h3v1h-3zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h2v1h-2zM27 6h2v1h-2zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM17 7h6v1h-6zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h5v1h-5zM27 8h1v1h-1zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM17 9h1v1h-1zM19 9h3v1h-3zM24 9h2v1h-2zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM16 11h1v1h-1zM20 11h1v1h-1zM23 11h4v1h-4zM4 12h5v1h-5zM10 12h5v1h-5zM16 12h2v1h-2zM21 12h1v1h-1zM23 12h1v1h-1zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM33 12h1v1h-1zM35 12h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM13 13h1v1h-1zM17 13h1v1h-1zM20 13h1v1h-1zM23 13h2v1h-2zM27 13h1v1h-1zM30 13h1v1h-1zM34 13h3v1h-3zM7 14h1v1h-1zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h8v1h-8zM26 14h1v1h-1zM28 14h2v1h-2zM31 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h3v1h-3zM19 15h2v1h-2zM22 15h2v1h-2zM25 15h2v1h-2zM28 15h2v1h-2zM34 15h1v1h-1zM4 16h2v1h-2zM8 16h6v1h-6zM15 16h1v1h-1zM17 16h2v1h-2zM21 16h1v1h-1zM24 16h1v1h-1zM27 16h3v1h-3zM31 16h3v1h-3zM4 17h1v1h-1zM11 17h4v1h-4zM16 17h2v1h-2zM22 17h3v1h-3zM27 17h1v1h-1zM30 17h1v1h-1zM35 17h2v1h-2zM4 18h1v1h-1zM6 18h2v1h-2zM10 18h2v1h-2zM13 18h1v1h-1zM19 18h2v1h-2zM24 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM30 18h3v1h-3zM35 18h1v1h-1zM4 19h1v1h-1zM6 19h3v1h-3zM13 19h2v1h-2zM16 19h1v1h-1zM19 19h2v1h-2zM23 19h4v1h-4zM29 19h2v1h-2zM32 19h1v1h-1zM34 19h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h3v1h-3zM14 20h1v1h-1zM16 20h4v1h-4zM21 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM31 20h2v1h-2zM35 20h1v1h-1zM6 21h4v1h-4zM11 21h2v1h-2zM18 21h1v1h-1zM20 21h1v1h-1zM22 21h3v1h-3zM27 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM35 21h2v1h-2zM6 22h1v1h-1zM9 22h2v1h-2zM13 22h4v1h-4zM18 22h5v1h-5zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h2v1h-2zM33 22h1v1h-1zM35 22h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM12 23h4v1h-4zM23 23h4v1h-4zM28 23h1v1h-1zM34 23h1v1h-1zM4 24h5v1h-5zM10 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h2v1h-2zM21 24h1v1h-1zM23 24h1v1h-1zM26 24h4v1h-4zM32 24h1v1h-1zM35 24h1v1h-1zM4 25h1v1h-1zM7 25h2v1h-2zM11 25h2v1h-2zM16 25h2v1h-2zM20 25h1v1h-1zM22 25h2v1h-2zM25 25h1v1h-1zM27 25h1v1h-1zM30 25h1v1h-1zM33 25h1v1h-1zM35 25h2v1h-2zM4 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM18 26h3v1h-3zM25 26h2v1h-2zM32 26h2v1h-2zM35 26h1v1h-1zM4 27h1v1h-1zM6 27h3v1h-3zM12 27h2v1h-2zM16 27h1v1h-1zM18 27h2v1h-2zM23 27h5v1h-5zM29 27h1v1h-1zM31 27h4v1h-4zM4 28h1v1h-1zM7 28h1v1h-1zM10 28h3v1h-3zM14 28h1v1h-1zM16 28h4v1h-4zM21 28h1v1h-1zM23 28h1v1h-1zM26 28h1v1h-1zM28 28h6v1h-6zM36 28h1v1h-1zM12 29h3v1h-3zM17 29h1v1h-1zM20 29h1v1h-1zM23 29h3v1h-3zM28 29h1v1h-1zM32 29h3v1h-3zM36 29h1v1h-1zM4 30h7v1h-7zM12 30h1v1h-1zM15 30h2v1h-2zM18 30h3v1h-3zM22 30h1v1h-1zM24 30h1v1h-1zM26 30h3v1h-3zM30 30h1v1h-1zM32 30h2v1h-2zM35 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM19 31h2v1h-2zM22 31h1v1h-1zM24 31h2v1h-2zM27 31h2v1h-2zM32 31h3v1h-3zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM12 32h1v1h-1zM14 32h2v1h-2zM21 32h1v1h-1zM26 32h1v1h-1zM28 32h5v1h-5zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM12 33h1v1h-1zM16 33h2v1h-2zM20 33h1v1h-1zM23 33h3v1h-3zM29 33h1v1h-1zM31 33h2v1h-2zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM12 34h1v1h-1zM14 34h1v1h-1zM17 34h4v1h-4zM25 34h3v1h-3zM29 34h2v1h-2zM33 34h3v1h-3zM4 35h1v1h-1zM10 35h1v1h-1zM12 35h1v1h-1zM14 35h1v1h-1zM16 35h2v1h-2zM19 35h2v1h-2zM22 35h5v1h-5zM32 35h3v1h-3zM4 36h7v1h-7zM12 36h2v1h-2zM16 36h1v1h-1zM18 36h1v1h-1zM21 36h3v1h-3zM26 36h1v1h-1zM28 36h4v1h-4zM33 36h1v1h-1zM35 36h1v1h-1z" fill="#15211a"/></svg><figcaption>Scan: website met werkblad</figcaption></figure>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Terugblik</p>
+        <h3 class="s-h">Flitsquiz</h3>
+        <p class="s-lead">Schrijf je antwoord op je wisbordje.</p>
+        <ol class="s-quiz">
+          <li><p class="q">Noem één kenmerk van gezonde voeding.</p>
+            <p class="a frag">Bijvoorbeeld: veel groente en fruit, volkoren, en weinig zout, suiker en verzadigd vet.</p></li>
+          <li><p class="q">Waar op het etiket zie je hoeveel zout erin zit?</p>
+            <p class="a frag">In de tabel met voedingswaarden. Vergelijk altijd per 100 gram.</p></li>
+          <li><p class="q">Waar of niet waar? Niet in de Schijf van Vijf betekent verboden.</p>
+            <p class="a frag">Niet waar. Het betekent: af en toe.</p></li>
+        </ol>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Lesdoel</p>
+        <h3 class="s-h">Dit leer je vandaag</h3>
+        <p class="s-lead">Aan het eind van de les kun je:</p>
+        <ul class="s-checks">
+          <li><span>drie kenmerken van duurzame voeding noemen;</span></li>
+          <li><span>voorbeelden geven van duurzame keuzes;</span></li>
+          <li><span>twee ingrediënten vergelijken op gezondheid én duurzaamheid;</span></li>
+          <li><span>je keuze uitleggen met een argument.</span></li>
+        </ul>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Opdracht 1</p>
+        <h3 class="s-h">Grote of kleine impact?</h3>
+        <div class="s-grid two">
+          <div class="timer" data-min="7">
+            <p class="t-label">Productkaarten indelen</p>
+            <p class="t-digits" role="timer">7:00</p>
+            <div class="t-btns"><button type="button" data-act="go">Start</button><button type="button" data-act="reset">Opnieuw</button></div>
+          </div>
+          <ol class="s-nums">
+            <li><span>Werk met je buurman.</span></li>
+            <li><span>Deel de productkaarten in: kleine, middelgrote of grote impact op het klimaat.</span></li>
+            <li><span>Wat denk je: waarom?</span></li>
+          </ol>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Uitleg</p>
+        <h3 class="s-h">Wat maakt eten duurzaam?</h3>
+        <ol class="s-nums">
+          <li><span><b>Wát je eet, telt het zwaarst.</b> Vlees en kaas hebben een grote impact. Peulvruchten hebben een kleine impact.</span></li>
+          <li><span><b>Kies het seizoen.</b> Groente uit de volle grond is beter dan groente uit een verwarmde kas.</span></li>
+          <li><span><b>Gooi niets weg.</b> In 2025 gooide iedere Nederlander gemiddeld 25,5 kilo eten weg.</span></li>
+        </ol>
+        <p class="s-call">Transport is gemiddeld maar ongeveer 6% van de klimaatimpact van eten.</p>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Opdracht 2</p>
+        <h3 class="s-h">Etiket-detective 2</h3>
+        <div class="s-grid two">
+          <div class="timer" data-min="15">
+            <p class="t-label">Etiket-detective</p>
+            <p class="t-digits" role="timer">15:00</p>
+            <div class="t-btns"><button type="button" data-act="go">Start</button><button type="button" data-act="reset">Opnieuw</button></div>
+          </div>
+          <ol class="s-nums">
+            <li><span>Onderzoek drie producten.</span></li>
+            <li><span>Waar komt het vandaan? Is er een keurmerk? Wat is de verpakking?</span></li>
+            <li><span>Is de groente nu in het seizoen? Kijk in de seizoenskalender.</span></li>
+          </ol>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Opdracht 3</p>
+        <h3 class="s-h">Stem met je voeten</h3>
+        <p class="s-lead">Eens? Ga links staan. Oneens? Ga rechts staan. Leg uit waarom.</p>
+        <ol class="s-nums">
+          <li><span>Eten uit Nederland is altijd beter voor het klimaat.</span></li>
+          <li><span>Een vegaburger is altijd gezond.</span></li>
+          <li><span>Gezond en duurzaam eten is te duur.</span></li>
+          <li><span>Ik ben zelf verantwoordelijk voor wat er op mijn bord ligt.</span></li>
+        </ol>
+        <p class="s-call">Er zijn geen foute meningen, wel sterke en zwakke argumenten.</p>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Opdracht 4</p>
+        <h3 class="s-h">Ingrediëntenduel</h3>
+        <div class="s-grid two">
+          <div class="timer" data-min="25">
+            <p class="t-label">Ingrediëntenduel</p>
+            <p class="t-digits" role="timer">25:00</p>
+            <div class="t-btns"><button type="button" data-act="go">Start</button><button type="button" data-act="reset">Opnieuw</button></div>
+          </div>
+          <ol class="s-nums">
+            <li><span>Kies een ingrediënt uit jullie recept.</span></li>
+            <li><span>Kies een alternatief.</span></li>
+            <li><span>Wie wint: gezond, duurzaam, smaak en prijs?</span></li>
+            <li><span>Wie is de winnaar? Schrijf op waarom.</span></li>
+          </ol>
+        </div>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Presenteren</p>
+        <h3 class="s-h">Vertel jullie duel</h3>
+        <ul class="s-dots">
+          <li><span>Elk team krijgt 1 minuut.</span></li>
+          <li><span>Wat was het ingrediënt, en wat was het alternatief?</span></li>
+          <li><span>Wie won, en waarom?</span></li>
+        </ul>
+        <p class="s-call">Luister goed naar de andere teams. Misschien wil je hun idee ook gebruiken.</p>
+      </article>
+      <article class="slide">
+        <p class="s-kicker">Afsluiten</p>
+        <h3 class="s-h">Exitkaart</h3>
+        <ol class="s-nums">
+          <li><span>Noem drie kenmerken van duurzame voeding.</span></li>
+          <li><span>Hoe duidelijk was deze les? Geef een cijfer van 1 tot 5.</span></li>
+          <li><span>Lever je antwoorden in.</span></li>
+        </ol>
+        <p class="s-call">Volgende les: jullie maken een plan om je recept aan te passen.</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="tabview" role="tabpanel" id="les-2-docent" aria-labelledby="tab-les-2-docent" hidden>
+    <div class="part">
+      <h3>Docentenblad les 2: duurzame voeding herkennen</h3>
+      <p class="doc-meta">100 minuten · in het lokaal, er wordt niet gekookt · directe instructie</p>
+    </div>
+    <div class="part">
+      <h3>Lesdoelen</h3>
+      <p>Aan het eind van de les kan de leerling:</p>
+      <ul>
+        <li>minimaal drie kenmerken van duurzame voeding noemen (LD 2);</li>
+        <li>voorbeelden geven van duurzame keuzes en uitleggen wat ze opleveren (LD 2);</li>
+        <li>twee ingrediënten uit het eigen recept vergelijken op gezondheid én duurzaamheid en zeggen welk ingrediënt beter is (LD 3);</li>
+        <li>de keuze mondeling uitleggen met een argument (LD 5);</li>
+        <li>één sterk punt en één verbeterpunt noemen (LD 6).</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Voorbereiding</h3>
+      <ul>
+        <li>Maak productkaarten, bijvoorbeeld rundergehakt, linzen, kaas, prei, tomaat uit een verwarmde kas, kip, aardappelen en appels.</li>
+        <li>Leg verpakkingen klaar, en een seizoenskalender, bijvoorbeeld die van het Voedingscentrum.</li>
+        <li>Maak in het lokaal ruimte voor ‘stem met je voeten’: links is eens, rechts is oneens.</li>
+        <li>Print het werkblad, of laat leerlingen op deze website werken.</li>
+        <li>Open deze website op het digibord: les 2, tabblad Presentatie, knop ‘Presenteer’.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Lesverloop</h3>
+      <ol class="lesplan">
+        <li><p class="lp-t">0–10 min</p><div>
+          <p class="lp-ph">Terugblik en lesdoel <span class="lp-ref">dia 1–3</span></p>
+          <p><b>Docent:</b> stelt drie terugblikvragen over les 1 en noemt het lesdoel.</p>
+          <p><b>Leerlingen:</b> beantwoorden de vragen op wisbordjes.</p></div></li>
+        <li><p class="lp-t">10–25 min</p><div>
+          <p class="lp-ph">Grote of kleine impact? en uitleg <span class="lp-ref">dia 4–5</span></p>
+          <p><b>Docent:</b> laat tweetallen productkaarten indelen. Legt daarna uit wat eten duurzaam maakt: wat je eet telt het zwaarst, het seizoen telt, en niets weggooien helpt. Transport is meestal klein.</p>
+          <p><b>Leerlingen:</b> delen de kaarten in en vergelijken hun keuze met de uitleg.</p></div></li>
+        <li><p class="lp-t">25–40 min</p><div>
+          <p class="lp-ph">Etiket-detective 2 <span class="lp-ref">dia 6, opdracht 2</span></p>
+          <p><b>Docent:</b> loopt rond en helpt met de seizoenskalender.</p>
+          <p><b>Leerlingen:</b> zoeken op etiketten de herkomst, het keurmerk en de verpakking, en kijken of de groente nu in het seizoen is.</p></div></li>
+        <li><p class="lp-t">40–55 min</p><div>
+          <p class="lp-ph">Stem met je voeten <span class="lp-ref">dia 7, opdracht 3</span></p>
+          <p><b>Docent:</b> leest de stellingen voor en vraagt leerlingen hun keuze uit te leggen. Gebruikt de feiten uit hoofdstuk 2 om misverstanden te bespreken.</p>
+          <p><b>Leerlingen:</b> kiezen eens of oneens, leggen uit waarom en schrijven hun mening op.</p></div></li>
+        <li><p class="lp-t">55–80 min</p><div>
+          <p class="lp-ph">Ingrediëntenduel <span class="lp-ref">dia 8, opdracht 4</span></p>
+          <p><b>Docent:</b> begeleidt de teams en stelt vragen als ‘Wat doet deze keuze voor het klimaat?’.</p>
+          <p><b>Leerlingen:</b> vergelijken een ingrediënt uit hun recept met een alternatief op gezondheid, duurzaamheid, smaak en prijs.</p></div></li>
+        <li><p class="lp-t">80–95 min</p><div>
+          <p class="lp-ph">Duels presenteren <span class="lp-ref">dia 9</span></p>
+          <p><b>Docent:</b> let op de tijd: elk team krijgt één minuut.</p>
+          <p><b>Leerlingen:</b> leggen hun duel uit aan de klas: wie won, en waarom?</p></div></li>
+        <li><p class="lp-t">95–100 min</p><div>
+          <p class="lp-ph">Exitkaart <span class="lp-ref">dia 10</span></p>
+          <p><b>Docent:</b> blikt vooruit op les 3.</p>
+          <p><b>Leerlingen:</b> beantwoorden de exitvraag ‘Noem drie kenmerken van duurzame voeding’ en leveren hun antwoorden in.</p></div></li>
+      </ol>
+    </div>
+    <div class="part">
+      <h3>Instructies</h3>
+      <ul>
+        <li>Bij de stellingen bestaan geen foute meningen, wel sterke en zwakke argumenten.</li>
+        <li>Gebruik de feiten uit hoofdstuk 2 van de handleiding om misverstanden te bespreken.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Let op</h3>
+      <ul>
+        <li>Bespreek keuzes zonder oordeel over wat leerlingen thuis eten.</li>
+        <li>Laat merken dat een keuze zelden alleen goed of fout is.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Leren voor Duurzame Ontwikkeling</h3>
+      <ul>
+        <li><b>Kern 2, waarden en kritisch denken:</b> de stellingen.</li>
+        <li><b>Kern 3, samenwerking:</b> het duel uitleggen aan een ander team.</li>
+        <li><b>Kern 5, complexiteit en samenhang:</b> gezondheid én duurzaamheid tegelijk afwegen.</li>
+        <li><b>Kern 6, onderzoekende houding:</b> etiketten en de seizoenskalender.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <h3>Evaluatie</h3>
+      <p>Gebruik het werkblad ‘Duurzaam?’, je observatie van de duels en de exitvraag. Leerlingen leveren hun antwoorden in via ‘Lever je antwoorden in’. Zo lees je ook hun mening bij de stellingen.</p>
+      <p class="status">Meer achtergrond staat in de docentenhandleiding: paragraaf 4.3 en hoofdstuk 5.</p>
+      <div class="btn-row no-print"><button type="button" class="btn-main" data-print>Print docentenblad</button></div>
+    </div>
+  </div>
 </section>
 
 <!-- LES 3 -->
@@ -1338,6 +1931,7 @@ html.no-scroll{overflow:hidden}
 </section>
 
 
+
 </main>
 <footer>
   <p>Hoort bij het leertraject <i>Gezonde en duurzame receptaanpassing</i>, VMBO 3 Kader Groen, De Meerwaarde. Je hebt geen account nodig. Deze website bewaart niets en verstuurt zelf niets. Lever je antwoorden in via ‘Lever je antwoorden in’: als pdf of via je eigen mail.</p>
@@ -1672,7 +2266,38 @@ html.no-scroll{overflow:hidden}
     return h + "</span>";
   }
   var KLEUR = [{ v: "rood", t: "Rood", c: "pr" }, { v: "oranje", t: "Oranje", c: "po" }, { v: "groen", t: "Groen", c: "pg" }];
+  var GEZOND = [{ v: "gezond", t: "Gezond", c: "pg" }, { v: "minder gezond", t: "Minder gezond", c: "pr" }];
+  var SEIZOEN = [{ v: "ja", t: "Ja" }, { v: "nee", t: "Nee" }, { v: "weet ik niet", t: "Weet ik niet" }];
+  var STELLINGEN = ["Eten uit Nederland is altijd beter voor het klimaat.", "Een vegaburger is altijd gezond.",
+    "Gezond en duurzaam eten is te duur.", "Ik ben zelf verantwoordelijk voor wat er op mijn bord ligt."];
+  var DUEL = ["Gezond", "Duurzaam", "Smaak", "Prijs"];
   var ROWS = {
+    ing1: function (k) {
+      return "<div class=\"irow\"><label class=\"fld\"><span>Ingrediënt " + k + "</span><input type=\"text\" name=\"les1.ing" + k + "\" autocomplete=\"off\"></label>" +
+        pills("les1.gz" + k, "les1-gz" + k, GEZOND, "aria-label=\"Ingrediënt " + k + ": gezond of minder gezond\"") +
+        "<label class=\"fld wide\"><span>Waarom?</span><input type=\"text\" name=\"les1.w" + k + "\" autocomplete=\"off\"></label></div>";
+    },
+    ed2: function (k) {
+      var b = "les2.", id = "les2-";
+      return "<div class=\"pk-row\"><p class=\"pk-n\">Product " + k + "</p>" +
+        "<label class=\"fld\"><span>Product</span><input type=\"text\" name=\"" + b + "p" + k + "\" autocomplete=\"off\"></label>" +
+        "<label class=\"fld\"><span>Waar komt het vandaan?</span><input type=\"text\" name=\"" + b + "h" + k + "\" autocomplete=\"off\"></label>" +
+        "<label class=\"fld\"><span>Keurmerk?</span><input type=\"text\" name=\"" + b + "km" + k + "\" autocomplete=\"off\"></label>" +
+        "<label class=\"fld\"><span>Verpakking</span><input type=\"text\" name=\"" + b + "vp" + k + "\" autocomplete=\"off\"></label>" +
+        "<div class=\"fld\"><span id=\"" + id + "sz" + k + "-l\">Nu in het seizoen?</span>" +
+        pills(b + "sz" + k, id + "sz" + k, SEIZOEN, "aria-labelledby=\"" + id + "sz" + k + "-l\"") + "</div></div>";
+    },
+    mening: function (k) {
+      return "<div class=\"pk-row\"><p class=\"pk-n\">Stelling " + k + "</p><p class=\"st-q\">" + esc(STELLINGEN[k - 1]) + "</p>" +
+        pills("les2.st" + k, "les2-st" + k, [{ v: "eens", t: "Eens" }, { v: "oneens", t: "Oneens" }], "aria-label=\"Stelling " + k + ": eens of oneens\"") +
+        "<label class=\"fld\"><span>want …</span><input type=\"text\" name=\"les2.arg" + k + "\" autocomplete=\"off\"></label></div>";
+    },
+    duel: function (k) {
+      var c = DUEL[k - 1];
+      return "<div class=\"pk-row\"><p class=\"pk-n\">" + c + "</p>" +
+        pills("les2.d" + c, "les2-d" + c, [{ v: "ons ingrediënt", t: "Ons ingrediënt" }, { v: "alternatief", t: "Alternatief" }, { v: "gelijk", t: "Gelijk" }],
+          "aria-label=\"Wie wint bij " + c.toLowerCase() + "?\"") + "</div>";
+    },
     ing: function (k) {
       return "<div class=\"irow\"><label class=\"fld\"><span>Ingrediënt " + k + "</span><input type=\"text\" name=\"les3.ing" + k + "\" autocomplete=\"off\"></label>" +
         pills("les3.kl" + k, "les3-kl" + k, KLEUR, "aria-label=\"Kleur van ingrediënt " + k + "\"") + "</div>";
@@ -1797,8 +2422,8 @@ html.no-scroll{overflow:hidden}
   });
   function syncFromHash() {
     var h = (window.location.hash || "").slice(1);
-    if (/^les-[34]-(werkblad|presentatie|docent)$/.test(h)) { selectTab(document.getElementById("tab-" + h), false, true); }
-    else if (/^les-[34]$/.test(h)) { selectTab(document.getElementById("tab-" + h + "-les"), false, true); }
+    if (/^les-[1-4]-(werkblad|presentatie|docent)$/.test(h)) { selectTab(document.getElementById("tab-" + h), false, true); }
+    else if (/^les-[1-4]$/.test(h)) { selectTab(document.getElementById("tab-" + h + "-les"), false, true); }
     if (h === "inleveren") { renderAnswers(); }
   }
   window.addEventListener("hashchange", syncFromHash);
@@ -1942,16 +2567,81 @@ html.no-scroll{overflow:hidden}
 
   /* ---------- Antwoorden inleveren: pdf, mail of kopiëren ---------- */
   function collect() {
-    var blocks = [];
+    var blocks = [], exits = {};
     each(document.querySelectorAll(".exit[data-q]"), function (box) {
       var t = box.querySelector("textarea");
       var a = t ? t.value.trim() : "";
       if (!a) { return; }
       var sec = box.closest("section");
-      blocks.push({ title: "Les " + (sec ? sec.id.replace("les-", "") : "") + " · Exitvraag", rows: [[box.getAttribute("data-q"), a]] });
+      var nr = sec ? sec.id.replace("les-", "") : "";
+      exits[nr] = { title: "Les " + nr + " · Exitvraag", rows: [[box.getAttribute("data-q"), a]] };
     });
+    function exitOf(nr) { if (exits[nr]) { blocks.push(exits[nr]); } }
 
     var r = [], lines, k;
+
+    /* Les 1 */
+    exitOf("1");
+    lines = [val("les1.k1"), val("les1.k2"), val("les1.k3")].filter(Boolean);
+    if (lines.length) { r.push(["Drie kenmerken van gezonde voeding", lines.join("\n")]); }
+    lines = [];
+    [["A", "pA"], ["B", "pB"]].forEach(function (p) {
+      var l = p[0].toLowerCase(), naam = val("les1." + p[1]);
+      var w = [["zout", "Zout"], ["suiker", "Suiker"], ["verzadigd vet", "Vet"], ["vezels", "Vezels"]].map(function (x) {
+        var v = val("les1." + l + x[1]); return v ? x[0] + " " + v + " g" : "";
+      }).filter(Boolean);
+      if (naam || w.length) { lines.push("Product " + p[0] + (naam ? " (" + naam + ")" : "") + (w.length ? ": " + w.join(", ") + " per 100 gram" : "")); }
+    });
+    if (val("les1.beste")) { lines.push("Gezonder: " + val("les1.beste") + (val("les1.waarom") ? ", want " + val("les1.waarom") : "")); }
+    if (lines.length) { r.push(["Etiket-detective", lines.join("\n")]); }
+    lines = [];
+    for (k = 1; k <= 6; k++) {
+      var i1 = val("les1.ing" + k), g1 = radio("les1.gz" + k), w1 = val("les1.w" + k);
+      if (i1 || g1 || w1) { lines.push((i1 || "…") + (g1 ? ": " + g1 : "") + (w1 ? ", want " + w1 : "")); }
+    }
+    if (lines.length) { r.push(["Ons recept", lines.join("\n")]); }
+    lines = [];
+    if (radio("les1.duidelijk")) { lines.push("Hoe duidelijk was de les: " + radio("les1.duidelijk") + " van 5"); }
+    if (val("les1.goed")) { lines.push("Dit ging goed: " + val("les1.goed")); }
+    if (val("les1.beter")) { lines.push("Dit kan beter: " + val("les1.beter")); }
+    if (lines.length) { r.push(["Exitkaart", lines.join("\n")]); }
+    if (r.length) { blocks.push({ title: "Les 1 · Werkblad: gezond?", rows: r }); }
+
+    /* Les 2 */
+    exitOf("2");
+    r = [];
+    lines = [val("les2.k1"), val("les2.k2"), val("les2.k3")].filter(Boolean);
+    if (lines.length) { r.push(["Drie kenmerken van duurzame voeding", lines.join("\n")]); }
+    lines = [];
+    for (k = 1; k <= 3; k++) {
+      var pn = val("les2.p" + k), her = val("les2.h" + k), km = val("les2.km" + k), vp = val("les2.vp" + k), sz = radio("les2.sz" + k);
+      if (pn || her || km || vp || sz) {
+        lines.push((pn || "Product " + k) + ": " + [her ? "uit " + her : "", km ? "keurmerk " + km : "", vp ? "verpakking " + vp : "", sz ? "in het seizoen: " + sz : ""].filter(Boolean).join(", "));
+      }
+    }
+    if (lines.length) { r.push(["Etiket-detective 2", lines.join("\n")]); }
+    lines = [];
+    for (k = 1; k <= 4; k++) {
+      var st = radio("les2.st" + k), arg = val("les2.arg" + k);
+      if (st || arg) { lines.push(STELLINGEN[k - 1] + " " + (st ? st.charAt(0).toUpperCase() + st.slice(1) : "…") + (arg ? ", want " + arg : "") + "."); }
+    }
+    if (lines.length) { r.push(["Mijn mening bij de stellingen", lines.join("\n")]); }
+    lines = [];
+    if (val("les2.ing") || val("les2.alt")) { lines.push((val("les2.ing") || "…") + " tegen " + (val("les2.alt") || "…")); }
+    var dl = DUEL.map(function (c) { var v = radio("les2.d" + c); return v ? c.toLowerCase() + ": " + v : ""; }).filter(Boolean);
+    if (dl.length) { lines.push("Winnaar per onderdeel: " + dl.join("; ")); }
+    if (val("les2.winnaar")) { lines.push("De winnaar is " + val("les2.winnaar") + (val("les2.want") ? ", want " + val("les2.want") : "")); }
+    if (lines.length) { r.push(["Ingrediëntenduel", lines.join("\n")]); }
+    lines = [];
+    if (radio("les2.duidelijk")) { lines.push("Hoe duidelijk was de les: " + radio("les2.duidelijk") + " van 5"); }
+    if (val("les2.goed")) { lines.push("Dit ging goed: " + val("les2.goed")); }
+    if (val("les2.beter")) { lines.push("Dit kan beter: " + val("les2.beter")); }
+    if (lines.length) { r.push(["Exitkaart", lines.join("\n")]); }
+    if (r.length) { blocks.push({ title: "Les 2 · Werkblad: duurzaam?", rows: r }); }
+
+    /* Les 3 */
+    exitOf("3");
+    r = [];
     var g = radio("who.gerecht");
     if (g) { r.push(["Ons gerecht", g]); }
     lines = [];
