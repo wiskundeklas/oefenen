@@ -167,7 +167,7 @@ button[disabled]{cursor:default;opacity:.6}
 @media (max-width:430px){.navin{gap:7px}.nav button{font-size:14.5px;padding:8px 4px}}
 .nav.alleen-huis .huis span{position:static;width:auto;height:auto;clip:auto}
 @media (max-width:620px){.huis span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.huis{padding:8px 12px}}
-</style><script src="../dyslexie.js"></script></head><body>
+</style><script src="../dyslexie.js"></script><script src="advies.js"></script></head><body>
 <header class="top"><div class="wrap topin">
   <a class="terug" href="./"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Projecten</a>
   <span class="titel" id="titel">Verhalenmaker</span>
@@ -313,13 +313,27 @@ button[disabled]{cursor:default;opacity:.6}
   var VAST = {};
   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 30, 52, 60, 100, 365, 1000].forEach(function (x) { VAST['n' + x * 100] = 1; });
   VAST.n50 = 1; VAST.n5000 = 1;
+  /* wat voor getal is het? Een getal met een andere eenheid is een ander getal (20% is niet €20) */
+  var EENHEID = { minuten: 'min', minuut: 'min', min: 'min', uren: 'uur', uur: 'uur', 'km/u': 'kmu', km: 'km', m: 'm', meter: 'm', cm: 'cm', 'm²': 'm2', 'm³': 'm3', kg: 'kg', kilo: 'kg', gram: 'g', g: 'g', liter: 'l', ml: 'ml', w: 'w', wh: 'wh', kwh: 'kwh', mb: 'mb', gb: 'gb', '%': '%', '°': 'gr', graden: 'gr', munten: 'mu', punten: 'pt', personen: 'pers', weken: 'week', dagen: 'dag', maanden: 'mnd', jaar: 'jr', kinderen: 'kind', leerlingen: 'lln', ronden: 'rnd', stukken: 'st' };
+  function soort(t, a, b) {
+    if (/[€£]\s*$/.test(t.slice(Math.max(0, a - 3), a))) return 'geld';
+    if (/^\s*km (per uur|\/\s*u)/i.test(t.slice(b, b + 14))) return 'kmu';
+    var m = /^\s?(km\/u|m²|m³|%|°|[a-zë]+)/i.exec(t.slice(b, b + 14));
+    return (m && EENHEID[m[1].toLowerCase()]) || (/,\d\d$/.test(t.slice(a, b)) ? 'geld?' : '');
+  }
+  function past(a, b) {
+    if (!a || !b) return true;
+    if (a === b) return true;
+    if (a === 'geld?' || b === 'geld?') return a.slice(0, 4) === b.slice(0, 4);
+    return false;
+  }
   function getallen(t) {
     var uit = [], re = /(=\s*(?:€\s*)?)?(\d{1,2}:\d{2}(?!\d)|\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)/g, m;
     t = String(t == null ? '' : t);
     while ((m = re.exec(t))) {
       var x = m[2], tijd = x.indexOf(':') > -1;
       var v = tijd ? (+x.split(':')[0]) * 60 + (+x.split(':')[1]) : parseFloat(x.replace(/\./g, '').replace(',', '.'));
-      if (!isNaN(v)) uit.push({ tijd: tijd, v: v, s: x, res: !!m[1], pos: m.index + (m[1] ? m[1].length : 0) });
+      if (!isNaN(v)) uit.push({ tijd: tijd, v: v, s: x, res: !!m[1], pos: m.index + (m[1] ? m[1].length : 0), soort: soort(t, re.lastIndex - x.length, re.lastIndex) });
     }
     return uit;
   }
@@ -335,16 +349,16 @@ button[disabled]{cursor:default;opacity:.6}
   }
   function gsleutel(g) { return (g.tijd ? 't' : 'n') + Math.round(g.v * 100); }
   function tekstVan(h) {
-    return String(h == null ? '' : h).replace(/<\/(p|li|tr|h\d|div|dt|dd|caption)>|<br\s*\/?>/gi, '\n').replace(/<\/t[dh]>/gi, ' · ')
+    return String(h == null ? '' : h).replace(/<\/dt>\s*<dd>/gi, ': ').replace(/<\/(p|li|tr|h\d|div|dt|dd|caption)>|<br\s*\/?>/gi, '\n').replace(/<\/t[dh]>/gi, ' · ')
       .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&euro;/g, '€').replace(/[ \t]+/g, ' ');
   }
   function kort(t, n) { t = String(t).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
-  function zinMet(tekst, key) {
+  function zinMet(tekst, key, wat) {
     var z = tekst.replace(/([.!?])\s+/g, '$1\n').split('\n');
     for (var i = 0; i < z.length; i++) {
       var x = z[i].replace(/\s+/g, ' ').trim();
-      if (x && getallen(x).some(function (g) { return gsleutel(g) === key; })) {
-        for (var j = i - 1; x.length < 25 && j >= 0; j--) { var y = z[j].replace(/\s+/g, ' ').trim(); if (y) { x = y.replace(/[:.]$/, '') + ': ' + x; break; } }
+      if (x && getallen(x).some(function (g) { return gsleutel(g) === key && past(g.soort, wat); })) {
+        for (var j = i - 1; x.length < 25 && x.indexOf(': ') < 0 && j >= 0; j--) { var y = z[j].replace(/\s+/g, ' ').trim(); if (y) { x = y.replace(/[:.]$/, '') + ': ' + x; break; } }
         return kort(x, 160);
       }
     }
@@ -366,17 +380,23 @@ button[disabled]{cursor:default;opacity:.6}
         var q = vs[j];
         if (!k.klaar(q.id) || q.type === 'mc' || q.type === 'kies' || q.type === 'hm') continue;
         var a; try { a = val(q.ans, c); } catch (e) { continue; }
+        if (q.type !== 'time' && !past(g.soort, q.type === 'money' ? 'geld' : EENHEID[String(val(q.unit, c) || '').toLowerCase()] || '')) continue;
         var ok = q.type === 'time' ? g.tijd && mod(a) === g.v : !g.tijd && Math.abs(a - g.v) < 0.006;
         if (ok) return [kort(tekstVan(val(q.text, c)), 110), antwoordTekst(q, c)];
       }
       var t = '';
       try { t = tekstVan(val(st.tekst, c)) + '\n' + tekstVan(val(st.kaart, c)); } catch (e) {}
-      var z = zinMet(t, key);
+      var z = zinMet(t, key, g.soort);
       if (z) return ['Stap ' + (s + 1) + ' · ' + val(st.titel, c), z];
     }
-    var zi = zinMet(tekstVan(inst.intro) + '\n' + (inst.doelen || []).map(tekstVan).join('\n'), key);
+    var zi = zinMet(tekstVan(inst.intro) + '\n' + (inst.doelen || []).map(tekstVan).join('\n'), key, g.soort);
     return zi ? ['Jouw verhaal', zi] : null;
   }
+  /* alleen bij deze vragen zoekt de computer zelf een eerder antwoord op; nagekeken in december 2026 (anders komen er rare regels bij) */
+  var AUTO = {};
+  ('pretpark: e2 e3 e4 e5 e6 e7 b5; bioscoop: v3; escaperoom: k1 k2 k3 k4; stad: bu1 bu2 bu3 nh4; zakgeld: p1 p2 p4 e3 e4; gamemunten: c3; ' +
+   'blackfriday: h3 c1 c3 c4 c5 k2 k3; verjaardag: k1 k2 k3; bakken: a6 b1 b2 b3 b4 b5 g1 g3 g4 g5; pizza: k2; huisdier: c3; kamer: a1 a3 b1 b2 b3 n4 e2; ' +
+   'abonnement: p2 p3 j3; sportdag: sc2 sc3 bw1; sponsorloop: f4').split('; ').forEach(function (r) { var x = r.split(': '); x[1].split(' ').forEach(function (q) { AUTO[x[0] + '.' + q] = 1; }); });
   function geheugen(inst, i, c, k, tot) {
     var rijen = [], stap = inst.stappen[i - 1];
     if (!stap) return { rijen: rijen, mist: [] };
@@ -387,7 +407,7 @@ button[disabled]{cursor:default;opacity:.6}
       }
       if (it.type === 'schuif' && k.schuifKlaar(it.sleutel) && k.schuif(it.sleutel) != null) rijen.push([val(it.onthoud, c) || val(it.label, c) || 'Jouw keuze', schuifTekst(it, k.schuif(it.sleutel))]);
     });
-    if (typeof inst.onthoud === 'function') { try { (inst.onthoud(c, i) || []).forEach(function (r) { if (r && r.length === 2) rijen.push(r); }); } catch (e) {} }
+    if (typeof inst.onthoud === 'function') { try { (inst.onthoud(c, i, i + 1) || []).forEach(function (r) { if (r && r.length === 2) rijen.push(r); }); } catch (e) {} }
     if (k.saldo != null) rijen.push([inst.geldLabel || 'Je geld', eur(k.saldo)]);
     var zicht = {};
     function zie(t) { getallen(t).forEach(function (g) { zicht[gsleutel(g)] = 1; }); }
@@ -408,7 +428,7 @@ button[disabled]{cursor:default;opacity:.6}
         var key = gsleutel(g);
         if (g.res) { eigen[key] = 1; return; }
         if (zicht[key] || eigen[key] || VAST[key] || extra[key]) return;
-        var bron = zoekBron(inst, i, c, k, g, key);
+        var bron = AUTO[inst.id + '.' + q.id] ? zoekBron(inst, i, c, k, g, key) : null;
         if (bron) { extra[key] = 1; bron.auto = 1; rijen.push(bron); zie(tekstVan(bron[0]) + ' ' + tekstVan(bron[1])); }
         else mist.push({ q: q.id, s: g.s });
       });
@@ -456,7 +476,66 @@ button[disabled]{cursor:default;opacity:.6}
     return String(x).replace('.', ',');
   }
 
-  var VK = { VERHALEN: VERHALEN, NIVEAUS: NIVEAUS, r2: r2, eur: eur, eurk: eurk, kom: kom, getal: getal, hhmm: hhmm, duur: duur, tijd: tijd, mod: mod,
+  /* ---------- bij welk rekenhoofdstuk hoort een vraag? (voor het advies op de laatste pagina, zie advies.js) ----------
+     Eerst de vaste lijst OND, anders: soort antwoord, eenheid en de som in de uitleg. '' = geen rekenvraag. */
+  /* nagekeken vragen waar de computer het onderwerp niet zelf goed vindt ('-' = geen rekenvraag) */
+  var OND = {};
+  [
+    ['-', 'concert.rg1 concert.rg2 blackfriday.t1 blackfriday.a1 blackfriday.h2 fatbike.g1 fatbike.g2 fatbike.g3 onderneming.b1 zakgeld.s3 zakgeld.r5 sneakers.r1 bijbaantje.r7 enquete.z2 sneakers.x4 blackfriday.c5 abonnement.a2'],
+    ['kommamin', 'koningsdag.o1'],
+    ['kommadelen', 'koningsdag.o3 abonnement.m2'],
+    ['getal', 'koningsdag.k2 concert.me3 concert.sp3 escaperoom.tk3 gamemunten.l2 gamemunten.i3 fatbike.w5 natuurijs.md3 koken.b1 streaming.e1'],
+    ['tijd', 'concert.nh4 stad.nh3 vliegen.tv3'],
+    ['duur', 'escaperoom.kl1 stad.rt3 sportdag.op3'],
+    ['keer', 'escaperoom.kl4 fatbike.v6 sportdag.es1'],
+    ['tabel', 'gamemunten.i4 cadeaus.c2 tweedehands.t2 enquete.t1 enquete.t2 enquete.t3 enquete.c1 enquete.c2 viraal.k1'],
+    ['kommakeer', 'verjaardag.u5 energie.o3 energie.d3 energie.t5 strand.v6 moestuin.w6 pizza.s4'],
+    ['gewicht', 'bakken.b1 bakken.b3'],
+    ['deel', 'fatbike.a4 fatbike.o4 fatbike.s1 zakgeld.r2'],
+    ['procent', 'gamemunten.s3 blackfriday.a3 viraal.l2 viraal.g1 blackfriday.p4'],
+    ['min', 'koken.i4 huisdier.c3 enquete.p6 enquete.t4'],
+    ['delen', 'strand.b1'],
+    ['kommaplus', 'verhuizen.s1 verhuizen.s2 verhuizen.s3 verhuizen.k3'],
+    ['plus', 'enquete.m4 stad.pl1']
+  ].forEach(function (r) { r[1].split(' ').forEach(function (x) { OND[x] = r[0]; }); });
+  function onderwerp(q, c, kaart, id) {
+    var vast = OND[id + '.' + q.id]; if (vast != null) return vast === '-' ? '' : vast;
+    if (q.type === 'kies') return '';
+    var t = tekstVan(val(q.text, c)), u = tekstVan(val(q.uitleg, c)) , e = String(val(q.unit, c) || '').toLowerCase();
+    if (q.type === 'time') return 'tijd';
+    if (q.type === 'hm') return 'duur';
+    if (e === '°') return 'kompas';
+    if (e === '°c' || e === 'graden' || /°C/.test(t)) return 'temp';
+    if (q.type === 'mc') {
+      if (/windrichting|In welke richting/.test(t)) return 'kompas';
+      if (/\d{1,2}:\d{2}/.test(u) && !/€/.test(u)) return /drukst|warmst|meeste/.test(t) ? 'tabel' : 'tijd';
+      if (!/\d/.test(u)) return '';
+      if (/tabel/.test(String(kaart || '')) && !/^(Is|Ben|Kun|Mag|Past|Haal|Lukt|Was|Blijf)/.test(t)) return 'tabel';
+      return 'getal';
+    }
+    if (e === 'min' && /\d{1,2}:\d{2}/.test(u + t)) return 'duur';
+    if (/omtrek|plint/i.test(t)) return 'omtrek';
+    if (/^c?m[²³]$/.test(e) && /×/.test(u) && !/1000|\+/.test(u)) return 'opp';
+    if (e === '%') return 'procent';
+    if (/korting|\d% (?:er )?af|goedkoper/i.test(t) && /%|×\s*0,\d/.test(u + t)) return 'korting';
+    if (/%/.test(t) && /meer|omhoog|duurder|stijg|btw|extra/i.test(t)) return 'omhoog';
+    if (/%/.test(t + u) && !/^\s*[\d.,]+ [+−:×]/.test(u)) return 'deel';
+    if (/%/.test(t)) return 'deel';
+    if ((e === 'm' || e === 'km' || e === 'cm' || e === 'meter') && /[:×] ?(?:100|1\.?000|500|250)\b|= [\d.,]+ (?:cm|m) = /.test(u)) return 'lengte';
+    if ((e === 'kg' || e === 'kilo' || e === 'liter' || e === 'g' || e === 'gram' || e === 'ml' || e === 'm³') && /1\.?000/.test(u + t)) return 'gewicht';
+    /* de som in de uitleg: tijden en uitkomsten weg, dan kijken welke bewerking erin staat */
+    var s = u.replace(/\d{1,2}:\d{2}/g, 'T').replace(/€\s?/g, ''), op = /\d[\d.,]*\)?(?: [a-zé.²³()\/]+)? ([+−×:]) \(?-?[\dT]/g, m, ops = '';
+    while ((m = op.exec(s))) ops += m[1];
+    if (/ :\s/.test(' ' + s) && /\d :\s?\d/.test(s) && ops.indexOf(':') < 0) ops += ':';
+    var komma = /\d,(?!00\b)\d/.test(s.replace(/=[^=.]*?(?=[.]|$)/g, '').replace(/≈.*$/, ''));
+    var b = ops.indexOf(':') > -1 ? 'delen' : ops.indexOf('×') > -1 ? 'keer' : ops.indexOf('−') > -1 ? 'min' : ops.indexOf('+') > -1 ? 'plus' : '';
+    if (!b) { if (/^Samen/i.test(u)) b = 'plus'; else if (/verschil|tekort|over\b/i.test(u + t)) b = 'min'; else if (/\d/.test(u) && /tabel/.test(String(kaart || ''))) return 'tabel'; }
+    if (!b) return '';
+    if (/^Samen/i.test(u)) komma = /,(?!00\b)\d/.test(u);
+    return (komma ? 'komma' : '') + b;
+  }
+
+  var VK = { onderwerp: onderwerp, VERHALEN: VERHALEN, NIVEAUS: NIVEAUS, r2: r2, eur: eur, eurk: eurk, kom: kom, getal: getal, hhmm: hhmm, duur: duur, tijd: tijd, mod: mod,
     parseNum: parseNum, parseTime: parseTime, esc: esc, hash: hash, maakR: maakR, ICONEN: ICONEN, icoon: icoon, H: H, U: U,
     vind: vind, maakVerhaal: maakVerhaal, val: val, vragenVan: vragenVan, controleer: controleer, antwoordTekst: antwoordTekst, testInvoer: testInvoer, geheugen: geheugen, getallen: getallen };
   root.VK = VK;
@@ -525,6 +604,10 @@ VERHALEN.push({
       ],
       geld: float,                      // startbedrag in de geldkist (chip bovenaan); null = geen geld in dit verhaal
       geldLabel: 'In je geldkist',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 5) return [['Jouw munten', munten.twee + ' × €2, ' + munten.een + ' × €1 en ' + munten.vijftig + ' × €0,50']];
+      },
       stappen: [
         {
           titel: 'Spullen uitzoeken', tijd: 'Een week ervoor', icoon: 'cadeau',
@@ -605,7 +688,7 @@ VERHALEN.push({
           }
         },
         {
-          titel: 'Drukte op de markt', tijd: '13:45', icoon: 'grafiek',
+          titel: 'Drukte op de markt', tijd: 'De hele dag', icoon: 'grafiek',
           tekst: 'Je houdt bij hoeveel klanten er bij je kleed stoppen.',
           kaart: H.tabel(['Tijd', 'Klanten'], uren.map(function (u, i) { return [u, klanten[i]]; })),
           vragen: [
@@ -808,6 +891,10 @@ VERHALEN.push({
       ],
       geld: geld,
       geldLabel: 'Op je bankpas',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 9) return [['Busreis zonder file', reis + ' minuten']];
+      },
       stappen: [
         {
           titel: 'Wie gaat er mee?', tijd: 'Een maand ervoor', icoon: 'rugzak',
@@ -1123,6 +1210,15 @@ VERHALEN.push({
       ],
       geld: geld,
       geldLabel: 'Op je rekening',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        var a = nV(c), r = [];
+        if (p >= 4 && p <= 6) r.push(['Jullie groep', (a + 1) + ' personen: ' + a + ' van 11 t/m 15 jaar (jij ook) en ' + oud + ' (16)']);
+        if (p === 4) r.push(['Prijs zonder toeslag', '11 t/m 15 jaar: €10,00. ' + oud + ' (16): €11,00']);
+        if (p === 5 || p === 6) r.push(['Prijs voor deze film', '11 t/m 15 jaar: ' + U.eur(pJong(c)) + '. ' + oud + ' (16): ' + U.eur(pOud(c))]);
+        if (p === 10) { r.push(['Jouw kaartje', U.eur(pJong(c))]); if (bus(c)) r.push(['Bus, heen en terug', U.eur(busKosten(c))]); }
+        return r;
+      },
       stappen: [
         {
           titel: 'Wie gaan er mee?', tijd: 'Maandag', icoon: 'telefoon',
@@ -1431,6 +1527,11 @@ VERHALEN.push({
       ],
       geld: spaar0,
       geldLabel: 'Op je rekening',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 4) return [['Jullie zijn met', '3 personen: jij (14), ' + vriend + ' en ' + zus + ' (19)']];
+        if (p === 10) return [['Jouw kaartje', U.eur(kaartje)], ['Trein, heen en terug', U.eur(jouwTrein)], ['Merchandise', merchBetaald(c) ? U.eur(merchBetaald(c)) : 'niets gekocht'], ['Eten en drinken', U.eur(etenSom(c))]];
+      },
       stappen: [
         {
           titel: 'Kaartverkoop!', tijd: 'Over ' + weken + ' weken', icoon: 'ticket',
@@ -1720,6 +1821,10 @@ VERHALEN.push({
       ],
       geld: geld,
       geldLabel: 'Verjaardagsgeld',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 7 && exp_) return [['De grote wijzer', 'draait 360 graden in 1 uur']];
+      },
       stappen: [
         {
           titel: 'Wie doet er mee?', tijd: 'Twee weken ervoor', icoon: 'telefoon',
@@ -2249,6 +2354,10 @@ VERHALEN.push({
       ],
       geld: S0,
       geldLabel: 'In je spaarpot',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 8) return [['Je had nog nodig', U.eurk(rest(c)) + ' voor je telefoon'], ['Je spaart', U.eurk(M(c)) + ' per maand']];
+      },
       stappen: [
         {
           titel: 'Oeps!', tijd: 'Begin december', icoon: 'telefoon',
@@ -2487,6 +2596,7 @@ VERHALEN.push({
       var a = BEG ? R.kies([200, 300, 400]) : R.stap(240, 420, 20), m = Math.round(a / v * 60);
       return { id: 'd' + i, naam: d, prijs: U.r2(a * p), info: a + ' adressen · ' + U.duur(m), m: m };
     });
+    var p1 = p;
     function vak(c) { return U.som(c.keuze('vak'), function (x) { return x.prijs; }); }
     function vakMin(c) { return U.som(c.keuze('vak'), function (x) { return x.m; }); }
 
@@ -2499,6 +2609,10 @@ VERHALEN.push({
       ],
       geld: S0,
       geldLabel: 'Op je rekening',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 6 || p === 8) return [['Betaling', pc + ' cent per adres (€' + cent(p1) + ')']];
+      },
       stappen: [
         {
           titel: 'Mag dat?', tijd: 'Maandag', icoon: 'kaart',
@@ -2734,6 +2848,14 @@ VERHALEN.push({
       doelen: ['Je vergelijkt prijzen, met de verzendkosten erbij.', 'Je weet wat je rechten zijn als je iets terugstuurt.', 'Je blijft binnen je budget.'],
       geld: S,
       geldLabel: 'Op je rekening',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        var r = [], s = gekozen(c) && shopVan(c);
+        if (p === 5 || p === 6 || p === 10) r.push(['Je budget', U.eur(budget)]);
+        if (p === 5 && s && s.id !== goedkoop.id) r.push(['Goedkoopste webshop', goedkoop.naam + ', samen ' + U.eur(goedkoop.tot)]);
+        if (p === 10) { r.push(['Jouw sneakers', U.eur(fin)]); r.push(['Terugsturen kostte', U.eur(s ? s.ret : 0)]); }
+        return r;
+      },
       stappen: [
         {
           titel: 'Je budget', tijd: '23 december', icoon: 'geld',
@@ -2960,6 +3082,13 @@ VERHALEN.push({
       doelen: ['Je rekent uit wat munten kosten in echt geld.', 'Je kiest de voordeligste bundel.', 'Je spreekt een maandbudget af en houdt je eraan.'],
       geld: 0,
       geldLabel: 'Op je rekening',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        var r = [];
+        if (p === 5 || p === 6 || p === 7 || p === 9 || p === 10) r.push(['De bundels', bundels.map(function (b) { return b.naam + ' = ' + U.eur(b.p); }).join('<br>')]);
+        if (p === 10) { r.push(['Munten voor je spullen', gekocht(c).p ? U.eur(gekocht(c).p) : 'niets extra gekocht']); r.push(['Je verjaardagsgeld', U.eur(T)]); }
+        return r;
+      },
       stappen: [
         {
           titel: 'Je verjaardag', tijd: 'Zaterdag', icoon: 'cadeau',
@@ -3445,6 +3574,13 @@ VERHALEN.push({
       ],
       geld: budget,
       geldLabel: 'Op je feestbudget',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p < 3) return [];
+        var r = [['Jullie groep', pers(c) + ' personen, met jou erbij']];
+        if (p === 4 || p === 10) r.push(['Je budget was', U.eur(budget)]);
+        return r;
+      },
       stappen: [
         {
           titel: 'Wie nodig je uit?', tijd: '2 weken ervoor', icoon: 'telefoon',
@@ -3722,6 +3858,12 @@ VERHALEN.push({
       ],
       geld: voorschot,
       geldLabel: 'In de bakpot',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 3) return [['Recept voor 12 muffins', '300 g bloem<br>150 g suiker<br>75 g boter<br>2 eieren<br>250 ml melk']];
+        if (p === 4) return [['Recept voor 12 muffins', '300 g bloem<br>75 g boter<br>2 eieren<br>8 g bakpoeder']];
+        if (p === 5) return [['Jullie kopen', lijst(c).map(function (x) { return x[1] + ' × ' + x[0] + ' van ' + U.eur(x[2]); }).join('<br>')], ['Bloem in het recept', '300 g voor 12 muffins']];
+      },
       stappen: [
         {
           titel: 'Het recept', tijd: 'Maandag', icoon: 'kok',
@@ -3958,6 +4100,7 @@ VERHALEN.push({
     var L = Math.ceil(p / 2), mL = Math.floor(m / 2), groot = U.r2(mL * 20 + (L - mL) * 23.95 + 2.5);
     var deegPak = Math.ceil(p / 2), kaasZak = Math.ceil(p / 2), belegPak = Math.ceil(p / 4);
     var kaasKost = U.r2(Math.floor(kaasZak / 2) * 5 + (kaasZak % 2) * 2.79);
+    var aantalP = p;
     function maat(c) { return c.keuze('maat')[0].id; }
     function bestel(c) { return maat(c) === 'groot' ? groot : klein; }
     function belegKost(c) { return U.som(c.keuze('beleg'), function (x) { return belegPak * x.prijs; }); }
@@ -3977,6 +4120,14 @@ VERHALEN.push({
       ],
       geld: 0,
       geldLabel: 'In de pot',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        var r = [];
+        if (p === 3 || p === 4 || p === 5 || p === 8 || p === 10) r.push(['Jullie groep', aantalP + ' personen']);
+        if (p === 3 || p === 4) r.push(['Jullie willen', m + ' × margherita en ' + (aantalP - m) + ' × een andere pizza']);
+        if (p === 4) { r.push(['Kleine pizza (32 cm)', 'margherita €10,50, andere €13,95']); r.push(['Grote pizza (45 cm)', 'margherita €20,00, andere €23,95']); r.push(['Bezorgkosten', '€2,50']); }
+        return r;
+      },
       stappen: [
         {
           titel: 'De groepsapp', tijd: 'Maandag', icoon: 'telefoon',
@@ -4234,6 +4385,10 @@ VERHALEN.push({
       doelen: ['Je rugzak is niet te zwaar.', 'Je weet hoe laat jullie bij het kamp zijn.', 'Je komt rond met je zakgeld.'],
       geld: 0,
       geldLabel: 'Zakgeld op je rekening',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 10) return [['Betaald voor activiteiten', U.eur(actExtra(c))], ['Betaald in de kampwinkel', U.eur(winkel(c))]];
+      },
       stappen: [
         {
           titel: 'De paklijst', tijd: 'Zondag', icoon: 'rugzak',
@@ -4454,6 +4609,19 @@ VERHALEN.push({
       doelen: ['Je koopt slim in.', 'Je kiest een prijs waarmee je winst maakt.', 'Je weet hoeveel btw er in je prijs zit.'],
       geld: 0,
       geldLabel: 'In de bedrijfskas',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        var r = [];
+        if (p === 2 || p === 9 || p === 10) r.push(['Jullie team', '3 personen']);
+        if (p === 7) r.push(['Startgeld', U.eur(startgeld)]);
+        if (p === 7 || p === 9) r.push(['Inkoop', U.eur(inkoop(c))]);
+        if (p === 9) { r.push(['Reclame', U.eur(rk(c))]); r.push(['Omzet', U.eur(omzet(c))]); r.push(['Btw in de prijs', '21%']); }
+        if (p === 4) r.push(['Ieder maakt', (doel / 3) + ' armbandjes']);
+        if (p === 5) r.push(['Inkoop per armbandje', U.eur(inkoop(c) / doel)]);
+        if (p === 8) r.push(['Gemaakt', doel + ' armbandjes']);
+        if (p === 10) { r.push(['Inleg', U.eurk(inleg) + ' per persoon']); r.push(['Winst per persoon', U.eur(deel(c))]); }
+        return r;
+      },
       stappen: [
         {
           titel: 'Het idee', tijd: 'Week 1', icoon: 'ster',
@@ -4721,6 +4889,11 @@ VERHALEN.push({
       ],
       geld: spaar,
       geldLabel: 'Op je spaarrekening',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 6) return [['Afstand naar school', U.getal(km) + ' km (enkele reis)']];
+        if (p === 10) return [['Jouw deel van de fiets', U.eur(deel(c))], ['Gespaard op dat moment', U.eur(naSparen(c))]];
+      },
       stappen: [
         {
           titel: 'Vier fietsen', tijd: 'Zaterdag', icoon: 'winkel',
@@ -5039,6 +5212,17 @@ VERHALEN.push({
       doelen: ['Jullie zijn om ' + U.hhmm(aankomst) + ' op het strand.', 'Je geeft niet meer uit dan je hebt: ' + U.eur(start) + '.', 'Je bent om ' + U.hhmm(thuis) + ' weer thuis.'],
       geld: start,
       geldLabel: 'Op je rekening',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p < 4) return [];
+        var r = [['Jullie groep', groep + ' personen, met jou erbij']];
+        if (p === 4) { r.push(['Jullie snelheid', v + ' km per uur']); r.push(['Het plan was', 'om ' + U.hhmm(aankomst) + ' op het strand']); }
+        if (p === 8) r.push(['Gewone snelheid', v + ' km per uur']);
+        if (p === 8) r.push(['De heenweg duurde', heen(c) + ' minuten']);
+        if (p === 10) { r.push(['Heen gefietst', U.getal(d(c)) + ' km in ' + heen(c) + ' minuten']); r.push(['Terug gefietst', U.getal(d(c)) + ' km in ' + terug(c) + ' minuten']);
+          r.push(['Je had vanochtend', U.eur(start)]); r.push(['Jij betaalde', 'ijsje ' + U.eur(IJS1) + ' en jouw deel van de picknick ' + U.eur(deel(c))]); }
+        return r;
+      },
       stappen: [
         {
           titel: 'Het plan', tijd: 'Vrijdagavond', icoon: 'zon',
@@ -5287,6 +5471,10 @@ VERHALEN.push({
       doelen: ['Je weet wat jouw huisdier per jaar en per maand kost.', 'Je weet wat jij zelf betaalt.', 'Je maakt een eerlijk verzorgschema.'],
       geld: spaar,
       geldLabel: 'In je spaarpot',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 10) return [['Vaste kosten per jaar', '2 konijnen €940<br>Kat €1.270<br>Hond €710']];
+      },
       stappen: [
         {
           titel: 'Welk huisdier?', tijd: 'Zondag', icoon: 'poot',
@@ -5558,6 +5746,14 @@ VERHALEN.push({
       doelen: ['Je koopt genoeg verf, maar niet te veel.', 'Je blijft binnen je budget van ' + U.eurk(budget) + '.', 'Je tekent je kamer op schaal.'],
       geld: budget,
       geldLabel: 'Je budget',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 3) return [['Jouw kamer', g(L) + ' m lang, ' + g(W) + ' m breed en ' + g(h) + ' m hoog']];
+        if (p === 4) return [['Alle muren, zonder deur en raam', g(muur) + ' m²'], ['De lange muur', g(lang) + ' m²']];
+        if (p === 5) return [['De lange muur', g(L) + ' m breed en ' + g(h) + ' m hoog, dat is ' + g(lang) + ' m²'], ['Kleur schilderen', '2 lagen, 1 liter voor 10 m²']];
+        if (p === 9) return [['Jouw kamer', g(L) + ' m lang en ' + g(W) + ' m breed']];
+        if (p === 10) return [['Verf en muur', U.eur(materiaal(c))], ['Spullen', U.eur(mBetaal(c))]];
+      },
       stappen: [
         {
           titel: 'Meten', tijd: 'Vrijdag', icoon: 'huis',
@@ -5814,6 +6010,16 @@ VERHALEN.push({
       doelen: ['Je weet wat jouw gamen, opladen en douchen per jaar kost.', 'Je maakt een bespaarplan van minstens ' + U.eurk(doel) + ' per jaar.', 'Je kiest de slimste besparing.'],
       geld: 0,
       geldLabel: 'Jouw beloning',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        var r = [];
+        if (p === 4 || p === 5) r.push(['Stroom', U.eur(KWH) + ' per kWh (1 kWh = 1000 Wh)']);
+        if (p === 5) r.push([app(c).naam, app(c).w + ' W']);
+        if (p === 7 || p === 9) r.push(['Jouw douchekop', g(LG) + ' liter per minuut']);
+        if (p === 7) r.push(['1 m³ water', '1000 liter']);
+        if (p === 9 && !beg) r.push(['Gas', '0,04 m³ per minuut douchen, €1,82 per m³']);
+        return r;
+      },
       stappen: [
         {
           titel: 'Watt en kWh', tijd: 'Maandag', icoon: 'bliksem',
@@ -6444,7 +6650,7 @@ VERHALEN.push({
         },
         {
           titel: 'Groei in procenten', tijd: U.hhmm(post + 375), icoon: 'grafiek',
-          tekst: 'Hoe hard groeit je video? Dat zeg je met procenten. Kijk weer in de tabel van de vorige stap.',
+          tekst: 'Hoe hard groeit je video? Dat zeg je met procenten. Kijk in de tabel.',
           kaart: H.tip(niveau === 'beginner' ? 'Verdubbelen is 100% erbij. De helft erbij is 50% erbij.' : 'Groei in procenten = (nieuw − oud) : oud × 100.') +
             H.tabel(['Uur 1', 'Uur 2', 'Uur 3', 'Uur 4', 'Uur 5'], [[U.getal(u[0]), U.getal(u[1]), U.getal(u[2]), U.getal(u[3]), U.getal(u[4])]]),
           vragen: [
@@ -6892,6 +7098,10 @@ VERHALEN.push({
       ],
       geld: geld,
       geldLabel: 'Op je rekening',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 10) return [['Koers', niveau === 'beginner' ? '1 pond is ongeveer €1,20' : '1 euro = 0,834 pond'], ['Tijd in Frankrijk', '1 uur later dan in Engeland']].concat(niveau === 'gevorderd' ? [['Benzine aan de Nederlandse snelweg', '€2,43 per liter']] : []);
+      },
       stappen: [
         {
           titel: 'De reis plannen', tijd: 'Een week ervoor', icoon: 'kaart',
@@ -8537,6 +8747,12 @@ VERHALEN.push({
       ],
       geld: geld,
       geldLabel: 'Op je bankpas',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 4) return [['IJs erbij per nacht', plus.map(function (x, k) { return (k + 1) + '. ' + namen[k] + ': ' + x + ' cm'; }).join('<br>')]];
+        if (p === 6) return [['Terugreis', U.getal(terug(c)) + ' minuten']];
+        if (p === 9) return [['Het ijs nu', dikte(c) + ' cm dik']];
+      },
       stappen: [
         {
           titel: 'Een week vorst', tijd: 'Deze week', icoon: 'druppel',
@@ -8591,7 +8807,7 @@ VERHALEN.push({
           vragen: function (c) {
             var x = dikte(c), kl = kleur(x), mag = kl !== 'Rood';
             var vv = [
-              { id: 'md1', type: 'num', unit: 'cm', text: 'Hoe dik is het ijs na ' + d(c) + ' nachten? Gebruik de tabel van de vorige stap.', ans: x,
+              { id: 'md1', type: 'num', unit: 'cm', text: 'Hoe dik is het ijs na ' + d(c) + ' nachten? Kijk bij "Dit weet je al".', ans: x,
                 hint: 'Tel de cm van de eerste ' + d(c) + ' nachten op.', uitleg: plus.slice(0, d(c)).join(' + ') + ' = ' + x + ' cm.' },
               { id: 'md2', type: 'mc', text: 'Welke kleur heeft het stoplicht bij ' + x + ' cm?', opts: ['Rood', 'Oranje', 'Groen'], ans: kl,
                 hint: 'Rood: onder 8 cm. Oranje: 8 tot en met 12 cm. Groen: boven 12 cm.', uitleg: x + ' cm is ' + (kl === 'Rood' ? 'dunner dan 8 cm' : kl === 'Oranje' ? 'van 8 tot en met 12 cm' : 'dikker dan 12 cm') + '. Dat is ' + kl.toLowerCase() + '.' },
@@ -8786,6 +9002,10 @@ VERHALEN.push({
         'Jullie zijn binnen ' + U.duur(budget) + ' terug bij de start.'
       ],
       geld: null,
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 8) return [['1 cm op de kaart', 'is ' + mtr(mpc) + ' m in het echt']];
+      },
       stappen: [
         {
           titel: 'De schaal van de kaart', tijd: 'Bij de start', icoon: 'kaart',
@@ -9027,6 +9247,10 @@ VERHALEN.push({
       ],
       geld: geld,
       geldLabel: 'Op je bankpas',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 3) return [['Tijdverschil in de winter', 'In Suriname is het 4 uur vroeger dan in Nederland']];
+      },
       stappen: [
         {
           titel: 'Het tijdverschil', tijd: 'Thuis', icoon: 'klok',
@@ -9506,6 +9730,10 @@ VERHALEN.push({
       doelen: ['Je rekent de oppervlakte van je tuinbakken goed uit.', 'Je koopt zaadjes en plantjes binnen je budget van ' + U.eurk(budget) + '.', 'Je oogst genoeg om winst te maken.'],
       geld: budget,
       geldLabel: 'Geld van de school',
+      /* feiten van een eerdere pagina die je hier nodig hebt; p = nummer van de pagina */
+      onthoud: function (c, i, p) {
+        if (p === 3) return [['Eén bak', g(A) + ' m² (je hebt 2 bakken)']];
+      },
       stappen: [
         {
           titel: 'De tuinbakken meten', tijd: 'Maart', icoon: 'plant',
@@ -11005,6 +11233,20 @@ window.VK_FOTOS = {
   function stapKlaar(i) { var st = stapObj(i); if (!st) return true; if (!interKlaar(st)) return false; var vs = vragen(st, i !== D.huidig.stap); return (vs.length || !st.vragen) && vs.every(function (q) { return klaar(q.id); }) ? true : !!(vs.length === 0 && i === D.huidig.stap); }
   function sterren() { var n = 0, tot = 0, ans = D.huidig.ans; Object.keys(ans).forEach(function (k) { if (ans[k].ster) n++; }); inst.stappen.forEach(function (st, i) { if (i + 1 > D.huidig.max) return; vragen(st, true).forEach(function (q) { if (q.type !== 'kies') tot++; }); }); return { n: n, tot: tot }; }
 
+  /* advies op de laatste pagina: welke sommen gingen vaak fout, en welke rekenles past daarbij (advies.js) */
+  function advies(c) {
+    var lijst = [];
+    inst.stappen.forEach(function (st) {
+      var kaart = ''; try { kaart = VK.val(st.kaart, c); } catch (e) {}
+      vragen(st, true).forEach(function (q) {
+        if (q.type === 'kies' || !klaar(q.id)) return;
+        var o = ''; try { o = VK.onderwerp(q, c, kaart, inst.id); } catch (e) {}
+        var x = D.huidig.ans[q.id]; lijst.push({ o: o, goed: !!x.ster, shown: !!x.shown });
+      });
+    });
+    return window.ADVIES ? window.ADVIES.html(lijst) : '';
+  }
+
   /* ---------- html-stukjes ---------- */
   function E(s) { return VK.esc(s); }
   function knopIcoon(naam) { return VK.icoon(naam, 'ic'); }
@@ -11120,6 +11362,7 @@ window.VK_FOTOS = {
       var s = sterren(), vijf = Math.min(5, Math.round(s.n / Math.max(1, s.tot) * 5));
       var b = D.best[v.id] || (D.best[v.id] = {}); if (!b[h.niveau] || s.n > b[h.niveau].n) { b[h.niveau] = { n: s.n, tot: s.tot }; save(); }
       html += '<div class="card"><h2>Sterren</h2><p class="ster" aria-hidden="true">' + '★'.repeat(vijf) + '<span style="opacity:.25">' + '★'.repeat(5 - vijf) + '</span></p><p><b>' + s.n + ' van de ' + s.tot + '</b> vragen in één keer goed.</p></div>';
+      html += advies(c);
       html += '<div class="card"><h2>Jouw doelen</h2><ul class="lijstje">' + inst.doelen.map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ul>' + (inst.resultaat ? VK.val(inst.resultaat, c) : '') + '</div>';
       if (inst.bespreek && inst.bespreek.length) html += '<div class="card"><h2>Bespreek in de klas</h2><ul class="lijstje">' + inst.bespreek.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
       html += '<div class="card"><button type="button" class="groot" data-act="nieuw">' + VK.icoon('ster', 'ic') + ' Nieuw verhaal: zelfde thema, nieuwe getallen</button><div class="niveaus klein3">' + VK.NIVEAUS.map(function (nv) { return '<button type="button" class="niv' + (nv === h.niveau ? ' aan' : '') + '" data-act="ander" data-n="' + nv + '" style="--nk:' + NIV[nv].kleur + '"><b>' + NIV[nv].naam + '</b></button>'; }).join('') + '</div><button type="button" class="groot licht" data-act="galerij">Kies een ander verhaal</button></div>';

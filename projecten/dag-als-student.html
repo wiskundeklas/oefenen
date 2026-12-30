@@ -127,7 +127,7 @@ button[disabled]{cursor:default;opacity:.6}
 @media (max-width:430px){.navin{gap:7px}.nav button{font-size:14.5px;padding:8px 4px}}
 .nav.alleen-huis .huis span{position:static;width:auto;height:auto;clip:auto}
 @media (max-width:620px){.huis span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.huis{padding:8px 12px}}
-</style><script src="../dyslexie.js"></script></head><body>
+</style><script src="../dyslexie.js"></script><script src="advies.js"></script></head><body>
 <header class="top"><div class="wrap topin">
   <a class="terug" href="./"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Projecten</a>
   <span class="titel">Een dag als student</span>
@@ -378,7 +378,7 @@ var STAPPEN=[
    {id:'v3',type:'money',text:'Je verdient '+eur(inkomen())+' per maand. Hoeveel houd je over?',ans:over(),hint:'Inkomen min uitgaven.',uitleg:eur(inkomen())+' − '+eur(uitgaven())+' = '+eur(over())+'.'}
   ];}},
  {key:'scooter',titel:'Sparen voor een scooter',kleur:'#c92a2a',tijd:'De komende maanden',sub:'Doel 3: binnen 3 maanden een nieuwe scooter.',kunst:'scooter',
-  body:function(){var o=over(),h='<div class="card"><h2>De scooter</h2><dl class="feit"><dt>'+eurk(SCOOTER)+'</dt><dd>Nieuwe snorscooter (25 km/u), bijvoorbeeld een Kymco Agility 50, bij een dealer</dd><dt>'+eurk(TWEEDE)+'</dt><dd>Tweedehands scooter (in deze opdracht)</dd></dl><p>Let op: voor een scooter heb je ook een helm, een verzekering en een rijbewijs AM nodig.</p>'+bron(blink(SRC.scooter,'prijs bij een dealer (AutoScout24)'))+link(SRC.mp,'Zoek zelf tweedehands scooters')+'</div><div class="card"><h2>Jouw spaargeld</h2><p>Je houdt elke maand <b>'+eur(o)+'</b> over. Dat zet je op je spaarrekening.</p></div>';
+  body:function(){var o=over(),h='<div class="card"><h2>De scooter</h2><dl class="feit"><dt>'+eurk(SCOOTER)+'</dt><dd>Nieuwe snorscooter (25 km/u), bijvoorbeeld een Kymco Agility 50, bij een dealer</dd><dt>'+eurk(TWEEDE)+'</dt><dd>Tweedehands scooter (in deze opdracht)</dd></dl><p>Let op: voor een scooter heb je ook een helm, een verzekering en een rijbewijs AM nodig.</p>'+bron(blink(SRC.scooter,'prijs bij een dealer (AutoScout24)'))+link(SRC.mp,'Zoek zelf tweedehands scooters')+'</div><div class="card"><h2>Jouw spaargeld</h2><p>Je houdt elke maand <b>'+eur(o)+'</b> over. Dat zet je op je spaarrekening.</p><dl class="feit"><dt>'+eur(LOON)+'</dt><dd>Jouw loon per uur. Je werkt nu '+UREN+' uur per week, 4 weken per maand.</dd></dl></div>';
    if(o<=0)h+='<div class="card tip"><h2>Je houdt niets over</h2><p>Zo kun je niet sparen. Doe je budget opnieuw en geef minder uit.</p><button type="button" class="groot" data-act="budgetopnieuw">Budget opnieuw</button></div>';
    return h;},
   ready:function(){return over()>0;},
@@ -394,8 +394,14 @@ var STAPPEN=[
   body:function(){var st=sterren(),m=ochtendMin(),o=over(),plan=S.ans.s6&&S.ans.s6.v;
    return '<div class="card"><h2>Jouw doelen</h2><ul class="doelres"><li><b>Doel 1, op tijd:</b> wekker om '+hhmm(8*60+51-m)+', weg om 08:51, op school om 09:48. <span class="ok-tekst">Gehaald</span></li><li><b>Doel 2, budget:</b> je hebt nog '+eur(S.saldo)+' op je rekening. '+(S.saldo>=0?'<span class="ok-tekst">Gehaald</span>':'<span class="nee-tekst">Niet gehaald</span>')+'</li><li><b>Doel 3, scooter:</b> '+(o>0?'je spaart '+eur(o)+' per maand. Nieuwe scooter: na '+Math.ceil(SCOOTER/o)+' maanden. '+(3*o>=SCOOTER?'<span class="ok-tekst">Gehaald</span>':'<span class="nee-tekst">Niet binnen 3 maanden.</span>')+(plan?' Jouw plan: '+esc(plan.toLowerCase())+'.':''):'je houdt nog niets over.')+'</li></ul></div>'+
    '<div class="card"><h2>Sterren</h2><p class="ster" aria-hidden="true">'+'★'.repeat(Math.min(5,Math.round(st.n/Math.max(1,st.tot)*5)))+'<span style="opacity:.25">'+'★'.repeat(5-Math.min(5,Math.round(st.n/Math.max(1,st.tot)*5)))+'</span></p><p><b>'+st.n+' van de '+st.tot+'</b> vragen in één keer goed.</p></div>'+
-   '<div class="card"><h2>Bespreek in de klas</h2><ul><li>Wat kost reizen zonder studentenreisproduct per maand?</li><li>Wat is slimmer: kantine of je eigen lunch?</li><li>Hoe kun jij je doel sneller halen?</li></ul><button type="button" class="groot" data-act="reset">Opnieuw beginnen</button></div>';}}
+   advies()+'<div class="card"><h2>Bespreek in de klas</h2><ul><li>Wat kost reizen zonder studentenreisproduct per maand?</li><li>Wat is slimmer: kantine of je eigen lunch?</li><li>Hoe kun jij je doel sneller halen?</li></ul><button type="button" class="groot" data-act="reset">Opnieuw beginnen</button></div>';}}
 ];
+
+/* ---------- advies: welk rekenhoofdstuk hoort bij elke vraag (zie advies.js) ---------- */
+var OND={r1:'tijd',r2:'duur',r3:'duur',r4:'duur',r5:'tijd',o1:'plus',o2:'tijd',o3:'tijd',b1:'kommadelen',b2:'kommaplus',b3:'kommadelen',b4:'kommamin',p1:'kommamin',p2:'kommakeer',p3:'kommakeer',p4:'kommakeer',
+  m1:'kommaplus',m2:'kommamin',m3:'kommakeer',k1:'kommaplus',k2:'kommamin',k3:'kommamin',t1:'tijd',t2:'duur',t3:'kommamin',a1:'kommaplus',a2:'kommamin',a3:'kommadelen',a4:'keer',
+  w1:'keer',w2:'kommakeer',w3:'kommakeer',w4:'procent',w5:'plus',v1:'kommakeer',v2:'kommaplus',v3:'kommamin',s1:'kommakeer',s2:'getal',s3:'kommadelen',s4:'kommadelen',s5:'kommadelen'};
+function advies(){if(!window.ADVIES)return '';return window.ADVIES.html(alleVragen().filter(function(q){return klaar(q.id);}).map(function(q){var x=S.ans[q.id];return {o:OND[q.id]||'',goed:!!x.ster,shown:!!x.shown};}));}
 
 /* ---------- sterren en voortgang ---------- */
 function alleVragen(){var r=[];STAPPEN.forEach(function(s){if(s.vragen)s.vragen().forEach(function(q){if(q.type!=='kies')r.push(q);});});return r;}

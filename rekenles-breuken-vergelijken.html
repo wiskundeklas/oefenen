@@ -932,7 +932,7 @@ function nameScreen(){topbar(false);setProg(null);
   stage.innerHTML='<div class="card"><h1>'+META.title+'</h1><p>'+META.intro+'</p><label for="nmi"><b>Schrijf hier je naam</b></label><div class="row"><input class="nm" id="nmi" maxlength="30" autocomplete="off"></div><div class="row"><button class="btn" id="go" type="button">Beginnen</button></div><p class="note" id="er" hidden>Schrijf eerst je naam.</p></div>';
   const go=()=>{const v=$('#nmi').value.trim();if(v.length<2){$('#er').hidden=false;return}DB.name=v;save();menu()};
   $('#go').onclick=go;$('#nmi').onkeydown=e=>{if(e.key==='Enter')go()}}
-function menu(){S.lv=null;S.mode='';S.keep=false;S.fin=false;stopSpeech();topbar(true);setProg(null);window.scrollTo(0,0);
+function menu(){if(!DB.name){nameScreen();return}S.lv=null;S.mode='';S.keep=false;S.fin=false;stopSpeech();topbar(true);setProg(null);window.scrollTo(0,0);
   const done=LV.every((_,i)=>DB.lv[i]&&DB.lv[i].done),T=DB.toets;
   let h='<div class="card"><h1>Hoi '+esc(DB.name)+'!</h1><p>Kies een onderdeel. Eerst speel je met de uitleg. Dan maak je vragen.</p>'+(done?'<div class="fb ok">Alle onderdelen klaar! '+totalPts()+' van '+NQ+' punten.</div>':'')+'<div class="lv">';
   LV.forEach((l,i)=>{const r=DB.lv[i];h+='<button class="lvb'+(r&&r.done?' done':'')+'" data-i="'+i+'" type="button"><span class="lvn">'+(i+1)+'</span><span><b>'+l.t+'</b><small>'+l.sub+'</small></span><span class="st">'+(r&&r.done?starTxt(starsOf(r.pts,r.qn||l.n||5))+'<small>'+r.pts+' van '+(r.qn||l.n||5)+'</small>':'')+'</span></button>'});
@@ -1042,6 +1042,7 @@ function toetsDone(){setProg(100);window.scrollTo(0,0);const n=S.qs.length,p=S.p
   stage.innerHTML=h;$('#ag').onclick=startToets;$$('[data-w]').forEach(b=>b.onclick=()=>explain(+b.dataset.w,0));
   wireNav(()=>{S.i=n-1;S.mode='toets';showQ()},null);setMain('Naar het menu ▶',menu,false,true)}
 window.BR={S:()=>S,LV,BOOK,M,WID,TOETS};
-if(DB.name)menu();else nameScreen();
+/* vaste link naar een onderdeel: les.html#start-3 begint meteen met onderdeel 3 (knop "Oefen nu" bij de projecten) */
+(function(){const m=/^#start-(\d+)$/.exec(location.hash),i=m?m[1]-1:-1;if(LV[i])explain(i,0);else if(DB.name)menu();else nameScreen()})();
 
 </script></body></html>

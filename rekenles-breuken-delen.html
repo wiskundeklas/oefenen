@@ -294,7 +294,7 @@ function nameScreen(){topbar(false);setProg(null);
   stage.innerHTML='<div class="card"><h1>Breuken delen</h1><p>In deze les leer je twee regels.</p><p><b>Regel 1: breuk ÷ breuk.</b> De eerste breuk blijft hetzelfde. De tweede breuk draai je om. Daarna doe je keer.</p><p><b>Regel 2: getal ÷ breuk.</b> Eerst schrijf je een 1 onder (noemer). Daarna ga je op dezelfde manier door.</p><p>Bij elke regel krijg je eerst uitleg met spelletjes en daarna 15 vragen.</p><label for="nmi"><b>Schrijf hier je naam</b></label><div class="row"><input class="nm" id="nmi" maxlength="30" autocomplete="off"></div><div class="row"><button class="btn" id="go" type="button">Beginnen</button></div><p class="note" id="er" hidden>Schrijf eerst je naam.</p></div>';
   const go=()=>{const v=$('#nmi').value.trim();if(v.length<2){$('#er').hidden=false;return}DB.name=v;save();menu()};
   $('#go').onclick=go;$('#nmi').onkeydown=e=>{if(e.key==='Enter')go()}}
-function menu(){S.lv=null;S.mode='';S.keep=false;stopSpeech();topbar(true);setProg(null);
+function menu(){if(!DB.name){nameScreen();return}S.lv=null;S.mode='';S.keep=false;stopSpeech();topbar(true);setProg(null);
   const done=LV.every((_,i)=>DB.lv[i]&&DB.lv[i].done);
   let h='<div class="card"><h1>Hoi '+esc(DB.name)+'!</h1><p>Kies een onderdeel. Je begint met de uitleg en daarna maak je de vragen.</p>'+(done?'<div class="fb ok">Je hebt alles gedaan! Totaal: '+totalPts()+' van '+TOT+' punten.</div>':'')+'<div class="lv">';
   LV.forEach((l,i)=>{const r=DB.lv[i];h+='<button class="lvb'+(r&&r.done?' done':'')+'" data-i="'+i+'" type="button"><span class="lvn">'+(i+1)+'</span><span><b>'+l.t+'</b><small>'+l.sub+(r&&r.done?' · '+r.pts+' van '+l.gen.n+(r.time?' · '+fmtT(r.time):''):'')+'</small></span><span class="st">'+(r&&r.done?starTxt(starsOf(r.pts)):'')+'</span></button>'});
@@ -371,5 +371,6 @@ function finish(){setProg(100);window.scrollTo(0,0);const i=S.lv,p=S.pts,n=S.qs.
   wireNav(()=>{S.i=n-1;showQ()},null);
   if(i<LV.length-1)setMain('Volgende →',()=>explain(i+1,0));else setMain('Volgende →',()=>{},true)}
 window.BR={S:()=>S,LV};
-if(DB.name)menu();else nameScreen();
+/* vaste link naar een onderdeel: les.html#start-3 begint meteen met onderdeel 3 (knop "Oefen nu" bij de projecten) */
+(function(){const m=/^#start-(\d+)$/.exec(location.hash),i=m?m[1]-1:-1;if(LV[i])explain(i,0);else if(DB.name)menu();else nameScreen()})();
 </script></body></html>
