@@ -1,0 +1,74 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Voortgang van mijn leerlingen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#102b5b;--zacht:#4a5f86;--lijn:#d3dff0;--vlak:#fff;--bg:#eef4fc;--blauw:#0b336d;--balk:#2f6be0;--goed:#12734a;--matig:#8a5a00;--laag:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Plus Jakarta Sans",Arial,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:18px 16px 90px}header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0}h2{font-size:20px;margin:0 0 10px}p{margin:0 0 10px}a{color:#1d55c0}
+.kaart{background:var(--vlak);border:1px solid var(--lijn);border-radius:16px;padding:18px;margin:0 0 14px}
+button,.knop,select,input{font:inherit}button,.knop{display:inline-block;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--blauw);background:#fff;color:var(--blauw);cursor:pointer;text-decoration:none}
+button.hoofd{background:var(--blauw);color:#fff}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffc533;outline-offset:2px}
+select,input{min-height:44px;padding:8px 12px;border:2px solid #9db4d6;border-radius:12px;background:#fff;color:var(--ink)}
+.rij{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.tegels{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.tegel{background:var(--vlak);border:1px solid var(--lijn);border-radius:16px;padding:14px 16px}.tegel b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.tegel span{color:var(--zacht);font-weight:700;font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tabs button[aria-selected=true]{background:var(--blauw);color:#fff}
+.breed{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--lijn);vertical-align:middle}th{font-size:13px;color:var(--zacht);white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.balk{display:flex;align-items:center;gap:8px;min-width:120px}.balk i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--balk);min-width:2px}
+.naam{border:0;background:none;padding:0;min-height:32px;color:#1d55c0;text-align:left;text-decoration:underline}.g{color:var(--goed);font-weight:800}.m{color:var(--matig);font-weight:800}.l{color:var(--laag);font-weight:800}
+.vb{background:#fff3cf;border-color:#e6c559;font-weight:700}.fout{color:var(--laag);font-weight:800}ol{padding-left:22px;margin:0 0 12px}li{margin:0 0 8px}.zacht{color:var(--zacht);font-size:14px}[hidden]{display:none!important}
+@media (max-width:760px){.tegels{grid-template-columns:1fr 1fr}.tegel b{font-size:25px}th,td{padding:8px 7px}}
+</style></head><body><main>
+<header><h1>Voortgang van mijn leerlingen</h1><div class="rij"><button id="ververs" type="button" hidden>Ververs</button><button id="uit" type="button" hidden>Uitloggen</button><a class="knop" href="index.html">Naar de website</a></div></header>
+<div id="app"></div></main>
+<script>window.WK_ALLEEN_LEZEN=1</script><script src="resultaten.js"></script>
+<script>
+(function(){'use strict';
+var app=document.getElementById('app'),D=null,vb=false,tab='dag',klas='',wie=null,SS='wk-docent';
+function $(i){return document.getElementById(i)}
+function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function lesNaam(k){return k.indexOf('p:')===0?'Project '+(WK.PROJ[k.slice(2)]||k.slice(2)):(WK.NAMEN[k]||k)}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function dagT(s){var d=typeof s==='number'?new Date(s):new Date(s+'T12:00:00'),n=iso(new Date());if(isNaN(d))return'–';return iso(d)===n?'vandaag':d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})}
+function tijd(m){m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' uur'+(m%60?' '+(m%60)+' min':'')}
+function pct(p){return p==null?'–':'<span class="'+(p>=70?'g':p>=55?'m':'l')+'">'+p+'%</span>'}
+function gem(v){var a=Object.keys(v).map(function(k){return v[k].p}).filter(function(x){return x!=null});return a.length?Math.round(a.reduce(function(x,y){return x+y},0)/a.length):null}
+function api(d){d.doe='docent';return fetch(WK.server(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(r){return r.json()})}
+var FOUT={wachtwoord:'Deze code is niet goed.',teveel:'Te vaak een foute code. Wacht 10 minuten.',geenwachtwoord:'Er staat nog geen code in het programma. Zet daar eerst een code van minstens 8 tekens.'};
+function code(){try{return sessionStorage.getItem(SS)||''}catch(e){return''}}
+function laad(ww){app.innerHTML='<div class="kaart">Even wachten…</div>';return api({actie:'lijst',ww:ww}).then(function(r){if(!r.ok){try{sessionStorage.removeItem(SS)}catch(e){}return login(FOUT[r.fout]||'Het lukt nu niet. Probeer het zo nog een keer.')}try{sessionStorage.setItem(SS,ww)}catch(e){}D=r;teken()},function(){login('Geen verbinding. Probeer het zo nog een keer.')})}
+function login(f){$('ververs').hidden=$('uit').hidden=true;
+  app.innerHTML='<form class="kaart" id="lf"><h2>Inloggen voor de docent</h2><p>Typ je docentcode.</p><div class="rij"><input id="ww" type="password" autocomplete="current-password" aria-label="Docentcode"><button class="hoofd" type="submit">Inloggen</button></div>'+(f?'<p class="fout" role="alert" style="margin:10px 0 0">'+f+'</p>':'')+'</form>';
+  $('ww').focus();$('lf').onsubmit=function(e){e.preventDefault();var w=$('ww').value.trim();if(w)laad(w)}}
+function uitleg(){app.innerHTML='<div class="kaart vb">Dit staat nog niet aan. De docent moet het één keer klaarzetten.</div><div class="kaart"><h2>Zo zet je het aan</h2><ol>'+
+  '<li>Open <a href="https://sheets.new" target="_blank" rel="noopener">een nieuwe Google Sheet</a>. Noem hem WiskundeKlas.</li><li>Klik op <b>Extensies</b> → <b>Apps Script</b>. Haal de tekst weg die er staat.</li><li>Klik hier: <button type="button" id="kop">Kopieer het programma</button> Plak het in Apps Script.</li>'+
+  '<li>Zoek bovenaan <b>WACHTWOORD</b>. Typ tussen de twee streepjes je eigen docentcode, minstens 8 tekens. Klik op opslaan.</li><li>Klik op <b>Implementeren</b> → <b>Nieuwe implementatie</b> → tandwiel → <b>Web-app</b>.</li><li>Kies bij "Uitvoeren als": <b>Ik</b>. Kies bij "Wie heeft toegang": <b>Iedereen</b>.</li><li>Klik op <b>Implementeren</b> en geef toestemming.</li><li>Kopieer de link van de web-app en plak die in de chat met Claude. Geef je docentcode <b>niet</b>.</li></ol></div><div class="kaart"><h2>Alvast kijken</h2><p>Zo ziet het eruit, met verzonnen leerlingen.</p><button class="hoofd" type="button" id="vbk">Bekijk het voorbeeld</button></div>';
+  $('kop').onclick=function(){var b=this;fetch('docent-script.txt').then(function(r){return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Gekopieerd ✓'},function(){window.open('docent-script.txt')})};$('vbk').onclick=function(){location.hash='voorbeeld'}}
+function voorbeeld(){var N=['Sam','Noor','Yusuf','Lotte','Daan','Amira','Finn','Zoë','Milan','Sara','Levi','Eva'],K=Object.keys(WK.NAMEN).filter(function(k){return !/oude/.test(WK.NAMEN[k])}),s=7;function r(n){s=(s*16807)%2147483647;return s%n}
+  var nu=Date.now(),L=N.map(function(n,i){var v={},a=1+r(7);for(var j=0;j<a;j++){var p=40+r(61);v[j%3===2?'p:'+Object.keys(WK.PROJ)[r(40)]:K[r(K.length)]]={g:[40,60,100,100][r(4)],p:p,b:p,t:r(2)?50+r(6)*10:null,k:1+r(3),d:nu-r(9)*864e5}}return{naam:n,klas:i%2?'1B':'1A',laatst:nu-r(6)*864e5,keer:1+r(9),m:20+r(180),o:30+r(200),v:v}}),g=[];
+  for(var i=13;i>=0;i--){var d=new Date(nu-i*864e5),n=(d.getDay()%6)||!i?5+r(8):r(3);if(n)g.push({d:iso(d),n:n,m:n*(12+r(14)),o:n*(10+r(20))})}return{leerlingen:L,dagen:g}}
+function teken(){$('uit').hidden=vb;$('ververs').hidden=vb;
+  var t=D.dagen.filter(function(x){return x.d===iso(new Date())})[0]||{n:0,m:0,o:0},kl={};D.leerlingen.forEach(function(x){kl[x.klas]=1});
+  var h=vb?'<div class="kaart vb">Voorbeeld met verzonnen leerlingen en getallen.</div>':'';
+  h+='<div class="tegels"><div class="tegel"><span>Bezoekers vandaag</span><b>'+t.n+'</b></div><div class="tegel"><span>Oefeningen vandaag</span><b>'+t.o+'</b></div><div class="tegel"><span>Tijd vandaag</span><b>'+tijd(t.m)+'</b></div><div class="tegel"><span>Leerlingen met naam</span><b>'+D.leerlingen.length+'</b></div></div>';
+  h+='<div class="tabs" role="tablist">'+[['dag','Per dag'],['ll','Leerlingen'],['les','Lessen']].map(function(x){return'<button type="button" role="tab" data-t="'+x[0]+'" aria-selected="'+(tab===x[0])+'">'+x[1]+'</button>'}).join('')+'</div><div class="kaart">';
+  if(tab!=='dag')h+='<div class="rij" style="margin-bottom:12px"><label for="kl"><b>Klas</b></label><select id="kl"><option value="">Alle klassen</option>'+Object.keys(kl).sort().map(function(k){return'<option'+(k===klas?' selected':'')+'>'+E(k)+'</option>'}).join('')+'</select></div>';
+  h+=(tab==='dag'?perDag():tab==='ll'?(wie?een():lijst()):lessen())+'</div>';app.innerHTML=h;
+  app.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){tab=b.dataset.t;wie=null;teken()}});
+  if($('kl'))$('kl').onchange=function(){klas=this.value;wie=null;teken()};
+  app.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){wie=D.leerlingen[+b.dataset.i];teken()}});
+  if($('terug'))$('terug').onclick=function(){wie=null;teken()};
+  if($('weg'))$('weg').onclick=function(){var b=this;if(!b.dataset.z){b.dataset.z=1;b.textContent='Zeker weten? Klik nog een keer';return}if(vb){b.textContent='Kan niet in het voorbeeld';return}b.disabled=true;api({actie:'weg',ww:code(),naam:wie.naam,klas:wie.klas}).then(function(){wie=null;laad(code())},function(){b.disabled=false;b.textContent='Geen verbinding. Probeer nog een keer'})}}
+function perDag(){var a=D.dagen.slice(-60).reverse();if(!a.length)return'<p>Nog geen bezoekers.</p>';var mx=Math.max.apply(null,a.map(function(x){return x.n})),T=D.dagen.reduce(function(s,x){s.m+=x.m;s.o+=x.o;return s},{m:0,o:0});
+  return'<h2>Per dag</h2><p class="zacht">Wie geen naam opschrijft, telt mee na 1 minuut of na een oefening.</p><p>Alles samen: <b>'+T.o+' oefeningen</b> en <b>'+tijd(T.m)+'</b>.</p><div class="breed"><table><thead><tr><th>Dag</th><th>Bezoekers</th><th class="n">Oefeningen</th><th class="n">Tijd samen</th></tr></thead><tbody>'+a.map(function(x){return'<tr><td>'+dagT(x.d)+'</td><td><div class="balk"><i style="width:'+Math.round(x.n/mx*90)+'px"></i><b>'+x.n+'</b></div></td><td class="n">'+x.o+'</td><td class="n">'+tijd(x.m)+'</td></tr>'}).join('')+'</tbody></table></div>'}
+function kies(){return D.leerlingen.map(function(x,i){return{x:x,i:i}}).filter(function(q){return!klas||q.x.klas===klas})}
+function lijst(){var a=kies().sort(function(p,q){return p.x.klas.localeCompare(q.x.klas)||p.x.naam.localeCompare(q.x.naam)});if(!a.length)return'<p>Nog geen leerlingen.</p>';
+  return'<div class="breed"><table><thead><tr><th>Naam</th><th>Klas</th><th>Laatst bezig</th><th class="n">Lessen</th><th class="n">Goed</th><th class="n">Oefeningen</th><th class="n">Tijd</th></tr></thead><tbody>'+a.map(function(q){var x=q.x;return'<tr><td><button class="naam" type="button" data-i="'+q.i+'">'+E(x.naam)+'</button></td><td>'+E(x.klas)+'</td><td>'+dagT(x.laatst)+'</td><td class="n">'+Object.keys(x.v).length+'</td><td class="n">'+pct(gem(x.v))+'</td><td class="n">'+x.o+'</td><td class="n">'+tijd(x.m)+'</td></tr>'}).join('')+'</tbody></table></div><p class="zacht" style="margin:12px 0 0">Klik op een naam voor alle lessen. Goed = hoeveel procent in één keer goed. Rood is onder de 55%.</p>'}
+function een(){var x=wie,k=Object.keys(x.v).sort(function(a,b){return(x.v[b].d||0)-(x.v[a].d||0)});
+  return'<button id="terug" type="button">← Alle leerlingen</button><h2 style="margin-top:14px">'+E(x.naam)+', klas '+E(x.klas)+'</h2><p>'+x.keer+(x.keer===1?' dag':' dagen')+' ingelogd. '+x.o+' oefeningen. '+tijd(x.m)+' bezig.</p>'+(k.length?'<div class="breed"><table><thead><tr><th>Les</th><th class="n">Gedaan</th><th class="n">Goed</th><th class="n">Beste</th><th class="n">Toets</th><th>Wanneer</th></tr></thead><tbody>'+k.map(function(i){var v=x.v[i];return'<tr><td>'+E(lesNaam(i))+'</td><td class="n">'+v.g+'%</td><td class="n">'+pct(v.p)+'</td><td class="n">'+(v.p==null?'–':v.b+'%')+'</td><td class="n">'+pct(v.t)+'</td><td>'+dagT(v.d)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p>Nog geen les gemaakt.</p>')+'<p style="margin:16px 0 0"><button id="weg" type="button">Verwijder deze leerling</button></p>'}
+function lessen(){var m={};kies().forEach(function(q){Object.keys(q.x.v).forEach(function(k){var v=q.x.v[k],r=m[k]||(m[k]={n:0,p:[],l:0});r.n++;if(v.p!=null){r.p.push(v.p);if(v.p<55)r.l++}})});var k=Object.keys(m).sort(function(a,b){return m[b].n-m[a].n});if(!k.length)return'<p>Nog geen lessen gemaakt.</p>';
+  return'<div class="breed"><table><thead><tr><th>Les</th><th class="n">Leerlingen</th><th class="n">Gemiddeld goed</th><th class="n">Onder 55%</th></tr></thead><tbody>'+k.map(function(i){var r=m[i];return'<tr><td>'+E(lesNaam(i))+'</td><td class="n">'+r.n+'</td><td class="n">'+pct(r.p.length?Math.round(r.p.reduce(function(a,b){return a+b},0)/r.p.length):null)+'</td><td class="n">'+r.l+'</td></tr>'}).join('')+'</tbody></table></div>'}
+$('ververs').onclick=function(){laad(code())};$('uit').onclick=function(){try{sessionStorage.removeItem(SS)}catch(e){}D=null;wie=null;login()};
+function begin(){vb=location.hash==='#voorbeeld';tab='dag';wie=null;klas='';if(vb){D=voorbeeld();teken()}else if(!WK.server())uitleg();else if(code())laad(code());else login()}
+window.addEventListener('hashchange',begin);begin();
+})();
+</script></body></html>
