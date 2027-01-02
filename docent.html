@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Hoe actief is mijn website?</title>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Wie gebruikt mijn website?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#102b5b;--zacht:#4a5f86;--lijn:#d3dff0;--vlak:#fff;--bg:#eef4fc;--blauw:#0b336d;--balk:#2f6be0;--goed:#12734a;--matig:#8a5a00;--laag:#b3261e}
@@ -15,14 +15,15 @@ select,input{min-height:44px;padding:8px 12px;border:2px solid #9db4d6;border-ra
 .breed{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--lijn);vertical-align:middle}th{font-size:13px;color:var(--zacht);white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .balk{display:flex;align-items:center;gap:8px;min-width:120px}.balk i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--balk);min-width:2px}
 .vb{background:#fff3cf;border-color:#e6c559;font-weight:700}.fout{color:var(--laag);font-weight:800}ol{padding-left:22px;margin:0 0 12px}li{margin:0 0 8px}.zacht{color:var(--zacht);font-size:14px}[hidden]{display:none!important}
+.velden label{display:grid;gap:4px;font-weight:800;font-size:14px;flex:1 1 150px}.velden input,.velden select{width:100%;min-width:0}.naam{border:0;background:none;padding:0;min-height:32px;color:#1d55c0;text-align:left;text-decoration:underline}
 @media (max-width:760px){.tegels{grid-template-columns:1fr 1fr}.tegel b{font-size:25px}th,td{padding:8px 7px}}
 </style></head><body><main>
-<header><h1>Hoe actief is mijn website?</h1><div class="rij"><button id="ververs" type="button" hidden>Ververs</button><button id="uit" type="button" hidden>Uitloggen</button><a class="knop" href="index.html">Naar de website</a></div></header>
+<header><h1>Wie gebruikt mijn website?</h1><div class="rij"><button id="ververs" type="button" hidden>Ververs</button><button id="uit" type="button" hidden>Uitloggen</button><a class="knop" href="index.html">Naar de website</a></div></header>
 <div id="app"></div></main>
 <script>window.WK_ALLEEN_LEZEN=1</script><script src="resultaten.js"></script>
 <script>
 (function(){'use strict';
-var app=document.getElementById('app'),D=null,vb=false,per=7,SS='wk-docent';
+var app=document.getElementById('app'),D=null,vb=false,tab='ll',zoek='',klas='',wie=null,van='',tot='',SS='wk-docent';
 function $(i){return document.getElementById(i)}
 function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function lesNaam(k){return k.indexOf('p:')===0?'Project '+(WK.PROJ[k.slice(2)]||k.slice(2)):(WK.NAMEN[k]||k)}
@@ -31,32 +32,58 @@ function dagT(s){var d=typeof s==='number'?new Date(s):new Date(s+'T12:00:00'),n
 function tijd(m){m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' uur'+(m%60?' '+(m%60)+' min':'')}
 function api(d){d.doe='docent';return fetch(WK.server(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(r){return r.json()})}
 var FOUT={wachtwoord:'Deze code is niet goed.',teveel:'Te vaak een foute code. Wacht 10 minuten.',geenwachtwoord:'Er staat nog geen code in het programma. Zet daar eerst een code van minstens 8 tekens.'};
-function code(){try{return sessionStorage.getItem(SS)||''}catch(e){return''}}
-function laad(ww){app.innerHTML='<div class="kaart">Even wachten…</div>';return api({actie:'lijst',ww:ww}).then(function(r){if(!r.ok){try{sessionStorage.removeItem(SS)}catch(e){}return login(FOUT[r.fout]||'Het lukt nu niet. Probeer het zo nog een keer.')}try{sessionStorage.setItem(SS,ww)}catch(e){}D=r;teken()},function(){login('Geen verbinding. Probeer het zo nog een keer.')})}
+function code(){try{return sessionStorage.getItem(SS)||localStorage.getItem(SS)||''}catch(e){return''}}
+function vergeet(){try{sessionStorage.removeItem(SS);localStorage.removeItem(SS)}catch(e){}}
+function dagen(n){var t=new Date();tot=iso(t);van=n?iso(new Date(t.getTime()-(n-1)*864e5)):'2026-01-01'}
+function laad(ww,bij){if(!D)app.innerHTML='<div class="kaart">Even wachten…</div>';else app.style.opacity=.5;
+  return api({actie:'lijst',ww:ww,van:van,tot:tot}).then(function(r){app.style.opacity='';if(!r.ok){if(r.fout==='wachtwoord')vergeet();D=null;return login(FOUT[r.fout]||'Het lukt nu niet. Probeer het zo nog een keer.')}
+    try{sessionStorage.setItem(SS,ww);if(bij)localStorage.setItem(SS,ww)}catch(e){}D=r;teken()},function(){app.style.opacity='';D=null;login('Geen verbinding. Probeer het zo nog een keer.')})}
+function haal(){if(vb){D=voorbeeld();teken()}else laad(code())}
 function login(f){$('ververs').hidden=$('uit').hidden=true;
-  app.innerHTML='<form class="kaart" id="lf"><h2>Inloggen</h2><p>Typ je docentcode.</p><div class="rij"><input id="ww" type="password" autocomplete="current-password" aria-label="Docentcode"><button class="hoofd" type="submit">Inloggen</button></div>'+(f?'<p class="fout" role="alert" style="margin:10px 0 0">'+f+'</p>':'')+'</form>';
-  $('ww').focus();$('lf').onsubmit=function(e){e.preventDefault();var w=$('ww').value.trim();if(w)laad(w)}}
+  app.innerHTML='<form class="kaart" id="lf"><h2>Inloggen</h2><p>Typ je docentcode.</p><div class="rij"><input id="ww" type="password" autocomplete="current-password" aria-label="Docentcode"><button class="hoofd" type="submit">Inloggen</button></div><label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="bij" style="min-height:0;width:20px;height:20px">Onthoud de code. Alleen op je eigen computer.</label>'+(f?'<p class="fout" role="alert" style="margin:10px 0 0">'+f+'</p>':'')+'</form>';
+  $('ww').focus();$('lf').onsubmit=function(e){e.preventDefault();var w=$('ww').value.trim();if(w)laad(w,$('bij').checked)}}
 function uitleg(){app.innerHTML='<div class="kaart vb">Dit staat nog niet aan. De maker van de website moet het één keer klaarzetten. Andere docenten hoeven niets te doen.</div><div class="kaart"><h2>Zo zet je het aan</h2><ol>'+
   '<li>Open <a href="https://sheets.new" target="_blank" rel="noopener">een nieuwe Google Sheet</a>. Noem hem WiskundeKlas.</li><li>Klik op <b>Extensies</b> → <b>Apps Script</b>. Haal de tekst weg die er staat.</li><li>Klik hier: <button type="button" id="kop">Kopieer het programma</button> Plak het in Apps Script.</li>'+
-  '<li>Zoek bovenaan <b>WACHTWOORD</b>. Typ tussen de twee streepjes je eigen docentcode, minstens 8 tekens. Klik op opslaan.</li><li>Klik op <b>Implementeren</b> → <b>Nieuwe implementatie</b> → tandwiel → <b>Web-app</b>.</li><li>Kies bij "Uitvoeren als": <b>Ik</b>. Kies bij "Wie heeft toegang": <b>Iedereen</b>.</li><li>Klik op <b>Implementeren</b> en geef toestemming.</li><li>Kopieer de link van de web-app en plak die in de chat met Claude. Geef je docentcode <b>niet</b>.</li></ol></div><div class="kaart"><h2>Alvast kijken</h2><p>Zo ziet het eruit, met verzonnen getallen.</p><button class="hoofd" type="button" id="vbk">Bekijk het voorbeeld</button></div>';
+  '<li>Zoek bovenaan <b>WACHTWOORD</b>. Typ tussen de twee streepjes je eigen docentcode, minstens 8 tekens. Klik op opslaan.</li><li>Klik op <b>Implementeren</b> → <b>Nieuwe implementatie</b> → tandwiel → <b>Web-app</b>.</li><li>Kies bij "Uitvoeren als": <b>Ik</b>. Kies bij "Wie heeft toegang": <b>Iedereen</b>.</li><li>Klik op <b>Implementeren</b> en geef toestemming.</li><li>Kopieer de link van de web-app en plak die in de chat met Claude. Geef je docentcode <b>niet</b>.</li></ol></div><div class="kaart"><h2>Alvast kijken</h2><p>Zo ziet het eruit, met verzonnen leerlingen.</p><button class="hoofd" type="button" id="vbk">Bekijk het voorbeeld</button></div>';
   $('kop').onclick=function(){var b=this;fetch('docent-script.txt').then(function(r){return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Gekopieerd ✓'},function(){window.open('docent-script.txt')})};$('vbk').onclick=function(){location.hash='voorbeeld'}}
-function voorbeeld(){var K=Object.keys(WK.NAMEN).filter(function(k){return !/oude/.test(WK.NAMEN[k])}).concat(Object.keys(WK.PROJ).slice(0,8).map(function(k){return'p:'+k})),s=7,g=[];function r(n){s=(s*16807)%2147483647;return s%n}
-  for(var i=44;i>=0;i--){var d=new Date(Date.now()-i*864e5),n=(d.getDay()%6)||!i?40+r(90):r(12),l={};if(!n)continue;for(var j=0;j<n*1.6;j++){var k=K[Math.min(r(K.length),r(K.length))];l[k]=(l[k]||0)+1}g.push({d:iso(d),n:n,m:n*(12+r(14)),o:n*(10+r(20)),l:l})}return{dagen:g}}
-function teken(){$('uit').hidden=$('ververs').hidden=vb;
-  var van=per?iso(new Date(Date.now()-(per-1)*864e5)):'',a=D.dagen.filter(function(x){return x.d>=van}).reverse(),T={n:0,m:0,o:0,l:0},L={};
-  a.forEach(function(x){T.n+=x.n;T.m+=x.m;T.o+=x.o;Object.keys(x.l).forEach(function(k){T.l+=x.l[k];L[k]=(L[k]||0)+x.l[k]})});
-  var tg=function(t,b){return'<div class="tegel"><span>'+t+'</span><b>'+b+'</b></div>'},g=function(x){return x.toLocaleString('nl-NL')};
-  var h=(vb?'<div class="kaart vb">Voorbeeld met verzonnen getallen.</div>':'')+'<div class="tabs">'+[[1,'Vandaag'],[7,'7 dagen'],[30,'30 dagen'],[0,'Alles']].map(function(x){return'<button type="button" data-p="'+x[0]+'" aria-pressed="'+(per===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
-  h+='<div class="tegels">'+tg(per===1?'Bezoekers':'Bezoeken',g(T.n))+tg('Tijd samen',tijd(T.m))+tg('Lessen gespeeld',g(T.l))+tg('Oefeningen gemaakt',g(T.o))+'</div>';
-  if(!a.length)h+='<div class="kaart"><p style="margin:0">Nog geen bezoekers in deze dagen.</p></div>';
-  else{var bar=function(n,mx){return'<div class="balk"><i style="width:'+Math.max(2,Math.round(n/mx*90))+'px"></i><b>'+g(n)+'</b></div>'},mx=Math.max.apply(null,a.map(function(x){return x.n})),k=Object.keys(L).sort(function(p,q){return L[q]-L[p]}),ml=L[k[0]];
-    h+='<div class="kaart"><h2>Welke lessen?</h2>'+(k.length?'<div class="breed"><table><thead><tr><th>Les</th><th>Keer gespeeld</th></tr></thead><tbody>'+k.map(function(i){return'<tr><td>'+E(lesNaam(i))+'</td><td>'+bar(L[i],ml)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p>Nog geen lessen gespeeld.</p>')+'</div>';
-    var dg='<div class="kaart"><h2>Per dag</h2><div class="breed"><table><thead><tr><th>Dag</th><th>Bezoekers</th><th class="n">Tijd samen</th><th class="n">Oefeningen</th></tr></thead><tbody>'+a.slice(0,90).map(function(x){return'<tr><td>'+dagT(x.d)+'</td><td>'+bar(x.n,mx)+'</td><td class="n">'+tijd(x.m)+'</td><td class="n">'+g(x.o)+'</td></tr>'}).join('')+'</tbody></table></div></div>';
-    if(per!==1)h=h.replace('<div class="kaart"><h2>Welke lessen?',function(m){return dg+m})}
-  h+='<p class="zacht">We bewaren geen namen. Een bezoeker telt mee na 1 minuut of na een oefening. Wie op twee dagen komt, telt twee keer.</p>';
-  app.innerHTML=h;app.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){per=+b.dataset.p;teken()}})}
-$('ververs').onclick=function(){laad(code())};$('uit').onclick=function(){try{sessionStorage.removeItem(SS)}catch(e){}D=null;login()};
-function begin(){vb=location.hash==='#voorbeeld';if(vb){D=voorbeeld();teken()}else if(!WK.server())uitleg();else if(code())laad(code());else login()}
+function voorbeeld(){var N=['Sam','Noor','Yusuf','Lotte','Daan','Amira','Finn','Zoë','Milan','Sara','Levi','Eva','Tess','Ravi'],K=Object.keys(WK.NAMEN).filter(function(k){return !/oude/.test(WK.NAMEN[k])}).concat(Object.keys(WK.PROJ).slice(0,6).map(function(k){return'p:'+k})),s=7,g=[];function r(n){s=(s*16807)%2147483647;return s%n}
+  for(var i=44;i>=0;i--){var d=new Date(Date.now()-i*864e5),vol=(d.getDay()%6)||!i;N.concat('').forEach(function(n,j){var a=n?1:1+r(6),doe=r(10)<(vol?6:1),l={},m=4+r(20),o=5+r(25);for(var q=0;q<1+r(3);q++)l[K[r(K.length)]]=1;if(doe)g.push({d:iso(d),naam:n,klas:n?(j%2?'1B':'1A'):'',n:a,k:a*(1+r(2)),m:m*a,o:o*a,l:l})})}
+  return{rijen:g.filter(function(x){return x.d>=van&&x.d<=tot})}}
+function gr(x){return x.toLocaleString('nl-NL')}
+function som(a){var T={n:0,k:0,m:0,o:0,g:0,l:{},laatst:''};a.forEach(function(x){T.n+=x.n;T.k+=x.k;T.m+=x.m;T.o+=x.o;if(x.d>T.laatst)T.laatst=x.d;Object.keys(x.l).forEach(function(i){T.g+=x.l[i];T.l[i]=(T.l[i]||0)+x.l[i]})});return T}
+function groep(a,f){var m={};a.forEach(function(x){var k=f(x);(m[k]=m[k]||[]).push(x)});return m}
+function balk(n,mx){return'<div class="balk"><i style="width:'+Math.max(2,Math.round(n/Math.max(1,mx)*80))+'px"></i><b>'+gr(n)+'</b></div>'}
+function tabel(kop,rijen){return'<div class="breed"><table><thead><tr>'+kop.map(function(k){return k[0]==='>'?'<th class="n">'+k.slice(1)+'</th>':'<th>'+k+'</th>'}).join('')+'</tr></thead><tbody>'+rijen.map(function(r){return'<tr>'+r.map(function(c,i){return'<td'+(kop[i][0]==='>'?' class="n"':'')+'>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'}
+function lesT(T){var k=Object.keys(T.l).sort(function(p,q){return T.l[q]-T.l[p]});return k.length?tabel(['Les','Keer gespeeld'],k.map(function(i){return[E(lesNaam(i)),balk(T.l[i],T.l[k[0]])]})):'<p>Nog geen lessen gespeeld.</p>'}
+function dagL(a){var m=groep(a,function(x){return x.d}),k=Object.keys(m).sort().reverse().slice(0,120);return k.map(function(d){return{d:d,T:som(m[d])}})}
+function teken(){$('uit').hidden=$('ververs').hidden=vb;var kl={};D.rijen.forEach(function(x){if(x.klas)kl[x.klas]=1});if(klas&&!kl[klas])klas='';
+  var h=(vb?'<div class="kaart vb">Voorbeeld met verzonnen leerlingen en getallen.</div>':'')+'<div class="kaart"><div class="rij" style="margin-bottom:12px">'+[[1,'Vandaag'],[7,'7 dagen'],[30,'30 dagen'],[0,'Alles']].map(function(x){return'<button type="button" data-p="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
+   '<div class="rij velden"><label>Van<input type="date" id="van" value="'+van+'"></label><label>Tot en met<input type="date" id="tot" value="'+tot+'"></label><label>Zoek een naam<input type="search" id="zk" value="'+E(zoek)+'" placeholder="Bijvoorbeeld Noor"></label><label>Klas<select id="kl"><option value="">Alle klassen</option>'+Object.keys(kl).sort().map(function(k){return'<option'+(k===klas?' selected':'')+'>'+E(k)+'</option>'}).join('')+'</select></label></div></div><div id="uitkomst"></div>';
+  app.innerHTML=h;
+  app.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){dagen(+b.dataset.p);haal()}});
+  $('van').onchange=$('tot').onchange=function(){var a=$('van').value,b=$('tot').value;if(!a||!b)return;if(a>b){var c=a;a=b;b=c}van=a;tot=b;haal()};
+  $('zk').oninput=function(){zoek=this.value;wie=null;if(zoek)tab='ll';uitkomst()};$('kl').onchange=function(){klas=this.value;wie=null;uitkomst()};uitkomst()}
+function uitkomst(){var z=zoek.trim().toLowerCase(),a=D.rijen.filter(function(x){return(!klas||x.klas===klas)&&(!z||x.naam.toLowerCase().indexOf(z)>=0)});
+  if(wie)a=a.filter(function(x){return x.naam.toLowerCase()===wie.naam.toLowerCase()&&x.klas===wie.klas});
+  var T=som(a),tg=function(t,b){return'<div class="tegel"><span>'+t+'</span><b>'+b+'</b></div>'},h='';
+  if(wie)h+='<div class="rij" style="margin-bottom:12px"><button type="button" id="terug">← Terug</button><h2 style="margin:0">'+E(wie.naam)+', klas '+E(wie.klas)+'</h2></div>';
+  h+='<div class="tegels">'+tg(wie?'Keer ingelogd':van===tot?'Mensen':'Bezoeken',gr(wie?T.k:T.n))+tg(wie?'Tijd':'Gemiddeld per bezoek',tijd(wie?T.m:T.n?T.m/T.n:0))+tg(wie?'Lessen gespeeld':'Tijd samen',wie?gr(T.g):tijd(T.m))+tg('Oefeningen',gr(T.o))+'</div>';
+  if(wie){h+='<div class="kaart"><h2>Per dag</h2>'+(a.length?tabel(['Dag','>Keer ingelogd','>Tijd','>Oefeningen'],dagL(a).map(function(x){return[dagT(x.d),x.T.k,tijd(x.T.m),gr(x.T.o)]})):'<p>Niet geweest in deze dagen.</p>')+'</div><div class="kaart"><h2>Welke lessen?</h2>'+lesT(T)+'</div><button type="button" id="weg">Verwijder deze naam</button>'}
+  else{h+='<div class="tabs">'+[['ll','Leerlingen'],['dag','Per dag'],['les','Lessen']].map(function(x){return'<button type="button" data-t="'+x[0]+'" aria-pressed="'+(tab===x[0])+'">'+x[1]+'</button>'}).join('')+'</div><div class="kaart">';
+    if(!a.length)h+='<p style="margin:0">Niets gevonden in deze dagen.</p>';
+    else if(tab==='ll'){var m=groep(a.filter(function(x){return x.naam}),function(x){return x.klas+'|'+x.naam.toLowerCase()}),k=Object.keys(m).sort(),zn=som(a.filter(function(x){return !x.naam}));L=k.map(function(i){return m[i][0]});
+      h+=(k.length?tabel(['Naam','Klas','>Keer ingelogd','>Tijd','>Lessen','>Oefeningen','Laatst'],k.map(function(i,j){var t=som(m[i]);return['<button class="naam" type="button" data-i="'+j+'">'+E(m[i][0].naam)+'</button>',E(m[i][0].klas),gr(t.k),tijd(t.m),gr(t.g),gr(t.o),dagT(t.laatst)]})):'<p>Geen leerlingen met een naam.</p>')+(zn.n?'<p class="zacht" style="margin:12px 0 0">Zonder naam: '+gr(zn.n)+(zn.n===1?' bezoek, ':' bezoeken, ')+tijd(zn.m)+'.</p>':'')}
+    else if(tab==='dag'){var g=dagL(a),mx=Math.max.apply(null,g.map(function(x){return x.T.n}));h+=tabel(['Dag','Mensen','>Gemiddeld','>Tijd samen','>Oefeningen'],g.map(function(x){return[dagT(x.d),balk(x.T.n,mx),tijd(x.T.m/x.T.n),tijd(x.T.m),gr(x.T.o)]}))}
+    else h+=lesT(T);
+    h+='</div><p class="zacht">Wie geen naam opschrijft, telt mee na 1 minuut of na een oefening. Wie op twee dagen komt, telt als twee bezoeken.</p>'}
+  var u=$('uitkomst');u.innerHTML=h;
+  u.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){tab=b.dataset.t;uitkomst()}});
+  u.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){wie={naam:L[+b.dataset.i].naam,klas:L[+b.dataset.i].klas};uitkomst()}});
+  if($('terug'))$('terug').onclick=function(){wie=null;uitkomst()};
+  if($('weg'))$('weg').onclick=function(){var b=this;if(vb){b.textContent='Kan niet in het voorbeeld';return}if(!b.dataset.z){b.dataset.z=1;b.textContent='Zeker weten? De naam komt niet terug. Klik nog een keer';return}b.disabled=true;api({actie:'weg',ww:code(),naam:wie.naam,klas:wie.klas}).then(function(r){if(!r.ok)throw 0;wie=null;haal()}).catch(function(){b.disabled=false;b.textContent='Het lukt niet. Klik nog een keer'})}}
+var L=[];
+$('ververs').onclick=haal;$('uit').onclick=function(){vergeet();D=null;login()};
+function begin(){vb=location.hash==='#voorbeeld';wie=null;zoek='';klas='';tab='ll';dagen(7);if(vb)haal();else if(!WK.server())uitleg();else if(code())laad(code());else login()}
 window.addEventListener('hashchange',begin);begin();
 })();
 </script></body></html>

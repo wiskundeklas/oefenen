@@ -1,4 +1,4 @@
-/* WiskundeKlas: hoe actief wordt de website gebruikt?
+/* WiskundeKlas: wie gebruikt de website, hoe vaak en hoe lang?
    Dit programma hoort in Google Apps Script, bij jouw eigen Google Sheet.
    Kies hieronder zelf een code van minstens 8 tekens. Geef die aan niemand. */
 var WACHTWOORD = '';
@@ -20,7 +20,7 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify(uit)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function blad(naam, kop) {
+function blad(naam) {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(naam);
   if (sh) return sh;
   var lock = LockService.getScriptLock();
@@ -29,22 +29,24 @@ function blad(naam, kop) {
     sh = ss.getSheetByName(naam);
     if (!sh) {
       sh = ss.insertSheet(naam);
-      sh.getRange('A:A').setNumberFormat('@');
-      sh.appendRow(kop);
+      sh.getRange('A:D').setNumberFormat('@');
+      sh.appendRow(['Dag', 'Nummer', 'Naam', 'Klas', 'Keer', 'Minuten', 'Oefeningen', 'Lessen']);
       SpreadsheetApp.flush();
     }
   } finally { lock.releaseLock(); }
   return sh;
 }
-function berichten() { return blad('Berichten', ['Dag', 'Nummer', 'Minuten', 'Oefeningen', 'Lessen']); }
-function totalen() { return blad('Per dag', ['Dag', 'Bezoekers', 'Minuten', 'Oefeningen', 'Lessen']); }
+function berichten() { return blad('Berichten'); }
+function bewaard() { return blad('Bewaard'); }
 
 function grens(x, max) { return Math.max(0, Math.min(max, Number(x) || 0)); }
+function netNaam(t) { return String(t || '').replace(/[^A-Za-z\u00C0-\u024F\u0370-\u1EFF .'\-]/g, '').replace(/\s+/g, ' ').trim().replace(/^['.\- ]+/, '').slice(0, 30); }
+function netKlas(t) { return String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); }
 
 /* Een bericht is het totaal van een apparaat op een dag. We zetten het er alleen onder. Dat is snel, ook bij veel gebruikers. */
 function tel(d) {
   var sh = berichten();
-  if (sh.getLastRow() > 500000) return { ok: false };
+  if (sh.getLastRow() > 400000) return { ok: false };
   (d.dagen || []).slice(0, 8).forEach(function (x) {
     var dg = String(x.d || ''), oud = Date.now() - new Date(dg + 'T12:00:00Z').getTime();
     if (!/^20\d\d-\d\d-\d\d$/.test(dg) || !(oud < (BEWAAR_DAGEN - 1) * 864e5 && oud > -2 * 864e5)) return;
@@ -52,46 +54,63 @@ function tel(d) {
     Object.keys(x.l || {}).slice(0, 60).forEach(function (k) {
       if (/^[a-z0-9:\-]{2,50}$/.test(k)) l[k] = Math.round(grens(x.l[k], 50));
     });
-    sh.appendRow([dg, nr, grens(x.m, 600), Math.round(grens(x.o, 2000)), JSON.stringify(l)]);
+    sh.appendRow([dg, nr, netNaam(x.n), netKlas(x.c), Math.round(grens(x.k, 50)), grens(x.m, 600), Math.round(grens(x.o, 2000)), JSON.stringify(l)]);
   });
   return { ok: true };
 }
 
-/* Van elk apparaat telt per dag het hoogste getal. */
+function lees(sh) {
+  var n = sh.getLastRow();
+  return n > 1 ? sh.getRange(2, 1, n - 1, 8).getValues() : [];
+}
+function uitTekst(t) { try { return JSON.parse(t || '{}'); } catch (e) { return {}; } }
+
+/* Van elk apparaat telt per dag het hoogste getal. Daarna komt er een regel per leerling per dag. */
 function optellen(rijen) {
-  var per = {}, dagen = {};
+  var per = {}, uit = {};
   rijen.forEach(function (w) {
     if (!w[0]) return;
-    var k = w[0] + '|' + w[1], p = per[k] || (per[k] = { d: String(w[0]), m: 0, o: 0, l: {} }), l = {};
-    p.m = Math.max(p.m, Number(w[2]) || 0);
-    p.o = Math.max(p.o, Number(w[3]) || 0);
-    try { l = JSON.parse(w[4] || '{}'); } catch (e) { l = {}; }
+    var k = w[0] + '|' + w[1], p = per[k] || (per[k] = { d: String(w[0]), naam: '', klas: '', k: 0, m: 0, o: 0, l: {} }), l = uitTekst(w[7]);
+    if (w[2]) { p.naam = String(w[2]); p.klas = String(w[3]); }
+    p.k = Math.max(p.k, Number(w[4]) || 0);
+    p.m = Math.max(p.m, Number(w[5]) || 0);
+    p.o = Math.max(p.o, Number(w[6]) || 0);
     Object.keys(l).forEach(function (i) { p.l[i] = Math.max(p.l[i] || 0, Number(l[i]) || 0); });
   });
-  Object.keys(per).forEach(function (k) {
-    var p = per[k], q = dagen[p.d] || (dagen[p.d] = { d: p.d, n: 0, m: 0, o: 0, l: {} });
-    q.n++; q.m += p.m; q.o += p.o;
-    Object.keys(p.l).forEach(function (i) { q.l[i] = (q.l[i] || 0) + p.l[i]; });
-  });
-  return dagen;
+  Object.keys(per).forEach(function (k) { var p = per[k]; p.n = 1; erbij(uit, p); });
+  return uit;
+}
+function erbij(uit, p) {
+  var k = p.d + '|' + p.klas + '|' + p.naam.toLowerCase(), q = uit[k];
+  if (!q) { uit[k] = p; return; }
+  /* zonder naam: aantal mensen. Met naam: dezelfde leerling op een ander apparaat. */
+  q.n = p.naam ? 1 : q.n + p.n;
+  q.k += p.k; q.m += p.m; q.o += p.o;
+  Object.keys(p.l).forEach(function (i) { q.l[i] = (q.l[i] || 0) + p.l[i]; });
 }
 
-/* Oude berichten worden een regel per dag. Zo blijft de Sheet klein. */
+/* Oude berichten worden een regel per leerling per dag. Zo blijft de Sheet klein.
+   Zonder naam staat in de kolom Nummer hoeveel mensen het waren. */
 function opruimen() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return;
   try {
-    var sh = berichten(), n = sh.getLastRow();
-    if (n < 2) return;
+    var sh = berichten(), rijen = lees(sh);
     var tot = new Date(Date.now() - BEWAAR_DAGEN * 864e5).toISOString().slice(0, 10);
-    var rijen = sh.getRange(2, 1, n - 1, 5).getValues(), oud = rijen.filter(function (w) { return w[0] && String(w[0]) < tot; });
+    var oud = rijen.filter(function (w) { return w[0] && String(w[0]) < tot; });
     if (!oud.length) return;
-    var t = totalen(), staat = {}, dagen = optellen(oud), r = t.getLastRow();
-    if (r > 1) t.getRange(2, 1, r - 1, 1).getValues().forEach(function (w) { staat[w[0]] = 1; });
-    Object.keys(dagen).sort().forEach(function (k) {
-      var q = dagen[k];
-      if (!staat[k]) t.appendRow([k, q.n, Math.round(q.m), q.o, JSON.stringify(q.l)]);
+    var t = bewaard(), staat = {}, p = optellen(oud), nieuw = [];
+    lees(t).forEach(function (w) { staat[w[0]] = 1; });
+    Object.keys(p).sort().forEach(function (k) {
+      var q = p[k];
+      if (!staat[q.d]) nieuw.push([q.d, String(q.n), q.naam, q.klas, q.k, Math.round(q.m * 10) / 10, q.o, JSON.stringify(q.l)]);
     });
+    if (nieuw.length) {
+      var r = t.getLastRow() + 1;
+      if (t.getMaxRows() < r + nieuw.length) t.insertRowsAfter(t.getMaxRows(), nieuw.length + 10);
+      t.getRange(r, 1, nieuw.length, 4).setNumberFormat('@');
+      t.getRange(r, 1, nieuw.length, 8).setValues(nieuw);
+    }
     SpreadsheetApp.flush();
     for (var i = rijen.length - 1; i >= 0; i--) {
       if (!(rijen[i][0] && String(rijen[i][0]) < tot)) continue;
@@ -102,6 +121,24 @@ function opruimen() {
   } finally { lock.releaseLock(); }
 }
 
+/* De naam gaat weg, de aantallen blijven. */
+function naamWeg(d) {
+  var naam = netNaam(d.naam).toLowerCase(), klas = netKlas(d.klas), lock = LockService.getScriptLock();
+  if (!naam) return { ok: false };
+  lock.waitLock(20000);
+  try {
+    [berichten(), bewaard()].forEach(function (sh) {
+      var n = sh.getLastRow();
+      if (n < 2) return;
+      var g = sh.getRange(2, 3, n - 1, 2), w = g.getValues(), raak = false;
+      w.forEach(function (x) { if (String(x[0]).toLowerCase() === naam && String(x[1]) === klas) { x[0] = ''; x[1] = ''; raak = true; } });
+      if (raak) g.setValues(w);
+    });
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
 function docent(d) {
   if (String(WACHTWOORD).length < 8) return { ok: false, fout: 'geenwachtwoord' };
   var c = CacheService.getScriptCache(), fout = Number(c.get('fout') || 0);
@@ -110,13 +147,13 @@ function docent(d) {
     c.put('fout', String(fout + 1), 600);
     return { ok: false, fout: 'wachtwoord' };
   }
+  if (d.actie === 'weg') return naamWeg(d);
   opruimen();
-  var sh = berichten(), n = sh.getLastRow(), t = totalen(), r = t.getLastRow();
-  var dagen = optellen(n > 1 ? sh.getRange(2, 1, n - 1, 5).getValues() : []);
-  if (r > 1) t.getRange(2, 1, r - 1, 5).getValues().forEach(function (w) {
-    var l = {};
-    try { l = JSON.parse(w[4] || '{}'); } catch (e) { l = {}; }
-    dagen[w[0]] = { d: String(w[0]), n: Number(w[1]) || 0, m: Number(w[2]) || 0, o: Number(w[3]) || 0, l: l };
+  var van = String(d.van || '2000-01-01'), tot = String(d.tot || '2999-12-31');
+  var mag = function (w) { return w[0] && String(w[0]) >= van && String(w[0]) <= tot; };
+  var uit = optellen(lees(berichten()).filter(mag));
+  lees(bewaard()).filter(mag).forEach(function (w) {
+    erbij(uit, { d: String(w[0]), n: Number(w[1]) || 1, naam: String(w[2]), klas: String(w[3]), k: Number(w[4]) || 0, m: Number(w[5]) || 0, o: Number(w[6]) || 0, l: uitTekst(w[7]) });
   });
-  return { ok: true, dagen: Object.keys(dagen).sort().map(function (k) { return dagen[k]; }) };
+  return { ok: true, rijen: Object.keys(uit).sort().map(function (k) { return uit[k]; }) };
 }
